@@ -86,9 +86,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
 body.touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.touch .ov{touch-action:pan-y}
 body.touch .dOnly,body:not(.touch) .tOnly{display:none!important}
-#tc{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;--g:clamp(50px,19.5vh,104px);--r:calc(6px + env(safe-area-inset-right)*0.4);--l:calc(6px + env(safe-area-inset-left)*0.4);--b:calc(10px + env(safe-area-inset-bottom)*0.3)}
+#tc{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;--g:clamp(54px,21vh,112px);--r:calc(6px + env(safe-area-inset-right)*0.4);--l:calc(6px + env(safe-area-inset-left)*0.4);--b:calc(10px + env(safe-area-inset-bottom)*0.3)}
 body.touch.ingame:not(.ui) #tc{display:block}
-#tc .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:16px;background:rgba(6,12,26,.5);border:1.5px solid rgba(143,162,196,.4);color:#e9f1ff;font:700 13px/1 'Space Grotesk',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;min-height:0;letter-spacing:.5px;-webkit-tap-highlight-color:transparent}
+#tc .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:16px;background:rgba(6,12,26,.5);border:1.5px solid rgba(143,162,196,.4);color:#e9f1ff;font:700 14px/1 'Space Grotesk',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;min-height:0;letter-spacing:.5px;-webkit-tap-highlight-color:transparent}
 #tc .tb b{font:700 15px/1 'Silkscreen',monospace}
 #tc .tb.on{background:rgba(25,227,200,.42);border-color:#19e3c8}
 #tc .gas.on{background:rgba(61,255,122,.38);border-color:#3dff7a}
@@ -103,11 +103,11 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc .drv.gas,#tc .drv.brk,#tc .drv.hbk,#tc .drv.bst{font-size:12px}#tc .tb b{font-size:14px}
 #tc:not(.man) .gup,#tc:not(.man) .gdn{display:none}
 #tc .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
-#tc .top .tb{position:static;width:52px;height:42px;border-radius:12px;font-size:12px}
+#tc .top .tb{position:static;width:58px;height:46px;border-radius:13px;font-size:13px}
 #tc .top .tb.sig{font-size:17px}
 #lbList table{width:100%;border-collapse:collapse;font-size:15px}#lbList th,#lbList td{padding:7px 8px;text-align:left;border-bottom:1px solid rgba(143,162,196,.18);white-space:nowrap}#lbList th{color:#8fa2c4;font-weight:600;font-size:13px}#lbList td.n{text-align:right;font-variant-numeric:tabular-nums}#lbList tr.me td{color:#19e3c8;font-weight:700}
-#tc .rstk{position:absolute;top:10px;left:calc(10px + env(safe-area-inset-left)*0.4);display:flex;flex-direction:row;gap:6px;pointer-events:none}
-#tc .rstk .tb{position:static;width:var(--w,96px);height:40px;border-radius:11px;font-size:12px}
+#tc .rstk{position:absolute;top:10px;left:calc(10px + env(safe-area-inset-left)*0.4);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#tc .rstk .tb{position:static;width:var(--w,96px);height:50px;border-radius:13px;font-size:14px}
 #tc.tilt .brk{right:auto;left:var(--l);bottom:var(--b);width:var(--g);height:calc(var(--g)*1.55)}
 #tc.tilt .hbk{right:auto;left:var(--l);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
 #tc.tilt .gup,#tc.tilt .gdn{right:calc(var(--r) + 10px + var(--g))}
@@ -136,7 +136,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612180135'</script>
+<script>window.MAKAS_BUILD='202612180153'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -155,7 +155,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <button class="big" id="goOnline">Online<small>Oda kur ya da arkadaşının koduyla katıl. En fazla 4 kişi.</small></button>
   </div>
   <div class="row"><button id="openLb">Liderlik tablosu</button><button id="openSet">Ayarlar</button><button id="install">Uygulama olarak kur</button><span class="mut" id="bestTxt"></span></div>
-  <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, kamera, puan tablosu ve menü; sol üstte haritanın altında selektör ve korna. Telefonu yan çevir.</p></div>
+  <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, kamera, puan tablosu ve menü; sol üstte harita, altında selektör ve korna (korna selektörü de yakar). Direksiyon çizgisi sol altta sabit durur, parmağını solda nereye koyarsan koy oradan sağa sola kaydır. Telefonu yan çevir.</p></div>
   <h3 class="dOnly">Tuşlar</h3>
   <div class="keys dOnly">
    <div><kbd>W</kbd><kbd>S</kbd>Gaz / fren, durunca geri</div>
@@ -167,7 +167,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>Sol tık</kbd><kbd>Sağ tık</kbd>Mouse direksiyonda (otomatik vites) gaz / fren</div>
    <div><kbd>Q</kbd><kbd>E</kbd>Sol / sağ sinyal</div>
    <div><kbd>Caps</kbd>Dörtlü</div>
-   <div><kbd>H</kbd>Korna</div><div><kbd>F</kbd>Selektör (basılı tut)</div>
+   <div><kbd>H</kbd>Korna (selektörü de yakar)</div><div><kbd>F</kbd>Selektör (basılı tut)</div>
    <div><kbd>V</kbd>Kamera</div>
    <div><kbd>Tab</kbd>Puan tablosu</div>
    <div><kbd>P</kbd>Duraklat (tek kişilik)</div>
@@ -1151,11 +1151,11 @@ addEventListener('keydown',e=>{
  if(c==='KeyP'){if(e.shiftKey){toPit('Pite döndün');return}if(online.on){notify('Online oyunda duraklatma yok','#ffb36b')}else openPause();return}
  if(c==='KeyQ'){sig=sig===-1?0:-1;sigT=0;AU.tick(true)}
  if(c==='KeyE'){sig=sig===1?0:1;sigT=0;AU.tick(true)}
- if(c==='KeyH'){horn=true;if(!online.on||online.isHost)hornAt(car.x,car.y)}
+ if(c==='KeyH'){horn=true;flash=true;if(!online.on||online.isHost)hornAt(car.x,car.y)}
  if(c==='KeyF'&&!e.repeat){flash=true;AU.tick(true);if((state==='run')&&(!online.on||online.isHost))hornAt(car.x,car.y,130)}
  if(c==='KeyV'){camMode=(camMode+1)%CAMS.length;cfg.cam=camMode;saveCfg();notify(CAMS[camMode])}
 });
-addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyH')horn=false;if(e.code==='KeyF'&&flash){flash=false;AU.tick(false)}if(e.code==='Tab')e.preventDefault();if(e.code==='CapsLock'&&isMac&&(state==='run'||state==='crash')){hazard=!hazard;AU.tick(false)}});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyH'){horn=false;if(!keys.KeyF)flash=false}if(e.code==='KeyF'&&flash&&!keys.KeyH){flash=false;AU.tick(false)}if(e.code==='Tab')e.preventDefault();if(e.code==='CapsLock'&&isMac&&(state==='run'||state==='crash')){hazard=!hazard;AU.tick(false)}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;horn=false;flash=false});
 addEventListener('mousemove',e=>{if(performance.now()-lastTouch<1500)return;mouseX=e.clientX;mouseIn=true});
 const gl=$('gl');
@@ -1210,7 +1210,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
-function touchFrame(){if(!isTouch)return;const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((128+170+8)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(64,Math.round((170*kc-6)/2))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
+function touchFrame(){if(!isTouch)return;const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
 // install as an app (only where the browser offers it)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
 addEventListener('appinstalled',()=>{$('install').classList.remove('show');instEv=null});
@@ -2402,7 +2402,7 @@ function drawHUD(){
  if(cfg.steer!=='kb'){const bw=(tm?150:300)*k,bh=(tm?5:7)*k,bxp=W/2-bw/2,by=tm?sy-16*k:H-30*k;hx.fillStyle='rgba(6,12,26,.45)';rr(bxp,by,bw,bh,bh/2);hx.fill();hx.fillStyle='rgba(255,255,255,.35)';hx.fillRect(W/2-0.75*k,by-2*k,1.5*k,bh+4*k);const m=c.in.steerN;hx.fillStyle='rgba(25,227,200,.9)';hx.fillRect(W/2+m*bw/2-2.5*k,by-3*k,5*k,bh+6*k)}
  // pit hint
  const pd=c.x-rx(c.y);if(pd>RAIL+2&&spd<3&&state==='run'){if(!tm&&CM()===2){hx.fillStyle='rgba(6,12,26,.78)';rr(W/2-230*k,H*0.4-26*k,460*k,38*k,19*k);hx.fill()}stx(tm?'Pittesin. GAZ ile çık, rampadan trafiğe karış.':'Pittesin. W ile çık, rampadan trafiğe karış.',W/2,tm?H*0.34:CM()===2?H*0.4:H-70*k,18*k,'#e9f1ff','center',600)}
- if(tm&&T.id!==null&&state==='run'){const q=hud.width/innerWidth,r=clamp(innerWidth*0.13,70,150)*q,x0=T.x0*q,yy=T.cy*q;hx.strokeStyle='rgba(233,241,255,.35)';hx.lineWidth=3*q;hx.beginPath();hx.moveTo(x0-r,yy);hx.lineTo(x0+r,yy);hx.stroke();hx.fillStyle='rgba(233,241,255,.5)';hx.fillRect(x0-1.5*q,yy-10*q,3*q,20*q);hx.fillStyle='rgba(25,227,200,.8)';hx.beginPath();hx.arc(x0+T.sx*r,yy,16*q,0,TAU);hx.fill()}
+ if(tm&&cfg.steer==='touch'&&state==='run'){const q=hud.width/innerWidth,r=clamp(innerWidth*0.13,70,150)*q,x0=Math.max(innerWidth*0.21,clamp(innerWidth*0.13,70,150)+24)*q,yy=innerHeight*0.8*q,on=T.id!==null;hx.globalAlpha=on?1:0.55;hx.strokeStyle='rgba(233,241,255,.35)';hx.lineWidth=3*q;hx.beginPath();hx.moveTo(x0-r,yy);hx.lineTo(x0+r,yy);hx.stroke();hx.fillStyle='rgba(233,241,255,.5)';hx.fillRect(x0-1.5*q,yy-10*q,3*q,20*q);hx.fillStyle='rgba(25,227,200,.8)';hx.beginPath();hx.arc(x0+(on?T.sx:0)*r,yy,16*q,0,TAU);hx.fill();hx.globalAlpha=1}
  drawMinimap(k);
  // crash overlay
  if(state==='crash'){
@@ -2421,7 +2421,7 @@ function drawRideHUD(W,H,k){
  drawMinimap(k);
 }
 function drawMinimap(k){
- const W=hud.width,H=hud.height,s=(isTouch?170:200)*k,x0=20*k,y0=isTouch?128*k:H-s-20*k,c=car,sc=s/190;
+ const W=hud.width,H=hud.height,s=(isTouch?170:200)*k,x0=20*k,y0=isTouch?(state==='ride'?128*k:20*k):H-s-20*k,c=car,sc=s/190;
  hx.save();hx.fillStyle='rgba(6,12,26,.72)';rr(x0,y0,s,s,16*k);hx.fill();hx.clip();
  const cx=x0+s/2,cy=y0+s*0.7,ox=c.x,oy=c.y;const P=(x,y)=>[cx+(x-ox)*sc,cy-(y-oy)*sc];
  hx.lineCap='round';

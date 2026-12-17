@@ -13,6 +13,10 @@ service cloud.firestore {
     function isInt(v) { return v is int; }
     function capSecs(s) { return s > 1800 ? 1800 : s; }
     function shopCars() { return ['sahin', 'egea', 'civic']; }
+    // İstanbul saatiyle (UTC+3) hafta ve gün numarası; hafta Pazartesi 00:00'da başlar
+    function weekNo() { return math.floor((request.time.toMillis() + 270000000) / 604800000); }
+    function dayNo() { return math.floor((request.time.toMillis() + 10800000) / 86400000); }
+    function wdKeys() { return ['wk', 'wpts', 'dk', 'dpts', 'dt', 'dg']; }
 
     match /config/{doc} {
       allow read: if true;
@@ -41,14 +45,15 @@ service cloud.firestore {
 
       // Oyuncunun kendi güncellemeleri
       allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points','earned','best','cur','games','time','cars','run','lastAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points','earned','best','cur','games','time','cars','run','lastAt','wk','wpts','dk','dpts','dt','dg'])
         && request.resource.data.lastAt == request.time
         && isInt(request.resource.data.points) && isInt(request.resource.data.earned) && isInt(request.resource.data.best)
         && isInt(request.resource.data.cur) && isInt(request.resource.data.games) && isInt(request.resource.data.time)
         && request.resource.data.points >= 0
         && validCars()
         && validMoney()
-        && validStats();
+        && validStats()
+        && validWeekDay();
 
       function oldD() { return resource.data; }
       function newD() { return request.resource.data; }
@@ -73,6 +78,19 @@ service cloud.firestore {
           : newD().earned == oldD().earned
             && newD().points - oldD().points == -1000000 * bought()
             && (newD().cur == oldD().cur || newD().cur == 0);
+      }
+      // haftalık ve günlük sayaçlar sadece koşu kapanırken, o koşunun puanı/süresi/oyunu kadar artar;
+      // yeni hafta ya da yeni gün başladıysa sıfırdan başlar. Eski sürüm hiç dokunmazsa da olur.
+      function same(k) { return newD().get(k, null) == oldD().get(k, null); }
+      function untouched() { return same('wk') && same('wpts') && same('dk') && same('dpts') && same('dt') && same('dg'); }
+      function wBase() { return oldD().get('wk', -1) == weekNo() ? oldD().get('wpts', 0) : 0; }
+      function dOld(k) { return oldD().get('dk', -1) == dayNo() ? oldD().get(k, 0) : 0; }
+      function validWeekDay() {
+        return untouched() || (closing()
+          && newD().wk == weekNo() && newD().wpts == wBase() + runScore()
+          && newD().dk == dayNo() && newD().dpts == dOld('dpts') + runScore()
+          && newD().dt == dOld('dt') + (newD().time - oldD().time)
+          && newD().dg == dOld('dg') + (newD().games - oldD().games));
       }
       function validStats() {
         return (closing()

@@ -134,7 +134,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612180100'</script>
+<script>window.MAKAS_BUILD='202612180104'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1707,13 +1707,23 @@ let _irm=null;function iremMat(){return _irm||(_irm=scriptSticker(['İrem ','♥
 shinyMat.envMap=envCube;shinyMat.combine=THREE.MixOperation;shinyMat.reflectivity=0.08;
 // player cars
 const PDEF=[
- {player:1,style:'supra',plate:'50 ABH 0405',L:4.38,W:1.85,col:'#ff6a13',cl:0.13,wr:0.34,fa:4.38/2-0.86,wb:2.47,top:[[0,0.56],[0.015,0.9],[0.075,1.0],[0.2,0.98],[0.66,0.9],[0.86,0.78],[0.975,0.64],[1,0.47]],gh:[[0.2,0.98],[0.42,1.28],[0.54,1.3],[0.67,0.9]],bp:false,doors:2,
+ {player:1,style:'supra',plate:'50 ABH 0405',L:4.52,W:1.81,col:'#ff6a13',roof:'#141518',cl:0.13,wr:0.34,fa:4.52/2-0.99,wb:2.55,top:[[0,0.56],[0.015,0.9],[0.075,1.0],[0.2,0.98],[0.66,0.9],[0.86,0.78],[0.975,0.64],[1,0.47]],gh:[[0.2,0.98],[0.42,1.28],[0.54,1.3],[0.67,0.9]],bp:false,doors:2,
   ly:0.66,hx:0.62,hw:0.42,hh:0.1,ty:0.82,tx:0.62,tw:0.5,th:0.07,ry:0.7,rpy:0.5,exh:[[-0.55],[0.55]],fuel:1,pf:0.8,cf:0.17,tumb:0.2,crown:0.06,
   rim:{n:5,dbl:true,c:'#34373c',lip:'#8a9098',cal:'#d0141c',cap:'#d0141c'},sw:{r:0.178,mark:'#d21a1a',grip:'#1e1e21',badge:'#d0141c',btn:'#cfcfcf'},
   int:{dash:'#232428',acc:'#a32222',seat:'#26272a',seat2:'#a11c1c',door:'#2a2b2f',trim:'#35373d'},shirt:'#1f2a3a',
-  lamps:g=>{for(const s of[-1,1]){g.head(s*0.6,0.66,0.46,'led3');g.tail(s*0.6,0.83,0.56,0.07,'bar')}g.Tl.push(bxS(0.6,0.02,0.03,0,0.83,g.rearF(0.83),'#fff'))},
-  more:g=>{const{S,M,C,L,W,T,at,roof}=g;for(const s of[-1,1])S.push(bxS(0.34,0.025,0.62,s*0.24,roof+0.005,T(0.48),g.col,6,4));
-   S.push(beam(T(0.012),0.93,T(0.075),1.035,0,W-0.34,0.035,g.col));
+  lamps:g=>{const{C,M,Tl,H,W}=g;
+   // A80 tail: a smoked full-width band with two round lamps each side, the inner pair ringed in red
+   const Fb=g.rearF(0.8);C.push(bxS(W-0.16,0.17,0.05,0,0.8,Fb+0.02,'#1b0c0e',8));
+   for(const s of[-1,1]){g.tailRound(s*0.68,0.8,0.088);g.tailRound(s*0.44,0.8,0.08);M.push(cylZ(0.05,0.034,16,s*0.44,0.8,Fb-0.003,'#d8d8d8'))}
+   // front: three projectors in a dark teardrop housing at each corner, amber corner strip
+   for(const s of[-1,1]){g.head(s*0.6,0.66,0.44,'led3');H.push(bxS(0.12,0.03,0.03,s*0.8,0.56,g.frontF(0.56)-0.01,'#ffb347'))}},
+  more:g=>{const{S,M,C,L,W,T,at,roof}=g;for(const s of[-1,1])S.push(bxS(0.3,0.025,0.5,s*0.24,roof+0.006,T(0.48),'#141518',6,4));
+   // the big hoop wing: two swept uprights from the boot lid and a full-width blade
+   const wy=1.17,wF=T(0.055);for(const s of[-1,1]){S.push(beam(T(0.11),at(T(0.11))-0.01,wF-0.02,wy-0.02,s*0.66,0.05,0.09,g.col));S.push(bxS(0.05,0.06,0.2,s*0.66,wy-0.02,wF,g.col))}
+   S.push(bxS(W-0.1,0.035,0.27,0,wy+0.02,wF,g.col,8));M.push(bxS(W-0.12,0.012,0.04,0,wy+0.04,wF-0.13,'#1b1c1f',8));
+   // nose: big oval mouth low in the bumper with a black lip, small intakes either side
+   const Fm=g.frontF(0.36);M.push(bxS(W*0.5,0.15,0.05,0,0.37,Fm-0.02,'#0b0c0d',8));M.push(cylZ(0.075,0.05,16,-W*0.25,0.37,Fm-0.02,'#0b0c0d'));M.push(cylZ(0.075,0.05,16,W*0.25,0.37,Fm-0.02,'#0b0c0d'));
+   M.push(bxS(W-0.2,0.03,0.12,0,0.24,L/2-0.06,'#0e0f11',8));for(const s of[-1,1])M.push(bxS(0.18,0.06,0.05,s*0.66,0.33,g.frontF(0.33)-0.02,'#0b0c0d'));
    for(const s of[-1,1]){M.push(bxS(0.26,0.012,0.12,s*0.28,at(T(0.87))+0.006,T(0.87),'#0b0c0d',4));M.push(bxS(0.012,0.08,0.3,s*(W/2+0.004),0.42,g.Ff-0.62,'#0b0c0d'))}
    M.push(bxS(W-0.28,0.03,0.16,0,g.cl-0.015,L/2-0.21,'#0e0f11',8));M.push(extr([[T(0),0.25],[T(0.06),0.42],[T(0.06),0.25]],W*0.7,'#111',0.01));C.push(cylY(0.012,0.06,8,0,roof+0.04,T(0.3),'#111',0.03))}},
  {player:1,style:'r34',plate:'50 ABH 0405',L:4.6,W:1.79,col:'#2457d6',cl:0.14,wr:0.33,fa:4.6/2-0.83,wb:2.665,top:[[0,0.62],[0.012,0.97],[0.22,1.0],[0.25,1.0],[0.66,0.94],[0.9,0.84],[0.985,0.74],[1,0.55]],gh:[[0.24,1.0],[0.36,1.36],[0.6,1.38],[0.68,0.94]],doors:2,rear:true,
@@ -1737,21 +1747,41 @@ const PDEF=[
   ly:0.66,hx:0.66,hw:0.42,hh:0.09,ty:0.78,tx:0.64,tw:0.18,th:0.18,ry:0.7,rpy:0.4,exh:[[-0.1],[0],[0.1]],eyeBack:0.72,pf:0.9,cf:0.2,tumb:0.22,crown:0.07,boot:false,hoodIn:0.3,paddles:'#141414',
   rim:{n:5,c:'#d3d6da',cal:'#f2c200',cap:'#f2c200',w:0.05},sw:{r:0.186,mark:'#f2c200',pad:'#131313',badge:'#f2c200',btn:'#d2141c',grip:'#181818',spk:'#1a1a1a'},
   int:{dash:'#202021',acc:'#3c3c3e',seat:'#262626',seat2:'#d2141c',door:'#29292a',trim:'#323234'},shirt:'#ececec',
-  lamps:g=>{for(const s of[-1,1]){g.head(s*0.68,0.66,0.42,'led3');g.tailRound(s*0.64,0.78,0.085)}},
-  more:g=>{const{S,M,C,L,W,T}=g;M.push(extr([[T(0.06),0.92],[T(0.36),0.94],[T(0.36),0.9],[T(0.06),0.88]],W-0.5,'#151515',0.01));for(let i=0;i<4;i++)M.push(bxS(W-0.6,0.025,0.05,0,0.95,T(0.12+i*0.06),'#8d0a12',6));
-   for(const s of[-1,1]){M.push(bxS(0.06,0.22,0.6,s*(W/2+0.005),0.66,T(0.38),'#111'));C.push(bxS(0.012,0.08,0.06,s*(W/2+0.008),0.62,g.Ff-0.4,'#f2c200'))}M.push(bxS(W*0.8,0.12,0.4,0,0.2,T(0.04),'#111'));
+  lamps:g=>{const{H,C,Tl,W}=g;
+   for(const s of[-1,1]){
+    // long swept headlight climbing up the wing, with the LED boomerang along its outer edge
+    g.head(s*0.66,0.6,0.3,'proj1');const Fa=g.frontF(0.56),Fb=g.frontF(0.72);
+    C.push(beam(Fa-0.01,0.575,Fb-0.06,0.735,s*(W/2-0.16),0.2,0.045,'#16181c'));
+    H.push(beam(Fa-0.01,0.6,Fb-0.08,0.75,s*(W/2-0.08),0.035,0.012,'#fff'));H.push(beam(Fa-0.01,0.6,Fa+0.02,0.55,s*(W/2-0.1),0.06,0.012,'#fff'));
+    // single round lamp sitting high at each rear corner, smaller marker below
+    g.tailRound(s*0.66,0.8,0.09);Tl.push(bxS(0.1,0.025,0.03,s*0.66,0.62,g.rearF(0.62)-0.01,'#fff'))}},
+  more:g=>{const{S,M,C,L,W,T}=g;
+   // rear: black mesh panel in the middle with the three exhausts, a deep finned diffuser under it
+   const Fm=g.rearF(0.48);M.push(bxS(W*0.56,0.22,0.04,0,0.48,Fm+0.01,'#0a0a0b',8));for(let i=0;i<5;i++)C.push(bxS(W*0.54,0.008,0.02,0,0.39+i*0.045,Fm-0.004,'#2a2b2e',8));
+   for(const x of[-0.12,0,0.12]){C.push(cylZ(0.05,0.08,16,x,0.44,Fm-0.02,'#9aa0a6'));M.push(cylZ(0.038,0.082,16,x,0.44,Fm-0.022,'#0a0a0a'))}
+   for(let i=-3;i<=3;i++)M.push(bxS(0.02,0.16,0.34,i*0.2,0.24,T(0.05),'#111'));
+   // front: wide low mouth, two big side intakes each with its body-coloured winglet, black splitter
+   const Fq=g.frontF(0.34);M.push(bxS(W*0.42,0.09,0.05,0,0.32,Fq-0.02,'#0a0a0b',8));
+   for(const s of[-1,1]){M.push(bxS(0.36,0.17,0.05,s*0.62,0.36,g.frontF(0.36)-0.02,'#0a0a0b',4));S.push(bxS(0.3,0.02,0.07,s*0.62,0.37,g.frontF(0.37)-0.005,g.col))}
+   M.push(bxS(W-0.12,0.025,0.14,0,0.2,L/2-0.07,'#0d0d0e',8));
+   M.push(extr([[T(0.06),0.92],[T(0.36),0.94],[T(0.36),0.9],[T(0.06),0.88]],W-0.5,'#151515',0.01));for(let i=0;i<4;i++)M.push(bxS(W-0.6,0.025,0.05,0,0.95,T(0.12+i*0.06),'#8d0a12',6));
+   for(const s of[-1,1]){M.push(extr([[T(0.25),0.5],[T(0.3),0.5],[T(0.42),0.74],[T(0.36),0.74]],0.05,'#111',0.008,s*(W/2-0.005)));C.push(bxS(0.012,0.08,0.06,s*(W/2+0.008),0.62,g.Ff-0.4,'#f2c200'))}M.push(bxS(W*0.8,0.12,0.4,0,0.2,T(0.04),'#111'));
    M.push(bxS(W-0.3,0.03,0.2,0,g.cl-0.015,L/2-0.21,'#0e0f11',8));S.push(beam(T(0.0),0.83,T(0.03),0.88,0,W-0.6,0.025,g.col));C.push(bxS(0.08,0.1,0.02,0,0.6,L/2-0.1,'#f2c200'))}},
- {player:1,style:'sahin',plate:'50 ABH 0405',L:4.4,W:1.7,col:'#f1eee4',cl:0.16,wr:0.31,fa:4.4/2-0.86,wb:2.45,top:[[0,0.72],[0.012,0.98],[0.24,1.0],[0.28,1.0],[0.66,0.98],[0.97,0.92],[1,0.62]],gh:[[0.27,1.0],[0.34,1.42],[0.6,1.44],[0.69,0.98]],wg:0.86,doors:4,rear:true,chromeTrim:true,
-  ly:0.76,hx:0.55,hw:0.3,hh:0.16,ty:0.8,tx:0.58,tw:0.42,th:0.2,ry:0.74,rpy:0.56,exh:[[0.45]],eyeBack:0.85,fuel:1,pf:0.35,cf:0.05,pr:0.3,cr:0.04,tumb:0.1,crown:0.03,rimR:0.6,
+ {player:1,style:'sahin',plate:'50 ABH 0405',L:4.26,W:1.66,col:'#f1eee4',cl:0.16,wr:0.31,fa:4.26/2-0.82,wb:2.44,top:[[0,0.72],[0.012,0.98],[0.24,1.0],[0.28,1.0],[0.66,0.98],[0.97,0.92],[1,0.62]],gh:[[0.27,1.0],[0.35,1.37],[0.6,1.38],[0.68,0.98]],wg:0.88,doors:4,rear:true,chromeTrim:true,
+  ly:0.76,hx:0.55,hw:0.3,hh:0.16,ty:0.8,tx:0.58,tw:0.42,th:0.2,ry:0.74,rpy:0.56,exh:[[0.45]],eyeBack:0.85,fuel:1,pf:0.25,cf:0.03,pr:0.22,cr:0.03,tumb:0.08,crown:0.02,rimR:0.6,
   rim:{style:'steel',c:'#b8bdc4'},sw:{n:2,r:0.2,t:0.018,rim:'#121212',hub:0.06,pad:'#1a1a1a',badge:'#c9ced4'},
   int:{dash:'#2d2925',trim:'#3d3832',acc:'#4c443a',seat:'#5c4834',seat2:'#46382a',door:'#4a3d2f',liner:'#cfc8b8'},shirt:'#4a5a3a',
-  lamps:g=>{for(const s of[-1,1]){g.head(s*0.55,0.76,0.32,'rect');g.C.push(bxS(0.36,0.2,0.03,s*0.55,0.76,g.frontF(0.76)-0.005,'#d4d8dd'));g.tail(s*0.58,0.8,0.42,0.2,'rect')}},
+  lamps:g=>{const Fr=g.rearF(0.8);g.M.push(bxS(g.W-0.24,0.2,0.03,0,0.8,Fr+0.012,'#1c1c1c',6));
+   for(const s of[-1,1]){g.head(s*0.55,0.76,0.32,'rect');g.C.push(bxS(0.36,0.2,0.03,s*0.55,0.76,g.frontF(0.76)-0.005,'#d4d8dd'));g.tail(s*0.58,0.8,0.42,0.2,'rect');
+    // ribbed Şahin tail lenses
+    for(let i=0;i<4;i++)g.M.push(bxS(0.4,0.007,0.034,s*0.58,0.73+i*0.045,Fr-0.003,'#3a0a0c'))}
+   g.C.push(bxS(0.34,0.03,0.02,0,0.86,Fr-0.006,'#c9ccd2'))},
   more:g=>{const{S,M,C,L,W,T,gh,Wg,roof}=g;for(const sx of[-1,1])M.push(bxS(0.02,0.08,L*0.78,sx*(W/2+0.005),0.66,0,'#1d1d1d',1,10));for(const e of[1,-1])C.push(bxS(W+0.04,0.12,0.12,0,0.38,e*(L/2+0.02),'#c9ccd2',8));
    M.push(bxS(W-0.5,0.2,0.05,0,0.74,L/2+0.005,'#222',6));for(let i=0;i<4;i++)C.push(bxS(W-0.52,0.012,0.055,0,0.67+i*0.045,L/2+0.01,'#9aa0a8',6));
    for(const sx of[-1,1]){C.push(beam(gh[0][0],gh[0][1]+0.02,gh[1][0],gh[1][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[1][0],gh[1][1]+0.02,gh[2][0],gh[2][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[2][0],gh[2][1]+0.02,gh[3][0],gh[3][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));
     M.push(bxS(0.03,0.16,0.2,sx*(W/2-0.2),0.22,g.Fr-0.45,'#111'))}
    C.push(seg3([-0.62,g.at(T(0.86))+0.02,-T(0.86)],[-0.72,g.at(T(0.86))+0.85,-(T(0.86)-0.2)],0.005,'#222'))}},
- {player:1,style:'egea',plate:'50 ABH 0405',L:4.53,W:1.79,col:'#9aa0a6',cl:0.15,wr:0.32,fa:4.53/2-0.9,wb:2.64,top:[[0,0.6],[0.004,0.78],[0.014,0.9],[0.032,0.97],[0.065,1.015],[0.12,1.04],[0.19,1.05],[0.24,1.045],[0.68,0.99],[0.77,0.96],[0.85,0.925],[0.91,0.885],[0.948,0.84],[0.973,0.785],[0.99,0.71],[1,0.6]],gh:[[0.225,1.045],[0.385,1.43],[0.6,1.44],[0.775,0.965]],arc:0.055,wg:0.82,doors:4,rear:true,chromeTrim:true,bp:0.5,cowl:0.12,
+ {player:1,style:'egea',plate:'50 ABH 0405',L:4.53,W:1.79,col:'#9aa0a6',cl:0.15,wr:0.32,fa:4.53/2-0.9,wb:2.64,top:[[0,0.6],[0.004,0.78],[0.014,0.9],[0.032,0.97],[0.065,1.015],[0.12,1.04],[0.19,1.05],[0.24,1.045],[0.68,0.99],[0.77,0.96],[0.85,0.925],[0.91,0.885],[0.948,0.84],[0.973,0.785],[0.99,0.71],[1,0.6]],gh:[[0.225,1.045],[0.385,1.47],[0.6,1.48],[0.775,0.965]],arc:0.06,wg:0.82,doors:4,rear:true,chromeTrim:true,bp:0.5,cowl:0.12,
   ly:0.76,hx:0.6,hw:0.44,hh:0.09,ty:0.88,tx:0.6,tw:0.4,th:0.14,ry:0.86,rpy:0.72,exh:[[-0.5]],eyeBack:0.85,fuel:1,pf:0.95,cf:0.2,pr:0.8,cr:0.15,tumb:0.2,crown:0.08,hoodIn:0.26,
   rim:{n:5,dbl:true,c:'#c4c9cf',lip:'#8a9098',cal:'#3a3c40',cap:'#c4c9cf'},sw:{r:0.185,badge:'#b5121b',grip:'#1e1e21',btn:'#bbbbbb'},
   int:{dash:'#1e1f22',acc:'#7a7f86',seat:'#232427',seat2:'#3a3c41',door:'#27282b',trim:'#323438'},shirt:'#2b3a4a',

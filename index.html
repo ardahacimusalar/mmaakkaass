@@ -134,7 +134,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612180105'</script>
+<script>window.MAKAS_BUILD='202612180113'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -323,20 +323,20 @@ function isOver(k){const y=overY(k);const p=Math.round(y/PIT_SP)*PIT_SP;return M
 
 // ================= cars =================
 const PS=[
- {id:'supra',name:'Toyota Supra',hp:200,m:1510,L:2.55,fw:0.53,mu:1.27,cda:0.62,drv:'R',len:4.52,wid:1.81,col:'#ff6a13',cyl:6,
-  gears:[3.827,2.36,1.685,1.312,1.0,0.793],fd:3.133,rpmMax:7000,rpmUp:6700,rpmDn:3000,pkR:5600,tbo:0.3,spR:1800,spW:1500,lag:0.35,
+ {id:'supra',name:'Toyota Supra',hp:260,m:1500,L:2.55,fw:0.53,mu:1.3,cda:0.68,drv:'R',len:4.52,wid:1.81,col:'#ff6a13',cyl:6,
+  gears:[3.827,2.36,1.685,1.312,1.0,0.793],fd:3.446,rpmMax:7000,rpmUp:6700,rpmDn:3000,pkR:5600,tbo:0.15,spR:1500,spW:1500,lag:0.25,
   tc:[[900,0.5],[1800,0.66],[2600,0.9],[3300,1.03],[4000,1.07],[5000,1.04],[5600,1],[6400,0.9],[7000,0.82]],eng:'2JZ-GTE 3.0 sıralı 6, sıralı çift turbo',
-  note:'2JZ-GTE: 2500 devirde ilk turbo, 4000’de ikinci turbo dolar; 7000’de kesici. Dengeli, drifte en kolay başlangıç'},
- {id:'r34',name:'Nissan Skyline R34',hp:250,m:1560,L:2.665,fw:0.55,mu:1.32,cda:0.66,drv:'A',att:1,len:4.6,wid:1.79,col:'#2457d6',cyl:6,
-  gears:[3.827,2.36,1.685,1.312,1.0,0.793],fd:3.55,rpmMax:8000,rpmUp:7700,rpmDn:3600,pkR:6800,tbo:0.3,spR:2300,spW:1500,lag:0.4,
+  note:'2JZ-GTE: 2500 devirde ilk turbo, 4000’de ikinci turbo dolar; 7000’de kesici. Dengeli, drifte en kolay'},
+ {id:'r34',name:'Nissan Skyline R34',hp:280,m:1500,L:2.665,fw:0.55,mu:1.3,cda:0.72,drv:'A',att:1,len:4.6,wid:1.79,col:'#2457d6',cyl:6,
+  gears:[3.827,2.36,1.685,1.312,1.0,0.793],fd:4.082,rpmMax:8000,rpmUp:7700,rpmDn:3600,pkR:6800,tbo:0.15,spR:1800,spW:1500,lag:0.28,
   tc:[[900,0.42],[2000,0.55],[3000,0.78],[3800,1.04],[4400,1.15],[5500,1.12],[6800,1],[7600,0.88],[8000,0.8]],eng:'RB26DETT 2.6 sıralı 6, çift turbo',
   note:'RB26DETT: 3500 devirden sonra turbolar uyanır, 8000’e kadar çeker. ATTESA dört çeker: güç arkada, arka kayınca öne de gider'},
- {id:'mustang',name:'Ford Mustang GT',hp:250,m:1740,L:2.72,fw:0.53,mu:1.24,cda:0.7,drv:'R',len:4.79,wid:1.92,col:'#30343c',cyl:8,
-  gears:[3.66,2.43,1.69,1.32,1.0,0.65],fd:3.73,rpmMax:7500,rpmUp:7200,rpmDn:2800,pkR:7000,shT:0.16,
+ {id:'mustang',name:'Ford Mustang GT',hp:250,m:1500,L:2.72,fw:0.53,mu:1.3,cda:0.64,drv:'R',len:4.79,wid:1.92,col:'#30343c',cyl:8,
+  gears:[3.66,2.43,1.69,1.32,1.0,0.65],fd:4.849,rpmMax:7500,rpmUp:7200,rpmDn:2800,pkR:7000,shT:0.16,
   tc:[[900,0.78],[2000,0.95],[3000,1.08],[4600,1.22],[5800,1.16],[7000,1],[7500,0.9]],eng:'5.0 Coyote V8',
-  note:'5.0 Coyote V8: en dolu alt devir, 7500’e kadar. Ağır gövde, uzun ve yumuşak driftler'},
- {id:'f458',name:'Ferrari 458 Italia',hp:250,m:1480,L:2.65,fw:0.42,mu:1.34,cda:0.6,drv:'R',len:4.53,wid:1.94,col:'#d0101c',cyl:8,
-  gears:[3.08,2.19,1.63,1.29,1.03,0.84,0.69],fd:5.14,rpmMax:9000,rpmUp:8850,rpmDn:4200,pkR:9000,shT:0.045,dct:1,
+  note:'5.0 Coyote V8: en dolu alt devir, 7500’e kadar. Uzun ve yumuşak driftler'},
+ {id:'f458',name:'Ferrari 458 Italia',hp:240,m:1500,L:2.65,fw:0.42,mu:1.3,cda:0.6,drv:'R',len:4.53,wid:1.94,col:'#d0101c',cyl:8,
+  gears:[3.08,2.19,1.63,1.29,1.03,0.84,0.69],fd:5.654,rpmMax:9000,rpmUp:8850,rpmDn:4200,pkR:9000,shT:0.045,dct:1,
   tc:[[900,0.55],[2000,0.78],[3250,0.97],[4500,1.1],[6000,1.21],[7500,1.14],[8500,1.05],[9000,1]],eng:'4.5 V8 orta motor, düz krank',
   note:'4.5 V8: tam güç 9000 devirde, 7 ileri çift kavrama vitesi anında geçer. Orta motor, keskin ve çevik'},
  {id:'sahin',name:'Tofaş Şahin',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,gx:0.45,drv:'R',len:4.26,wid:1.66,col:'#f1eee4',cyl:4,note:'Civic’ten sonra en iyisi: 500 beygir, 1 ton, yola yapışır'},

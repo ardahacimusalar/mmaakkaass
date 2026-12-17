@@ -134,7 +134,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612180126'</script>
+<script>window.MAKAS_BUILD='202612180128'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1719,15 +1719,15 @@ const PDEF=[
    for(const s of[-1,1]){g.tailRound(s*0.68,0.8,0.088);g.tailRound(s*0.44,0.8,0.08);M.push(cylZ(0.05,0.034,16,s*0.44,0.8,Fb-0.003,'#d8d8d8'))}
    // front: three projectors in a dark teardrop housing at each corner, amber corner strip
    for(const s of[-1,1]){g.dec(1,0.44,0.15,s*0.6,0.6,'#15171b',M,3);const Fh=g.frontF(0.6)-0.22;
-    for(const[dx,dy,r]of[[-0.13,0.02,0.046],[0,0.02,0.046],[0.13,0,0.04]]){const p=cylZ(r,0.02,18,s*(0.6+dx),0.6+dy,Fh,'#fff');p._off=0.01;H.push(p)}
-    const a=bxS(0.1,0.03,0.02,s*0.79,0.545,g.frontF(0.545)-0.22,'#ffb347');a._off=0.01;H.push(a)}},
+    for(const[dx,dy,r]of[[-0.13,0.02,0.046],[0,0.02,0.046],[0.13,0,0.04]]){const p=cylZ(r,0.02,18,s*(0.6+dx),0.6+dy,Fh,'#fff');p._off=0.025;H.push(p)}
+    const a=bxS(0.1,0.03,0.02,s*0.79,0.545,g.frontF(0.545)-0.22,'#ffb347');a._off=0.025;H.push(a)}},
   more:g=>{const{S,M,C,L,W,T,at,roof}=g;for(const s of[-1,1])S.push(bxS(0.3,0.025,0.5,s*0.24,roof+0.006,T(0.48),'#141518',6,4));
    // the big hoop wing: two swept uprights from the boot lid and a full-width blade
    const wy=1.25,wF=T(0.055);for(const s of[-1,1]){S.push(beam(T(0.11),at(T(0.11))-0.01,wF-0.02,wy-0.02,s*0.66,0.05,0.09,g.col));S.push(bxS(0.05,0.06,0.2,s*0.66,wy-0.02,wF,g.col))}
    S.push(bxS(W-0.1,0.035,0.27,0,wy+0.02,wF,g.col,8));M.push(bxS(W-0.12,0.012,0.04,0,wy+0.04,wF-0.13,'#1b1c1f',8));
    // nose: big oval mouth low in the bumper with a black lip, small intakes either side
    g.dec(1,0.96,0.12,0,0.38,'#0b0c0d',M,7);g.dec(1,0.8,0.04,0,0.3,'#0b0c0d',M,6);
-   M.push(bxS(W-0.2,0.03,0.12,0,0.24,L/2-0.06,'#0e0f11',8));for(const s of[-1,1]){g.dec(1,0.16,0.07,s*0.68,0.33,'#0b0c0d',M,1);const f=cylZ(0.03,0.02,14,s*0.68,0.33,g.frontF(0.33)-0.22,'#fff');f._off=0.01;g.H.push(f)}
+   M.push(bxS(W-0.2,0.03,0.12,0,0.24,L/2-0.06,'#0e0f11',8));for(const s of[-1,1]){g.dec(1,0.16,0.07,s*0.68,0.33,'#0b0c0d',M,1);const f=cylZ(0.03,0.02,14,s*0.68,0.33,g.frontF(0.33)-0.22,'#fff');f._off=0.025;g.H.push(f)}
    for(const s of[-1,1]){M.push(bxS(0.26,0.012,0.12,s*0.28,at(T(0.87))+0.006,T(0.87),'#0b0c0d',4));M.push(bxS(0.012,0.08,0.3,s*(W/2+0.004),0.42,g.Ff-0.62,'#0b0c0d'))}
    M.push(bxS(W-0.28,0.03,0.16,0,g.cl-0.015,L/2-0.21,'#0e0f11',8));M.push(extr([[T(0),0.25],[T(0.06),0.42],[T(0.06),0.25]],W*0.7,'#111',0.01));C.push(cylY(0.012,0.06,8,0,roof+0.04,T(0.3),'#111',0.03))}},
  {player:1,style:'r34',cp:0.22,plate:'50 ABH 0405',L:4.6,W:1.79,col:'#2457d6',cl:0.14,wr:0.33,fa:4.6/2-0.83,wb:2.665,top:[[0,0.62],[0.012,0.97],[0.22,1.0],[0.25,1.0],[0.66,0.95],[0.9,0.86],[0.98,0.8],[1,0.55]],gh:[[0.24,1.0],[0.36,1.36],[0.6,1.38],[0.68,0.95]],doors:2,rear:true,
@@ -1738,8 +1738,8 @@ const PDEF=[
    // angular headlights with two round lenses each, the black GT-R grille between them
    for(const s of[-1,1]){g.tailRound(s*0.43,0.84,0.095);g.tailRound(s*0.7,0.84,0.095);
     g.dec(1,0.44,0.13,s*0.62,0.72,'#16191e',M,3);const Fh=g.frontF(0.72)-0.22;
-    for(const[x,r]of[[0.5,0.05],[0.68,0.05]]){const p=cylZ(r,0.02,18,s*x,0.72,Fh,'#fff');p._off=0.01;H.push(p)}
-    const a=bxS(0.08,0.035,0.02,s*0.81,0.7,Fh,'#ffb347');a._off=0.01;H.push(a)}
+    for(const[x,r]of[[0.5,0.05],[0.68,0.05]]){const p=cylZ(r,0.02,18,s*x,0.72,Fh,'#fff');p._off=0.025;H.push(p)}
+    const a=bxS(0.08,0.035,0.02,s*0.81,0.7,Fh,'#ffb347');a._off=0.025;H.push(a)}
    g.dec(1,0.5,0.1,0,0.72,'#0a0b0c',M,4);g.dec(1,0.46,0.012,0,0.74,'#5a5e66',C,3,0.006);g.dec(1,0.11,0.04,0,0.72,'#c8141c',C,1,0.01)},
   more:g=>{const{S,M,C,L,W,T,at}=g;S.push(bxS(W-0.08,0.04,0.3,0,1.22,T(0.05),'#111'));for(const sx of[-0.62,0.62])S.push(bxS(0.06,0.2,0.16,sx,1.1,T(0.06),'#111'));
    M.push(bxS(W-0.26,0.03,0.18,0,g.cl-0.015,L/2-0.21,'#0e0f11',8));M.push(bxS(0.5,0.012,0.3,0,at(T(0.87))+0.006,T(0.87),'#1a1b1e',4,3));
@@ -1754,8 +1754,8 @@ const PDEF=[
    for(const s of[-1,1]){g.tail(s*0.56,0.86,0.36,0.16,'bars3');
     // slim headlight with the three slanted LED bars, projector at the outer end
     g.dec(1,0.42,0.1,s*0.66,0.76,'#14161a',M,3);const Fh=g.frontF(0.76)-0.22;
-    for(let i=0;i<3;i++){const b=beam(Fh,0.8,Fh,0.72,s*(0.5+i*0.07),0.025,0.02,'#fff');b.translate(s*0.0,0,0);b._off=0.01;H.push(b)}
-    const p=cylZ(0.04,0.02,16,s*0.78,0.765,Fh,'#fff');p._off=0.01;H.push(p);const t=bxS(0.4,0.012,0.02,s*0.66,0.81,Fh,'#fff');t._off=0.01;H.push(t)}
+    for(let i=0;i<3;i++){const b=beam(Fh,0.8,Fh,0.72,s*(0.5+i*0.07),0.025,0.02,'#fff');b.translate(s*0.0,0,0);b._off=0.025;H.push(b)}
+    const p=cylZ(0.04,0.02,16,s*0.78,0.765,Fh,'#fff');p._off=0.025;H.push(p);const t=bxS(0.4,0.012,0.02,s*0.66,0.81,Fh,'#fff');t._off=0.025;H.push(t)}
    // black panel between the tail lights with the pony
    g.dec(-1,0.62,0.18,0,0.86,'#0c0d0f',M,4);g.dec(-1,0.12,0.06,0,0.86,'#c9ced4',C,1,0.01)},
   more:g=>{const{S,M,C,L,W,T,at,roof}=g;for(const sx of[-0.17,0.17]){S.push(bxS(0.22,0.012,g.L*0.3,sx,0.989+0.006,T(0.82),'#f2f2f2',2,8));S.push(bxS(0.22,0.012,0.6,sx,roof+0.012,T(0.47),'#f2f2f2',2,4));S.push(bxS(0.22,0.012,0.5,sx,1.005,T(0.11),'#f2f2f2',2,4))}
@@ -1772,8 +1772,8 @@ const PDEF=[
    for(const s of[-1,1]){
     // long swept headlight climbing up the wing, with the LED boomerang along its outer edge
     g.dec(1,0.4,0.1,s*(W/2-0.28),0.63,'#14161a',g.M,3);const Fh=g.frontF(0.63)-0.22;
-    const e=bxS(0.38,0.016,0.02,s*(W/2-0.27),0.68,Fh,'#fff');e._off=0.01;H.push(e);const e2=bxS(0.016,0.08,0.02,s*(W/2-0.09),0.64,Fh,'#fff');e2._off=0.01;H.push(e2);
-    for(const[x,r]of[[W/2-0.2,0.034],[W/2-0.32,0.03]]){const p=cylZ(r,0.02,16,s*x,0.625,Fh,'#fff');p._off=0.01;H.push(p)}
+    const e=bxS(0.38,0.016,0.02,s*(W/2-0.27),0.68,Fh,'#fff');e._off=0.025;H.push(e);const e2=bxS(0.016,0.08,0.02,s*(W/2-0.09),0.64,Fh,'#fff');e2._off=0.025;H.push(e2);
+    for(const[x,r]of[[W/2-0.2,0.034],[W/2-0.32,0.03]]){const p=cylZ(r,0.02,16,s*x,0.625,Fh,'#fff');p._off=0.025;H.push(p)}
     // single round lamp sitting high at each rear corner, smaller marker below
     g.tailRound(s*0.66,0.8,0.09);Tl.push(bxS(0.1,0.025,0.03,s*0.66,0.62,g.rearF(0.62)-0.01,'#fff'))}},
   more:g=>{const{S,M,C,L,W,T}=g;
@@ -1797,7 +1797,7 @@ const PDEF=[
     for(let i=0;i<4;i++)g.M.push(bxS(0.4,0.007,0.034,s*0.58,0.73+i*0.045,Fr-0.003,'#3a0a0c'))}
    g.C.push(bxS(0.34,0.03,0.02,0,0.86,Fr-0.006,'#c9ccd2'))},
   more:g=>{const{S,M,C,L,W,T,gh,Wg,roof}=g;for(const sx of[-1,1])M.push(bxS(0.02,0.08,L*0.78,sx*(W/2+0.005),0.66,0,'#1d1d1d',1,10));for(const e of[1,-1])C.push(bxS(W+0.04,0.12,0.12,0,0.38,e*(L/2+0.02),'#c9ccd2',8));
-   M.push(bxS(W-0.5,0.2,0.05,0,0.74,L/2+0.005,'#222',6));for(let i=0;i<4;i++)C.push(bxS(W-0.52,0.012,0.055,0,0.67+i*0.045,L/2+0.01,'#9aa0a8',6));
+   g.dec(1,0.7,0.2,0,0.75,'#1e1e1e',M,4);for(let i=0;i<4;i++)g.dec(1,0.68,0.012,0,0.685+i*0.045,'#9aa0a8',C,4,0.006);g.dec(1,0.1,0.06,0,0.75,'#c9ccd2',C,1,0.02);
    for(const sx of[-1,1]){C.push(beam(gh[0][0],gh[0][1]+0.02,gh[1][0],gh[1][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[1][0],gh[1][1]+0.02,gh[2][0],gh[2][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[2][0],gh[2][1]+0.02,gh[3][0],gh[3][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));
     M.push(bxS(0.03,0.16,0.2,sx*(W/2-0.2),0.22,g.Fr-0.45,'#111'))}
    C.push(seg3([-0.62,g.at(T(0.86))+0.02,-T(0.86)],[-0.72,g.at(T(0.86))+0.85,-(T(0.86)-0.2)],0.005,'#222'))}},
@@ -1856,7 +1856,7 @@ const PDEF=[
   more:g=>{const{S,M,C,L,W,T,gh,Wg,H}=g;
    const hbadge=(y,F,dir)=>{M.push(cylZ(0.048,0.02,24,0,y,F,'#121315'));for(const x of[-0.017,0.017])C.push(bxS(0.009,0.05,0.012,x,y,F+dir*0.012,'#e4e8ec'));C.push(bxS(0.034,0.009,0.012,0,y+0.003,F+dir*0.012,'#e4e8ec'))};
    // the chrome wing joining the headlights, H badge on it, honeycomb grille below
-   const Fw=g.frontF(0.765);C.push(bxS(W*0.46,0.06,0.08,0,0.765,Fw-0.005,'#e2e6ea',8));C.push(bxS(W*0.4,0.014,0.06,0,0.728,g.frontF(0.728)+0.002,'#9aa1a9',8));hbadge(0.765,Fw+0.04,1);
+   const Fw=g.frontF(0.765);g.dec(1,W*0.5,0.06,0,0.765,'#e2e6ea',C,6,0.012);C.push(bxS(W*0.4,0.014,0.06,0,0.728,g.frontF(0.728)+0.002,'#9aa1a9',8));hbadge(0.765,Fw+0.04,1);
    M.push(bxS(W*0.42,0.1,0.05,0,0.665,g.frontF(0.665)+0.005,'#0b0c0e',8));
    for(let r=0;r<3;r++)for(let i=-5;i<=5;i++)M.push(bxS(0.05,0.022,0.012,i*0.064+(r%2?0.032:0),0.635+r*0.03,g.frontF(0.665)+0.028,'#2a2e33'));
    // lower bumper: wide black intake and angular corner vents with fog lamps

@@ -134,7 +134,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612180116'</script>
+<script>window.MAKAS_BUILD='202612180118'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1508,7 +1508,7 @@ function playerModel(o){let sideMir=null,tubR=null;
  const glassG=extr(arc?resamp([rb,...rPts,fb],0.08):resamp(gh,0.08),Wg,o.glass||'#25384a',0.05,0,10);
  const belt=Math.min(rb[1],fb[1]),roof=Math.max(rr0[1],rr1[1])+arc;
  // roof skin
- SA.push(extr(resamp(arc?[[rr0[0]-0.05,rr0[1]-0.05],...rPts.map(([F,y])=>[F,y+0.012]),[rr1[0]+0.06,rr1[1]-0.05]]:[[rr0[0]-0.05,rr0[1]-0.05],[rr0[0],rr0[1]+0.012],[rr1[0],rr1[1]+0.012],[rr1[0]+0.06,rr1[1]-0.05]],0.1),Wg+0.03,o.roof??col,0.02,0,10));
+ SA.push(extr(resamp(arc?[[rr0[0]-0.05,rr0[1]-0.05],...rPts.map(([F,y])=>[F,y+0.034]),[rr1[0]+0.06,rr1[1]-0.05]]:[[rr0[0]-0.05,rr0[1]-0.05],[rr0[0],rr0[1]+0.034],[rr1[0],rr1[1]+0.034],[rr1[0]+0.06,rr1[1]-0.05]],0.1),Wg+0.03,o.roof??col,0.02,0,10));
  const pc=o.pillar??col;
  for(const sx of[-1,1]){const x=sx*(Wg/2-0.015);SA.push(beam(fb[0],fb[1],rr1[0],rr1[1],x+sx*0.01,0.07,0.06,pc));S.push(beam(rb[0],rb[1],rr0[0],rr0[1],x,0.075,0.1,pc));
   if(o.bp!==false){const t=o.bp??0.45,bF=lerp(rb[0],fb[0],t);M.push(beam(bF,lerp(rb[1],fb[1],t),bF+0.03,lerp(rr0[1],rr1[1],t),x+sx*0.004,0.07,0.08,'#0e0f11'))}

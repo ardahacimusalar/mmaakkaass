@@ -1,0 +1,105 @@
+rules_version = '2';
+// mmaakkaass: oyuncular kendi puanlarını sadece "koşu" kapatarak artırabilir.
+// Koşunun başlangıç ve bitiş saatini Firebase'in sunucu saati yazar; bir koşudan gelen puan
+// config/game.maxRate × geçen süre (en fazla 1800 sn) tavanını aşamaz. Araba = 1.000.000 puan.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function cfg() { return get(/databases/$(database)/documents/config/game).data; }
+    function pPath(uid) { return /databases/$(database)/documents/players/$(uid); }
+    function rPath(uid, rid) { return /databases/$(database)/documents/players/$(uid)/runs/$(rid); }
+    function emailKey() { return request.auth.token.email.split('@')[0]; }
+    function isInt(v) { return v is int; }
+    function capSecs(s) { return s > 1800 ? 1800 : s; }
+    function shopCars() { return ['sahin', 'egea', 'civic']; }
+
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /admins/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false; // sadece Firebase konsolundan
+    }
+
+    match /players/{uid} {
+      allow read: if true;
+      allow delete: if isAdmin();
+      allow update: if isAdmin();
+
+      // Kayıt: her şey sıfırdan başlar.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','key','points','earned','granted','best','cur','games','time','cars','run','ban','created','lastAt'])
+        && request.resource.data.keys().hasAll(['name','key','points','earned','granted','best','cur','games','time','cars','run','ban','created','lastAt'])
+        && request.resource.data.key == emailKey()
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 16
+        && request.resource.data.points == 0 && request.resource.data.earned == 0 && request.resource.data.granted == 0
+        && request.resource.data.best == 0 && request.resource.data.cur == 0 && request.resource.data.games == 0
+        && request.resource.data.time == 0 && request.resource.data.cars == [] && request.resource.data.run == null
+        && request.resource.data.ban == false && request.resource.data.created == request.time && request.resource.data.lastAt == request.time;
+
+      // Oyuncunun kendi güncellemeleri
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points','earned','best','cur','games','time','cars','run','lastAt'])
+        && request.resource.data.lastAt == request.time
+        && isInt(request.resource.data.points) && isInt(request.resource.data.earned) && isInt(request.resource.data.best)
+        && isInt(request.resource.data.cur) && isInt(request.resource.data.games) && isInt(request.resource.data.time)
+        && request.resource.data.points >= 0
+        && validCars()
+        && validMoney()
+        && validStats();
+
+      function oldD() { return resource.data; }
+      function newD() { return request.resource.data; }
+      function bought() { return newD().cars.size() - oldD().cars.size(); }
+      function validCars() {
+        return newD().cars is list && newD().cars.hasOnly(shopCars()) && newD().cars.hasAll(oldD().cars)
+          && newD().cars.toSet().size() == newD().cars.size();
+      }
+      // Kapatılan koşu: eski "run" doluysa ve bu istekte kapanıyorsa
+      function closing() {
+        return oldD().run != null && oldD().run != newD().run
+          && get(rPath(uid, oldD().run)).data.open == true
+          && getAfter(rPath(uid, oldD().run)).data.open == false;
+      }
+      function runScore() { return getAfter(rPath(uid, oldD().run)).data.score; }
+      function runSecs() { return (request.time - get(rPath(uid, oldD().run)).data.start).seconds(); }
+      function validMoney() {
+        return closing()
+          ? newD().earned - oldD().earned == runScore()
+            && newD().points - oldD().points == runScore() - 1000000 * bought()
+            && newD().cur == oldD().cur + runScore()
+          : newD().earned == oldD().earned
+            && newD().points - oldD().points == -1000000 * bought()
+            && (newD().cur == oldD().cur || newD().cur == 0);
+      }
+      function validStats() {
+        return (closing()
+            ? newD().time - oldD().time >= 0 && newD().time - oldD().time <= runSecs() + 5
+              && newD().games - oldD().games >= 0 && newD().games - oldD().games <= 1
+            : newD().time == oldD().time && newD().games == oldD().games)
+          && (newD().best == oldD().best || (newD().best > oldD().best && newD().best <= newD().cur))
+          // yeni koşu açılıyorsa, aynı istekte sunucu saatiyle oluşturulmuş olmalı
+          && (newD().run == null || newD().run == oldD().run
+              || (getAfter(rPath(uid, newD().run)).data.start == request.time && getAfter(rPath(uid, newD().run)).data.open == true));
+      }
+
+      match /runs/{rid} {
+        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow delete: if isAdmin();
+        allow create: if signedIn() && request.auth.uid == uid && get(pPath(uid)).data.ban != true
+          && request.resource.data.keys().hasOnly(['start','open','score'])
+          && request.resource.data.start == request.time && request.resource.data.open == true && request.resource.data.score == 0
+          && getAfter(pPath(uid)).data.run == rid;
+        allow update: if signedIn() && request.auth.uid == uid && get(pPath(uid)).data.ban != true
+          && resource.data.open == true && get(pPath(uid)).data.run == rid
+          && getAfter(pPath(uid)).data.run != rid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open','score','end'])
+          && request.resource.data.open == false && request.resource.data.end == request.time
+          && request.resource.data.score is int && request.resource.data.score >= 0
+          && request.resource.data.score <= cfg().maxRate * capSecs((request.time - resource.data.start).seconds());
+      }
+    }
+  }
+}

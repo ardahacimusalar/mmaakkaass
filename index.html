@@ -133,8 +133,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.1 · v3.46</div>
-<script>window.MAKAS_BUILD='202612180035'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
+<script>window.MAKAS_BUILD='202612180058'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -323,18 +323,30 @@ function isOver(k){const y=overY(k);const p=Math.round(y/PIT_SP)*PIT_SP;return M
 
 // ================= cars =================
 const PS=[
- {id:'supra',name:'Toyota Supra',hp:300,m:1500,L:2.47,fw:0.52,mu:1.27,cda:0.62,drv:'R',len:4.38,wid:1.85,col:'#ff6a13',cyl:6,note:'Dengeli, drifte en kolay başlangıç'},
- {id:'r34',name:'Nissan Skyline R34',hp:300,m:1560,L:2.665,fw:0.55,mu:1.32,cda:0.66,drv:'A',len:4.6,wid:1.79,col:'#2457d6',cyl:6,note:'Dört çeker, yola yapışır'},
- {id:'mustang',name:'Ford Mustang',hp:300,m:1700,L:2.72,fw:0.53,mu:1.24,cda:0.7,drv:'R',len:4.79,wid:1.92,col:'#30343c',cyl:8,note:'Ağır gövde, uzun ve yumuşak driftler'},
- {id:'f458',name:'Ferrari 458',hp:300,m:1480,L:2.65,fw:0.42,mu:1.34,cda:0.6,drv:'R',len:4.53,wid:1.94,col:'#d0101c',cyl:8,note:'Orta motor, keskin ve çevik'},
- {id:'sahin',name:'Tofaş Şahin',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,gx:0.45,drv:'R',len:4.4,wid:1.7,col:'#f1eee4',cyl:4,note:'Civic’ten sonra en iyisi: 500 beygir, 1 ton, yola yapışır'},
+ {id:'supra',name:'Toyota Supra',hp:200,m:1510,L:2.55,fw:0.53,mu:1.27,cda:0.62,drv:'R',len:4.52,wid:1.81,col:'#ff6a13',cyl:6,
+  gears:[3.827,2.36,1.685,1.312,1.0,0.793],fd:3.133,rpmMax:7000,rpmUp:6700,rpmDn:3000,pkR:5600,tbo:0.3,spR:1800,spW:1500,lag:0.35,
+  tc:[[900,0.5],[1800,0.66],[2600,0.9],[3300,1.03],[4000,1.07],[5000,1.04],[5600,1],[6400,0.9],[7000,0.82]],eng:'2JZ-GTE 3.0 sıralı 6, sıralı çift turbo',
+  note:'2JZ-GTE: 2500 devirde ilk turbo, 4000’de ikinci turbo dolar; 7000’de kesici. Dengeli, drifte en kolay başlangıç'},
+ {id:'r34',name:'Nissan Skyline R34',hp:250,m:1560,L:2.665,fw:0.55,mu:1.32,cda:0.66,drv:'A',att:1,len:4.6,wid:1.79,col:'#2457d6',cyl:6,
+  gears:[3.827,2.36,1.685,1.312,1.0,0.793],fd:3.55,rpmMax:8000,rpmUp:7700,rpmDn:3600,pkR:6800,tbo:0.3,spR:2300,spW:1500,lag:0.4,
+  tc:[[900,0.42],[2000,0.55],[3000,0.78],[3800,1.04],[4400,1.15],[5500,1.12],[6800,1],[7600,0.88],[8000,0.8]],eng:'RB26DETT 2.6 sıralı 6, çift turbo',
+  note:'RB26DETT: 3500 devirden sonra turbolar uyanır, 8000’e kadar çeker. ATTESA dört çeker: güç arkada, arka kayınca öne de gider'},
+ {id:'mustang',name:'Ford Mustang GT',hp:250,m:1740,L:2.72,fw:0.53,mu:1.24,cda:0.7,drv:'R',len:4.79,wid:1.92,col:'#30343c',cyl:8,
+  gears:[3.66,2.43,1.69,1.32,1.0,0.65],fd:3.73,rpmMax:7500,rpmUp:7200,rpmDn:2800,pkR:7000,shT:0.16,
+  tc:[[900,0.78],[2000,0.95],[3000,1.08],[4600,1.22],[5800,1.16],[7000,1],[7500,0.9]],eng:'5.0 Coyote V8',
+  note:'5.0 Coyote V8: en dolu alt devir, 7500’e kadar. Ağır gövde, uzun ve yumuşak driftler'},
+ {id:'f458',name:'Ferrari 458 Italia',hp:250,m:1480,L:2.65,fw:0.42,mu:1.34,cda:0.6,drv:'R',len:4.53,wid:1.94,col:'#d0101c',cyl:8,
+  gears:[3.08,2.19,1.63,1.29,1.03,0.84,0.69],fd:5.14,rpmMax:9000,rpmUp:8850,rpmDn:4200,pkR:9000,shT:0.045,dct:1,
+  tc:[[900,0.55],[2000,0.78],[3250,0.97],[4500,1.1],[6000,1.21],[7500,1.14],[8500,1.05],[9000,1]],eng:'4.5 V8 orta motor, düz krank',
+  note:'4.5 V8: tam güç 9000 devirde, 7 ileri çift kavrama vitesi anında geçer. Orta motor, keskin ve çevik'},
+ {id:'sahin',name:'Tofaş Şahin',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,gx:0.45,drv:'R',len:4.26,wid:1.66,col:'#f1eee4',cyl:4,note:'Civic’ten sonra en iyisi: 500 beygir, 1 ton, yola yapışır'},
  {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.61,mu:1.3,cda:0.64,drv:'F',dsl:1,rpmMax:5000,rpmUp:4600,rpmDn:2000,pkR:3900,fd:2.45,tq:1.9,len:4.53,wid:1.79,col:'#9aa0a6',cyl:4,note:'1.6 Multijet dizel, 400 beygir, 5000 devir'},
- {id:'civic',name:'Honda Civic FC5',hp:600,m:1100,L:2.7,fw:0.64,mu:1.62,cda:0.5,hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 600 beygir, en güçlü, en çok yol tutan, en iyi fren'},
+ {id:'civic',name:'Honda Civic FC5',hp:650,m:1100,L:2.7,fw:0.64,mu:1.62,cda:0.5,hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 650 beygir, en güçlü, en çok yol tutan, en iyi fren'},
 ];
-for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300}
+for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};
 
-function torqueF(r,s){if(s.vt){const lo=0.5+0.22*smooth((r-1200)/3200),hi=1.18-0.2*smooth((r-7700)/800);return lo+(hi-lo)*smooth((r-s.vt+120)/240)}if(s.dsl)return r<3000?0.6+0.4*smooth((r-1100)/900):1-0.55*(r-3000)/(s.rpmMax-3000);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
+function torqueF(r,s){if(s.tc)return tabL(s.tc,r);if(s.vt){const lo=0.5+0.22*smooth((r-1200)/3200),hi=1.18-0.2*smooth((r-7700)/800);return lo+(hi-lo)*smooth((r-s.vt+120)/240)}if(s.dsl)return r<3000?0.6+0.4*smooth((r-1100)/900):1-0.55*(r-3000)/(s.rpmMax-3000);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
 // one tyre curve for both axles: peak near 8.5 degrees of slip, then a gentle fall to about 85% when fully sideways
 function tyre(a){return Math.sin(1.4*Math.atan(14*a))}
 function newCar(i){return{spec:PS[i],si:i,x:0,y:0,a:0,vx:0,vy:0,w:0,steer:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,ck:0,kick:0,ax:0,dl:0,fyf:0,fyr:0,espT:0,tcsT:0,absT:0,spin:0,u:0,wl:0,ar:0,hb:false,in:{thr:0,brk:0,kb:0,steerN:0,mouse:false,assist:true,tcs:false,esp:true,hb:false,boost:false,clutch:false,manual:false}}}
@@ -431,7 +443,9 @@ function stepCar(c,h){
  if(c.shT>0)c.shT-=h;
  const clutchIn=I.clutch||c.shT>0;
  const hpNow=s.hp+(I.boost?100:0);
- const Tpk=hpNow*745.7*0.88/((s.pkR||6200)*TAU/60)*(s.tq||1);
+ // turbo cars: boost builds with revs and time (spool), so off boost the engine pulls like a smaller one
+ let tbf=1;if(s.tbo){const bt=thr>0.45&&!clutchIn?smooth((c.eng-s.spR)/s.spW):thr>0.45?(c.bst||0):0;c.bst=approach(c.bst||0,bt,h*(bt>(c.bst||0)?1/s.lag:2.5));tbf=1-s.tbo*(1-c.bst)}
+ const Tpk=hpNow*745.7*0.88/((s.pkR||6200)*TAU/60)*(s.tq||1)*tbf;
  // stability control: cuts power when the tail steps out at speed (not while drifting)
  let espCut=0;
  if(I.esp&&!drifting&&u>12){espCut=0.6*smooth((ab-0.12)/0.14);if(espCut>0.02)c.espT=0.3}
@@ -450,11 +464,11 @@ function stepCar(c,h){
   // full throttle: let it bounce off the limiter a few times (hard cut) before the upshift; part throttle shifts early
   if(c.cuts!==c.lc0){c.limN=(c.limN||0)+(c.cuts-(c.lc0||0));c.lc0=c.cuts}
   if(thr<0.6||wRpm<s.rpmMax-400)c.limN=0;
-  const up=thr>0.6?(c.limN>=4||wRpm>s.rpmMax+150):wRpm>s.rpmUp;
-  if(up&&c.gear<6){c.gear++;c.shT=0.12;c.limN=0}
-  else if(c.gear>1){const rd=Math.abs(u)/s.rw*G[c.gear-2]*fd*60/TAU;if(wRpm<s.rpmDn&&rd<s.rpmUp*0.88){c.gear--;c.shT=0.08}}
+  const up=thr>0.6?(s.dct?wRpm>s.rpmUp:(c.limN>=4||wRpm>s.rpmMax+150)):wRpm>s.rpmUp;
+  if(up&&c.gear<G.length){c.gear++;c.shT=s.shT||0.12;c.limN=0}
+  else if(c.gear>1){const rd=Math.abs(u)/s.rw*G[c.gear-2]*fd*60/TAU;if(wRpm<s.rpmDn&&rd<s.rpmUp*0.88){c.gear--;c.shT=Math.min(0.08,s.shT||0.08)}}
  }
- const fr=s.drv==='A'?0.38:s.drv==='F'?1:0;
+ const fr=s.drv==='A'?(s.att?clamp(0.1+(c.spin||0)*1.8+0.5*smooth((ab-0.08)/0.25),0.1,0.5):0.38):s.drv==='F'?1:0;
  let Fxf=Fd*fr,Fxr=Fd*(1-fr);
  // sideways weight transfer: the loaded outer tyres give less grip per kilo, the front takes more of it (a little understeer at the limit)
  const ayl=c.ay||0,dT=m*Math.abs(ayl)*hc/1.56,qF=Math.min(1,dT*TUNE.rollF/(Fzf*0.5)),qR=Math.min(1,dT*(1-TUNE.rollF)/(Fzr*0.5));
@@ -689,6 +703,8 @@ function manageOpp(dt,fy){opp.length=0;return;
 let state='load',mode='solo',paused=false,uiOpen=true;
 let car=newCar(cfg.car);
 let clockT=0,simT=0;
+// test view for checking car models: open the page with ?dev, then MMDEV.car(i) and MMDEV.orb={yaw,d,h}
+if(/[?&]dev\b/.test(location.search))window.MMDEV={orb:null,car(i){car.spec=PS[i];car.si=i},hide(){hideAll()},day(){clockT=60}};
 const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0};
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;
@@ -1073,7 +1089,7 @@ const AU={
   if(live&&c.gear!==this.lg){this.burst(0.05,220,1.5,0.18);if(c.gear>this.lg&&this.lt>0.5&&c.gear>1)this.pop(0.35)}
   this.lg=c.gear;this.lt=thr;
   const spd=Math.hypot(c.vx,c.vy);
-  this.boost+=((p.turbo?load*rn:0)-this.boost)*Math.min(1,dt*(load>this.boost?2.5:6));
+  this.boost+=((p.turbo?load*(c.spec.tbo?(c.bst||0):rn):0)-this.boost)*Math.min(1,dt*(load>this.boost?2.5:6));
   this.tg.gain.setTargetAtTime(live?this.boost*0.022+(c.in.boost&&thr>0?0.03:0):0,t,0.08);this.tw.frequency.setTargetAtTime(1400+this.boost*2600+rpm*0.12,t,0.05);
   this.wg.gain.setTargetAtTime(live?Math.min(0.5,spd*spd/9000):0,t,0.1);this.wf.frequency.setTargetAtTime(300+spd*12,t,0.1);
   const sl=live?clamp((Math.abs(c.ar)-0.12)*3+(c.spin>0.05?0.4:0)+(c.hb&&spd>3?0.5:0),0,1)*clamp(spd/6,0,1):0;
@@ -1112,7 +1128,7 @@ let lastTouch=-1e9;addEventListener('touchstart',()=>{lastTouch=performance.now(
 addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1500)return;if(uiOpen||state!=='run')return;if(e.target!==gl&&e.target!==$('hud'))return;if(cfg.gbx==='manual'){if(e.button===2)shiftGear(1);else if(e.button===0)shiftGear(-1)}else if(cfg.steer==='mouse'){if(e.button===0)keys.MGas=true;else if(e.button===2)keys.MBrk=true}});
 addEventListener('mouseup',e=>{if(e.button===0)keys.MGas=false;else if(e.button===2)keys.MBrk=false});addEventListener('blur',()=>{keys.MGas=keys.MBrk=false});
 addEventListener('contextmenu',e=>{if(!uiOpen)e.preventDefault()});
-function shiftGear(d){const c=car;if(d>0){if(c.gear===-1)c.gear=1;else if(c.gear<6){c.gear++;c.shT=0.1}else return}else{if(c.gear>1){c.gear--;c.shT=0.08}else return}AU.shift()}
+function shiftGear(d){const c=car;if(d>0){if(c.gear===-1)c.gear=1;else if(c.gear<c.spec.gears.length){c.gear++;c.shT=Math.min(0.1,c.spec.shT||0.1)}else return}else{if(c.gear>1){c.gear--;c.shT=Math.min(0.08,c.spec.shT||0.08)}else return}AU.shift()}
 
 // ================= touch controls =================
 const T={sx:0,id:null,x0:0,cx:0,cy:0,tilt:0,tiltOK:false,board:false};
@@ -1846,7 +1862,7 @@ const playerGeo=i=>vehGeo('p'+i,PDEF[i]);
 const M_HEAD=new THREE.MeshBasicMaterial({color:0xfff4d6}),M_TAIL=new THREE.MeshBasicMaterial({color:0x6a0d12}),M_TAILN=new THREE.MeshBasicMaterial({color:0xc4141c}),M_BRAKE=new THREE.MeshBasicMaterial({color:0xff2a2a}),M_IND=new THREE.MeshBasicMaterial({color:0xffa31a});
 const wheelMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:30,specular:0x222222});
 const swGeo=(()=>{const P=[];const t=new THREE.TorusGeometry(0.18,0.028,8,24);P.push(prim(t,0,0,0,'#151517'));P.push(prim(new THREE.CylinderGeometry(0.06,0.06,0.05,12).rotateX(Math.PI/2),0,0,0,'#1d1e21'));P.push(prim(new THREE.BoxGeometry(0.34,0.03,0.02),0,-0.01,0,'#1d1e21'));P.push(prim(new THREE.BoxGeometry(0.03,0.16,0.02),0,-0.09,0,'#1d1e21'));P.push(prim(new THREE.BoxGeometry(0.05,0.02,0.025),0,0.178,0,'#e0e0e0'));return merge(P)})();
-function GPOS(g,man){if(!man)return[0.24,0];const m={1:[-0.3,0.22],2:[0.3,0.22],3:[-0.3,0],4:[0.3,0],5:[-0.3,-0.22],6:[0.3,-0.22],'-1':[0.3,-0.42]};return m[g]||[0,0]}
+function GPOS(g,man){if(!man)return[0.24,0];const m={1:[-0.3,0.22],2:[0.3,0.22],3:[-0.3,0],4:[0.3,0],5:[-0.3,-0.22],6:[0.3,-0.22],7:[0.6,0.22],'-1':[0.3,-0.42]};return m[g]||[0,0]}
 // the body seen from the driver's seat: drop the flat deck at the belt line that would cut through the cabin trim
 function deckless(geo,R){const src=geo.index?geo.toNonIndexed():geo,P=src.attributes.position.array,keep=[];const v=[0,0,0],w=[0,0,0];
  for(let i=0;i<P.length;i+=9){const ux=P[i+3]-P[i],uy=P[i+4]-P[i+1],uz=P[i+5]-P[i+2],vx=P[i+6]-P[i],vy=P[i+7]-P[i+1],vz=P[i+8]-P[i+2];
@@ -2159,6 +2175,7 @@ function updCamera(dt){
    ly=ey-30*Math.tan(pit)-hfwd*6;fov=74+spd*0.05+kick*0.6}}
  else if(camMode===3){const cf=Math.sin(c.a+LK.cur),cz=-Math.cos(c.a+LK.cur);px=X+cf*0.4;py=1.2;pz=Z+cz*0.4;lx=X+cf*30;ly=1;lz=Z+cz*30;fov=70+spd*0.12+kick}
  else{const hh=34+spd*0.45;px=X;py=hh;pz=Z+hh*0.32;lx=X+c.vx*0.25;ly=0;lz=Z-c.vy*0.25-6;fov=50}
+ if(window.MMDEV&&MMDEV.orb){const o=MMDEV.orb;px=X+Math.sin(c.a+o.yaw)*o.d;pz=Z-Math.cos(c.a+o.yaw)*o.d;py=o.h;lx=X;ly=o.ly??0.7;lz=Z;fov=o.fov||35}
  if(state==='crash'&&crashT<0.6){const sh=(0.6-crashT)*0.6;px+=(Math.random()-0.5)*sh;py+=(Math.random()-0.5)*sh}
  const k=camMode<=3?1:1-Math.exp(-dt*10);
  camPos.lerp(new THREE.Vector3(px,py,pz),k);camLook.set(lx,ly,lz);
@@ -2400,7 +2417,7 @@ function carIcon(i){const p=playerGeo(i).prof;return cvs(220,90,(x,w,h)=>{const 
  {const gr2=x.createLinearGradient(0,g0[1],0,g1[1]);gr2.addColorStop(0,'rgba(255,255,255,.35)');gr2.addColorStop(0.5,'rgba(255,255,255,0)');poly(p.pts,gr2)}
  for(const F of[p.Ff,p.Fr]){const[a,b]=Q(F,p.wr);x.fillStyle='#0d0d0d';x.beginPath();x.arc(a,b,p.wr*sc,0,TAU);x.fill();x.fillStyle='#a6adb5';x.beginPath();x.arc(a,b,p.wr*sc*0.62,0,TAU);x.fill();x.fillStyle='#4a5058';x.beginPath();x.arc(a,b,p.wr*sc*0.2,0,TAU);x.fill()}
  const[hx2,hy2]=Q(p.L/2-0.08,0.66);x.fillStyle='rgba(255,244,214,.95)';x.fillRect(hx2,hy2-2,5,3)})}
-function buildCars(){const el=$('cars');el.innerHTML='';PS.forEach((s,i)=>{const b=document.createElement('button');b.className='carc';b.dataset.i=i;b.appendChild(carIcon(i));const nm=document.createElement('b');nm.textContent=s.name;const hp=document.createElement('span');hp.className='hp';hp.textContent=s.hp+' HP · '+s.m+' kg';const nt=document.createElement('span');nt.textContent=DRV[s.drv]+'. '+s.note;const lk=document.createElement('span');lk.className='lk';b.append(nm,hp,nt,lk);b.addEventListener('click',()=>{if(carLocked(i)){acBuy(i);return}ACC.buyArm=null;cfg.car=i;saveCfg();syncAll()});el.appendChild(b)})}
+function buildCars(){const el=$('cars');el.innerHTML='';PS.map((s,i)=>[s,i]).sort((a,b)=>a[0].hp-b[0].hp).forEach(([s,i])=>{const b=document.createElement('button');b.className='carc';b.dataset.i=i;b.appendChild(carIcon(i));const nm=document.createElement('b');nm.textContent=s.name;const hp=document.createElement('span');hp.className='hp';hp.textContent=s.hp+' HP · '+s.m+' kg · '+s.rpmMax+' devir'+(s.gears.length>6?' · '+s.gears.length+' vites':'');const nt=document.createElement('span');nt.textContent=DRV[s.drv]+'. '+s.note;const lk=document.createElement('span');lk.className='lk';b.append(nm,hp,nt,lk);b.addEventListener('click',()=>{if(carLocked(i)){acBuy(i);return}ACC.buyArm=null;cfg.car=i;saveCfg();syncAll()});el.appendChild(b)})}
 function renderOnlineUI(){
  const st=$('onStat');
  if(online.status==='wait')st.textContent='Online bağlantısı hazırlanıyor…';

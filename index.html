@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182221'</script>
+<script>window.MAKAS_BUILD='202612182250'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -365,10 +365,10 @@ const PS=[
   note:'4.5 V8: tam güç 9000 devirde, 7 ileri çift kavrama vitesi anında geçer. Orta motor, keskin ve çevik'},
  {id:'sahin',name:'Tofaş Şahin',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,gx:0.45,drv:'R',len:4.26,wid:1.66,col:'#f1eee4',cyl:4,note:'Civic’ten sonra en iyisi: 500 beygir, 1 ton, yola yapışır'},
  {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.61,mu:1.3,cda:0.64,drv:'F',dsl:1,rpmMax:5000,rpmUp:4600,rpmDn:2000,pkR:3900,fd:2.45,tq:1.9,len:4.53,wid:1.79,col:'#9aa0a6',cyl:4,note:'1.6 Multijet dizel, 400 beygir, 5000 devir'},
- {id:'civic',name:'Honda Civic FC5',hp:650,m:1100,L:2.7,fw:0.64,mu:1.62,cda:0.5,hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 650 beygir, en güçlü, en çok yol tutan, en iyi fren'},
- {id:'fiorino',name:'Fiat Fiorino',hp:500,m:1150,L:2.51,fw:0.6,mu:1.42,cda:0.72,drv:'F',fd:2.6,rpmMax:5000,rpmUp:4750,rpmDn:2500,pkR:4300,dfk:1.5,gx:0.45,len:3.86,wid:1.72,col:'#f4f5f2',cyl:4,note:'Bursa’da yapılan ticari: 500 beygir, 5000 devirde keser, önden çekiş, kısa ve yüksek'},
+ {id:'civic',name:'Honda Civic FC5',hp:650,m:1100,L:2.7,fw:0.64,mu:1.62,cda:0.18,gears:[3.35,2.2,1.62,1.27,1.03,0.85,0.62],hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 650 beygir, 7. viteste 550 km/s, en çok yol tutan, en iyi fren'},
+ {id:'fiorino',name:'Fiat Fiorino',hp:500,m:1150,L:2.51,fw:0.6,mu:1.42,cda:0.6,drv:'F',fd:2.09,rpmMax:5000,rpmUp:4750,rpmDn:2500,pkR:4300,dfk:1.5,gx:0.45,len:3.86,wid:1.72,col:'#f4f5f2',cyl:4,note:'Bursa’da yapılan ticari: 500 beygir, 5000 devirde keser, 350 km/s, önden çekiş'},
 ];
-for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300}
+for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;s.vDial=vt<=330?320:vt<=410?400:560}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};
 
 function torqueF(r,s){if(s.tc)return tabL(s.tc,r);if(s.vt){const lo=0.5+0.22*smooth((r-1200)/3200),hi=1.18-0.2*smooth((r-7700)/800);return lo+(hi-lo)*smooth((r-s.vt+120)/240)}if(s.dsl)return r<3000?0.6+0.4*smooth((r-1100)/900):1-0.55*(r-3000)/(s.rpmMax-3000);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
@@ -1586,7 +1586,7 @@ function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.s
   sahin:{face:'#141210',ring:'#3a332a',tick:'#e9e2d0',num:'#e9e2d0',needle:'#ff8a1a',cap:'#2a2620'},
   egea:{face:'#0a0a0c',ring:'#5a5e66',tick:'#eeeeee',num:'#eeeeee',needle:'#e0262e',cap:'#2a2d33'}}[style]||{face:'#0b0d10',ring:'#333',tick:'#ddd',num:'#eee',needle:AC,cap:'#222'};
  const SP=style==='f458'?{...DS,face:'#0b0b0d',tick:'#ececec',num:'#f4f4f4'}:DS,a0=Math.PI*0.75,a1=Math.PI*2.25,kmax=Math.ceil(s.max/1000);
- dial(x,118,112,56,a0,a1,s.kmh,320,8,4,i=>i%2?'':String(i*40),null,SP);ctxt(x,'km/h',118,140,10,SP.tick);
+ dial(x,118,112,56,a0,a1,s.kmh,s.vmax||320,8,4,i=>i%2?'':String(i*(s.vmax||320)/8),null,SP);ctxt(x,'km/h',118,140,10,SP.tick);
  dial(x,394,112,56,a0,a1,s.rpm/1000,kmax,kmax,2,i=>String(i),(s.max-600)/1000,DS);ctxt(x,'x1000',394,140,10,DS.tick);
  // gear on top, speed under it: the hub hides the bottom middle of the cluster, so nothing important sits there
  x.fillStyle='#0c0f13';x.fillRect(230,6,52,44);x.strokeStyle=s.shift?'#ff2d3c':AC;x.lineWidth=3;x.strokeRect(231.5,7.5,49,41);ctxt(x,gtx,256,29,34,s.shift?'#ff2d3c':'#ffffff');
@@ -2607,7 +2607,7 @@ function render(dt){
  const pk=car.si;const pm=placeVeh('me','p'+pk,playerGeo(pk),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
  odo+=Math.hypot(car.vx,car.vy)*dt/1000;
  const ckOn=cmv===2&&pm.userData.player&&(state==='run'||state==='crash'||riding);
- if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{rpm:car.rpm,max:car.spec.rpmMax,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:car.in.boost,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
+ if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{rpm:car.rpm,max:car.spec.rpmMax,vmax:car.spec.vDial,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:car.in.boost,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
   infT-=dt;if(infT<=0){infT=1;drawInfo(st,{clock:clockStr(clockT),thr:car.in.thr,t:simT})}}
  // npcs
  for(const n of npcs){const g=npcGeo(n.ti,n.ci),x=rx(n.s)+n.d+n.bd,vx=rdx(n.s)*n.v+n.vd+n.bvd,ang=n.v>1?Math.atan2(vx,n.v):Math.atan(rdx(n.s));if(Math.abs(n.s-car.y)>700)continue;placeVeh('n'+n.id,'n'+n.ti+'_'+n.ci,g,x,n.s,ang,{brk:n.brk,sig:n.hz>0?2:n.sig})}

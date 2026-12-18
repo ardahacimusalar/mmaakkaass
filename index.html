@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182121'</script>
+<script>window.MAKAS_BUILD='202612182123'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2569,7 +2569,7 @@ function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);ui
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false;const e=document.getElementById('mnote');if(e)e.style.opacity='0'}
 function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===String(get()))};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
 const syncs=[];
-function syncAll(){for(const f of syncs)f();$('densHint').textContent=LV[cfg.dens].hint;{if(!unlocked(unlId('map',cfg.map||'oto'))){cfg.map='oto';saveCfg()}if(!unlocked(unlId('wx',cfg.wx||'rnd'))){cfg.wx='rnd';saveCfg()}
+function syncAll(){if(!unlocked(unlId('map',cfg.map||'oto'))){cfg.map='oto';saveCfg()}if(!unlocked(unlId('wx',cfg.wx||'rnd'))){cfg.wx='rnd';saveCfg()}for(const f of syncs)f();$('densHint').textContent=LV[cfg.dens].hint;{
  const m=MAPS[cfg.map]||MAPS.oto;$('wxFog').textContent=m.fogN;
  const lockTxt=id=>{const u=UNL[id];return ACC.buyArm===id?'Tekrar bas: '+fmt(u.price)+' puana aç.':u.need&&!unlocked(u.need)?'Önce '+UNL[u.need].n+' açılmalı.':'🔒 '+fmt(u.price)+' puanla açılır'+(ACC.p?', sende '+fmt(ACC.p.points)+' var.':'. Giriş yapman lazım.')};
  for(const[sel,kind]of[['mapSel','map'],['wxSel','wx']])for(const b of $(sel).querySelectorAll('button')){const id=unlId(kind,b.dataset.v),lk=!unlocked(id);b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===id)}
@@ -2633,7 +2633,7 @@ $('onBack').addEventListener('click',()=>show('home'));
 $('onLeave').addEventListener('click',()=>{leaveRoom();renderOnlineUI()});
 for(const sf of['','2'])$('rideGo'+sf).addEventListener('click',()=>{const pr=$('rideOffer'+sf).dataset.peer;if(pr&&online.on){goFull();startRide(pr)}});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button.ride');if(b&&online.on){goFull();startRide(b.dataset.peer)}});
-function placeEnv(where){const e=$('envBox');if(where==='lobby'){const sl=$('roomEnvSlot');if(e.parentNode!==sl){sl.appendChild(e)}e.className='';e.style.display=''}else{if(e.parentNode!==envHome.p)envHome.p.insertBefore(e,envHome.n);e.className='grid2';e.style.display=where==='hide'?'none':''}}
+function placeEnv(where){const e=$('envBox');if(where==='lobby'){const sl=$('roomEnvSlot');if(e.parentNode!==sl){sl.appendChild(e);syncAll()}e.className='';e.style.display=''}else{if(e.parentNode!==envHome.p)envHome.p.insertBefore(e,envHome.n);e.className='grid2';e.style.display=where==='hide'?'none':''}}
 function roomEnvText(){const t=$('roomEnvTxt');if(!t)return;if(!online.on){t.textContent='';return}t.textContent=online.creator?'Seçtiğin yol ve hava odadaki herkese geçer'+(online.rm?'. Şu an: '+rmName(online.rm)+'.':'.'):online.rm?'Oda: '+rmName(online.rm)+'. Yolu ve havayı odayı kuran seçer.':'Oda haritası bekleniyor…'}
 function openGarage(){show('garage');placeEnv(garageMode==='online'&&!online.creator?'hide':'garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;$('densHint').textContent=garageMode==='online'?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. '+LV[cfg.dens].hint:LV[cfg.dens].hint;syncAll()}
 $('garBack').addEventListener('click',()=>show(garageMode==='online'?'online':'home'));

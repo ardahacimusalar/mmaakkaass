@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182134'</script>
+<script>window.MAKAS_BUILD='202612182140'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -604,11 +604,11 @@ function sat(A,B){
  for(const[x,y]of ax){const pa=A.hl*Math.abs(A.fx*x+A.fy*y)+A.hw*Math.abs(A.rx*x+A.ry*y);const pb=B.hl*Math.abs(B.fx*x+B.fy*y)+B.hw*Math.abs(B.rx*x+B.ry*y);const d=dx*x+dy*y;const o=pa+pb-Math.abs(d);if(o<=0)return null;if(o<best){best=o;bx=d<0?-x:x;by=d<0?-y:y}}
  return{nx:bx,ny:by,depth:best};
 }
-function hitBody(c,B,bvx,bvy,M){
+function hitBody(c,B,bvx,bvy,M,maxD){
  const s=c.spec,A=obb(c.x,c.y,c.a,s.len,s.wid),r=sat(A,B);if(!r)return null;
  let bd=1e9,cx=0,cy=0;
  for(const[sx,sy]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const px=A.x+A.fx*A.hl*sx+A.rx*A.hw*sy,py=A.y+A.fy*A.hl*sx+A.ry*A.hw*sy,dd=px*r.nx+py*r.ny;if(dd<bd){bd=dd;cx=px;cy=py}}
- const share=M/(M+s.m);c.x+=r.nx*r.depth*share;c.y+=r.ny*r.depth*share;
+ if(maxD&&r.depth>maxD)r.depth=maxD;const share=M/(M+s.m);c.x+=r.nx*r.depth*share;c.y+=r.ny*r.depth*share;
  const res=impulse(c,cx-c.x,cy-c.y,r.nx,r.ny,bvx,bvy,M,0.22,0.3);
  res.nx=r.nx;res.ny=r.ny;res.push=r.depth*(1-share);return res;
 }
@@ -780,7 +780,7 @@ function endRide(msg){ride.peer=null;sig=0;hazard=false;state='menu';if(online.o
 function rideSync(dt){const r=online.on?online.rp.get(ride.peer):null;if(!r||!r.inGame){endRide((ride.name||'Sürücü')+' oyundan çıktı, arabadan indin.');return}
  if(car.si!==r.c)car=newCar(r.c);const c=car,pu=c.u||0,k=1-Math.exp(-dt*12);c.x=r.x;c.y=r.y;c.a=r.a;c.vx=r.vx;c.vy=r.vy;const sn=Math.sin(c.a),cs=Math.cos(c.a);c.u=c.vx*sn+c.vy*cs;c.wl=c.vx*cs-c.vy*sn;
  c.ax=lerp(c.ax,clamp((c.u-pu)/Math.max(dt,1e-3),-15,15),1-Math.exp(-dt*5));c.w=lerp(c.w,angWrap(r.a-(c.pa??r.a))/Math.max(dt,1e-3),1-Math.exp(-dt*6));c.pa=r.a;
- c.steer=lerp(c.steer,r.st||0,k);c.rpm=lerp(c.rpm,r.rpm||900,k);c.in.thr=r.thr||0;c.gear=r.gear||1;c.in.brk=r.bk?1:0;c.in.hb=c.hb=!!r.hb;c.ar=0;c.spin=0;sig=r.sg===2?0:r.sg;hazard=r.sg===2}
+ c.steer=lerp(c.steer,r.st||0,k);c.rpm=lerp(c.rpm,r.rpm||900,k);c.in.thr=r.thr||0;c.gear=r.gear||1;c.in.brk=r.bk?1:0;c.in.hb=c.hb=!!r.hb;c.ar=0;c.spin=0;if(r.cuts!==undefined)c.cuts=r.cuts;c.cutT=r.cut?0.05:0;sig=r.sg===2?0:r.sg;hazard=r.sg===2}
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
 function addPts(p,label,col,big,sub,keep){if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(10,1+(SC.combo-1)*0.1);const v=Math.round(p*0.5*mult*MAP.mul*lvMul);SC.pend+=v;pop(label,col)}
 const fmt=n=>Math.round(n).toLocaleString('tr-TR');
@@ -1084,18 +1084,18 @@ function netUpdate(dt,now){
      if(Array.isArray(pr.cm)&&pr.cm[0]!==r.cmSeq){r.cmSeq=pr.cm[0];const tx=String(pr.cm[1]||'').replace(/\s+/g,' ').trim().slice(0,90);if(tx)feed(nm+': '+tx,'#e9f1ff',true)}}}
    r.sc=+pr.sc||0;r.mk=+pr.mk||0;r.bc=+pr.bc||0;r.sg=clamp(pr.sg|0,-1,2);r.bk=!!pr.bk;r.crash=pr.st==='crash';
    {const pv=r.ride;r.ride=pr.st==='ride'&&pr.ps?String(pr.ps):null;if(state==='run'||state==='crash'){if(r.ride===online.me&&pv!==online.me)notify(r.n+' yanına oturdu','#19e3c8');else if(pv===online.me&&r.ride!==online.me)notify(r.n+' arabadan indi')}}
-   if(q&&q.length>=5&&q.every(isFinite)){const jump=Math.hypot(q[0]-r.x,q[1]-r.y)>40;r.tx=q[0];r.ty=q[1];r.ta=q[2];r.vx=q[3];r.vy=q[4];if(jump||!r.seen){r.x=r.tx;r.y=r.ty;r.a=r.ta;r.seen=1}
-    if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,9000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,6);r.hb=!!q[9]}}
+   if(q&&q.length>=5&&q.every(isFinite)){const jump=Math.hypot(q[0]-r.x,q[1]-r.y)>40;r.tx=q[0];r.ty=q[1];r.ta=q[2];r.vx=q[3];r.vy=q[4];r.pt=performance.now();if(jump||!r.seen){r.x=r.tx;r.y=r.ty;r.a=r.ta;r.seen=1}
+    if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,9000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,6);r.hb=!!q[9];if(q.length>=12){r.cuts=q[10]|0;r.cut=!!q[11]}}}
    {const fl=!!pr.fl;if(fl&&!r.fl&&online.isHost&&pr.st==='run')hornAt(r.x,r.y,130);r.fl=fl}const hn=pr.hn?1:0;if(hn&&!r.horn){if(online.isHost)hornAt(r.x,r.y);r.hornOn=1}r.horn=hn;
    if(online.isHost&&Array.isArray(pr.hit)&&pr.hit.length===4){const seq=pr.hit[3]|0;if(seq!==online.seenHit.get(p.peer)){online.seenHit.set(p.peer,seq);const n=npcs.find(o=>o.id===pr.hit[0]);if(n){n.v=Math.max(0,n.v+clamp(+pr.hit[1]||0,-30,30));n.bvd+=clamp(+pr.hit[2]||0,-8,8);n.hz=8;if(n.st)abortLC(n)}}}
    if(p.peer===online.hostPeer&&!online.isHost){if(Array.isArray(pr.npc))applyNPCs(pr.npc);if(isFinite(pr.t))clockT=+pr.t;if(isFinite(pr.dn))dens=clamp(pr.dn|0,0,2)}
   }
-  r.tx+=r.vx*dt;r.ty+=r.vy*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;const k=1-Math.exp(-dt*8);r.x=lerp(r.x,r.tx,k);r.y=lerp(r.y,r.ty,k);r.a+=angWrap(r.ta-r.a)*k;
+  {const age=(performance.now()-(r.pt||0))/1000,ex=age<0.25?1:age<0.8?(0.8-age)/0.55:0;r.tx+=r.vx*dt*ex;r.ty+=r.vy*dt*ex;r.x+=r.vx*dt*ex;r.y+=r.vy*dt*ex;r.stale=age>0.35}const k=1-Math.exp(-dt*8);r.x=lerp(r.x,r.tx,k);r.y=lerp(r.y,r.ty,k);r.a+=angWrap(r.ta-r.a)*k;
  }
  for(const[k]of online.rp)if(!online.peers.some(p=>p.peer===k))online.rp.delete(k);
  if(now-online.lastSend>66){
   online.lastSend=now;
-  const pr={v:1,n:(cfg.name||'Oyuncu').slice(0,16),c:car.si,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0],sg:hazard?2:sig,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
+  const pr={v:1,n:(cfg.name||'Oyuncu').slice(0,16),c:car.si,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0],sg:hazard?2:sig,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
   if(online.isHost&&(state==='run'||state==='crash')){pr.npc=encodeNPCs();pr.t=r1(clockT);pr.dn=dens}else{pr.npc=null;pr.t=null;pr.dn=null}
   online.nr.presence(pr).catch(()=>{});
  }
@@ -1138,9 +1138,12 @@ const AU={
   const h1=osc('square',415),h2o=osc('square',497),hf=filt('lowpass',1700,1);this.hg=gain(0);h1.connect(hf);h2o.connect(hf);hf.connect(this.hg);this.hg.connect(m);
   // VTEC layer: a hard intake howl rich in high harmonics that only opens above the cam changeover
   this.v1=osc('sine',8);this.vf=filt('highpass',600,0.7);this.vf2=filt('peaking',2400,2);this.vf2.gain.value=7;this.vg=gain(0);this.v1.connect(this.vf);this.vf.connect(this.vf2);this.vf2.connect(this.vg);this.vg.connect(m);this.vOn=0;
+  // other player's engine: the nearest car on the road gets its own voice, quieter and duller with distance
+  this.r1=osc('sine',8);this.r2=osc('sine',8);const rg2=gain(0.4),rmix=gain(0.5);this.r1.connect(rmix);this.r2.connect(rg2);rg2.connect(rmix);const rsh=ac.createWaveShaper();{const n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*1.6)/Math.tanh(1.6)}rsh.curve=cv}this.rf=filt('lowpass',900,0.8);this.rg=gain(0);rmix.connect(rsh);rsh.connect(this.rf);this.rf.connect(this.rg);this.rg.connect(m);this.rsi=-1;this.rpeer=null;this.rcuts=0;
   this.si=-1;this.cuts=0;this.lt=0;this.lg=1;this.crk=0;this.np=0;this.boost=0;
  },
  drive(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}this.sh.curve=c},
+ wave(i){const ac=this.ac,p=SND[PS[i].id]||SND.supra,N=40,re=new Float32Array(N+1),im=new Float32Array(N+1);let seed=i*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let k=1;k<=N;k++){im[k]=(p.h[k]||0)+0.05*rnd()/Math.sqrt(k)*3;re[k]=0.02*rnd()}return ac.createPeriodicWave(re,im)},
  voice(i){const ac=this.ac,p=SND[PS[i].id]||SND.supra;this.snd=p;const N=40,re=new Float32Array(N+1),im=new Float32Array(N+1);let seed=i*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(let k=1;k<=N;k++){im[k]=(p.h[k]||0)+0.05*rnd()/Math.sqrt(k)*3;re[k]=0.02*rnd()}
   const w=ac.createPeriodicWave(re,im);this.e1.setPeriodicWave(w);this.e2.setPeriodicWave(w);
@@ -1187,7 +1190,12 @@ const AU={
   this.wg.gain.setTargetAtTime(live?Math.min(0.5,spd*spd/9000):0,t,0.1);this.wf.frequency.setTargetAtTime(300+spd*12,t,0.1);
   const sl=live?clamp((Math.abs(c.ar)-0.12)*3+(c.spin>0.05?0.4:0)+(c.hb&&spd>3?0.5:0),0,1)*clamp(spd/6,0,1):0;
   this.sqg.gain.setTargetAtTime(sl*0.16,t,0.05);this.sq.frequency.setTargetAtTime(760+Math.random()*60,t,0.05);
-  let hv=live&&horn?0.22:0;if(online.on)for(const r of online.rp.values())if(r.horn){const dd=Math.hypot(r.x-c.x,r.y-c.y);hv=Math.max(hv,0.22*clamp(1-dd/150,0,1))}
+  const att=dd=>dd>220?0:1/(1+(dd/14)*(dd/14));
+  let hv=live&&horn?0.22:0;if(online.on)for(const[pid,r]of online.rp)if(r.horn&&r.inGame){const dd=state==='ride'&&pid===ride.peer?0:Math.hypot(r.x-c.x,r.y-c.y);hv=Math.max(hv,0.22*att(dd))}
+  {let nr=null,nd=1e9,np=null;if(online.on&&(state==='run'||state==='crash'||state==='ride'))for(const[pid,r]of online.rp){if(!r.inGame||r.crash||(state==='ride'&&pid===ride.peer))continue;const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<nd){nd=dd;nr=r;np=pid}}
+   if(nr&&nd<160){if(this.rsi!==nr.c){const w=this.wave(nr.c);this.r1.setPeriodicWave(w);this.r2.setPeriodicWave(w);this.rsi=nr.c}if(this.rpeer!==np){this.rpeer=np;this.rcuts=nr.cuts|0}const rr=Math.max(nr.rpm||900,700),a=att(nd*0.55),rc=!!nr.cut,rl=rc?0:(nr.thr||0);this.r1.frequency.setTargetAtTime(rr/120,t,0.03);this.r2.frequency.setTargetAtTime(rr/120*1.004,t,0.03);this.rf.frequency.setTargetAtTime((300+rl*1400+rr*0.12)*(0.45+0.55*a),t,0.05);this.rg.gain.setTargetAtTime(live?a*(rc?0.03:0.06+rl*0.09):0,t,rc?0.006:0.04);
+    if(live&&(nr.cuts|0)!==this.rcuts){const n=(nr.cuts|0)-this.rcuts;if(n>0&&n<6&&a>0.04)this.pop((0.3+Math.random()*0.2)*Math.min(1,a*1.4))}this.rcuts=nr.cuts|0}
+   else{this.rg.gain.setTargetAtTime(0,t,0.1);this.rpeer=null}}
   this.hg.gain.setTargetAtTime(hv,t,0.015);
  }
 };
@@ -2367,7 +2375,7 @@ function update(dt){
   // vehicle collisions
   if(state==='run'){
    for(const nn of npcs){if(Math.abs(nn.s-car.y)>20)continue;const d=nn.d+nn.bd,x=rx(nn.s)+d,vx=rdx(nn.s)*nn.v+nn.vd+nn.bvd,vy=nn.v,ang=nn.v>1?Math.atan2(vx,vy):Math.atan(rdx(nn.s));const r=hitBody(car,obb(x,nn.s,ang,nn.L,nn.W),vx,vy,nn.M);if(r){const t=Math.hypot(rdx(nn.s),1),dvx=r.jx/nn.M,dvy=r.jy/nn.M,dl=(dvx*rdx(nn.s)+dvy)/t,dlat=(dvx-dvy*rdx(nn.s))/t;if(simTraffic){nn.v=Math.max(0,nn.v+dl);nn.bvd+=dlat;nn.bd+=-r.nx*r.push;if(r.sev>3){nn.hz=8;if(nn.st)abortLC(nn)}}else if(r.sev>2){online.hitSeq++;online.hit=[nn.id,r2(dl),r2(dlat),online.hitSeq]}nn.tch=1;crashHit(r.sev,'arac')}}
-   if(net)for(const r of online.rp.values()){if(!r.inGame||Math.abs(r.y-car.y)>20)continue;const s=PS[r.c];const res=hitBody(car,obb(r.x,r.y,r.a,s.len,s.wid),r.vx,r.vy,s.m);if(res)crashHit(res.sev*0.8,'oyuncu')}
+   if(net)for(const r of online.rp.values()){if(!r.inGame||r.stale||r.crash||Math.abs(r.y-car.y)>20)continue;const s=PS[r.c];const res=hitBody(car,obb(r.x,r.y,r.a,s.len,s.wid),r.vx,r.vy,Math.min(s.m,car.spec.m),0.35);if(res)crashHit(Math.min(res.sev*0.8,11),'oyuncu')}
   }
   // signals auto-cancel
   if(sig){sigT+=dt;if(sigT>8)sig=0}
@@ -2541,7 +2549,7 @@ function render(dt){
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
- const pk=car.si;const pm=placeVeh('me','p'+pk,playerGeo(pk),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:flash&&!riding});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,riding?null:car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+ const pk=car.si;const pm=placeVeh('me','p'+pk,playerGeo(pk),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
  odo+=Math.hypot(car.vx,car.vy)*dt/1000;
  const ckOn=cmv===2&&pm.userData.player&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{rpm:car.rpm,max:car.spec.rpmMax,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:car.in.boost,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
@@ -2550,7 +2558,7 @@ function render(dt){
  for(const n of npcs){const g=npcGeo(n.ti,n.ci),x=rx(n.s)+n.d+n.bd,vx=rdx(n.s)*n.v+n.vd+n.bvd,ang=n.v>1?Math.atan2(vx,n.v):Math.atan(rdx(n.s));if(Math.abs(n.s-car.y)>700)continue;placeVeh('n'+n.id,'n'+n.ti+'_'+n.ci,g,x,n.s,ang,{brk:n.brk,sig:n.hz>0?2:n.sig})}
  for(const o of opp){const g=npcGeo(o.ti,o.ci),x=rx(o.s)+o.d,ang=Math.PI+Math.atan(rdx(o.s));placeVeh('o'+o.id,'n'+o.ti+'_'+o.ci,g,x,o.s,ang,{brk:false,sig:0})}
  // remote
- if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c,playerGeo(r.c),r.x,r.y,r.a,{brk:r.bk,sig:r.sg,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl});r._fs=r._fs||{};const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,null,FDT);if(fk)drawFlame(rm,PDEF[r.c],fk)}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
+ if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c,playerGeo(r.c),r.x,r.y,r.a,{brk:r.bk,sig:r.sg,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl});r._fs=r._fs||{};const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT);if(fk)drawFlame(rm,PDEF[r.c],fk)}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
  for(const[peer,lb]of labels){const r=online.rp.get(peer);if(!r||!r.inGame||!online.on||(riding&&peer===ride.peer)){lb.visible=false}}
  for(const[id,m]of vm)if(!m.userData.alive){freeMesh(m);vm.delete(id)}
  // lamp glows

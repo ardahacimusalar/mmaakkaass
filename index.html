@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182200'</script>
+<script>window.MAKAS_BUILD='202612182209'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -366,6 +366,7 @@ const PS=[
  {id:'sahin',name:'Tofaş Şahin',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,gx:0.45,drv:'R',len:4.26,wid:1.66,col:'#f1eee4',cyl:4,note:'Civic’ten sonra en iyisi: 500 beygir, 1 ton, yola yapışır'},
  {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.61,mu:1.3,cda:0.64,drv:'F',dsl:1,rpmMax:5000,rpmUp:4600,rpmDn:2000,pkR:3900,fd:2.45,tq:1.9,len:4.53,wid:1.79,col:'#9aa0a6',cyl:4,note:'1.6 Multijet dizel, 400 beygir, 5000 devir'},
  {id:'civic',name:'Honda Civic FC5',hp:650,m:1100,L:2.7,fw:0.64,mu:1.62,cda:0.5,hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 650 beygir, en güçlü, en çok yol tutan, en iyi fren'},
+ {id:'fiorino',name:'Fiat Fiorino',hp:500,m:1150,L:2.51,fw:0.6,mu:1.42,cda:0.72,drv:'F',fd:3.5,dfk:1.5,gx:0.45,len:3.86,wid:1.72,col:'#f4f5f2',cyl:4,note:'Bursa’da yapılan ticari: 500 beygir, önden çekiş, kısa ve yüksek, yükü boşken çevik'},
 ];
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};
@@ -789,7 +790,7 @@ const fmt=n=>Math.round(n).toLocaleString('tr-TR');
 // koşunun başlangıç/bitiş saatini sunucu yazar, kurallar saniye başına tavanı aşan puanı reddeder (firestore.rules).
 const FB_CFG={apiKey:'AIzaSyCdJkG9qp2TOBGqr2JS9NUPp6AVSZj8hK4',authDomain:'mmaakkaass-cbbce.firebaseapp.com',projectId:'mmaakkaass-cbbce',storageBucket:'mmaakkaass-cbbce.firebasestorage.app',messagingSenderId:'781141262950',appId:'1:781141262950:web:8ed35711893c5a8f1763a7'};
 const FBV='11.10.0',FBU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
-const CAR_PRICE=1000000,SHOP=['sahin','egea','civic'],CAR_NEED={sahin:'egea',civic:'sahin'},
+const CAR_PRICE=1000000,SHOP=['sahin','egea','civic','fiorino'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:1000000,n:'Konya çölü'},kar:{price:1000000,n:'Karadeniz',need:'col'},w_clr:{price:100000,n:'Açık hava'},w_rain:{price:100000,n:'Yağmur'},w_fog:{price:100000,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
 const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:Object.assign({pts:0,t:0,g:0},store.get('acPend',{})),
@@ -1109,6 +1110,7 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  f458:{h:{8:1,16:0.75,24:0.45,4:0.15,32:0.3,12:0.2},lp:1.5,turbo:0,grit:0.5},
  sahin:{h:{4:1,8:0.6,2:0.25,12:0.35,16:0.2,6:0.15},lp:1.05,turbo:0,grit:1},
  egea:{h:{4:1,2:0.45,8:0.5,1:0.2,6:0.25,12:0.2},lp:0.85,turbo:1,grit:0.9},
+ fiorino:{h:{4:1,2:0.4,8:0.55,1:0.2,6:0.2,12:0.25},lp:0.95,turbo:0,grit:0.95},
  civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:0.4,grit:0.6,vt:5000,vh:{4:0.7,8:1,12:0.85,16:0.6,20:0.35,24:0.25,6:0.2}}};
 const AU={
  init(){if(this.ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let ac;try{ac=this.ac=new AC()}catch(e){return}
@@ -2009,6 +2011,49 @@ const PDEF=[
    for(const[px,pw]of[[eyeX-0.1,0.06],[eyeX+0.02,0.09],[eyeX+0.15,0.05]])C.push(bxS(pw*0.9,0.085,0.006,px,fl+0.12,dF-0.13,'#c9ced4'));
    // door cards: silver strip and red stitched armrest
    for(const sd of[-1,1]){const x=sd*(W/2-0.12);C.push(bxS(0.01,0.012,0.5,sd*(W/2-0.142),belt-0.06,eyeF+0.2,'#b3b9c0'));I.push(bxS(0.012,0.004,0.48,x-sd*0.1,belt-0.245,eyeF+0.12,'#c8102e'))}}},
+ // Fiat Fiorino (Bursa, Tofaş): short sloping nose, tall boxy cargo body, black plastic bumpers and side strips,
+ // big swept headlights, tall tail lamps in the rear corners, twin rear barn doors with windows, sliding side door
+ {player:1,style:'fiorino',cp:0.2,plate:'50 ABH 0405',L:3.86,W:1.72,col:'#f4f5f2',cl:0.17,wr:0.31,fa:3.86/2-0.75,wb:2.51,
+  top:[[0,0.56],[0.004,0.8],[0.008,1.2],[0.013,1.5],[0.022,1.64],[0.036,1.705],[0.06,1.732],[0.2,1.742],[0.36,1.742],[0.38,1.735],[0.384,1.72],[0.389,1.06],[0.395,1.045],[0.74,1.04],[0.775,1.015],[0.82,0.98],[0.875,0.935],[0.925,0.885],[0.958,0.84],[0.978,0.79],[0.992,0.72],[1,0.6]],
+  gh:[[0.39,1.045],[0.39,1.722],[0.605,1.722],[0.765,1.03]],arc:0.01,wg:0.985,doors:2,rear:false,boot:false,bp:false,cowl:0.08,hoodIn:0.22,
+  mir:'#1b1c1e',handle:'#1b1c1e',skirt:'#2a2c2f',
+  ly:0.82,hx:0.56,hw:0.42,hh:0.17,ty:0.98,tx:0.76,tw:0.13,th:0.5,ry:0.8,rpy:0.68,fpy:0.42,exh:[[0.55]],eyeBack:0.85,fuel:1,pf:0.7,cf:0.13,pr:0.25,cr:0.05,tumb:0.06,crown:0.03,rimR:0.62,
+  rim:{style:'steel',c:'#a3a9b0'},sw:{n:3,r:0.19,badge:'#b5121b',grip:'#1e1f22'},
+  int:{dash:'#2a2b2e',trim:'#2f3135',acc:'#575a60',seat:'#3c3f46',seat2:'#2c2e33',door:'#35373c',liner:'#c2c3c0'},shirt:'#3a4a5a',
+  lamps:g=>{const{H,Tl,C,M,W}=g;
+   for(const s of[-1,1]){
+    // big swept headlight from the grille out to the wing, clear outer lens, amber indicator at the outer corner
+    g.head(s*0.55,0.82,0.42,'proj1');const Fh=g.frontF(0.82);C.push(bxS(0.46,0.2,0.03,s*0.56,0.82,Fh-0.004,'#d4d8dd'));
+    M.push(bxS(0.09,0.07,0.03,s*0.74,0.8,g.frontF(0.8)-0.006,'#d98a1a'));
+    // tall tail lamp in the rear corner: red on top, amber in the middle, white reverse light at the bottom
+    const yT=0.97,Ft=g.rearF(yT),x=s*(W/2-0.1);C.push(bxS(0.15,0.54,0.05,x,yT,Ft+0.02,'#300a0c'));
+    Tl.push(bxS(0.13,0.22,0.03,x,yT+0.13,Ft,'#fff'));M.push(bxS(0.13,0.12,0.03,x,yT-0.06,Ft,'#c7791a'));M.push(bxS(0.13,0.1,0.03,x,yT-0.19,Ft,'#e8e8e8'))}
+   // third brake light at the top of the rear doors
+   Tl.push(bxS(0.34,0.04,0.03,0,1.68,g.rearF(1.68),'#fff'))},
+  more:g=>{const{S,M,C,L,W,Ff,Fr}=g;const ra=0.38;
+   // unpainted black plastic bumpers front and rear
+   g.dec(1,W-0.02,0.34,0,0.42,'#2b2d30',M,10);g.dec(-1,W-0.02,0.28,0,0.41,'#2b2d30',M,10);
+   // front: slim black grille with the round red badge, wide lower intake in the bumper, two small fog lamp pods
+   g.dec(1,0.62,0.12,0,0.72,'#111214',M,5,0.008);for(let i=0;i<2;i++)g.dec(1,0.58,0.012,0,0.695+i*0.05,'#2e3136',M,5,0.012);
+   C.push(cylZ(0.05,0.025,20,0,0.73,g.frontF(0.73)+0.008,'#c9ced4'));M.push(cylZ(0.038,0.028,20,0,0.73,g.frontF(0.73)+0.01,'#b5121b'));
+   g.dec(1,0.92,0.09,0,0.35,'#0c0d0f',M,6,0.012);for(const s of[-1,1]){g.dec(1,0.16,0.08,s*0.62,0.36,'#0c0d0f',M,1,0.012);g.H.push(cylZ(0.035,0.03,16,s*0.62,0.36,g.frontF(0.36)-0.004,'#fff'))}
+   for(const sx of[-1,1]){const xs=sx*(W/2+0.004);
+    // black protective strip along the sides between the wheels, and the indicator repeater on the front wing
+    M.push(bxS(0.022,0.1,(Ff-ra-0.06)-(Fr+ra+0.06),xs,0.56,((Ff-ra-0.06)+(Fr+ra+0.06))/2,'#2b2d30',1,10));
+    M.push(bxS(0.022,0.1,Fr-ra-0.04-(-L/2+0.12),xs,0.56,((Fr-ra-0.04)+(-L/2+0.12))/2,'#2b2d30',1,4));
+    M.push(bxS(0.014,0.035,0.07,sx*(W/2+0.006),0.8,Ff-0.05,'#d98a1a'));
+    // cargo side: seam round the panel behind the B-pillar
+    M.push(bxS(0.006,1.14,0.008,xs,1.03,-0.46,'#08090a'));M.push(bxS(0.006,1.14,0.008,xs,1.03,-1.2,'#08090a'));M.push(bxS(0.006,0.008,0.74,xs,1.6,-0.83,'#08090a'));
+    if(sx>0){// sliding door on the right: its handle and the rail it runs on behind it
+     M.push(bxS(0.018,0.03,0.14,xs+0.006,1.0,-0.6,'#1b1c1e'));M.push(bxS(0.016,0.035,0.64,xs+0.004,1.22,-1.54,'#151618',1,4))}}
+   // rear: twin barn doors with a centre seam, door outlines, two dark windows and the handle
+   g.dec(-1,0.01,1.2,0,1.06,'#08090a',M,1,0.004);for(const s of[-1,1])g.dec(-1,0.01,1.2,s*0.67,1.06,'#08090a',M,1,0.004);g.dec(-1,1.34,0.01,0,1.66,'#08090a',M,8,0.004);
+   for(const s of[-1,1])g.dec(-1,0.52,0.36,s*0.33,1.4,'#1a2733',C,3,0.006);
+   g.dec(-1,0.14,0.035,0.12,1.02,'#1b1c1e',M,1,0.012);
+   // ribbed cargo roof
+   for(const x of[-0.45,0,0.45])S.push(bxS(0.05,0.014,1.3,x,1.745,-1.12,g.col,1,6));
+   // bulkhead behind the seats, so from inside you see a wall, not into the cargo bay shell
+   M.push(bxS(W-0.24,0.7,0.03,0,1.38,g.gh[0][0]-0.04,'#3a3c40'))}},
 ];
 const geoCache=new Map();
 function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;

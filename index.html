@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182353'</script>
+<script>window.MAKAS_BUILD='202612182358'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2173,8 +2173,8 @@ const roadMat=new THREE.MeshPhongMaterial({map:roadTex,specular:0x262626,shinine
 const padMat=new THREE.MeshLambertMaterial({map:padTex});
 const gravelMat=new THREE.MeshLambertMaterial({map:gravelTex});
 const fieldMats=fieldTex.map(t=>new THREE.MeshLambertMaterial({map:t}));
-const meadowTex=tex(cvs(256,256,(x,w,h)=>{x.fillStyle='#4f8036';x.fillRect(0,0,w,h);for(let i=0;i<70;i++){const cx=h2(i,31)*w,cy=h2(i,32)*h,r=24+h2(i,33)*60,cl=['#5a8b3c','#47762f','#548539','#4a7a32'][i%4];for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,r);g.addColorStop(0,cl+'66');g.addColorStop(1,cl+'00');x.fillStyle=g;x.fillRect(cx+ox-r,cy+oy-r,r*2,r*2)}}}),true);
-const meadowMat=new THREE.MeshLambertMaterial({map:meadowTex});
+const softTex=(base,cols)=>tex(cvs(256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<70;i++){const cx=h2(i,31)*w,cy=h2(i,32)*h,r=24+h2(i,33)*60,cl=cols[i%4];for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,r);g.addColorStop(0,cl+'66');g.addColorStop(1,cl+'00');x.fillStyle=g;x.fillRect(cx+ox-r,cy+oy-r,r*2,r*2)}}}),true);
+const vergeMats={oto:new THREE.MeshLambertMaterial({map:softTex('#4f8036',['#5a8b3c','#47762f','#548539','#4a7a32'])}),col:new THREE.MeshLambertMaterial({map:softTex('#cfb27e',['#d9bf8c','#c4a572','#d3b783','#c8ab78'])}),kar:new THREE.MeshLambertMaterial({map:softTex('#36602c',['#3f6c33','#2f5626','#3a6630','#335b29'])})};
 const lampMat=new THREE.MeshBasicMaterial({color:0xd8d8d8});
 const catMat=new THREE.PointsMaterial({size:0.55,map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffe3a8,opacity:0,sizeAttenuation:true});
 const winMat=new THREE.MeshBasicMaterial({color:0x2a3340});
@@ -2259,8 +2259,8 @@ function buildChunk(k){
   P.push(bx(0.3,9,0.3,X(15.5,40),4.5,Zp(40),'#7d8288'));const tot=new THREE.Mesh(new THREE.PlaneGeometry(3,3),signMat('canopy'));tot.position.set(X(15.5,40),8.2,Zp(40)+0.2);grp.add(tot);disp.push(tot.geometry);
   lampPos.push([X(20,-18),Zp(-18)],[X(25,-18),Zp(-18)],[X(22,-30),Zp(-30)],[X(22,-6),Zp(-6)],[X(28,15),Zp(15)],[X(28,45),Zp(45)]);
  }
- // otoban: yol kenarı yolla aynı hizada, yolu takip eden düz yeşil (baş döndüren desen yok)
- if(MAP.id==='oto'){add(ribbon(y0,y1,6,y=>Math.max(RR,rLim(y)+0.15)+2.4,y=>Math.max(RR,rLim(y)+0.15)+170,0.004,0.004,0,6,40,vb),meadowMat);add(ribbon(y0,y1,6,-170,-3.4,0.004,0.004,0,6,40,vb),meadowMat)}
+ // yol kenarı yolla aynı hizada, yolu takip eden düz zemin (otoban yeşil, Konya kum, Karadeniz orman); baş döndüren desen yok
+ {const vm=vergeMats[MAP.id]||vergeMats.oto;add(ribbon(y0,y1,6,y=>Math.max(RR,rLim(y)+0.15)+2.4,y=>Math.max(RR,rLim(y)+0.15)+170,0.004,0.004,0,6,40,vb),vm);add(ribbon(y0,y1,6,-170,-3.4,0.004,0.004,0,6,40,vb),vm)}
  // fields, houses, trees
  const B0=Math.floor(y0/240);
  for(const side of[1,-1]){const fb=h2(B0,side>0?99:77),inField=MAP.id==='oto'&&fb<0.36,base=side>0?RAIL+7:-7.5;

@@ -136,7 +136,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612181937'</script>
+<script>window.MAKAS_BUILD='202612181939'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -746,7 +746,7 @@ function startRun(){
  if(!online.on||online.isHost){npcs=[];clockT=0}
  opp=[];sig=0;hazard=false;state='run';paused=false;lbRunStart();
  if(!online.on||online.isHost)manageTraffic(true);
- notify(online.on?'Pitten çık, trafiğe karış. Bol makas!':MAP.n+' · '+WX.n+(MAP.mul>1?' · puan x'+MAP.mul:''),'#19e3c8');if(!ACC.user)notify('Giriş yapmadın: bu oyunun puanı tabloya yazılmaz','#ffb36b');
+ notify(online.on?'Pitten çık, trafiğe karış. Bol makas!':MAP.n+' · '+WX.n+(MAP.mul>1?' · puan x'+MAP.mul:''),'#19e3c8');
  if(cfg.gbx==='manual')notify('Manuel vites: sağ tık yukarı, sol tık aşağı');
  hideAll();uiOpen=false;AU.init();
 }
@@ -878,18 +878,18 @@ async function acBuy(i){const id=PS[i].id;if(!ACC.user){openAcct('in');return}co
 // liderlik: "Bu hafta" (Pazartesi 00:00'da, İstanbul saatiyle sıfırlanır) ve "Tüm zamanlar"; ilk 100'de değilsen kendi sıran altta görünür
 let lbMode='w';
 function lbLeft(){const t=nowS(),end=(WKN(t)+1)*604800000-270000000,s=Math.max(0,(end-t)/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' gün '+h+' saat':h?h+' saat '+m+' dakika':m+' dakika'}
-async function lbOpen(){show('lb');const msg=$('lbMsg'),list=$('lbList'),meEl=$('lbMe');msg.textContent='Yükleniyor…';list.innerHTML='';meEl.textContent='';if(!ACC.user)meEl.textContent='Giriş yapmadan oynanan turlar tabloya yazılmaz. Giriş yap, sonraki turların listeye girsin.';
+async function lbOpen(){show('lb');const msg=$('lbMsg'),list=$('lbList'),meEl=$('lbMe');msg.textContent='Yükleniyor…';list.innerHTML='';meEl.textContent='';
  for(const b of $('lbTab').querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===lbMode);
  try{await fbLoad();const{collection,query,orderBy,limit,getDocs,where,getCountFromServer}=ACC.F,P=collection(ACC.db,'players');const me=ACC.user&&ACC.user.uid,mp=ACC.p;
   const tr=(x,i,v)=>`<tr class="${x.id===me?'me':''}"><td>${i}</td><td>${esc(x.name)}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`;
   if(lbMode==='w'){const W=WKN(nowS());const qs=await getDocs(query(P,where('wk','==',W),limit(1000)));
    const all=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.ban&&(x.wpts||0)>0).sort((a,b)=>(b.wpts||0)-(a.wpts||0)),rows=all.slice(0,100);
-   msg.textContent=`Bu haftanın puanları. Pazartesi 00:00'da (İstanbul saatiyle) sıfırlanır, ${lbLeft()} kaldı.`;
+   msg.textContent=`Bu haftanın puanları. Pazartesi 00:00'da (İstanbul saatiyle) sıfırlanır, ${lbLeft()} kaldı.`+(me?'':' Giriş yaparsan sen de listeye girersin.');
    list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Bu hafta</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>tr(x,i+1,x.wpts||0)).join('')+'</table>':'<p class="mut">Bu hafta henüz kimse puan kazanmadı. İlk sen ol!</p>';
    if(me&&mp){const k=all.findIndex(x=>x.id===me);meEl.innerHTML=k>=0?`Bu hafta <b>${k+1}.</b> sıradasın, ${fmt(all[k].wpts)} puanla.`:'Bu hafta henüz puanın yok. Bir tur at, listeye gir.';
     if(k>=100)list.querySelector('table').insertAdjacentHTML('beforeend','<tr class="gap"><td colspan="6">…</td></tr>'+tr(all[k],k+1,all[k].wpts))}}
   else{const qs=await getDocs(query(P,orderBy('best','desc'),limit(100)));const rows=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.ban);
-   msg.textContent=rows.length?'En yüksek tek oyun rekoruna göre.':'Henüz kimse yok. İlk skoru sen koy!';
+   msg.textContent=rows.length?'En yüksek tek oyun rekoruna göre.'+(me?'':' Giriş yaparsan sen de listeye girersin.'):'Henüz kimse yok. İlk skoru sen koy!';
    list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Rekor</th><th class="n">Toplam puan</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>`<tr class="${x.id===me?'me':''}"><td>${i+1}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${fmt(x.earned||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`).join('')+'</table>':'';
    if(me&&mp){const k=rows.findIndex(x=>x.id===me);if(k>=0)meEl.innerHTML=`Tüm zamanlarda <b>${k+1}.</b> sıradasın, rekorun ${fmt(mp.best||0)}.`;
     else if(!(mp.best>0))meEl.textContent='Henüz rekorun yok. Bir tur at, listeye gir.';
@@ -2423,7 +2423,7 @@ function drawHUD(){
  {const cmb=SC.combo>0||SC.driftOn,lab=ev?ev:(SC.driftOn&&SC.drift>5?{t:'DRIFT',col:'#ffd84a',life:1}:null),tall=cmb||lab;
  const ox=tm?W-320*k:20*k,oy=tm?(20+(online.on?96:70)+12)*k:20*k,X=v=>ox+(v-20)*k,Y=v=>oy+(v-20)*k;
  hx.fillStyle='rgba(6,12,26,.72)';rr(ox,oy,300*k,tall?132*k:84*k,16*k);hx.fill();
- stx('PUAN',X(36),Y(46),13*k,'#8fa2c4');txt(fmt(Math.round(dispSc)),X(36),Y(84),34*k,'#e9f1ff');if(MAP.mul>1)txt('x'+MAP.mul,X(304),Y(84),22*k,'#ffc24a','right');if(!ACC.user)stx('Misafir · tabloya yazılmıyor',X(304),Y(46),12*k,'#ffb36b','right',600);else if(accOn())stx('Hesabına yazılıyor',X(304),Y(46),12*k,'#19e3c8','right',600);
+ stx('PUAN',X(36),Y(46),13*k,'#8fa2c4');txt(fmt(Math.round(dispSc)),X(36),Y(84),34*k,'#e9f1ff');if(MAP.mul>1)txt('x'+MAP.mul,X(304),Y(84),22*k,'#ffc24a','right');if(accOn())stx('Hesabına yazılıyor',X(304),Y(46),12*k,'#19e3c8','right',600);
  if(lab){hx.globalAlpha=clamp(lab.life/0.25,0,1);stx(lab.t,X(36),Y(112),17*k,lab.col,'left',700);hx.globalAlpha=1}
  if(cmb){const m=Math.min(4,1+(Math.max(1,SC.combo)-1)*0.25);stx('x'+(m%1?m.toFixed(2).replace(/0$/,'').replace('.',','):m)+' KOMBO',X(304),Y(112),13*k,'#ff6a13','right',600);hx.fillStyle='rgba(255,255,255,.1)';hx.fillRect(X(36),Y(124),264*k,5*k);hx.fillStyle='#ff6a13';hx.fillRect(X(36),Y(124),264*k*clamp(SC.comboT/4.2,0,1),5*k)}}
  // top right

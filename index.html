@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182339'</script>
+<script>window.MAKAS_BUILD='202612182351'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2173,12 +2173,14 @@ const roadMat=new THREE.MeshPhongMaterial({map:roadTex,specular:0x262626,shinine
 const padMat=new THREE.MeshLambertMaterial({map:padTex});
 const gravelMat=new THREE.MeshLambertMaterial({map:gravelTex});
 const fieldMats=fieldTex.map(t=>new THREE.MeshLambertMaterial({map:t}));
+const meadowTex=tex(cvs(256,256,(x,w,h)=>{x.fillStyle='#4f8036';x.fillRect(0,0,w,h);for(let i=0;i<70;i++){const cx=h2(i,31)*w,cy=h2(i,32)*h,r=24+h2(i,33)*60,cl=['#5a8b3c','#47762f','#548539','#4a7a32'][i%4];for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,r);g.addColorStop(0,cl+'66');g.addColorStop(1,cl+'00');x.fillStyle=g;x.fillRect(cx+ox-r,cy+oy-r,r*2,r*2)}}}),true);
+const meadowMat=new THREE.MeshLambertMaterial({map:meadowTex});
 const lampMat=new THREE.MeshBasicMaterial({color:0xd8d8d8});
 const catMat=new THREE.PointsMaterial({size:0.55,map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffe3a8,opacity:0,sizeAttenuation:true});
 const winMat=new THREE.MeshBasicMaterial({color:0x2a3340});
 const poolMat=new THREE.MeshBasicMaterial({map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffc98a,opacity:0,fog:false});
 const signMats={};
-function signMat(k){if(signMats[k])return signMats[k];let t;if(k==='120')t=tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#fff';x.beginPath();x.arc(64,64,62,0,TAU);x.fill();x.fillStyle='#d01818';x.beginPath();x.arc(64,64,58,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(64,64,44,0,TAU);x.fill();x.fillStyle='#111';x.font='700 44px "Space Grotesk",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('120',64,67)}));else if(k==='market')t=textTex(['PİT MARKET'],'#0d8f80','#fff',512,128);else if(k==='canopy')t=textTex(['PİT'],'#19e3c8','#04211d',256,96);else if(k==='eds')t=textTex(['EDS','Emniyet şeridi'],'#1a4fb0','#fff',384,224);else{const L=k.split('|');t=textTex(L,'#0b6b3a','#fff',384,224)}signMats[k]=new THREE.MeshLambertMaterial({map:t,emissive:0x000000});return signMats[k]}
+function signMat(k){if(signMats[k])return signMats[k];let t;if(k==='120')t=tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#fff';x.beginPath();x.arc(64,64,62,0,TAU);x.fill();x.fillStyle='#d01818';x.beginPath();x.arc(64,64,58,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(64,64,44,0,TAU);x.fill();x.fillStyle='#111';x.font='700 44px "Space Grotesk",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('120',64,67)}));else if(k==='market')t=textTex(['PİT MARKET'],'#0d8f80','#fff',512,128);else if(k==='canopy')t=textTex(['PİT'],'#19e3c8','#04211d',256,96);else if(k==='eds')t=textTex(['EDS'],'#1a4fb0','#fff',384,224);else{const L=k.split('|');t=textTex(L,'#0b6b3a','#fff',384,224)}signMats[k]=new THREE.MeshLambertMaterial({map:t,emissive:0x000000});return signMats[k]}
 function ribbon(y0,y1,step,dA,dB,hA,hB,u0,u1,vLen,vBase){
  const n=Math.ceil((y1-y0)/step)+1,P=[],U=[],idx=[];
  for(let i=0;i<n;i++){const y=Math.min(y1,y0+i*step),xr=rx(y),da=typeof dA==='function'?dA(y):dA,db=typeof dB==='function'?dB(y):dB;P.push(xr+da,hA,-(y-y0),xr+db,hB,-(y-y0));const v=(y-vBase)/vLen;U.push(u0,v,u1,v);if(i){const b=(i-1)*2;idx.push(b,b+1,b+3,b,b+3,b+2)}}
@@ -2200,7 +2202,10 @@ function railSweep(y0,y1,step,d,prof,col,keep){
  return out}
 const WBEAM=[[0.05,0.44],[-0.01,0.45],[-0.05,0.52],[-0.02,0.6],[-0.02,0.63],[-0.05,0.71],[-0.01,0.78],[0.05,0.79]];
 const chunks=new Map();
-const EDS_SP=3000,EDS_OFF=1450;// daha sık istersek EDS_SP'yi küçült
+// EDS aralıkları sırayla tekrar eder: 1 km, 2 km, 1,5 km, 1,25 km, 1 km (pite ve köprü altına denk gelen atlanır)
+const EDS_G=[1000,2000,1500,1250,1000],EDS_CUM=EDS_G.map((g,i)=>EDS_G.slice(0,i+1).reduce((a,b)=>a+b,0)),EDS_C=EDS_CUM[EDS_CUM.length-1];
+function edsOk(E){const p=Math.round(E/PIT_SP)*PIT_SP;if(Math.abs(E-p)<400)return false;const kk=Math.round((E-700)/1500);if(isOver(kk)&&Math.abs(E-overY(kk))<30)return false;return true}
+function edsNext(y){for(let c=Math.max(0,Math.floor(y/EDS_C)-1);;c++)for(const o of EDS_CUM){const E=c*EDS_C+o;if(E>y&&edsOk(E))return E}}
 const edsRoadGeo=new THREE.PlaneGeometry(2.1,5.2);
 const edsRoadMat=new THREE.MeshLambertMaterial({map:tex(cvs(256,640,(x,w,h)=>{x.fillStyle='rgba(240,240,232,.92)';x.font='900 150px "Space Grotesk",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.translate(w/2,h/2);x.scale(1,3.4);x.fillText('EDS',0,4)})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
 const edsFl=new THREE.Mesh(new THREE.SphereGeometry(0.9,12,8),new THREE.MeshBasicMaterial({color:0xff1a2a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));edsFl.visible=false;scene.add(edsFl);
@@ -2231,12 +2236,12 @@ function buildChunk(k){
  const signs=[];
  for(let y=Math.ceil(y0/500)*500;y<y1;y+=500){const np=Math.ceil((y+1)/PIT_SP)*PIT_SP,dist=np-y;let key=null;if(dist===1000)key='PİT|1 km';else if(dist===500)key='PİT|500 m';else if(y%2000===1000)key='120';else if(y%2000===0&&dist>600)key=MAP.sign(y);if(key&&pitNear(y)===null)signs.push([y,key])}
  for(const[y,key]of signs){const x=rx(y)+RAIL+1.6,z=-(y-y0);const is120=key==='120';const w=is120?1.4:4.2,hh=is120?1.4:2.4;P.push(bx(0.15,is120?2.4:3.2,0.15,x+(is120?0:-1.2),is120?1.2:1.6,z,'#7d8288'));if(!is120)P.push(bx(0.15,3.2,0.15,x+1.2,1.6,z,'#7d8288'));const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),signMat(key));pl.position.set(x,is120?2.6:3.6,z+0.1);grp.add(pl);disp.push(pl.geometry)}
- // EDS: emniyet şeridi kameraları (her EDS_SP metrede), önünde yere yazılı EDS ve tabela
- for(let E=Math.floor((y0-EDS_OFF-300)/EDS_SP)*EDS_SP+EDS_OFF;E<y1+300;E+=EDS_SP){if(E<EDS_OFF)continue;
+ // EDS: emniyet şeridi kameraları (EDS_G aralıklarıyla), önünde yere yazılı EDS ve tabela
+ for(let E=edsNext(y0-300);E<y1+300;E=edsNext(E)){
   if(E>=y0&&E<y1){const xr=rx(E),z=-(E-y0),xp=xr+RAIL+1.0,xc=xr+ROADW+1.7;P.push(bx(0.24,7.2,0.24,xp,3.6,z,'#7d8288'),bx(0.5,0.4,0.5,xp,0.2,z,'#8a8f96'),bx(xp-xc+0.3,0.16,0.16,(xp+xc)/2,6.9,z,'#7d8288'),bx(0.12,0.5,0.12,xc,6.6,z,'#7d8288'),bx(0.55,0.5,1.0,xc,6.15,z,'#e8e9ea'),bx(0.7,0.08,1.15,xc,6.44,z,'#c9ccd0'),bx(0.36,0.3,0.06,xc,6.12,z+0.52,'#15181d'));L.push(bx(0.16,0.1,0.05,xc+0.12,6.32,z+0.53,'#fff'));
    const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.5),signMat('eds'));pl.position.set(xp,4.6,z+0.14);grp.add(pl);disp.push(pl.geometry)}
-  const ys=E-250;if(ys>=y0&&ys<y1){const x=rx(ys)+RAIL+1.6,z=-(ys-y0);P.push(bx(0.15,3.2,0.15,x-1.2,1.6,z,'#7d8288'),bx(0.15,3.2,0.15,x+1.2,1.6,z,'#7d8288'));const pl=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.4),signMat('eds'));pl.position.set(x,3.6,z+0.1);grp.add(pl);disp.push(pl.geometry)}
-  for(const dy of[-26,-70,-140,-210]){const yy=E+dy;if(yy<y0||yy>=y1)continue;const m=new THREE.Mesh(edsRoadGeo,edsRoadMat);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,-Math.atan(rdx(yy)),0);m.position.set(rx(yy)+ROADW+1.75,0.03,-(yy-y0));m.renderOrder=1;grp.add(m)}
+  let ys=E-100;if(ys%500===0)ys-=12;if(ys>=y0&&ys<y1){const x=rx(ys)+RAIL+1.6,z=-(ys-y0);P.push(bx(0.15,3.2,0.15,x-1.2,1.6,z,'#7d8288'),bx(0.15,3.2,0.15,x+1.2,1.6,z,'#7d8288'));const pl=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.4),signMat('eds'));pl.position.set(x,3.6,z+0.1);grp.add(pl);disp.push(pl.geometry)}
+  for(const dy of[-24,-60,-140,-210]){const yy=E+dy;if(yy<y0||yy>=y1)continue;const m=new THREE.Mesh(edsRoadGeo,edsRoadMat);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,-Math.atan(rdx(yy)),0);m.position.set(rx(yy)+ROADW+1.75,0.03,-(yy-y0));m.renderOrder=1;grp.add(m)}
  }
  // overpass
  for(let kk=Math.floor(y0/1500)-1;kk<=Math.floor(y1/1500)+1;kk++){const yo=overY(kk);if(yo<y0||yo>=y1||!isOver(kk))continue;const xc=rx(yo),z=-(yo-y0);P.push(bx(320,1.1,13,xc,7.1,z,'#9c9ea3'));P.push(bx(320,0.6,0.3,xc,7.95,z-6.4,'#7f8287'));P.push(bx(320,0.6,0.3,xc,7.95,z+6.4,'#7f8287'));P.push(bx(320,0.02,0.15,xc,7.66,z,'#e6e6e0'));for(const dx of[-4.6,RAIL+3,-30,-60,60,-110,110,-155,155])P.push(bx(1.2,6.6,8,xc+dx,3.3,z,'#8d8f94'))}
@@ -2254,6 +2259,8 @@ function buildChunk(k){
   P.push(bx(0.3,9,0.3,X(15.5,40),4.5,Zp(40),'#7d8288'));const tot=new THREE.Mesh(new THREE.PlaneGeometry(3,3),signMat('canopy'));tot.position.set(X(15.5,40),8.2,Zp(40)+0.2);grp.add(tot);disp.push(tot.geometry);
   lampPos.push([X(20,-18),Zp(-18)],[X(25,-18),Zp(-18)],[X(22,-30),Zp(-30)],[X(22,-6),Zp(-6)],[X(28,15),Zp(15)],[X(28,45),Zp(45)]);
  }
+ // otoban: yol kenarı yolla aynı hizada, yolu takip eden düz yeşil (baş döndüren desen yok)
+ if(MAP.id==='oto'){add(ribbon(y0,y1,6,y=>Math.max(RR,rLim(y)+0.15)+2.4,y=>Math.max(RR,rLim(y)+0.15)+170,0.004,0.004,0,6,40,vb),meadowMat);add(ribbon(y0,y1,6,-170,-3.4,0.004,0.004,0,6,40,vb),meadowMat)}
  // fields, houses, trees
  const B0=Math.floor(y0/240);
  for(const side of[1,-1]){const fb=h2(B0,side>0?99:77),inField=MAP.id==='oto'&&fb<0.36,base=side>0?RAIL+7:-7.5;
@@ -2501,7 +2508,7 @@ function scoring(dt){
    if(!over)n.rel=sgn;// only once clear of it, so a pass is seen after you are fully past
   }
   weave(kmh,pd);
-  {const py=SC.edsY;SC.edsY=c.y;if(py!=null&&c.y>py&&c.y-py<80){const E=Math.ceil((py-EDS_OFF)/EDS_SP)*EDS_SP+EDS_OFF;if(E>=EDS_OFF&&E>py&&E<=c.y&&pd>ROADW+0.15&&pd<RAIL+1)edsHit(E)}}
+  {const py=SC.edsY;SC.edsY=c.y;if(py!=null&&c.y>py&&c.y-py<80){const E=edsNext(py);if(E<=c.y&&pd>ROADW+0.15&&pd<RAIL+1)edsHit(E)}}
   // drift
   const beta=c.u>2?Math.abs(Math.atan2(c.wl,c.u)):0;
   if(beta>0.17&&spd>9){SC.driftOn=true;SC.driftOff=0;SC.drift+=(beta*57-10)*spd*0.06*dt*10}

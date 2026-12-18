@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182209'</script>
+<script>window.MAKAS_BUILD='202612182212'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2017,14 +2017,14 @@ const PDEF=[
   top:[[0,0.56],[0.004,0.8],[0.008,1.2],[0.013,1.5],[0.022,1.64],[0.036,1.705],[0.06,1.732],[0.2,1.742],[0.36,1.742],[0.38,1.735],[0.384,1.72],[0.389,1.06],[0.395,1.045],[0.74,1.04],[0.775,1.015],[0.82,0.98],[0.875,0.935],[0.925,0.885],[0.958,0.84],[0.978,0.79],[0.992,0.72],[1,0.6]],
   gh:[[0.39,1.045],[0.39,1.722],[0.605,1.722],[0.765,1.03]],arc:0.01,wg:0.985,doors:2,rear:false,boot:false,bp:false,cowl:0.08,hoodIn:0.22,
   mir:'#1b1c1e',handle:'#1b1c1e',skirt:'#2a2c2f',
-  ly:0.82,hx:0.56,hw:0.42,hh:0.17,ty:0.98,tx:0.76,tw:0.13,th:0.5,ry:0.8,rpy:0.68,fpy:0.42,exh:[[0.55]],eyeBack:0.85,fuel:1,pf:0.7,cf:0.13,pr:0.25,cr:0.05,tumb:0.06,crown:0.03,rimR:0.62,
+  ly:0.705,hx:0.54,hw:0.46,hh:0.17,ty:0.98,tx:0.76,tw:0.13,th:0.5,ry:0.8,rpy:0.68,fpy:0.42,exh:[[0.55]],eyeBack:0.85,fuel:1,pf:0.7,cf:0.13,pr:0.25,cr:0.05,tumb:0.06,crown:0.03,rimR:0.62,
   rim:{style:'steel',c:'#a3a9b0'},sw:{n:3,r:0.19,badge:'#b5121b',grip:'#1e1f22'},
   int:{dash:'#2a2b2e',trim:'#2f3135',acc:'#575a60',seat:'#3c3f46',seat2:'#2c2e33',door:'#35373c',liner:'#c2c3c0'},shirt:'#3a4a5a',
   lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
     // big swept headlight from the grille out to the wing, clear outer lens, amber indicator at the outer corner
-    g.head(s*0.55,0.82,0.42,'proj1');const Fh=g.frontF(0.82);C.push(bxS(0.46,0.2,0.03,s*0.56,0.82,Fh-0.004,'#d4d8dd'));
-    M.push(bxS(0.09,0.07,0.03,s*0.74,0.8,g.frontF(0.8)-0.006,'#d98a1a'));
+    g.dec(1,0.48,0.17,s*0.54,0.705,'#181c22',C,4,0.004);g.head(s*0.5,0.705,0.3,'proj1');
+    g.dec(1,0.1,0.07,s*0.73,0.7,'#d98a1a',M,1,0.01);g.dec(1,0.46,0.012,s*0.54,0.79,'#c9ced4',C,4,0.006);
     // tall tail lamp in the rear corner: red on top, amber in the middle, white reverse light at the bottom
     const yT=0.97,Ft=g.rearF(yT),x=s*(W/2-0.1);C.push(bxS(0.15,0.54,0.05,x,yT,Ft+0.02,'#300a0c'));
     Tl.push(bxS(0.13,0.22,0.03,x,yT+0.13,Ft,'#fff'));M.push(bxS(0.13,0.12,0.03,x,yT-0.06,Ft,'#c7791a'));M.push(bxS(0.13,0.1,0.03,x,yT-0.19,Ft,'#e8e8e8'))}
@@ -2034,8 +2034,8 @@ const PDEF=[
    // unpainted black plastic bumpers front and rear
    g.dec(1,W-0.02,0.34,0,0.42,'#2b2d30',M,10);g.dec(-1,W-0.02,0.28,0,0.41,'#2b2d30',M,10);
    // front: slim black grille with the round red badge, wide lower intake in the bumper, two small fog lamp pods
-   g.dec(1,0.62,0.12,0,0.72,'#111214',M,5,0.008);for(let i=0;i<2;i++)g.dec(1,0.58,0.012,0,0.695+i*0.05,'#2e3136',M,5,0.012);
-   C.push(cylZ(0.05,0.025,20,0,0.73,g.frontF(0.73)+0.008,'#c9ced4'));M.push(cylZ(0.038,0.028,20,0,0.73,g.frontF(0.73)+0.01,'#b5121b'));
+   g.dec(1,0.5,0.08,0,0.68,'#111214',M,4,0.008);g.dec(1,0.5,0.014,0,0.73,'#c9ced4',C,4,0.012);g.dec(1,0.46,0.01,0,0.665,'#2e3136',M,4,0.012);
+   C.push(cylZ(0.048,0.025,20,0,0.7,g.frontF(0.7)+0.012,'#c9ced4'));M.push(cylZ(0.036,0.028,20,0,0.7,g.frontF(0.7)+0.014,'#b5121b'));
    g.dec(1,0.92,0.09,0,0.35,'#0c0d0f',M,6,0.012);for(const s of[-1,1]){g.dec(1,0.16,0.08,s*0.62,0.36,'#0c0d0f',M,1,0.012);g.H.push(cylZ(0.035,0.03,16,s*0.62,0.36,g.frontF(0.36)-0.004,'#fff'))}
    for(const sx of[-1,1]){const xs=sx*(W/2+0.004);
     // black protective strip along the sides between the wheels, and the indicator repeater on the front wing
@@ -2048,7 +2048,7 @@ const PDEF=[
      M.push(bxS(0.018,0.03,0.14,xs+0.006,1.0,-0.6,'#1b1c1e'));M.push(bxS(0.016,0.035,0.64,xs+0.004,1.22,-1.54,'#151618',1,4))}}
    // rear: twin barn doors with a centre seam, door outlines, two dark windows and the handle
    g.dec(-1,0.01,1.2,0,1.06,'#08090a',M,1,0.004);for(const s of[-1,1])g.dec(-1,0.01,1.2,s*0.67,1.06,'#08090a',M,1,0.004);g.dec(-1,1.34,0.01,0,1.66,'#08090a',M,8,0.004);
-   for(const s of[-1,1])g.dec(-1,0.52,0.36,s*0.33,1.4,'#1a2733',C,3,0.006);
+   for(const s of[-1,1])g.dec(-1,0.52,0.36,s*0.33,1.4,'#0c1218',C,3,0.006);
    g.dec(-1,0.14,0.035,0.12,1.02,'#1b1c1e',M,1,0.012);
    // ribbed cargo roof
    for(const x of[-0.45,0,0.45])S.push(bxS(0.05,0.014,1.3,x,1.745,-1.12,g.col,1,6));

@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182140'</script>
+<script>window.MAKAS_BUILD='202612182149'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1191,7 +1191,9 @@ const AU={
   const sl=live?clamp((Math.abs(c.ar)-0.12)*3+(c.spin>0.05?0.4:0)+(c.hb&&spd>3?0.5:0),0,1)*clamp(spd/6,0,1):0;
   this.sqg.gain.setTargetAtTime(sl*0.16,t,0.05);this.sq.frequency.setTargetAtTime(760+Math.random()*60,t,0.05);
   const att=dd=>dd>220?0:1/(1+(dd/14)*(dd/14));
-  let hv=live&&horn?0.22:0;if(online.on)for(const[pid,r]of online.rp)if(r.horn&&r.inGame){const dd=state==='ride'&&pid===ride.peer?0:Math.hypot(r.x-c.x,r.y-c.y);hv=Math.max(hv,0.22*att(dd))}
+  // other players' horns: only heard inside 50 m, and louder the closer they are
+  const hattn=dd=>dd>=50?0:Math.pow(1-dd/50,1.7);
+  let hv=live&&horn?0.22:0;if(online.on)for(const[pid,r]of online.rp)if(r.horn&&r.inGame){const dd=state==='ride'&&pid===ride.peer?0:Math.hypot(r.x-c.x,r.y-c.y);hv=Math.max(hv,0.22*hattn(dd))}
   {let nr=null,nd=1e9,np=null;if(online.on&&(state==='run'||state==='crash'||state==='ride'))for(const[pid,r]of online.rp){if(!r.inGame||r.crash||(state==='ride'&&pid===ride.peer))continue;const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<nd){nd=dd;nr=r;np=pid}}
    if(nr&&nd<160){if(this.rsi!==nr.c){const w=this.wave(nr.c);this.r1.setPeriodicWave(w);this.r2.setPeriodicWave(w);this.rsi=nr.c}if(this.rpeer!==np){this.rpeer=np;this.rcuts=nr.cuts|0}const rr=Math.max(nr.rpm||900,700),a=att(nd*0.55),rc=!!nr.cut,rl=rc?0:(nr.thr||0);this.r1.frequency.setTargetAtTime(rr/120,t,0.03);this.r2.frequency.setTargetAtTime(rr/120*1.004,t,0.03);this.rf.frequency.setTargetAtTime((300+rl*1400+rr*0.12)*(0.45+0.55*a),t,0.05);this.rg.gain.setTargetAtTime(live?a*(rc?0.03:0.06+rl*0.09):0,t,rc?0.006:0.04);
     if(live&&(nr.cuts|0)!==this.rcuts){const n=(nr.cuts|0)-this.rcuts;if(n>0&&n<6&&a>0.04)this.pop((0.3+Math.random()*0.2)*Math.min(1,a*1.4))}this.rcuts=nr.cuts|0}
@@ -1257,6 +1259,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
  zone.addEventListener('pointerup',zEnd);zone.addEventListener('pointercancel',zEnd);zone.addEventListener('lostpointercapture',zEnd);
  for(const b of tc.querySelectorAll('.tb')){
   const hold=b.dataset.h;let pid=null;
+  if(hold){b._rel=()=>{if(pid===null)return;pid=null;b.classList.remove('on');kd(hold,false)};T.holds=(T.holds||[]);T.holds.push(b)}
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();AU.init();
    if(hold){if(pid!==null)return;pid=e.pointerId;try{b.setPointerCapture(pid)}catch(_){}b.classList.add('on');kd(hold,true);return}
    const k=b.dataset.k,a=b.dataset.a;
@@ -1267,9 +1270,15 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
    else if(a==='up'&&state==='run'&&!uiOpen)shiftGear(1);
    else if(a==='dn'&&state==='run'&&!uiOpen)shiftGear(-1);
   });
-  if(hold){const up=e=>{if(e.pointerId!==pid)return;pid=null;b.classList.remove('on');kd(hold,false)};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
+  if(hold){const up=e=>{if(e.pointerId!==pid)return;b._rel()};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
   b.addEventListener('contextmenu',e=>e.preventDefault());
  }
+ // phones sometimes lose a finger's 'up' (a notification, the menu opening over the button, a system swipe):
+ // whenever no finger is on the screen, or the game loses focus, every held pedal, button and the wheel let go
+ const relAll=()=>{T.id=null;T.sx=0;LK.id=null;for(const b of(T.holds||[]))b._rel&&b._rel();for(const h of['KeyW','KeyS','ShiftLeft','Space','KeyH','KeyF'])if(keys[h])kd(h,false)};T.relAll=relAll;
+ T.nt=0;const tEnd=e=>{T.nt=e.touches?e.touches.length:0;if(T.nt===0)relAll()};
+ addEventListener('touchstart',e=>{T.nt=e.touches?e.touches.length:1},{passive:true,capture:true});addEventListener('touchend',tEnd,{passive:true,capture:true});addEventListener('touchcancel',tEnd,{passive:true,capture:true});
+ addEventListener('blur',relAll);addEventListener('pagehide',relAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)relAll()});
  addEventListener('deviceorientation',e=>{if(e.beta==null)return;T.tiltOK=true;const ang=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0);const b=e.beta*D2R,g=(e.gamma||0)*D2R;
   // gravity along the screen's right axis: tipping the phone like a wheel
   let v=ang===90?Math.sin(b):(ang===270||ang===-90)?-Math.sin(b):Math.cos(b)*Math.sin(g);
@@ -1278,7 +1287,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
-function touchFrame(){if(!isTouch)return;const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
+function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20===0&&T.nt===0&&(T.id!==null||(T.holds||[]).some(b=>b.classList.contains('on'))))T.relAll&&T.relAll();const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
 // install as an app (only where the browser offers it)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
 addEventListener('appinstalled',()=>{$('install').classList.remove('show');instEv=null});
@@ -1306,7 +1315,7 @@ function readInput(dt){
 }
 
 // ================= 3D scene =================
-const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:!(isTouch&&devicePixelRatio>=2),powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.3,isTouch?640:1100);
 scene.fog=new THREE.Fog(0x8fc0e8,160,720);
@@ -2570,13 +2579,15 @@ function render(dt){
   else{const sx=ph===1?-1:1,sm=ud.g.sideMir;cam=sideCam;rt=sideRT[ph-1];hide=ud.sms[ph-1];sideCam.position.set(sx*(sm.x+0.02),sm.y,-sm.F+0.05).applyMatrix4(pm.matrixWorld);tmpV3.set(sx*(sm.x+1.6),sm.y-0.35,-sm.F+12).applyMatrix4(pm.matrixWorld)}
   cam.lookAt(tmpV3);const hv=hide.visible;hide.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;hide.visible=hv}
  mainRender();
- drawHUD();
+ // phones: the 2D HUD is redrawn every other frame (it costs a lot of fill on a full-screen canvas)
+ if(!isTouch||(++hudSk&1)||uiOpen)drawHUD();
 }
+let hudSk=0;
 
 // ================= UI =================
 const screens=['home','online','garage','settings','pause','lb','acct','adm'];
-function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;$('board').classList.add('hide');if(id==='online'&&online.on&&online.creator&&typeof placeEnv==='function'){placeEnv('lobby');syncAll()}}
-function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false;const e=document.getElementById('mnote');if(e)e.style.opacity='0'}
+function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;if(isTouch&&T.relAll)T.relAll();$('board').classList.add('hide');if(id==='online'&&online.on&&online.creator&&typeof placeEnv==='function'){placeEnv('lobby');syncAll()}}
+function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false;if(isTouch&&T.relAll)T.relAll();const e=document.getElementById('mnote');if(e)e.style.opacity='0'}
 function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===String(get()))};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
 const syncs=[];
 function syncAll(){if(!unlocked(unlId('map',cfg.map||'oto'))){cfg.map='oto';saveCfg()}if(!unlocked(unlId('wx',cfg.wx||'rnd'))){cfg.wx='rnd';saveCfg()}for(const f of syncs)f();$('densHint').textContent=LV[cfg.dens].hint;{
@@ -2690,7 +2701,7 @@ function frame(t){
  touchFrame();lookFrame(dt);
  const tabOn=(!!keys.Tab||T.board)&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen;$('board').classList.toggle('hide',!tabOn);if(tabOn)renderBoard();
  // phones: lower the render resolution a step when the frame rate sags, raise it again once it holds 58+ fps
- if(isTouch&&cfg.pix<2&&state==='run'&&!paused){PF.t+=dt;PF.n++;if(PF.t>=2){const fps=PF.n/PF.t;PF.t=PF.n=0;if(fps<48&&dynS>0.6){dynS=Math.max(0.6,dynS-0.1);PF.up=0;resize()}else if(fps>=57&&dynS<1){if(++PF.up>=3){dynS=Math.min(1,dynS+0.1);PF.up=0;resize()}}else PF.up=0}}
+ if(isTouch&&cfg.pix<2&&(state==='run'||state==='ride')&&!paused&&!uiOpen){PF.t+=dt;PF.n++;if(PF.t>=2){const fps=PF.n/PF.t;PF.t=PF.n=0;if(fps<48&&dynS>0.6){dynS=Math.max(0.6,dynS-0.1);PF.up=0;resize()}else if(fps>=57&&dynS<1){if(++PF.up>=3){dynS=Math.min(1,dynS+0.1);PF.up=0;resize()}}else PF.up=0}}
  render(dt);
 }
 // boot

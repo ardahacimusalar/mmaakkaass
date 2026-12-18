@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182113'</script>
+<script>window.MAKAS_BUILD='202612182115'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -960,13 +960,14 @@ $('admCfgSave').addEventListener('click',async()=>{const r=Math.round(+$('admCfg
 $('admBack').addEventListener('click',()=>{if(ACC.admUnsub){ACC.admUnsub();ACC.admUnsub=null}show('home')});
 fbLoad().catch(()=>{const b=$('accBox');if(b)b.innerHTML='<span class="mut">Hesap sistemine ulaşılamadı. Misafir olarak oynayabilirsin.</span>'});
 
+function burn(){const v=SC.pend;SC.pend=0;if(v>0){pop('-'+fmt(v)+' YANDI','#ff3b4e');notify(fmt(v)+' puan kasaya girmeden yandı','#ff6b7a')}return v}
 function crashHit(sev,what){
  if(SC.hitCD>0)return;
  if(sev>11.5){
-  SC.hitCD=1;bank();state='crash';crashT=0;crashInfo={lost:0};SC.combo=0;SC.comboT=0;SC.drift=0;SC.driftOn=false;
+  SC.hitCD=1;const lost=burn();state='crash';crashT=0;crashInfo={lost};SC.combo=0;SC.comboT=0;SC.drift=0;SC.driftOn=false;
   AU.crash(1);sig=0;
  }else if(sev>4.5){
-  SC.hitCD=0.7;bank();SC.combo=0;SC.comboT=0;SC.drift=0;SC.driftOn=false;
+  SC.hitCD=0.7;burn();SC.combo=0;SC.comboT=0;SC.drift=0;SC.driftOn=false;
   pop('ÇARPTIN','#ff3b4e');AU.crash(0.5);
  }else if(sev>1.8){SC.hitCD=0.4;AU.crash(0.2);if(SC.combo>0){SC.comboT=Math.min(SC.comboT,1.2)}}
 }
@@ -2657,7 +2658,7 @@ function renderBoard(){
  rows.sort((a,b)=>b.sc-a.sc);
  const tb=$('boardBody');tb.innerHTML='';for(const r of rows){const tr=document.createElement('tr');if(r.me)tr.className='me';for(const[v,cls]of[[r.n,''],[PS[r.c].name,''],[fmt(r.sc),'n'],[String(r.mk),'n'],['x'+r.bc,'n']]){const td=document.createElement('td');td.textContent=v;if(cls)td.className=cls;tr.appendChild(td)}tb.appendChild(tr)}
  $('boardTitle').textContent=online.on?'Puan tablosu · oda '+online.code:'Puan tablosu';
- $('boardFoot').textContent=(best?'Rekorun: '+fmt(best)+'. ':'')+'Makas: yakın geçişler, kıl payı ise 0,35 m altı. Kombo süresi bitince puan kasaya girer; çarparsan kombo biter ama puanın silinmez.';
+ $('boardFoot').textContent=(best?'Rekorun: '+fmt(best)+'. ':'')+'Makas: yakın geçişler, kıl payı ise 0,35 m altı. Kombo süresi bitince puan kasaya girer; çarparsan kombo biter ve kasaya girmemiş puan yanar; kasadaki puanın silinmez.';
 }
 
 // ================= main loop =================

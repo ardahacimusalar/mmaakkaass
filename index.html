@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182149'</script>
+<script>window.MAKAS_BUILD='202612182200'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2464,12 +2464,13 @@ function drawHUD(){
  const ckv=CM()===2;
  const tm=isTouch,sw=260*k,sh=150*k,sx=tm?W/2-sw/2:W-sw-20*k,sy=H-sh-(tm?12:20)*k;
  if(!ckv){hx.fillStyle='rgba(6,12,26,.72)';rr(sx,sy,sw,sh,16*k);hx.fill();
- txt(String(kmh),sx+sw-24*k,sy+78*k,64*k,'#e9f1ff','right');
- stx('km/h',sx+sw-24*k,sy+100*k,15*k,'#8fa2c4','right');
+ txt(String(kmh),sx+sw-16*k,sy+78*k,64*k,'#e9f1ff','right');
+ stx('km/h',sx+sw-16*k,sy+100*k,15*k,'#8fa2c4','right');
  const gtxt=c.gear===-1?'R':String(c.gear);txt(gtxt,sx+22*k,sy+78*k,52*k,c.shT>0?'#8fa2c4':'#19e3c8');
- stx(cfg.gbx==='manual'?'Manuel':'Otomatik',sx+22*k,sy+100*k,13*k,'#8fa2c4');
- {const lamp=(t,x,on,col,dim)=>{hx.fillStyle=on?col:'rgba(255,255,255,.07)';rr(x,sy+12*k,48*k,20*k,5*k);hx.fill();txt(t,x+24*k,sy+27*k,11*k,on?'#160c00':dim?'rgba(255,255,255,.18)':'rgba(255,255,255,.35)','center')};
-  lamp('ABS',sx+22*k,c.absT>0,'#ffc24a');lamp('TCS',sx+76*k,c.tcsT>0,'#ffc24a',!cfg.tcs);lamp(cfg.esp?'ESP':'ESP OFF',sx+130*k,c.espT>0||!cfg.esp,'#ffc24a');if(c.dl>0&&!c.in.hb&&Math.abs(Math.atan2(c.wl||0,Math.max(c.u||0,1)))>0.13)lamp('DRIFT',sx+184*k,true,'#ff6a13')}
+ stx(cfg.gbx==='manual'?'Manuel':'Otomatik',sx+22*k,sy+110*k,13*k,'#8fa2c4');
+ // warning lamps stacked in a column beside the gear, so they never sit over the speed
+ {const lx=sx+62*k,lw=40*k,lh=17*k,lamp=(t,i,on,col,dim)=>{const y=sy+14*k+i*(lh+4*k);hx.fillStyle=on?col:'rgba(255,255,255,.07)';rr(lx,y,lw,lh,4*k);hx.fill();txt(t,lx+lw/2,y+lh*0.72,(t.length>4?8.5:10.5)*k,on?'#160c00':dim?'rgba(255,255,255,.18)':'rgba(255,255,255,.35)','center')};
+  lamp('ABS',0,c.absT>0,'#ffc24a');lamp('TCS',1,c.tcsT>0,'#ffc24a',!cfg.tcs);lamp(cfg.esp?'ESP':'ESP OFF',2,c.espT>0||!cfg.esp,'#ffc24a');if(c.dl>0&&!c.in.hb&&Math.abs(Math.atan2(c.wl||0,Math.max(c.u||0,1)))>0.13)lamp('DRIFT',3,true,'#ff6a13')}
  const segs=24,rp=c.rpm/c.spec.rpmMax;for(let i=0;i<segs;i++){const on=i/segs<rp;const col=i>segs*0.85?'#ff3b4e':i>segs*0.65?'#ffc24a':'#19e3c8';hx.fillStyle=on?col:'rgba(255,255,255,.08)';hx.fillRect(sx+22*k+i*(sw-44*k)/segs,sy+118*k,(sw-44*k)/segs-2*k,14*k)}}
  if(c.in.boost){hx.fillStyle='#ff6a13';rr(sx,sy-36*k,120*k,28*k,8*k);hx.fill();txt('+100 HP',sx+60*k,sy-15*k,16*k,'#1a0a00','center')}
  if(c.in.clutch){hx.fillStyle='#ffc24a';rr(sx+128*k,sy-36*k,110*k,28*k,8*k);hx.fill();txt('DEBRİYAJ',sx+183*k,sy-15*k,13*k,'#1a1200','center')}

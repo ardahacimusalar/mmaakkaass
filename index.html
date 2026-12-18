@@ -136,7 +136,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612180153'</script>
+<script>window.MAKAS_BUILD='202612181937'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -203,6 +203,10 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <h2 id="garTitle">Araba seç</h2>
   <div class="rideOffer hide" id="rideOffer2"><b id="rideTxt2"></b><button class="pri big" id="rideGo2">Yanına otur</button></div>
   <div class="cars" id="cars"></div>
+  <div class="grid2" style="margin-top:14px" id="envBox">
+      <div><h3>Yol</h3><div class="seg" id="mapSel"><button data-v="oto">Otoban x1</button><button data-v="col">Konya çölü x2</button><button data-v="kar">Karadeniz x4</button></div><p class="mut" id="mapHint" style="font-size:14px"></p></div>
+      <div><h3>Hava</h3><div class="seg" id="wxSel"><button data-v="rnd">Rastgele</button><button data-v="clr">Açık</button><button data-v="rain">Yağmur</button><button data-v="fog" id="wxFog">Sis</button></div><p class="mut" style="font-size:14px">Yağmur ve sis yolu kaydırır, görüşü kısar.</p></div>
+     </div>
   <div class="grid2" style="margin-top:18px">
    <div id="densBox"><h3>Trafik</h3><div class="seg" id="dens"><button data-v="0">Kolay</button><button data-v="1">Orta</button><button data-v="2">Agresif</button></div><p class="mut" id="densHint" style="font-size:14px"></p></div>
    <div><h3>Vites</h3><div class="seg" id="gbx"><button data-v="auto">Otomatik</button><button data-v="manual">Manuel</button></div><h3>Direksiyon</h3><div class="seg" id="steer"><button data-v="kb" class="dOnly">Klavye</button><button data-v="mouse" class="dOnly">Mouse</button><button data-v="touch" class="tOnly">Parmak</button><button data-v="tilt" class="tOnly">Telefonu eğ</button></div></div>
@@ -309,7 +313,7 @@ const angWrap=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 function hash(n){n=(n|0)^0x9e3779b9;n=Math.imul(n^(n>>>16),0x85ebca6b);n=Math.imul(n^(n>>>13),0xc2b2ae35);n^=n>>>16;return(n>>>0)/4294967296}
 const h2=(a,b)=>hash(Math.imul(a|0,73856093)^Math.imul(b|0,19349663));
 const store={get(k,d){try{const v=localStorage.getItem('mm.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mm.'+k,JSON.stringify(v))}catch(e){}}};
-const cfg=Object.assign({name:'',car:0,dens:1,steer:'kb',sens:1,ksens:1,assist:true,tcs:true,vol:0.7,gbx:'auto',pix:0,cam:0,mb:true,esp:true,v:2},store.get('cfg',{}));
+const cfg=Object.assign({map:'oto',wx:'rnd',name:'',car:0,dens:1,steer:'kb',sens:1,ksens:1,assist:true,tcs:true,vol:0.7,gbx:'auto',pix:0,cam:0,mb:true,esp:true,v:2},store.get('cfg',{}));
 const isTouch=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches);if(isTouch){document.body.classList.add('touch');if(!store.get('cfg',null))cfg.pix=1;if(cfg.steer!=='touch'&&cfg.steer!=='tilt')cfg.steer='touch'}else if(cfg.steer==='touch'||cfg.steer==='tilt')cfg.steer='kb';
 if(typeof cfg.mb!=='boolean')cfg.mb=true;if(typeof cfg.esp!=='boolean')cfg.esp=true;
 if((cfg.v|0)<2){cfg.v=2;cfg.pix=0;cfg.tcs=true;cfg.cam=0}
@@ -318,8 +322,16 @@ let best=store.get('best',0);
 
 // ================= road =================
 const LANE=3.6,NL=4,ROADW=LANE*NL,RAIL=ROADW+3.3,PO=RAIL-14.1,DIVS=Array.from({length:NL-1},(_,i)=>LANE*(i+1)),LBAR=-1.0,PIT_SP=4000,CH=60;
-function rx(y){return 90*Math.sin(y/700)+40*Math.sin(y/300+1.3)+12*Math.sin(y/150+0.4)}
-function rdx(y){return 90/700*Math.cos(y/700)+40/300*Math.cos(y/300+1.3)+12/150*Math.cos(y/150+0.4)}
+// haritalar: puan çarpanı yükseldikçe yol virajlı, tutuş az, trafik yoğun ve inatçı olur
+const MAPS={
+ oto:{id:'oto',n:'İstanbul–Ankara otobanı',sh:'OTOBAN',mul:1,amp:1,fr:1,grip:1,dd:0,stub:0,hint:'Geniş otoban, yumuşak virajlar. Puan x1.',sign:y=>'İSTANBUL '+Math.round(400+y/1000)+'|ANKARA '+Math.max(5,Math.round(450-y/1000)),fogN:'Sis'},
+ col:{id:'col',n:'Konya çölü',sh:'ÇÖL',mul:2,amp:0.5,fr:0.7,grip:0.9,dd:1,stub:0.4,hint:'Upuzun düzlükler ama kum yolu kaydırır, trafik sık ve sürücüler daha inatçı. Puan x2.',sign:y=>'KONYA '+Math.round(60+y/1000)+'|AKSARAY '+Math.max(5,Math.round(150-y/1000)),fogN:'Kum fırtınası'},
+ kar:{id:'kar',n:'Karadeniz yolu',sh:'KARADENİZ',mul:4,amp:0.9,fr:2,grip:0.8,dd:2,stub:0.75,hint:'En zoru: dar virajlar, nemli yol, çok yoğun trafik ve kornaya bile yol vermeyen sürücüler. Puan x4.',sign:y=>'TRABZON '+Math.round(20+y/1000)+'|RİZE '+Math.max(5,Math.round(80-y/1000)),fogN:'Sis'}};
+let MAP=MAPS.oto;
+const WXS={clr:{id:'clr',n:'Açık',grip:1,fog:null},rain:{id:'rain',n:'Yağmur',grip:0.82,fog:[55,330,0x8a939c,0.55]},fog:{id:'fog',n:'Sis',grip:0.95,fog:[18,150,0xc9cfd4,0.8]},dust:{id:'dust',n:'Kum fırtınası',grip:0.88,fog:[22,170,0xc9a46a,0.75]}};
+let WX=WXS.clr;const ENV={grip:1};
+function rx(y){const A=MAP.amp,f=MAP.fr;return A*(90*Math.sin(y*f/700)+40*Math.sin(y*f/300+1.3)+12*Math.sin(y*f/150+0.4))}
+function rdx(y){const A=MAP.amp*MAP.fr,f=MAP.fr;return A*(90/700*Math.cos(y*f/700)+40/300*Math.cos(y*f/300+1.3)+12/150*Math.cos(y*f/150+0.4))}
 const lc=i=>LANE*(i+0.5);
 function pitNear(y){const p=Math.round(y/PIT_SP)*PIT_SP;return Math.abs(y-p)<170?p:null}
 function rLim(y){const p=pitNear(y);if(p===null)return RAIL-0.15;const dy=y-p;let t=1;if(dy<-60)t=smooth((dy+165)/105);else if(dy>60)t=smooth((165-dy)/105);return RAIL-0.15+t*18}
@@ -435,7 +447,7 @@ function stepCar(c,h){
  Fzf=Math.max(Fzf,m*g*0.12);Fzr=Math.max(Fzr,m*g*a/L*TUNE.rzMin);
  // grip builds with speed: about +30% above 100 km/h, +50% above 150, double above 200, so the car sits like a train at speed but still slides at low speed
  const kmhS=spd*3.6,gm=(1+0.3*smooth((kmhS-90)/20)+0.2*smooth((kmhS-140)/20)+0.5*smooth((kmhS-190)/20))*(1+(s.gx||0)*smooth((kmhS-55)/25));c.gm=gm;
- const mu=s.mu*gm;
+ const mu=s.mu*gm*ENV.grip;
  // gearbox + engine
  const G=s.gears,fd=s.fd;
  const ratio=c.gear===-1?3.3:G[c.gear-1];
@@ -508,7 +520,7 @@ function stepCar(c,h){
  tyXY(fmF,syF,Fxf);let Fyf=TY.fy;Fxf=TY.fx;const spF=TY.sp;
  let Fyr,spin=0;
  if(I.hb){
-  const vm=Math.hypot(u,vrl),k=s.mu*0.7*Fzr;
+  const vm=Math.hypot(u,vrl),k=s.mu*0.7*ENV.grip*Fzr;
   if(vm>0.5){Fxr=-k*u/vm;Fyr=-k*vrl/vm}else{Fxr=-u*m*0.4;Fyr=-vrl*m*0.4}
   if(hsD>0){tyXY(fmR,syR,Fxr*0.6);Fyr=lerp(Fyr,TY.fy,0.55*hsD)}
  }else{
@@ -599,6 +611,8 @@ const LV=[
  {n:'Kolay',dens:6,T:1.8,s0:5,a:1.3,b:2.4,think:[4,8],sig:[2,3],dur:[3.8,4.8],back:2.8,ttc:3.8,rnd:0,keepR:0.15,cool:[12,22],noSig:0,mg:0.8,vb:1,hint:'Seyrek trafik, bol boşluk. Nadiren ve sakin şerit değiştirirler.'},
  {n:'Orta',dens:13,T:1.3,s0:3.5,a:1.7,b:3.2,think:[2.5,5.5],sig:[1.4,2.2],dur:[3.2,4],back:1.9,ttc:2.7,rnd:0.03,keepR:0.1,cool:[7,13],noSig:0.02,mg:0.6,vb:1.05,hint:'Normal otoyol trafiği. Arada sinyal verip geçerler.'},
  {n:'Agresif',dens:23,T:0.85,s0:2.3,a:2,b:4,think:[1,2.6],sig:[0.6,1.1],dur:[2.2,2.9],back:1.1,ttc:1.9,rnd:0.15,keepR:0.04,cool:[3.5,7],noSig:0.15,mg:0.3,vb:1.12,hint:'Sıkışık ve gergin: sık şerit değiştirirler. Ama hızlı gelirsen vazgeçip yolu açarlar.'},
+ {n:'Yoğun',dens:31,T:0.75,s0:2.1,a:2.1,b:4.2,think:[0.8,2.1],sig:[0.5,0.9],dur:[2,2.6],back:0.95,ttc:1.7,rnd:0.22,keepR:0.03,cool:[3,5.5],noSig:0.22,mg:0.25,vb:1.14,hint:'Çöl ve Karadeniz yollarında: çok sık trafik.'},
+ {n:'Çok yoğun',dens:40,T:0.65,s0:2,a:2.2,b:4.4,think:[0.6,1.7],sig:[0.4,0.8],dur:[1.8,2.4],back:0.85,ttc:1.5,rnd:0.3,keepR:0.02,cool:[2.5,4.5],noSig:0.3,mg:0.2,vb:1.16,hint:'Karadeniz: en yoğun trafik.'},
 ];
 const NT=[
  {k:'sedan',L:4.55,W:1.8,M:1300,vm:1,wt:30},
@@ -678,7 +692,7 @@ function updNPC(n,dt){
 }
 function hornAt(x,y,rng=80){
  const d0=x-rx(y);
- for(const n of npcs){if(n.s<y||n.s-y>rng||n.st!==0||n.hz>0)continue;if(Math.abs(n.d-d0)>2.2)continue;const P=LV[dens];const opts=Math.random()<0.6?[n.lane+1,n.lane-1]:[n.lane-1,n.lane+1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(NT[n.ti].heavy&&tl<NL-1&&NT[n.ti].k!=='minibus')continue;if(safe(n,tl,P,false)){startLC(n,tl,P,true);break}}}
+ for(const n of npcs){if(n.s<y||n.s-y>rng||n.st!==0||n.hz>0)continue;if(Math.abs(n.d-d0)>2.2)continue;if(MAP.stub&&h2(n.id||0,Math.floor(simT/4))<MAP.stub)continue;const P=LV[dens];const opts=Math.random()<0.6?[n.lane+1,n.lane-1]:[n.lane-1,n.lane+1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(NT[n.ti].heavy&&tl<NL-1&&NT[n.ti].k!=='minibus')continue;if(safe(n,tl,P,false)){startLC(n,tl,P,true);break}}}
 }
 const WIN_B=260,WIN_F=640,VIS_F=230,VIS_B=110;const nextGap={};
 function manageTraffic(allowVis){
@@ -721,14 +735,18 @@ function spawnAtPit(p){
  const y=p+28+idx*0.5,d=21+PO+idx*3.4;
  car.x=rx(y)+d;car.y=y;car.a=Math.atan(rdx(y));car.vx=car.vy=car.w=0;car.gear=1;car.eng=900;car.kick=0;car.ax=0;
 }
+function pickWx(m){const r=Math.random(),w=m==='kar'?[0.3,0.45]:m==='col'?[0.72,0.05]:[0.6,0.25];return r<w[0]?'clr':r<w[0]+w[1]?'rain':'fog'}
+function setEnv(mi,wi){const nm=MAPS[mi]||MAPS.oto;if(nm!==MAP){MAP=nm;for(const[k,g]of chunks){scene.remove(g);for(const d of g.userData.disp)d.dispose()}chunks.clear();npcs=[];applyMapLook()}
+ WX=wi==='fog'&&MAP.id==='col'?WXS.dust:WXS[wi]||WXS.clr;ENV.grip=MAP.grip*WX.grip;roadMat.shininess=WX.id==='rain'?80:22;roadMat.specular.setHex(WX.id==='rain'?0x6a6a6a:0x262626);rain.visible=WX.id==='rain'}
 function startRun(){
- car=newCar(cfg.car);dens=cfg.dens;
+ setEnv(online.on?'oto':cfg.map,online.on?'clr':cfg.wx==='rnd'?pickWx(cfg.map):cfg.wx);
+ car=newCar(cfg.car);dens=online.on?cfg.dens:Math.min(LV.length-1,cfg.dens+MAP.dd);
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});
  spawnAtPit(0);
  if(!online.on||online.isHost){npcs=[];clockT=0}
  opp=[];sig=0;hazard=false;state='run';paused=false;lbRunStart();
  if(!online.on||online.isHost)manageTraffic(true);
- notify('Pitten çık, trafiğe karış. Bol makas!','#19e3c8');
+ notify(online.on?'Pitten çık, trafiğe karış. Bol makas!':MAP.n+' · '+WX.n+(MAP.mul>1?' · puan x'+MAP.mul:''),'#19e3c8');if(!ACC.user)notify('Giriş yapmadın: bu oyunun puanı tabloya yazılmaz','#ffb36b');
  if(cfg.gbx==='manual')notify('Manuel vites: sağ tık yukarı, sol tık aşağı');
  hideAll();uiOpen=false;AU.init();
 }
@@ -739,7 +757,7 @@ function toPit(reason){
  if(!online.on||online.isHost){manageTraffic(true)}
  notify(reason||'Pite döndün','#19e3c8');
 }
-function startRide(peer){const p=online.peers.find(q=>q.peer===peer);if(!p||!inGamePeer(p)||p.sameTab)return;const r=online.rp.get(peer);ride.peer=peer;ride.name=String(p.presence.n||'Oyuncu').slice(0,16);car=newCar(clamp(p.presence.c|0,0,PS.length-1));if(r){car.x=r.x;car.y=r.y;car.a=r.a}
+function startRide(peer){setEnv('oto','clr');const p=online.peers.find(q=>q.peer===peer);if(!p||!inGamePeer(p)||p.sameTab)return;const r=online.rp.get(peer);ride.peer=peer;ride.name=String(p.presence.n||'Oyuncu').slice(0,16);car=newCar(clamp(p.presence.c|0,0,PS.length-1));if(r){car.x=r.x;car.y=r.y;car.a=r.a}
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});sig=0;hazard=false;horn=false;state='ride';rideCam=2;paused=false;hideAll();uiOpen=false;AU.init();camYaw=car.a;online.lastSend=0;
  notify(ride.name+' yanına oturdun. V: kamera, Esc: arabadan in','#19e3c8')}
 function endRide(msg){ride.peer=null;sig=0;hazard=false;state='menu';if(online.on&&online.nr)online.nr.presence({st:'lobby',ps:null,npc:null}).catch(()=>{});if(online.on){online.msg={t:msg,until:performance.now()+9000};show('online');renderOnlineUI()}else show('home')}
@@ -748,7 +766,7 @@ function rideSync(dt){const r=online.on?online.rp.get(ride.peer):null;if(!r||!r.
  c.ax=lerp(c.ax,clamp((c.u-pu)/Math.max(dt,1e-3),-15,15),1-Math.exp(-dt*5));c.w=lerp(c.w,angWrap(r.a-(c.pa??r.a))/Math.max(dt,1e-3),1-Math.exp(-dt*6));c.pa=r.a;
  c.steer=lerp(c.steer,r.st||0,k);c.rpm=lerp(c.rpm,r.rpm||900,k);c.in.thr=r.thr||0;c.gear=r.gear||1;c.in.brk=r.bk?1:0;c.in.hb=c.hb=!!r.hb;c.ar=0;c.spin=0;sig=r.sg===2?0:r.sg;hazard=r.sg===2}
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
-function addPts(p,label,col,big,sub,keep){if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(4,1+(SC.combo-1)*0.25);const v=Math.round(p*mult);SC.pend+=v;pop(label,col)}
+function addPts(p,label,col,big,sub,keep){if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(4,1+(SC.combo-1)*0.25);const v=Math.round(p*mult*MAP.mul);SC.pend+=v;pop(label,col)}
 const fmt=n=>Math.round(n).toLocaleString('tr-TR');
 // ================= hesap, puan ve liderlik (Firebase) =================
 // Giriş: kullanıcı adı + şifre (Firebase Auth, oturum cihazda kalır). Puan: kasaya giren puanlar "koşu" kapatılarak hesaba yazılır;
@@ -860,18 +878,18 @@ async function acBuy(i){const id=PS[i].id;if(!ACC.user){openAcct('in');return}co
 // liderlik: "Bu hafta" (Pazartesi 00:00'da, İstanbul saatiyle sıfırlanır) ve "Tüm zamanlar"; ilk 100'de değilsen kendi sıran altta görünür
 let lbMode='w';
 function lbLeft(){const t=nowS(),end=(WKN(t)+1)*604800000-270000000,s=Math.max(0,(end-t)/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' gün '+h+' saat':h?h+' saat '+m+' dakika':m+' dakika'}
-async function lbOpen(){show('lb');const msg=$('lbMsg'),list=$('lbList'),meEl=$('lbMe');msg.textContent='Yükleniyor…';list.innerHTML='';meEl.textContent='';
+async function lbOpen(){show('lb');const msg=$('lbMsg'),list=$('lbList'),meEl=$('lbMe');msg.textContent='Yükleniyor…';list.innerHTML='';meEl.textContent='';if(!ACC.user)meEl.textContent='Giriş yapmadan oynanan turlar tabloya yazılmaz. Giriş yap, sonraki turların listeye girsin.';
  for(const b of $('lbTab').querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===lbMode);
  try{await fbLoad();const{collection,query,orderBy,limit,getDocs,where,getCountFromServer}=ACC.F,P=collection(ACC.db,'players');const me=ACC.user&&ACC.user.uid,mp=ACC.p;
   const tr=(x,i,v)=>`<tr class="${x.id===me?'me':''}"><td>${i}</td><td>${esc(x.name)}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`;
   if(lbMode==='w'){const W=WKN(nowS());const qs=await getDocs(query(P,where('wk','==',W),limit(1000)));
    const all=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.ban&&(x.wpts||0)>0).sort((a,b)=>(b.wpts||0)-(a.wpts||0)),rows=all.slice(0,100);
-   msg.textContent=`Bu haftanın puanları. Pazartesi 00:00'da (İstanbul saatiyle) sıfırlanır, ${lbLeft()} kaldı.`+(me?'':' Giriş yaparsan sen de listeye girersin.');
+   msg.textContent=`Bu haftanın puanları. Pazartesi 00:00'da (İstanbul saatiyle) sıfırlanır, ${lbLeft()} kaldı.`;
    list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Bu hafta</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>tr(x,i+1,x.wpts||0)).join('')+'</table>':'<p class="mut">Bu hafta henüz kimse puan kazanmadı. İlk sen ol!</p>';
    if(me&&mp){const k=all.findIndex(x=>x.id===me);meEl.innerHTML=k>=0?`Bu hafta <b>${k+1}.</b> sıradasın, ${fmt(all[k].wpts)} puanla.`:'Bu hafta henüz puanın yok. Bir tur at, listeye gir.';
     if(k>=100)list.querySelector('table').insertAdjacentHTML('beforeend','<tr class="gap"><td colspan="6">…</td></tr>'+tr(all[k],k+1,all[k].wpts))}}
   else{const qs=await getDocs(query(P,orderBy('best','desc'),limit(100)));const rows=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.ban);
-   msg.textContent=rows.length?'En yüksek tek oyun rekoruna göre.'+(me?'':' Giriş yaparsan sen de listeye girersin.'):'Henüz kimse yok. İlk skoru sen koy!';
+   msg.textContent=rows.length?'En yüksek tek oyun rekoruna göre.':'Henüz kimse yok. İlk skoru sen koy!';
    list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Rekor</th><th class="n">Toplam puan</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>`<tr class="${x.id===me?'me':''}"><td>${i+1}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${fmt(x.earned||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`).join('')+'</table>':'';
    if(me&&mp){const k=rows.findIndex(x=>x.id===me);if(k>=0)meEl.innerHTML=`Tüm zamanlarda <b>${k+1}.</b> sıradasın, rekorun ${fmt(mp.best||0)}.`;
     else if(!(mp.best>0))meEl.textContent='Henüz rekorun yok. Bir tur at, listeye gir.';
@@ -2020,8 +2038,21 @@ function glow(x,y,z,r,g,b){if(glowSm===2)return;if(glowSm){if(glowNS>=GCS)return
 // ground
 const grassMat=new THREE.MeshLambertMaterial({map:grassTex});grassTex.repeat.set(1200/16,1200/16);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),grassMat);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.y=-0.04;scene.add(ground);
+const sandTex=tex(cvs(256,256,(x,w,h)=>{noiseFill(x,w,h,'#c9ad78',['#bfa06a','#d4b988','#b8996a','#ceb27e','#a98c5f'],14000)}),true);sandTex.repeat.set(1200/16,1200/16);
+const forestTex=tex(cvs(256,256,(x,w,h)=>{noiseFill(x,w,h,'#335e2a',['#2c5426','#3b6a2f','#284c22','#41733a','#2f5a2b'],14000)}),true);forestTex.repeat.set(1200/16,1200/16);
+const hillSets={};
+function applyMapLook(){grassMat.map=MAP.id==='col'?sandTex:MAP.id==='kar'?forestTex:grassTex;grassMat.needsUpdate=true;for(const k in hillSets)hillSets[k].visible=k===MAP.id;
+ gravelMat.color.setHex(MAP.id==='col'?0xe8d8b8:0xffffff)}
+// rain: streaks that follow the camera
+const rain=(()=>{const N=isTouch?700:1500,p=new Float32Array(N*6);for(let i=0;i<N;i++){const x=(Math.random()-0.5)*50,y=Math.random()*26,z=(Math.random()-0.5)*50;p.set([x,y,z,x+0.05,y-0.7,z+0.05],i*6)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xb8c4d0,transparent:true,opacity:0.45,fog:false,depthWrite:false}));m.frustumCulled=false;m.visible=false;m.userData.N=N;scene.add(m);return m})();
+function rainUpd(dt){if(!rain.visible)return;rain.position.set(camera.position.x,camera.position.y-10,camera.position.z);const a=rain.geometry.attributes.position,p=a.array,N=rain.userData.N,dy=24*dt;
+ for(let i=0;i<N;i++){const o=i*6;p[o+1]-=dy;p[o+4]-=dy;if(p[o+4]<0){const x=(Math.random()-0.5)*50,z=(Math.random()-0.5)*50;p[o]=x;p[o+1]=26;p[o+2]=z;p[o+3]=x+0.05;p[o+4]=25.3;p[o+5]=z+0.05}}a.needsUpdate=true}
 // distant hills + sky stars
 const hills=(()=>{const P=[];for(let i=0;i<48;i++){const a=i/48*TAU,r=820+h2(i,5)*80,h=40+h2(i,9)*90;const g=new THREE.ConeGeometry(90+h2(i,3)*80,h,5);P.push(prim(g,Math.cos(a)*r,h/2-6,Math.sin(a)*r,h2(i,7)<0.5?'#3f5f45':'#4a6a52'))}const m=new THREE.Mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,fog:true}));scene.add(m);return m})();
+hillSets.oto=hills;
+hillSets.col=(()=>{const P=[];for(let i=0;i<30;i++){const a=i/30*TAU+h2(i,2)*0.1,r=830+h2(i,5)*90,h=18+h2(i,9)*40,w=120+h2(i,3)*140;const g=new THREE.CylinderGeometry(w*0.7,w,h,7);P.push(prim(g,Math.cos(a)*r,h/2-4,Math.sin(a)*r,h2(i,7)<0.5?'#b8956a':'#a8865c'))}const m=new THREE.Mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,fog:true}));m.visible=false;scene.add(m);return m})();
+hillSets.kar=(()=>{const P=[];for(let i=0;i<60;i++){const a=i/60*TAU,r=700+h2(i,5)*160,h=160+h2(i,9)*220;const g=new THREE.ConeGeometry(110+h2(i,3)*90,h,6);P.push(prim(g,Math.cos(a)*r,h/2-8,Math.sin(a)*r,h2(i,7)<0.5?'#25472c':'#2f5534'))}const m=new THREE.Mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,fog:true}));m.visible=false;scene.add(m);return m})();
 const stars=(()=>{const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*TAU,e=Math.random()*1.2+0.08,r=900;p[i*3]=Math.cos(a)*Math.cos(e)*r;p[i*3+1]=Math.sin(e)*r;p[i*3+2]=Math.sin(a)*Math.cos(e)*r}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));scene.add(m);return m})();
 
 const skyU={top:{value:new THREE.Color(0x3d7fd1)},hor:{value:new THREE.Color(0xbfe0f5)},sunDir:{value:new THREE.Vector3(-0.45,0.3,-0.84).normalize()},sunCol:{value:new THREE.Color(0xfff0d0)},sunA:{value:1},sunS:{value:700}};
@@ -2086,7 +2117,7 @@ function buildChunk(k){
  for(let y=Math.ceil(y0/40)*40;y<y1;y+=40){const right=(Math.round(y/40)&1)===1;if(right&&railSkip(y))continue;const sd=right?-1:1,x=rx(y)+(right?RAIL+0.9:-2.3),z=-(y-y0);P.push(bx(0.2,10,0.2,x,5,z,'#5a5f66'));P.push(bx(0.3,0.6,0.3,x,0.3,z,'#7a7f86'));P.push(bx(4.2,0.12,0.12,x+sd*2.1,9.9,z,'#5a5f66'));P.push(bx(1.2,0.08,0.08,x+sd*0.6,9.5,z,'#5a5f66'));P.push(bx(1.0,0.2,0.42,x+sd*4.1,9.82,z,'#40444a'));L.push(bx(0.86,0.05,0.34,x+sd*4.1,9.7,z,'#fff'));lampPos.push([x+sd*4.1,z])}
  // signs
  const signs=[];
- for(let y=Math.ceil(y0/500)*500;y<y1;y+=500){const np=Math.ceil((y+1)/PIT_SP)*PIT_SP,dist=np-y;let key=null;if(dist===1000)key='PİT|1 km';else if(dist===500)key='PİT|500 m';else if(y%2000===1000)key='120';else if(y%2000===0&&dist>600)key='İSTANBUL '+Math.round(400+y/1000)+'|ANKARA '+Math.max(5,Math.round(450-y/1000));if(key&&pitNear(y)===null)signs.push([y,key])}
+ for(let y=Math.ceil(y0/500)*500;y<y1;y+=500){const np=Math.ceil((y+1)/PIT_SP)*PIT_SP,dist=np-y;let key=null;if(dist===1000)key='PİT|1 km';else if(dist===500)key='PİT|500 m';else if(y%2000===1000)key='120';else if(y%2000===0&&dist>600)key=MAP.sign(y);if(key&&pitNear(y)===null)signs.push([y,key])}
  for(const[y,key]of signs){const x=rx(y)+RAIL+1.6,z=-(y-y0);const is120=key==='120';const w=is120?1.4:4.2,hh=is120?1.4:2.4;P.push(bx(0.15,is120?2.4:3.2,0.15,x+(is120?0:-1.2),is120?1.2:1.6,z,'#7d8288'));if(!is120)P.push(bx(0.15,3.2,0.15,x+1.2,1.6,z,'#7d8288'));const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),signMat(key));pl.position.set(x,is120?2.6:3.6,z+0.1);grp.add(pl);disp.push(pl.geometry)}
  // overpass
  for(let kk=Math.floor(y0/1500)-1;kk<=Math.floor(y1/1500)+1;kk++){const yo=overY(kk);if(yo<y0||yo>=y1||!isOver(kk))continue;const xc=rx(yo),z=-(yo-y0);P.push(bx(320,1.1,13,xc,7.1,z,'#9c9ea3'));P.push(bx(320,0.6,0.3,xc,7.95,z-6.4,'#7f8287'));P.push(bx(320,0.6,0.3,xc,7.95,z+6.4,'#7f8287'));P.push(bx(320,0.02,0.15,xc,7.66,z,'#e6e6e0'));for(const dx of[-4.6,RAIL+3,-30,-60,60,-110,110,-155,155])P.push(bx(1.2,6.6,8,xc+dx,3.3,z,'#8d8f94'))}
@@ -2106,10 +2137,12 @@ function buildChunk(k){
  }
  // fields, houses, trees
  const B0=Math.floor(y0/240);
- for(const side of[1,-1]){const fb=h2(B0,side>0?99:77),inField=fb<0.36,base=side>0?RAIL+7:-7.5;
+ for(const side of[1,-1]){const fb=h2(B0,side>0?99:77),inField=MAP.id==='oto'&&fb<0.36,base=side>0?RAIL+7:-7.5;
   if(inField&&!(pit!==null&&side>0&&Math.abs(y0-pit)<300)){const g=ribbon(y0,y1,6,side>0?base:base-70,side>0?base+70:base,0.01,0.01,0,4,16,Math.floor(y0/1200)*1200);add(g,fieldMats[(fb*30|0)%3])}
-  if(h2(B0,side>0?55:66)<0.16){for(let i=0;i<3;i++){const yy=y0+h2(k,i*7+(side>0?1:2))*CH;const dd=side>0?base+30+h2(k,i+11)*50:base-30-h2(k,i+13)*50;if(pit!==null&&side>0&&Math.abs(yy-pit)<200)continue;const x=rx(yy)+dd,z=-(yy-y0),w=6+h2(k,i+3)*4,l=7+h2(k,i+4)*5;P.push(bx(w,3,l,x,1.5,z,h2(k,i)<0.5?'#e8e0d0':'#d9cdb4'));const roof=new THREE.ConeGeometry(Math.max(w,l)*0.75,2.4,4);roof.rotateY(Math.PI/4);roof.scale(w/Math.max(w,l),1,l/Math.max(w,l));P.push(prim(roof,x,4.2,z,'#a8452f'))}}
-  for(let y=Math.ceil(y0/10)*10;y<y1;y+=10){for(let c=0;c<4;c++){const r=h2(Math.round(y/10)*8+c,side>0?3:5);if(r<(inField?0.85:0.45))continue;const dd=side>0?RAIL+4+c*12+r*8:-5.5-c*12-r*8;if(inField&&Math.abs(dd)>Math.abs(base)+1&&c>0)continue;if(pit!==null&&side>0&&Math.abs(y-pit)<190&&dd<50)continue;const ty=y+h2(y,c+40)*9,x=rx(ty)+dd,z=-(ty-y0),kind=h2(y,c+90);
+  if(h2(B0,side>0?55:66)<(MAP.id==='col'?0.08:0.16)){for(let i=0;i<3;i++){const yy=y0+h2(k,i*7+(side>0?1:2))*CH;const dd=side>0?base+30+h2(k,i+11)*50:base-30-h2(k,i+13)*50;if(pit!==null&&side>0&&Math.abs(yy-pit)<200)continue;const x=rx(yy)+dd,z=-(yy-y0),w=6+h2(k,i+3)*4,l=7+h2(k,i+4)*5;if(MAP.id==='col'){P.push(bx(w,3.2,l,x,1.6,z,h2(k,i)<0.5?'#d8c39a':'#c9b083'));P.push(bx(w+0.3,0.25,l+0.3,x,3.3,z,'#b89d70'))}else{P.push(bx(w,3,l,x,1.5,z,h2(k,i)<0.5?'#e8e0d0':'#d9cdb4'));const roof=new THREE.ConeGeometry(Math.max(w,l)*0.75,2.4,4);roof.rotateY(Math.PI/4);roof.scale(w/Math.max(w,l),1,l/Math.max(w,l));P.push(prim(roof,x,4.2,z,MAP.id==='kar'?'#6f777f':'#a8452f'))}}}
+  for(let y=Math.ceil(y0/10)*10;y<y1;y+=10){for(let c=0;c<4;c++){const r=h2(Math.round(y/10)*8+c,side>0?3:5);if(r<(MAP.id==='col'?0.94:MAP.id==='kar'?0.18:inField?0.85:0.45))continue;const dd=side>0?RAIL+4+c*12+r*8:-5.5-c*12-r*8;if(inField&&Math.abs(dd)>Math.abs(base)+1&&c>0)continue;if(pit!==null&&side>0&&Math.abs(y-pit)<190&&dd<50)continue;const ty=y+h2(y,c+40)*9,x=rx(ty)+dd,z=-(ty-y0),kind=h2(y,c+90);
+   if(MAP.id==='col'){if(kind<0.6){const rr=0.5+r*0.8;P.push(prim(new THREE.IcosahedronGeometry(rr,0),x,rr*0.6,z,kind<0.3?'#8a7a45':'#6f6a3a'))}else{const rr=0.8+r*1.6;P.push(prim(new THREE.DodecahedronGeometry(rr,0),x,rr*0.45,z,kind<0.8?'#b59a6e':'#9c8560'))}continue}
+   if(MAP.id==='kar'){const hh=10+r*8;if(kind<0.75){P.push(bx(0.4,1.6,0.4,x,0.8,z,'#4a3626'));P.push(prim(new THREE.ConeGeometry(1.9+r*1.2,hh,7),x,1.3+hh/2,z,kind<0.4?'#1f4a2c':'#2a5a34'))}else{const rr=2.4+r*1.6;P.push(bx(0.5,2.6,0.5,x,1.3,z,'#4a3626'));P.push(prim(new THREE.IcosahedronGeometry(rr,0),x,2.6+rr*0.8,z,'#3b6e2c'))}continue}
    if(kind<0.45){const hh=9+r*6;P.push(bx(0.35,2,0.35,x,1,z,'#5b4330'));P.push(prim(new THREE.CylinderGeometry(0.3,1.3,hh,6),x,2+hh/2-0.5,z,kind<0.2?'#3d6a2a':'#4f7d32'))}
    else if(kind<0.8){const rr=2+r*2;P.push(bx(0.45,2.2,0.45,x,1.1,z,'#5b4330'));P.push(prim(new THREE.IcosahedronGeometry(rr,0),x,2.2+rr*0.8,z,kind<0.6?'#3f7a33':'#56873a'))}
    else{const hh=6+r*5;P.push(bx(0.35,1.4,0.35,x,0.7,z,'#5b4330'));P.push(prim(new THREE.ConeGeometry(1.8+r,hh,7),x,1.2+hh/2,z,'#2f5a32'))}}}
@@ -2212,6 +2245,8 @@ function applyLight(){
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
  paintMat.reflectivity=lerp(0.26,0.05,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
+ const wf=WX.fog;if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6}
+ else if(MAP.id==='col'){tmpC.lerp(tmpC2.setHex(0xe8d2a8),0.25*(1-n));scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC)}
 }
 
 // ---- camera ----
@@ -2388,13 +2423,13 @@ function drawHUD(){
  {const cmb=SC.combo>0||SC.driftOn,lab=ev?ev:(SC.driftOn&&SC.drift>5?{t:'DRIFT',col:'#ffd84a',life:1}:null),tall=cmb||lab;
  const ox=tm?W-320*k:20*k,oy=tm?(20+(online.on?96:70)+12)*k:20*k,X=v=>ox+(v-20)*k,Y=v=>oy+(v-20)*k;
  hx.fillStyle='rgba(6,12,26,.72)';rr(ox,oy,300*k,tall?132*k:84*k,16*k);hx.fill();
- stx('PUAN',X(36),Y(46),13*k,'#8fa2c4');txt(fmt(Math.round(dispSc)),X(36),Y(84),34*k,'#e9f1ff');
+ stx('PUAN',X(36),Y(46),13*k,'#8fa2c4');txt(fmt(Math.round(dispSc)),X(36),Y(84),34*k,'#e9f1ff');if(MAP.mul>1)txt('x'+MAP.mul,X(304),Y(84),22*k,'#ffc24a','right');if(!ACC.user)stx('Misafir · tabloya yazılmıyor',X(304),Y(46),12*k,'#ffb36b','right',600);else if(accOn())stx('Hesabına yazılıyor',X(304),Y(46),12*k,'#19e3c8','right',600);
  if(lab){hx.globalAlpha=clamp(lab.life/0.25,0,1);stx(lab.t,X(36),Y(112),17*k,lab.col,'left',700);hx.globalAlpha=1}
  if(cmb){const m=Math.min(4,1+(Math.max(1,SC.combo)-1)*0.25);stx('x'+(m%1?m.toFixed(2).replace(/0$/,'').replace('.',','):m)+' KOMBO',X(304),Y(112),13*k,'#ff6a13','right',600);hx.fillStyle='rgba(255,255,255,.1)';hx.fillRect(X(36),Y(124),264*k,5*k);hx.fillStyle='#ff6a13';hx.fillRect(X(36),Y(124),264*k*clamp(SC.comboT/4.2,0,1),5*k)}}
  // top right
  hx.fillStyle='rgba(6,12,26,.72)';rr(W-230*k,20*k,210*k,online.on?96*k:70*k,16*k);hx.fill();
  txt(clockStr(clockT),W-36*k,56*k,26*k,NIGHT>0.5?'#ffc98a':'#e9f1ff','right');
- stx('Trafik: '+LV[dens].n+' · '+CAMS[CM()].split(' ')[0],W-36*k,80*k,13*k,'#8fa2c4','right');
+ stx((WX.id!=='clr'?WX.n+' · ':'')+'Trafik: '+LV[dens].n+' · '+CAMS[CM()].split(' ')[0],W-36*k,80*k,13*k,'#8fa2c4','right');
  if(online.on){const n=online.peers.filter(p=>p.presence&&p.presence.v===1).length;stx('Online '+online.code+' · '+n+'/4'+(online.isHost?' · trafik sende':''),W-36*k,102*k,13*k,'#19e3c8','right')}
  // notes
  let ny=150*k;for(const n of notes){const a=clamp(n.life/0.5,0,1)*clamp((3.2-n.life)/0.25,0,1);hx.globalAlpha=a;hx.font=`600 ${17*k}px "Space Grotesk",sans-serif`;const w=hx.measureText(n.t).width+36*k;hx.fillStyle='rgba(6,12,26,.82)';rr(W/2-w/2,ny-26*k,w,38*k,19*k);hx.fill();stx(n.t,W/2,ny,17*k,n.col,'center',600);hx.globalAlpha=1;ny+=46*k}
@@ -2439,7 +2474,7 @@ function drawMinimap(k){
 function render(dt){
  FDT=dt;
  originY=car.y;
- applyLight();
+ applyLight();rainUpd(dt);
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
  TM.update(car,state==='run'&&!paused);
@@ -2477,8 +2512,8 @@ function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);ui
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false}
 function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===String(get()))};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
 const syncs=[];
-function syncAll(){for(const f of syncs)f();$('densHint').textContent=LV[cfg.dens].hint;$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);b.classList.toggle('on',i===cfg.car);b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk');if(t)t.textContent=!lk?'':ACC.buyArm===i?'Tekrar bas: 1.000.000 puana al':'🔒 1.000.000 puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
-syncs.push(segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('gbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('steer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
+function syncAll(){for(const f of syncs)f();$('densHint').textContent=LV[cfg.dens].hint;{const m=MAPS[cfg.map]||MAPS.oto;$('mapHint').textContent=m.hint;$('wxFog').textContent=m.fogN}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);b.classList.toggle('on',i===cfg.car);b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk');if(t)t.textContent=!lk?'':ACC.buyArm===i?'Tekrar bas: 1.000.000 puana al':'🔒 1.000.000 puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
+syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{cfg.map=v}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{cfg.wx=v}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('gbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('steer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});
 // hard reset: drop the offline copy (service worker + caches) and reload from the network; saved settings and records stay
 $('hardReset').addEventListener('click',async()=>{const b=$('hardReset');b.disabled=true;b.textContent='Yenileniyor…';
@@ -2534,7 +2569,7 @@ $('onBack').addEventListener('click',()=>show('home'));
 $('onLeave').addEventListener('click',()=>{leaveRoom();renderOnlineUI()});
 for(const sf of['','2'])$('rideGo'+sf).addEventListener('click',()=>{const pr=$('rideOffer'+sf).dataset.peer;if(pr&&online.on){goFull();startRide(pr)}});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button.ride');if(b&&online.on){goFull();startRide(b.dataset.peer)}});
-function openGarage(){show('garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;$('densHint').textContent=garageMode==='online'?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. '+LV[cfg.dens].hint:LV[cfg.dens].hint;syncAll()}
+function openGarage(){show('garage');$('envBox').style.display=garageMode==='online'?'none':'';$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;$('densHint').textContent=garageMode==='online'?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. '+LV[cfg.dens].hint:LV[cfg.dens].hint;syncAll()}
 $('garBack').addEventListener('click',()=>show(garageMode==='online'?'online':'home'));
 $('go').addEventListener('click',()=>{if(nameTaken())return;if(carLocked(cfg.car)){cfg.car=0;syncAll()}if(!ACC.p)cfg.name='Misafir';saveCfg();goFull();if(cfg.steer==='tilt')reqTilt();startRun()});
 $('openSet').addEventListener('click',()=>{setReturn='home';show('settings')});

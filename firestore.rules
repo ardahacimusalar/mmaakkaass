@@ -12,7 +12,7 @@ service cloud.firestore {
     function emailKey() { return request.auth.token.email.split('@')[0]; }
     function isInt(v) { return v is int; }
     function capSecs(s) { return s > 1800 ? 1800 : s; }
-    function shopCars() { return ['sahin', 'egea', 'civic']; }
+    function shopCars() { return ['sahin', 'egea', 'civic', 'fiorino']; }
     // puanla açılan haritalar (1.000.000) ve hava durumları (100.000); Karadeniz çölden sonra açılır
     function unlIds() { return ['col', 'kar', 'w_clr', 'w_rain', 'w_fog']; }
     // İstanbul saatiyle (UTC+3) hafta ve gün numarası; hafta Pazartesi 00:00'da başlar
@@ -68,7 +68,8 @@ service cloud.firestore {
         return !chg('cars') || newD().cars is list && newD().cars.hasOnly(shopCars()) && newD().cars.hasAll(oldD().cars)
           && newD().cars.toSet().size() == newD().cars.size()
           && (!newCar('sahin') || newD().cars.hasAny(['egea']))
-          && (!newCar('civic') || newD().cars.hasAny(['sahin']));
+          && (!newCar('civic') || newD().cars.hasAny(['sahin']))
+          && (!newCar('fiorino') || newD().cars.hasAny(['sahin']));
       }
       function oU() { return oldD().get('unl', []); }
       function nU() { return newD().get('unl', []); }

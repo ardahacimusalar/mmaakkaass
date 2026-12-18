@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182250'</script>
+<script>window.MAKAS_BUILD='202612182251'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -574,6 +574,7 @@ function stepCar(c,h){
  c.w*=1-h*TUNE.yd;
  if(spd<0.4&&thr<0.05){c.vx*=0.9;c.vy*=0.9;c.w*=0.85}
  c.a+=c.w*h;c.x+=c.vx*h;c.y+=c.vy*h;
+ if(window.MMDEV&&MMDEV.pin!=null&&c===car){const v=Math.hypot(c.vx,c.vy);c.a=Math.atan(rdx(c.y));c.x=rx(c.y)+lc(MMDEV.pin);c.vx=v*Math.sin(c.a);c.vy=v*Math.cos(c.a);c.w=0}
  if(!I.clutch){let t=Math.max(900,wRpm);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(c.shT>0)t=c.eng*0.985;if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
  c.rpm=Math.min(c.eng,s.rpmMax+40)-(cut?380*c.cutT/0.055:0);
 }
@@ -718,7 +719,7 @@ function manageTraffic(allowVis){
   while(guard++<20){const pos=rear-nextGap[kr];if(pos<s-WIN_B)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
  }}
 }
-function spawnAt(pos,l){const ti=pickType(l),L=NT[ti].L;for(const n of npcs){if(n.lane!==l&&n.to!==l&&n.from!==l)continue;if(Math.abs(n.s-pos)<(n.L+L)/2+22)return}for(const p of allPlayers()){if(Math.abs(p.y-pos)<30&&Math.abs(p.x-rx(pos)-lc(l))<3.5)return}const n=makeNPC(pos,l,ti);if(ti===2)n.ci=0;let ah=null,ag=1e9;for(const o of npcs){if(o.lane!==l&&o.to!==l)continue;const g=o.s-pos;if(g>0&&g<ag){ag=g;ah=o}}if(ah)n.v=safeV(ag-(ah.L+n.L)/2,ah.v,n.v);for(const p of allPlayers()){const g=p.y-pos;if(g>0&&Math.abs(p.x-rx(p.y)-lc(l))<2.6)n.v=safeV(g-(p.len+n.L)/2,Math.max(0,p.vy),n.v)}npcs.push(n)}
+function spawnAt(pos,l){if(window.MMDEV&&MMDEV.pin!=null)return;const ti=pickType(l),L=NT[ti].L;for(const n of npcs){if(n.lane!==l&&n.to!==l&&n.from!==l)continue;if(Math.abs(n.s-pos)<(n.L+L)/2+22)return}for(const p of allPlayers()){if(Math.abs(p.y-pos)<30&&Math.abs(p.x-rx(pos)-lc(l))<3.5)return}const n=makeNPC(pos,l,ti);if(ti===2)n.ci=0;let ah=null,ag=1e9;for(const o of npcs){if(o.lane!==l&&o.to!==l)continue;const g=o.s-pos;if(g>0&&g<ag){ag=g;ah=o}}if(ah)n.v=safeV(ag-(ah.L+n.L)/2,ah.v,n.v);for(const p of allPlayers()){const g=p.y-pos;if(g>0&&Math.abs(p.x-rx(p.y)-lc(l))<2.6)n.v=safeV(g-(p.len+n.L)/2,Math.max(0,p.vy),n.v)}npcs.push(n)}
 function safeV(gap,va,v){const P=LV[dens];for(let i=0;i<40&&v>0;i++){const need=P.s0+v*P.T+Math.max(0,v-va)**2/(2*P.b);if(need<=gap)break;v-=1}return Math.max(0,v)}
 function manageOpp(dt,fy){opp.length=0;return;
  for(const o of opp)o.s-=o.v*dt;
@@ -731,7 +732,7 @@ let state='load',mode='solo',paused=false,uiOpen=true;
 let car=newCar(cfg.car);
 let clockT=0,simT=0;
 // test view for checking car models: open the page with ?dev, then MMDEV.car(i) and MMDEV.orb={yaw,d,h}
-if(/[?&]dev\b/.test(location.search))window.MMDEV={orb:null,car(i){car.spec=PS[i];car.si=i},hide(){hideAll()},day(){clockT=60}};
+if(/[?&]dev\b/.test(location.search))window.MMDEV={orb:null,pin:null,get kmh(){return Math.round(Math.hypot(car.vx,car.vy)*3.6)},get gear(){return car.gear},car(i){car.spec=PS[i];car.si=i},hide(){hideAll()},day(){clockT=60}};
 const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0};
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;

@@ -137,9 +137,9 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182123'</script>
+<script>window.MAKAS_BUILD='202612182134'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
- <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
+ <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
  <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
@@ -817,7 +817,7 @@ function accUser(u){const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub()
   if(ACC.granted!==null&&p.granted>ACC.granted)notify('Admin hesabına '+fmt(p.granted-ACC.granted)+' puan ekledi','#19e3c8');ACC.granted=p.granted||0;
   if(prev&&!prev.ban&&p.ban)notify('Hesabın yasaklandı, puanların artık kaydedilmiyor','#ff6b7a');
   cfg.name=p.name;saveCfg();accUI()},e=>console.warn('player',e));
- getDoc(doc(ACC.db,'admins',u.uid)).then(d=>{ACC.admin=d.exists();accUI()}).catch(()=>{});accUI()}
+ ACC.admin=store.get('adm_'+u.uid,false)===true;{let tries=0;const chk=()=>getDoc(doc(ACC.db,'admins',u.uid)).then(d=>{if(ACC.user!==u)return;ACC.admin=d.exists();store.set('adm_'+u.uid,ACC.admin);accUI()}).catch(()=>{if(ACC.user===u&&++tries<6)setTimeout(chk,1500*tries)});chk()}accUI()}
 async function accCreate(){const u=ACC.user;if(!u||ACC.creating)return;ACC.creating=true;const{doc,setDoc,serverTimestamp}=ACC.F;
  const key=u.email.split('@')[0],name=(u.displayName||store.get('acName','')||key).slice(0,16);
  try{await setDoc(doc(ACC.db,'players',u.uid),{name:name.length>=2?name:key,key,points:0,earned:0,granted:0,best:0,cur:0,games:0,time:0,cars:[],run:null,ban:false,created:serverTimestamp(),lastAt:serverTimestamp()})}catch(e){console.warn('create',e)}ACC.creating=false}
@@ -876,7 +876,8 @@ function lbRunEnd(){if(!LB.runT)return;lbTick(true);LB.pz=0;acCheckpoint(false)}
 addEventListener('pagehide',()=>{if(LB.runT)lbTick(false)});
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&LB.runT){lbTick(false);acCheckpoint(true)}else if(!document.hidden&&LB.runT)LB.runT=performance.now()});
 // menü kutusu
-function accUI(){const box=$('accBox');if(!box)return;const p=ACC.p;
+function bestShow(){const el=$('bestTxt');if(!el)return;if(ACC.user){el.textContent='';return}el.textContent=best?'Rekorun: '+fmt(best):''}
+function accUI(){bestShow();const box=$('accBox');if(!box)return;const p=ACC.p;
  if(!ACC.user){box.innerHTML='<span class="mut">Misafir olarak oynuyorsun. Puan biriktirmek ve araba açmak için giriş yap.</span><span class="row" style="margin:0"><button id="accIn" class="pri">Giriş yap</button><button id="accUp">Kayıt ol</button></span>';
   $('accIn').onclick=()=>openAcct('in');$('accUp').onclick=()=>openAcct('up')}
  else if(!p){box.innerHTML='<span class="mut">Hesabın yükleniyor…</span>'}
@@ -1201,7 +1202,7 @@ addEventListener('keydown',e=>{
  if(c==='CapsLock'){if(state==='run'||state==='crash'){hazard=!hazard;AU.tick(true)}return}
  if(e.repeat){return}
  keys[c]=true;
- if(state==='ride'){if(c==='Escape'||(c==='KeyP'&&e.shiftKey)){endRide('Arabadan indin.');return}if(c==='KeyV'){rideCam=rideCam===2?0:2;notify(rideCam===2?'Yolcu koltuğu':'Takip kamerası')}return}
+ if(state==='ride'){if(c==='KeyP'&&e.shiftKey){endRide('Arabadan indin.');return}if(c==='Escape'){if(uiOpen){if(!$('settings').classList.contains('hide'))closeSettings();else resumeGame()}else openPause();return}if(c==='Enter'&&!uiOpen){openPause();setTimeout(()=>{try{$('chatIn').focus()}catch(x){}},30);return}if(uiOpen)return;if(c==='KeyV'){rideCam=rideCam===2?0:2;notify(rideCam===2?'Yolcu koltuğu':'Takip kamerası')}return}
  if(state!=='run'&&state!=='crash'){if(c==='Escape'&&!$('settings').classList.contains('hide')){closeSettings()}return}
  if(c==='Enter'&&online.on&&!uiOpen){openPause();setTimeout(()=>{try{$('chatIn').focus()}catch(x){}},30);return}
  if(c==='Escape'){if(uiOpen){if(!$('settings').classList.contains('hide'))closeSettings();else resumeGame()}else openPause();return}
@@ -1254,6 +1255,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
    if(k){kd(k,true);kd(k,false)}
    else if(a==='hz'){if(state==='run'||state==='crash'){hazard=!hazard;AU.tick(true)}}
    else if(a==='tab'){T.board=!T.board}
+   else if(a==='out'&&state==='ride'){if(uiOpen)resumeGame();endRide('Arabadan indin.')}
    else if(a==='up'&&state==='run'&&!uiOpen)shiftGear(1);
    else if(a==='dn'&&state==='run'&&!uiOpen)shiftGear(-1);
   });
@@ -2643,7 +2645,7 @@ $('pSet').addEventListener('click',()=>{setReturn='pause';show('settings')});
 let setReturn='home';
 function closeSettings(){show(setReturn);syncAll()}
 $('setClose').addEventListener('click',closeSettings);
-function openPause(){paused=!online.on;if(paused&&LB.runT){lbTick(false);LB.pz=1}$('pauseTitle').textContent=online.on?'Menü (online oyun devam ediyor)':'Duraklatıldı';show('pause');renderChat();for(const k in keys)keys[k]=false}
+function openPause(){paused=!online.on;if(paused&&LB.runT){lbTick(false);LB.pz=1}const rd=state==='ride';$('pauseTitle').textContent=rd?'Menü (yolcu koltuğundasın)':online.on?'Menü (online oyun devam ediyor)':'Duraklatıldı';$('pPit').textContent=rd?'Arabadan in':'Pite dön';show('pause');renderChat();for(const k in keys)keys[k]=false}
 function renderChat(){const box=$('chatBox');if(!box)return;box.classList.toggle('hide',!online.on);const lg=$('chatLog');if(!lg||!online.on)return;
  lg.textContent='';if(!CHAT.length){const d=document.createElement('div');d.style.color='#8fa2c4';d.textContent='Henüz mesaj yok. Giriş, kaza ve pit haberleri de burada görünür.';lg.appendChild(d)}
  for(const m of CHAT){const d=document.createElement('div');d.textContent=m.t;d.style.color=m.chat?'#e9f1ff':m.col;if(!m.chat)d.style.fontSize='12px';lg.appendChild(d)}lg.scrollTop=lg.scrollHeight}
@@ -2653,8 +2655,8 @@ $('chatSend').addEventListener('click',sendChat);
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape'){e.preventDefault();$('chatIn').blur();resumeGame()}});
 function resumeGame(){paused=false;if(LB.pz&&LB.runT){LB.runT=performance.now();LB.pz=0}hideAll()}
 $('resume').addEventListener('click',resumeGame);
-$('pPit').addEventListener('click',()=>{resumeGame();toPit('Pite döndün')});
-$('pMenu').addEventListener('click',()=>{if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');$('bestTxt').textContent=best?'Rekorun: '+fmt(best):''});
+$('pPit').addEventListener('click',()=>{resumeGame();if(state==='ride'){endRide('Arabadan indin.');return}toPit('Pite döndün')});
+$('pMenu').addEventListener('click',()=>{if(state==='ride'){ride.peer=null;sig=0;hazard=false;state='menu';if(online.on&&online.nr)online.nr.presence({st:'lobby',ps:null,npc:null}).catch(()=>{});show('home');return}if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow()});
 // leaderboard
 function renderBoard(){
  const rows=[];rows.push({n:(cfg.name||'Oyuncu')+' (sen)',c:car.si,sc:SC.total+SC.pend,mk:SC.mk,bc:SC.bestCombo,me:true});
@@ -2689,7 +2691,7 @@ spawnAtPit(0);car.a=Math.atan(rdx(car.y));
 loadBar.style.width='85%';loadTxt.textContent='Yol döşeniyor…';
 updChunks(car.y,60);manageTraffic(true);for(let i=0;i<60;i++){buildAgents();for(const n of npcs)updNPC(n,0.05)}
 camYaw=car.a;camMode=cfg.cam|0;
-state='menu';$('bestTxt').textContent=best?'Rekorun: '+fmt(best):'';
+state='menu';bestShow();
 loadBar.style.width='100%';
 setTimeout(()=>{$('load').remove();show('home')},150);
 requestAnimationFrame(t=>{last=t;frame(t)});

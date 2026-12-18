@@ -136,7 +136,7 @@ service cloud.firestore {
           && getAfter(pPath(uid)).data.run != rid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open','score','end'])
           && request.resource.data.open == false && request.resource.data.end == request.time
-          && request.resource.data.score is int && request.resource.data.score >= 0
+          && request.resource.data.score is int && request.resource.data.score >= -100000000
           && request.resource.data.score <= cfg().maxRate * capSecs((request.time - resource.data.start).seconds());
       }
     }

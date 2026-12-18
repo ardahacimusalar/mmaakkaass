@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182115'</script>
+<script>window.MAKAS_BUILD='202612182121'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -190,6 +190,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <div id="onIn" class="hide">
    <p class="mut">Oda kodu, arkadaşına bunu söyle:</p>
    <div class="code" id="codeShow">----</div>
+   <div id="roomEnvSlot"></div><p class="mut" id="roomEnvTxt" style="font-size:14px;margin:6px 0 10px"></p>
    <div class="rideOffer hide" id="rideOffer"><b id="rideTxt"></b><button class="pri big" id="rideGo" style="width:100%">Yanına otur</button></div>
    <ul class="plist" id="plist"></ul>
    <button class="pri big" id="toGarage" style="width:100%">Araba seç ve yola çık</button>
@@ -975,7 +976,7 @@ function crashHit(sev,what){
 // ================= online (peer-to-peer room) =================
 const online={room:null,nr:null,on:false,code:'',peers:[],isHost:true,me:null,hostPeer:null,lastHostPres:null,rp:new Map(),lastSend:0,hitSeq:0,hit:null,seenHit:new Map(),status:'wait',hornPrev:new Map(),joinT:0,cmSeq:0,ptSeq:0,cmLast:0,creator:false,rm:null,rmK:'',rmCfg:''};
 function rmName(r){return MAPS[r[0]].n+', '+(r[1]==='fog'?MAPS[r[0]].fogN:WXS[r[1]].n)}
-function pushRm(){if(!online.on||!online.creator||!online.nr)return;const mp=unlocked(unlId('map',cfg.map||'oto'))?(cfg.map||'oto'):'oto',ws=unlocked(unlId('wx',cfg.wx||'rnd'))?(cfg.wx||'rnd'):'rnd',ck=mp+'|'+ws;if(ck===online.rmCfg&&online.rm)return;online.rmCfg=ck;online.rm=[mp,ws==='rnd'?pickWx(mp):ws];online.rmK=online.rm.join();online.nr.presence({rm:online.rm}).catch(()=>{});feed('Oda: '+rmName(online.rm),'#8fa2c4')}
+function pushRm(){if(!online.on||!online.creator||!online.nr)return;const mp=unlocked(unlId('map',cfg.map||'oto'))?(cfg.map||'oto'):'oto',ws=unlocked(unlId('wx',cfg.wx||'rnd'))?(cfg.wx||'rnd'):'rnd',ck=mp+'|'+ws;if(ck===online.rmCfg&&online.rm)return;online.rmCfg=ck;online.rm=[mp,ws==='rnd'?pickWx(mp):ws];online.rmK=online.rm.join();online.nr.presence({rm:online.rm}).catch(()=>{});feed('Oda: '+rmName(online.rm),'#8fa2c4');roomEnvText()}
 function myIndex(){const ps=online.peers.filter(p=>p.presence&&p.presence.v===1).map(p=>p.peer).sort();const i=ps.indexOf(online.me);return i<0?0:i}
 function allPlayers(){const a=[{x:car.x,y:car.y,a:car.a,vx:car.vx,vy:car.vy,len:car.spec.len,wid:car.spec.wid,me:true}];if(online.on)for(const r of online.rp.values())if(r.inGame)a.push({x:r.x,y:r.y,a:r.a,vx:r.vx,vy:r.vy,len:PS[r.c].len,wid:PS[r.c].wid,r});return a}
 // peer-to-peer room for the standalone file: browsers talk to each other directly over WebRTC (PeerJS).
@@ -1074,7 +1075,7 @@ function netUpdate(dt,now){
   if(p.sameTab||p.kind!=='viewer'||!p.presence||p.presence.v!==1)continue;
   const pr=p.presence;let r=online.rp.get(p.peer);
   let fresh=false;if(!r){r={x:0,y:0,a:0,vx:0,vy:0,tx:0,ty:0,ta:0,c:0,n:'',last:null,inGame:false,horn:0};online.rp.set(p.peer,r);fresh=true}
-  if(pr!==r.last){r.last=pr;if(!online.creator&&Array.isArray(pr.rm)&&MAPS[pr.rm[0]]&&WXS[pr.rm[1]]){const rk=pr.rm.join();if(rk!==online.rmK){online.rmK=rk;online.rm=[pr.rm[0],pr.rm[1]];feed('Oda: '+rmName(online.rm)+(state==='run'||state==='crash'?' (sonraki yolda)':''),'#8fa2c4')}}const q=Array.isArray(pr.p)?pr.p:null;r.c=clamp(pr.c|0,0,PS.length-1);r.n=String(pr.n||'Oyuncu').slice(0,16);{const wasIn=r.inGame,wasCr=r.crash;r.inGame=pr.st==='run'||pr.st==='crash';const nm=r.n;
+  if(pr!==r.last){r.last=pr;if(!online.creator&&Array.isArray(pr.rm)&&MAPS[pr.rm[0]]&&WXS[pr.rm[1]]){const rk=pr.rm.join();if(rk!==online.rmK){online.rmK=rk;online.rm=[pr.rm[0],pr.rm[1]];feed('Oda: '+rmName(online.rm)+(state==='run'||state==='crash'?' (sonraki yolda)':''),'#8fa2c4');roomEnvText()}}const q=Array.isArray(pr.p)?pr.p:null;r.c=clamp(pr.c|0,0,PS.length-1);r.n=String(pr.n||'Oyuncu').slice(0,16);{const wasIn=r.inGame,wasCr=r.crash;r.inGame=pr.st==='run'||pr.st==='crash';const nm=r.n;
     if(fresh){if(performance.now()-online.joinT>2500)feed(nm+' odaya girdi','#19e3c8');r.cmSeq=Array.isArray(pr.cm)?pr.cm[0]:0;r.ptSeq=pr.pt|0}
     else{if(r.inGame&&!wasIn)feed(nm+' yola çıktı','#19e3c8');else if(!r.inGame&&wasIn&&pr.st==='lobby')feed(nm+' menüye döndü','#8fa2c4');
      if(pr.st==='crash'&&!wasCr)feed(nm+' kaza yaptı','#ff6b7a');
@@ -2564,7 +2565,7 @@ function render(dt){
 
 // ================= UI =================
 const screens=['home','online','garage','settings','pause','lb','acct','adm'];
-function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;$('board').classList.add('hide')}
+function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;$('board').classList.add('hide');if(id==='online'&&online.on&&online.creator&&typeof placeEnv==='function'){placeEnv('lobby');syncAll()}}
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false;const e=document.getElementById('mnote');if(e)e.style.opacity='0'}
 function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===String(get()))};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
 const syncs=[];
@@ -2608,6 +2609,7 @@ function renderOnlineUI(){
  $('onJoin').classList.toggle('hide',online.on);$('onIn').classList.toggle('hide',!online.on);$('onLeave').classList.toggle('hide',!online.on);
  $('mkRoom').disabled=$('joinRoom').disabled=online.status!=='ok';
  $('codeShow').textContent=online.code||'----';
+ if(online.on&&online.creator&&!$('online').classList.contains('hide'))placeEnv('lobby');roomEnvText();
  const ul=$('plist');const vis=online.peers.filter(p=>p.presence&&p.presence.v===1);
  const taken=new Set(vis.filter(p=>p.presence.st==='ride'&&p.presence.ps).map(p=>String(p.presence.ps)));
  // someone is already on the road: offer the passenger seat right away, before the car list
@@ -2619,7 +2621,7 @@ function renderOnlineUI(){
  for(const p of vis){const li=document.createElement('li');const a=document.createElement('span');a.textContent=String(p.presence.n||'Oyuncu').slice(0,16)+(p.sameTab?' (sen)':'');const b=document.createElement('span');b.className='mut';b.textContent=(PS[clamp(p.presence.c|0,0,PS.length-1)]||PS[0]).name+' · '+stTxt(p);li.append(a,b);
   if(!p.sameTab&&inGamePeer(p)&&!taken.has(p.peer)){const bt=document.createElement('button');bt.className='ride';bt.textContent='Yanına otur';bt.dataset.peer=p.peer;li.appendChild(bt)}ul.appendChild(li)}
 }
-let garageMode='solo';
+let garageMode='solo';const envHome={p:$('envBox').parentNode,n:$('envBox').nextSibling};
 $('goSolo').addEventListener('click',()=>{if(nameTaken())return;mode='solo';if(online.on)leaveRoom();garageMode='solo';openGarage()});
 $('goOnline').addEventListener('click',()=>{if(nameTaken())return;mode='online';show('online');renderOnlineUI();AU.init()});
 function newCode(){const ch='ABCDEFGHJKLMNPRSTUVYZ23456789';let c='';for(let i=0;i<4;i++)c+=ch[Math.random()*ch.length|0];return c}
@@ -2631,7 +2633,9 @@ $('onBack').addEventListener('click',()=>show('home'));
 $('onLeave').addEventListener('click',()=>{leaveRoom();renderOnlineUI()});
 for(const sf of['','2'])$('rideGo'+sf).addEventListener('click',()=>{const pr=$('rideOffer'+sf).dataset.peer;if(pr&&online.on){goFull();startRide(pr)}});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button.ride');if(b&&online.on){goFull();startRide(b.dataset.peer)}});
-function openGarage(){show('garage');$('envBox').style.display=garageMode==='online'?'none':'';$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;$('densHint').textContent=garageMode==='online'?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. '+LV[cfg.dens].hint:LV[cfg.dens].hint;syncAll()}
+function placeEnv(where){const e=$('envBox');if(where==='lobby'){const sl=$('roomEnvSlot');if(e.parentNode!==sl){sl.appendChild(e)}e.className='';e.style.display=''}else{if(e.parentNode!==envHome.p)envHome.p.insertBefore(e,envHome.n);e.className='grid2';e.style.display=where==='hide'?'none':''}}
+function roomEnvText(){const t=$('roomEnvTxt');if(!t)return;if(!online.on){t.textContent='';return}t.textContent=online.creator?'Seçtiğin yol ve hava odadaki herkese geçer'+(online.rm?'. Şu an: '+rmName(online.rm)+'.':'.'):online.rm?'Oda: '+rmName(online.rm)+'. Yolu ve havayı odayı kuran seçer.':'Oda haritası bekleniyor…'}
+function openGarage(){show('garage');placeEnv(garageMode==='online'&&!online.creator?'hide':'garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;$('densHint').textContent=garageMode==='online'?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. '+LV[cfg.dens].hint:LV[cfg.dens].hint;syncAll()}
 $('garBack').addEventListener('click',()=>show(garageMode==='online'?'online':'home'));
 $('go').addEventListener('click',()=>{if(nameTaken())return;if(carLocked(cfg.car)){cfg.car=0;syncAll()}if(!ACC.p)cfg.name='Misafir';saveCfg();goFull();if(cfg.steer==='tilt')reqTilt();startRun()});
 $('openSet').addEventListener('click',()=>{setReturn='home';show('settings')});

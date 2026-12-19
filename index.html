@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 canvas{display:block}
 #gl{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated}
 #hud{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
-.ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at 50% 20%,rgba(9,24,52,.55),rgba(3,7,16,.9));overflow:auto;padding:max(24px,4vh) 16px 32px;z-index:5}
+.ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at 50% 20%,rgba(9,24,52,.55),rgba(3,7,16,.9));overflow:auto;padding:max(24px,4vh,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}
 .hide{display:none!important}
 .card{width:min(1080px,100%);margin:auto 0;background:rgba(13,23,45,.94);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);box-shadow:0 30px 90px rgba(0,0,0,.55)}
 .card.sm{width:min(560px,100%)}
@@ -130,7 +130,7 @@ body.touch.ingame:not(.ui) #tc{display:block}
 @media(orientation:portrait){body.touch.ingame #rot{display:flex}}
 body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 #install{display:none}#install.show{display:inline-flex}
-@media(max-height:500px){.ov{padding:10px}.card{padding:14px}h1{font-size:40px}.tag{font-size:15px;margin:6px 0 10px}.homeBtns{margin:10px 0;gap:10px}.homeBtns button{padding:12px}button.big{min-height:48px;padding:12px 16px;font-size:17px}.foot{margin-top:12px}.cars{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-height:500px){.ov{padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}.card{padding:14px}h1{font-size:40px}.tag{font-size:15px;margin:6px 0 10px}.homeBtns{margin:10px 0;gap:10px}.homeBtns button{padding:12px}button.big{min-height:48px;padding:12px 16px;font-size:17px}.foot{margin-top:12px}.cars{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:600;margin:4px 0 2px}.gbtn.hide{display:none}.orl{text-align:center;font-size:13px;margin:6px 0 2px}
 .accBox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:6px 0 2px;border:1px solid rgba(143,162,196,.25);border-radius:12px;background:rgba(11,21,41,.6);font-size:15px}.accBox .pts{color:var(--teal)}
@@ -145,10 +145,10 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.83</div>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.83</div>
 <script>window.MAKAS_BUILD='202612200120'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
- <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
+ <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
  <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv wly" data-h="KeyX">ÖN KALDIR</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
@@ -195,7 +195,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <div id="onJoin">
    <button class="pri big" id="mkRoom" style="width:100%">Oda kur</button>
    <h3>Ya da arkadaşının koduyla katıl</h3>
-   <div class="row" style="flex-wrap:nowrap"><input type="text" id="code" maxlength="6" placeholder="ODA KODU" autocomplete="off" style="text-transform:uppercase"><button id="joinRoom">Katıl</button></div>
+   <div class="row" style="flex-wrap:nowrap"><input type="text" id="code" maxlength="6" placeholder="ODA KODU" aria-label="Oda kodu" autocomplete="off" style="text-transform:uppercase"><button id="joinRoom">Katıl</button></div>
   </div>
   <div id="onIn" class="hide">
    <p class="mut">Oda kodu, arkadaşına bunu söyle:</p>
@@ -316,7 +316,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <div id="chatBox" class="hide" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px">
    <div style="font-size:12px;color:#8fa2c4;margin-bottom:6px">Sohbet</div>
    <div id="chatLog" style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.35;background:rgba(0,0,0,.22);border-radius:10px;padding:8px 10px;min-height:44px"></div>
-   <div style="display:flex;gap:8px;margin-top:8px"><input id="chatIn" maxlength="90" autocomplete="off" placeholder="Mesaj yaz, Enter ile gönder" style="flex:1;min-width:0"><button id="chatSend" class="pri">Gönder</button></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="chatIn" aria-label="Sohbet mesajı" maxlength="90" autocomplete="off" placeholder="Mesaj yaz, Enter ile gönder" style="flex:1;min-width:0"><button id="chatSend" class="pri">Gönder</button></div>
   </div>
  </div>
 </div>
@@ -820,6 +820,12 @@ const RUN={m:'classic',t:0,lim:0,over:false,done:false,tc:null,mkNC:0,dNC:0,tNC:
 // güncelleme sadece ana menüde, online değilken ve kayıt işlemi sürmüyorken sayfayı yeniler
 window.__mkSafe=()=>(state==='load'||state==='menu')&&!online.on&&!online.joining&&!ACC.busy&&!LB.runT&&!!document.getElementById('home')&&!document.getElementById('home').classList.contains('hide');
 window.__mkNote=(t,c)=>{try{notify(t,c)}catch(e){}};
+// bozuk ya da eski sürümden kalan ayarlar menüyü ve oyunu çökertmesin: geçersiz değer varsayılana döner
+{const ok=(k,f,d)=>{if(!f(cfg[k]))cfg[k]=d},int=(a,b)=>v=>Number.isInteger(v)&&v>=a&&v<=b,bool=v=>typeof v==='boolean';
+ ok('car',int(0,PS.length-1),0);ok('dens',int(0,LV.length-1),1);ok('pix',int(0,2),0);ok('cam',int(0,4),0);for(const[k,a,b,d]of[['sens',0.3,2.2,1],['ksens',0.6,1.6,1],['vol',0,1,0.7]])cfg[k]=typeof cfg[k]==='number'&&isFinite(cfg[k])?clamp(cfg[k],a,b):d;
+ ok('gbx',v=>v==='auto'||v==='manual','auto');ok('steer',v=>['kb','mouse','touch','tilt'].includes(v),isTouch?'touch':'kb');ok('assist',bool,true);ok('tcs',bool,true);ok('name',v=>typeof v==='string','');
+ ok('map',v=>typeof v==='string','oto');ok('wx',v=>typeof v==='string','rnd');if(cfg.tilt0!=null&&!(typeof cfg.tilt0==='number'&&Math.abs(cfg.tilt0)<=90))cfg.tilt0=0;
+ if(cfg.carPref!=null&&!int(0,PS.length-1)(cfg.carPref))delete cfg.carPref;for(const k of['mapPref','wxPref'])if(cfg[k]!=null&&typeof cfg[k]!=='string')delete cfg[k]}
 let car=newCar(cfg.car);
 let clockT=0,simT=0;
 // test view for checking car models: open the page with ?dev, then MMDEV.car(i) and MMDEV.orb={yaw,d,h}
@@ -828,13 +834,14 @@ const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;
 let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0;
-function notify(t,col,life){const L=life||3.2;notes.push({t,col:col||'#e9f1ff',life:L,max:L});if(uiOpen)menuNote(t,col)}
+// menüdeyken (yol HUD'u görünmüyorken) bildirim sadece menü şeridinde çıkar; HUD kuyruğuna yığılıp sonraki sürüşün başında eskimiş halde tekrar görünmesin
+function notify(t,col,life){const L=life||3.2;if(!uiOpen||(state!=='menu'&&state!=='load'))notes.push({t,col:col||'#e9f1ff',life:L,max:L});if(uiOpen)menuNote(t,col,L)}
 // online olay akışı: giriş/çıkış, yola çıkış, kaza, pit ve sohbet. Sürerken bildirim yerine düşer, menüdeki sohbet kutusunda da birikir
 const CHAT=[];function feed(t,col,isChat){CHAT.push({t,col:col||'#e9f1ff',chat:!!isChat});if(CHAT.length>40)CHAT.shift();
  if(state==='run'||state==='crash'||state==='ride'){notes.push({t,col:col||'#e9f1ff',life:isChat?6:4,max:isChat?6:4})}
  if(typeof renderChat==='function')renderChat()}
 // menü açıkken uyarı HUD'un arkasında kalmasın: menünün üstünde kısa bir şerit göster
-let mnT=0;function menuNote(t,col){let e=document.getElementById('mnote');if(!e){e=document.createElement('div');e.id='mnote';e.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:12px;background:rgba(6,12,26,.94);font:600 15px "Space Grotesk",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center';document.body.appendChild(e)}e.textContent=t;e.style.color=col||'#e9f1ff';e.style.border='1px solid '+(col||'#e9f1ff');e.style.opacity='1';clearTimeout(mnT);mnT=setTimeout(()=>e.style.opacity='0',3000)}
+let mnT=0;function menuNote(t,col,life){let e=document.getElementById('mnote');if(!e){e=document.createElement('div');e.id='mnote';e.style.cssText='position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:12px;background:rgba(6,12,26,.94);font:600 15px "Space Grotesk",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center';document.body.appendChild(e)}e.textContent=t;e.style.color=col||'#e9f1ff';e.style.border='1px solid '+(col||'#e9f1ff');e.style.opacity='1';clearTimeout(mnT);mnT=setTimeout(()=>e.style.opacity='0',Math.max(3000,(life||0)*1000))}
 let ev=null,dispSc=0;function pop(t,col){ev={t,col,life:1.1}}
 function spawnAtPit(p){
  const idx=online.on?myIndex():0;
@@ -900,7 +907,7 @@ function achColl(){if(ACC.p){const n=collN(),B=BIKES().length;for(const a of ACH
 function achOpen(){store.set(CK(),AS.c);const el=$('achList');el.innerHTML='';for(const a of ACH){const r=document.createElement('div'),got=AS.got.has(a.id);r.className=got?'got':'';
   const v=a.k==='cars'||a.k==='bikes'?collN()[a.k]:a.k?AS.c[a.k]:0,pr=a.k&&!got?(a.k==='dr'||a.k==='min'||a.k==='km'||a.k==='night'?(Math.floor(v*10)/10).toFixed(1).replace('.',','):Math.floor(v))+' / '+(a.g||BIKES().length):'';
   r.innerHTML='<span><b>'+esc(a.n)+'</b><small>'+esc(a.d)+'</small></span><span>'+(got?'✓':pr||'—')+'</span>';el.appendChild(r)}
- $('achSum').textContent=AS.got.size+' / '+ACH.length+' başarım açıldı.'+(accOn()?'':' Giriş yaparsan hesabına da yazılır.');show('achP')}
+ $('achSum').textContent=ACH.filter(a=>AS.got.has(a.id)).length+' / '+ACH.length+' başarım açıldı.'+(accOn()?'':' Giriş yaparsan hesabına da yazılır.');show('achP')}
 function runOver(msg){store.set(CK(),AS.c);if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
 // hava ve gece puanı: sis x2, yağmur ya da gece x1,5 (üst üste binmez, en yükseği geçer)
@@ -1114,7 +1121,8 @@ document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&LB.runT)
 // @acc-core-end
 // menü kutusu
 function bestShow(){const el=$('bestTxt');if(!el)return;if(ACC.user){el.textContent='';return}el.textContent=best?'Rekorun: '+fmt(best):''}
-function accUI(){bestShow();const box=$('accBox');if(!box)return;const p=ACC.p;
+let accKnown=false;// hesap durumu (misafir mi, hesap mı) ilk kez belli olunca true
+function accUI(){accKnown=true;bestShow();const box=$('accBox');if(!box)return;const p=ACC.p;
  if(!ACC.user){box.innerHTML='<span class="mut">Misafir olarak oynuyorsun. Puan biriktirmek ve araba açmak için giriş yap.</span><span class="row" style="margin:0"><button id="accIn" class="pri">Giriş yap</button><button id="accUp">Kayıt ol</button></span>';
   $('accIn').onclick=()=>openAcct('in');$('accUp').onclick=()=>openAcct('up')}
  else if(!p&&ACC.needName){box.innerHTML='<span class="mut">Oyunda görünecek kullanıcı adını seç.</span><span class="row" style="margin:0"><button id="accNm" class="pri">Kullanıcı adı seç</button><button id="accOut">Çıkış</button></span>';$('accNm').onclick=()=>openAcct('nm');$('accOut').onclick=()=>accSignOut()}
@@ -1122,7 +1130,9 @@ function accUI(){bestShow();const box=$('accBox');if(!box)return;const p=ACC.p;
  else{box.innerHTML=`<span><b>${esc(p.name)}</b> <span class="mut">·</span> <b class="pts">${fmt(p.points)}</b> <span class="mut">puan · rekor ${fmt(p.best)}${p.ban?' · <span style="color:#ff6b7a">yasaklı</span>':''}</span></span><span class="row" style="margin:0">${ACC.admin?'<button id="accAdm" class="pri">Admin paneli</button>':''}${hasPw(ACC.user)?'<button id="accPw">Şifre değiştir</button>':''}${isLegacy(ACC.user)?'':'<button id="accLn">Hesap eşleştir</button>'}<button id="accOut">Çıkış</button></span>`;
   $('accOut').onclick=()=>accSignOut();if($('accPw'))$('accPw').onclick=()=>openAcct('ch');if($('accLn'))$('accLn').onclick=()=>openAcct('ln');if(ACC.admin)$('accAdm').onclick=openAdmin}
  if(!$('garage').classList.contains('hide'))syncAll()}
-function openAcct(m){show('acct');acctMode(m)}
+// giriş ekranı açıldığı yere döner (garajda araba/modifiye alırken açıldıysa garaja, online odadan açıldıysa odaya)
+let acctRet='home';function openAcct(m){const cur=screens.find(s=>!$(s).classList.contains('hide'));if(cur!=='acct')acctRet=cur==='garage'||cur==='online'?cur:'home';show('acct');acctMode(m)}
+function acctDone(){const r=acctRet;acctRet='home';if(r==='garage')openGarage();else if(r==='online'){show('online');renderOnlineUI()}else show('home')}
 function acctMode(m){const T={in:['Giriş yap','Giriş yap'],up:['Kayıt ol','Hesap aç'],fg:['Şifremi unuttum','Gönder'],ch:['Şifre değiştir','Şifreyi değiştir'],ln:['Hesap eşleştir','Eşleştir'],nm:['Kullanıcı adını seç','Devam']}[m];
  $('acctForm').dataset.m=m;$('acctTitle').textContent=T[0];$('acctGo').textContent=T[1];
  const U=$('acctU');U.readOnly=m==='ch';U.value=m==='ch'&&ACC.p?ACC.p.name:'';U.maxLength=m==='up'||m==='nm'||m==='ln'?16:80;
@@ -1145,11 +1155,11 @@ function acctRows(){const m=$('acctForm').dataset.m,mail=m==='fg'&&$('acctU').va
  if(m==='fg')$('acctGo').textContent=mail?'Bağlantı gönder':'İstek gönder'}
 $('acctU').addEventListener('input',acctRows);
 $('acctG').addEventListener('click',async()=>{const er=$('acctErr');er.style.color='';er.textContent='Google açılıyor…';
- try{await accGoogle();er.textContent='';if(!ACC.needName){show('home');notify('Giriş yapıldı','#19e3c8')}}catch(e){er.style.color='#ff6b7a';er.textContent=fbErr(e)}});
+ try{await accGoogle();er.textContent='';if(!ACC.needName){acctDone();notify('Giriş yapıldı','#19e3c8')}}catch(e){er.style.color='#ff6b7a';er.textContent=fbErr(e)}});
 $('acctSw').addEventListener('click',e=>{e.preventDefault();acctMode($('acctForm').dataset.m==='in'?'up':'in')});
 $('acctFg').addEventListener('click',e=>{e.preventDefault();acctMode('fg')});
 $('acctShow').addEventListener('change',()=>{for(const k of['acctP','acctP2','acctP3'])$(k).type=$('acctShow').checked?'text':'password'});
-$('acctBack').addEventListener('click',()=>{$('acctU').readOnly=false;if($('acctForm').dataset.m==='nm'&&ACC.needName){accSignOut()}$('acctShow').checked=false;for(const k of['acctP','acctP2','acctP3']){$(k).value='';$(k).type='password'}show('home')});
+$('acctBack').addEventListener('click',()=>{$('acctU').readOnly=false;if($('acctForm').dataset.m==='nm'&&ACC.needName){accSignOut()}$('acctShow').checked=false;for(const k of['acctP','acctP2','acctP3']){$(k).value='';$(k).type='password'}acctDone()});
 $('acctForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('acctForm').dataset.m,n=$('acctU').value,pw=$('acctP').value,p2=$('acctP2').value,er=$('acctErr'),bt=$('acctGo');er.style.color='#ff6b7a';
  const mail=n.includes('@');
  if((m==='up'||m==='nm'||m==='ln'||(m==='in'&&!mail)||(m==='fg'&&!mail))&&!okName(n)){er.textContent='Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.';return}
@@ -1162,7 +1172,7 @@ $('acctForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('
   else{if(await nameUsed(n))throw{code:'name-taken'};await accCreate(n.trim())}
   for(const k of['acctP','acctP2','acctP3'])$(k).value='';$('acctU').readOnly=false;
   if(m==='fg'){er.style.color='#19e3c8';er.textContent=mail?'Bu e-postayla bir hesap varsa şifre yenileme bağlantısı gönderdik. Gelen kutuna ve spam klasörüne bak.':'İsteğin admine gitti. Onaylanınca yeni şifrenle giriş yapabilirsin.';bt.disabled=false;return}
-  show('home');notify(m==='up'?'Hoş geldin '+n.trim()+'! E-postana onay bağlantısı gönderdik.':m==='ch'?'Şifren değişti':m==='ln'?'Hesaplar eşleşti: '+o.name+' hesabının puanları ve arabaları buraya geldi':m==='nm'?'Hoş geldin '+n.trim()+'!':'Giriş yapıldı','#19e3c8')}
+  bt.disabled=false;acctDone();notify(m==='up'?'Hoş geldin '+n.trim()+'! E-postana onay bağlantısı gönderdik.':m==='ch'?'Şifren değişti':m==='ln'?'Hesaplar eşleşti: '+o.name+' hesabının puanları ve arabaları buraya geldi':m==='nm'?'Hoş geldin '+n.trim()+'!':'Giriş yapıldı','#19e3c8')}
  catch(err){er.style.color='#ff6b7a';const c=(err&&err.code)||'';er.textContent=(m==='ch'||m==='ln')&&(c.includes('invalid-credential')||c.includes('wrong-password'))?(m==='ch'?'Şimdiki şifre yanlış.':'Eski kullanıcı adı ya da şifre yanlış.'):m==='up'&&c.includes('email-already-in-use')?'Bu e-postayla zaten bir hesap var. Giriş yap ya da şifreni yenile.':m==='up'&&c.includes('invalid-email')?'E-posta adresi geçersiz.':m==='in'&&mail&&c.includes('invalid-credential')?'E-posta ya da şifre yanlış.':fbErr(err)}bt.disabled=false});
 // araba satın alma
 async function acBuy(i){const id=PS[i].id;if(!ACC.user){openAcct('in');return}const p=ACC.p;if(!p)return;
@@ -1171,7 +1181,7 @@ async function acBuy(i){const id=PS[i].id;if(!ACC.user){openAcct('in');return}co
  if(p.points<CAR_PRICE){notify(PS[i].name+' için '+fmt(CAR_PRICE-p.points)+' puan daha lazım','#ffc24a');return}
  if(ACC.buyArm!==i){ACC.buyArm=i;syncAll();return}
  ACC.buyArm=null;const{doc,updateDoc,arrayUnion,increment,serverTimestamp}=ACC.F;
- try{await updateDoc(doc(ACC.db,'players',ACC.user.uid),{cars:arrayUnion(id),points:increment(-CAR_PRICE),lastAt:serverTimestamp()});cfg.car=i;saveCfg();notify(PS[i].name+' senin!','#19e3c8')}
+ try{await updateDoc(doc(ACC.db,'players',ACC.user.uid),{cars:arrayUnion(id),points:increment(-CAR_PRICE),lastAt:serverTimestamp()});cfg.car=i;delete cfg.carPref;saveCfg();notify(PS[i].name+' senin!','#19e3c8')}
  catch(e){notify(fbErr(e),'#ff6b7a')}syncAll()}
 async function modBuy(i,k){const s=PS[i],id=s.id+':'+k,M=MODS[k];if(!ACC.user){openAcct('in');return}const p=ACC.p;if(!p)return;
  if(p.ban){notify('Hesabın yasaklı','#ff6b7a');return}if(carLocked(i)){notify('Önce '+s.name+' alınmalı','#ffc24a');return}
@@ -1623,7 +1633,7 @@ function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(isIOS&&!standalone)$('install').classList.add('show');
 addEventListener('appinstalled',()=>{$('install').classList.remove('show');instEv=null});
-$('install').addEventListener('click',()=>{if(!instEv){if(isIOS)notify('iPhone’da: Safari’de alttaki Paylaş tuşuna bas, sonra “Ana Ekrana Ekle”yi seç','#19e3c8');return}instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').classList.remove('show')})});
+$('install').addEventListener('click',()=>{if(!instEv){if(isIOS)notify('iPhone’da: Safari’de alttaki Paylaş tuşuna bas, sonra “Ana Ekrana Ekle”yi seç','#19e3c8',7);return}instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').classList.remove('show')})});
 function readInput(dt){
  const c=car,I=c.in,k=keys,port=!!T.port&&state==='run',live=state==='run'&&!uiOpen&&!port;
  // +100 HP basılıyken gaz da basılı sayılır (bütün araçlarda)
@@ -3307,17 +3317,22 @@ let hudSk=0;
 const screens=['home','online','garage','settings','pause','lb','acct','adm','achP'];
 function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;if(isTouch&&T.relAll)T.relAll();$('board').classList.add('hide');if(id==='online'&&online.on&&online.creator&&typeof placeEnv==='function'){placeEnv('lobby');syncAll()}}
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false;if(isTouch&&T.relAll)T.relAll();const e=document.getElementById('mnote');if(e)e.style.opacity='0'}
-function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===String(get()))};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
+function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button')){const on=b.dataset.v===String(get());b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
 const syncs=[];
-function syncAll(){if(!unlocked(unlId('map',cfg.map||'oto'))){cfg.map='oto';saveCfg()}if(!unlocked(unlId('wx',cfg.wx||'rnd'))){cfg.wx='rnd';saveCfg()}for(const f of syncs)f();$('densHint').textContent=LV[cfg.dens].hint;{
+// hesap daha yüklenmeden (açılışta) satın alınmış araba/yol/hava kilitli görünür: seçim silinmesin, tercih olarak saklanıp hesap gelince geri konsun
+function prefFix(){const st=accKnown&&(!ACC.user||!!ACC.p);
+ for(const[k,pk,lk,d]of[['car','carPref',v=>carLocked(v),0],['map','mapPref',v=>!unlocked(unlId('map',v)),'oto'],['wx','wxPref',v=>!unlocked(unlId('wx',v)),'rnd']]){
+  if(cfg[pk]!=null){if(!lk(cfg[pk])){cfg[k]=cfg[pk];delete cfg[pk];saveCfg()}else if(st){delete cfg[pk];saveCfg()}}
+  if(lk(cfg[k])){if(!st&&cfg[pk]==null)cfg[pk]=cfg[k];cfg[k]=d;saveCfg()}}}
+function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlocked(unlId('map',cfg.map||'oto'))){cfg.map='oto';saveCfg()}if(!unlocked(unlId('wx',cfg.wx||'rnd'))){cfg.wx='rnd';saveCfg()}for(const f of syncs)f();$('densHint').textContent=(garageMode==='online'?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. ':'')+LV[cfg.dens].hint;{
  const m=MAPS[cfg.map]||MAPS.oto;$('wxFog').textContent=m.fogN;
  const lockTxt=id=>{const u=UNL[id];return ACC.buyArm===id?'Tekrar bas: '+fmt(u.price)+' puana aç.':u.need&&!unlocked(u.need)?'Önce '+UNL[u.need].n+' açılmalı.':'🔒 '+fmt(u.price)+' puanla açılır'+(ACC.p?', sende '+fmt(ACC.p.points)+' var.':'. Giriş yapman lazım.')};
  for(const[sel,kind]of[['mapSel','map'],['wxSel','wx']])for(const b of $(sel).querySelectorAll('button')){const id=unlId(kind,b.dataset.v),lk=!unlocked(id);b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===id)}
  const am=typeof ACC.buyArm==='string'&&MAPS[ACC.buyArm]?ACC.buyArm:null,aw=typeof ACC.buyArm==='string'&&ACC.buyArm.startsWith('w_')?ACC.buyArm:null;
  $('mapHint').textContent=am?(MAPS[am].hint+' '+lockTxt(am)):m.hint+(unlocked('col')?'':' Konya çölü '+fmt(UNL.col.price)+' puanla, Karadeniz de çölden sonra '+fmt(UNL.kar.price)+' puanla açılır.');
- $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis '+fmt(UNL.w_clr.price)+' puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar. Puan: gece ve yağmurda x1,5, siste x2.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);b.classList.toggle('on',i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car));b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: '+fmt(CAR_PRICE)+' puana al':'🔒 '+fmt(CAR_PRICE)+' puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
+ $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis '+fmt(UNL.w_clr.price)+' puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar. Puan: gece ve yağmurda x1,5, siste x2.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);{const on=i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: '+fmt(CAR_PRICE)+' puana al':'🔒 '+fmt(CAR_PRICE)+' puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
 syncs.push(renderMods,segWire('rmode',()=>RMODE[cfg.rmode]?cfg.rmode:'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode]||RMODE.classic;$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
-syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('gbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('steer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
+syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('gbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('steer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});
 // hard reset: drop the offline copy (service worker + caches) and reload from the network; saved settings and records stay
 $('hardReset').addEventListener('click',async()=>{const b=$('hardReset');b.disabled=true;b.textContent='Yenileniyor…';
@@ -3344,7 +3359,7 @@ function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;re
  {const gr2=x.createLinearGradient(0,g0[1],0,g1[1]);gr2.addColorStop(0,'rgba(255,255,255,.35)');gr2.addColorStop(0.5,'rgba(255,255,255,0)');poly(p.pts,gr2)}
  for(const F of[p.Ff,p.Fr]){const[a,b]=Q(F,p.wr);x.fillStyle='#0d0d0d';x.beginPath();x.arc(a,b,p.wr*sc,0,TAU);x.fill();x.fillStyle='#a6adb5';x.beginPath();x.arc(a,b,p.wr*sc*0.62,0,TAU);x.fill();x.fillStyle='#4a5058';x.beginPath();x.arc(a,b,p.wr*sc*0.2,0,TAU);x.fill()}
  const[hx2,hy2]=Q(p.L/2-0.08,0.66);x.fillStyle='rgba(255,244,214,.95)';x.fillRect(hx2,hy2-2,5,3)})}
-function buildCars(){const el=$('cars');el.innerHTML='';PS.map((s,i)=>[s,i]).sort((a,b)=>(a[0].rank??a[0].hp)-(b[0].rank??b[0].hp)).forEach(([s,i])=>{const b=document.createElement('button');b.className='carc';b.dataset.i=i;b.appendChild(carIcon(i));const nm=document.createElement('b');nm.textContent=s.name;const hp=document.createElement('span');hp.className='hp';hp.textContent=s.hp+' HP · '+(s.kgShow??s.m)+' kg · '+s.rpmMax+' devir'+(s.gears.length>6?' · '+s.gears.length+' vites':'');const nt=document.createElement('span');nt.textContent=(s.bike?'Motosiklet':DRV[s.drv])+'. '+s.note;const lk=document.createElement('span');lk.className='lk';b.append(nm,hp,nt,lk);b.addEventListener('click',()=>{if(carLocked(i)){if(cfg.rmode==='test'){RUN.tc=i;ACC.buyArm=null;syncAll();return}acBuy(i);return}if(cfg.rmode==='test')RUN.tc=null;ACC.buyArm=null;cfg.car=i;saveCfg();syncAll()});el.appendChild(b)})}
+function buildCars(){const el=$('cars');el.innerHTML='';PS.map((s,i)=>[s,i]).sort((a,b)=>(a[0].rank??a[0].hp)-(b[0].rank??b[0].hp)).forEach(([s,i])=>{const b=document.createElement('button');b.className='carc';b.dataset.i=i;b.appendChild(carIcon(i));const nm=document.createElement('b');nm.textContent=s.name;const hp=document.createElement('span');hp.className='hp';hp.textContent=s.hp+' HP · '+(s.kgShow??s.m)+' kg · '+s.rpmMax+' devir'+(s.gears.length>6?' · '+s.gears.length+' vites':'');const nt=document.createElement('span');nt.textContent=(s.bike?'Motosiklet':DRV[s.drv])+'. '+s.note;const lk=document.createElement('span');lk.className='lk';b.append(nm,hp,nt,lk);b.addEventListener('click',()=>{if(carLocked(i)){if(cfg.rmode==='test'){RUN.tc=i;ACC.buyArm=null;syncAll();return}acBuy(i);return}if(cfg.rmode==='test')RUN.tc=null;ACC.buyArm=null;cfg.car=i;delete cfg.carPref;saveCfg();syncAll()});el.appendChild(b)})}
 function renderOnlineUI(){
  const st=$('onStat');
  if(online.status==='wait')st.textContent='Online bağlantısı hazırlanıyor…';

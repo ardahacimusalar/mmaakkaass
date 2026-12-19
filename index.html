@@ -858,7 +858,7 @@ function startRun(){
  {const d=dayParams(clockT);NIGHT=d.n;lastPhase=d.phase}// başlangıç yazısındaki puan çarpanı önceki koşunun gecesinden kalmasın
  opp=[];sig=0;hazard=false;state='run';paused=false;lbRunStart();
  if(!online.on||online.isHost)manageTraffic(true);
- notify(online.on?'Pitten çık, trafiğe karış. Bol makas!':(RUN.m!=='classic'?RMODE[RUN.m].n+' · ':'')+MAP.n+' · '+WX.n+(MAP.mul*lvMul*envMul()>1?' · puan '+mulTxt(MAP.mul*lvMul*envMul()):''),'#19e3c8');
+ notify(online.on?'Pitten çık, trafiğe karış. Bol makas!':(RUN.m!=='classic'?RMODE[RUN.m].n+' · ':'')+MAP.n+' · '+WX.n+(totMul()>1?' · puan '+mulTxt(totMul()):''),'#19e3c8');
  if(cfg.gbx==='manual')notify(isTouch?'Manuel vites: ekrandaki + ve − tuşları':'Manuel vites: sağ tık yukarı, sol tık aşağı');
  hideAll();uiOpen=false;AU.init();
 }
@@ -906,6 +906,8 @@ function achOpen(){store.set(CK(),AS.c);const el=$('achList');el.innerHTML='';fo
 function runOver(msg){store.set(CK(),AS.c);if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
 // hava ve gece puanı: sis (çölde kum fırtınası) x2, yağmur ya da gece x1,5 (üst üste binmez, en yükseği geçer)
+// HUD ve başlangıç yazısı için toplam çarpan: kazasız modun x1,5'i de dahil, puansız test sürüşünde 1
+const totMul=()=>RMODE[RUN.m].np?1:MAP.mul*lvMul*envMul()*(RMODE[RUN.m].mul||1);
 const envMul=()=>WX.id==='fog'||WX.id==='dust'?2:(WX.id==='rain'||NIGHT>0.3)?1.5:1,mulTxt=m=>'x'+String(Math.round(m*100)/100).replace('.',',');
 // süren drift HUD'da bitince eklenecek değeriyle görünür (ham sayaç gösterilince drift bitince puan geri düşüyordu)
 const driftPts=()=>SC.driftOn&&SC.drift>40&&!RMODE[RUN.m].np?Math.round(SC.drift*(RMODE[RUN.m].mul||1)*0.5*Math.min(10,1+SC.combo*0.1)*MAP.mul*lvMul*envMul()):0;
@@ -3164,7 +3166,7 @@ function drawHUD(){
  {const cmb=SC.combo>0||SC.driftOn,lab=ev?ev:(SC.driftOn&&SC.drift>5?{t:'DRIFT',col:'#ffd84a',life:1}:null),tall=cmb||lab;
  const ox=tm?W-320*k:20*k,oy=tm?(20+(online.on?96:70)+12)*k:20*k,X=v=>ox+(v-20)*k,Y=v=>oy+(v-20)*k;
  hx.fillStyle='rgba(6,12,26,.72)';rr(ox,oy,300*k,tall?132*k:84*k,16*k);hx.fill();
- stx('PUAN',X(36),Y(46),13*k,'#8fa2c4');txt(fmt(Math.round(dispSc)),X(36),Y(84),34*k,'#e9f1ff');{const gm=MAP.mul*lvMul*envMul();if(gm>1)txt(mulTxt(gm),X(304),Y(84),22*k,'#ffc24a','right')}if(accOn())stx('Hesabına yazılıyor',X(304),Y(46),12*k,'#19e3c8','right',600);
+ stx('PUAN',X(36),Y(46),13*k,'#8fa2c4');txt(fmt(Math.round(dispSc)),X(36),Y(84),34*k,'#e9f1ff');{const gm=totMul();if(gm>1)txt(mulTxt(gm),X(304),Y(84),22*k,'#ffc24a','right')}if(accOn())stx('Hesabına yazılıyor',X(304),Y(46),12*k,'#19e3c8','right',600);
  if(lab){hx.globalAlpha=clamp(lab.life/0.25,0,1);stx(lab.t,X(36),Y(112),17*k,lab.col,'left',700);hx.globalAlpha=1}
  if(cmb){const m=Math.round(Math.min(10,1+(Math.max(1,SC.combo)-1)*0.1)*10)/10;stx('x'+(m%1?m.toFixed(2).replace('.',','):m)+' KOMBO',X(304),Y(112),13*k,'#ff6a13','right',600);hx.fillStyle='rgba(255,255,255,.1)';hx.fillRect(X(36),Y(124),264*k,5*k);hx.fillStyle='#ff6a13';hx.fillRect(X(36),Y(124),264*k*clamp(SC.comboT/4.2,0,1),5*k)}}
  // top right

@@ -27,9 +27,9 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
-| BUG-22 | plan metninde | — | OPEN | — | — |
+| BUG-22 | B3 yasaklılar tüm liderlik tablolarından çıkar | P1 | FIXED | v3.84 | PASS — node (lbRank/lbOwnRank); sorgu NOT TESTED |
 | BUG-23 | plan metninde | — | OPEN | — | — |
-| BUG-24 | plan metninde | — | OPEN | — | — |
+| BUG-24 | C1 FPS ölçümü fizik adımından ayrı | P1 | FIXED | v3.84 | PASS — tests/unit/physfix.test.mjs |
 | BUG-25 | plan metninde | — | OPEN | — | — |
 | BUG-26 | plan metninde | — | OPEN | — | — |
 | BUG-27 | plan metninde | — | OPEN | — | — |
@@ -43,14 +43,14 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 | BUG-34 | plan metninde | — | OPEN | — | — |
 | BUG-35 | plan metninde | — | OPEN | — | — |
 | BUG-36 | plan metninde | — | OPEN | — | — |
-| BUG-37 | plan metninde | — | OPEN | — | — |
-| BUG-38 | plan metninde | — | OPEN | — | — |
+| BUG-37 | D2 R250 görünen ağırlık 180 kg / fizik 790 | P1 | FIXED | v3.84 | PASS — tests/unit/physfix.test.mjs |
+| BUG-38 | C4 pit dönüşünde tam fizik sıfırlama | P1 | FIXED | v3.84 | PASS — tests/unit/physfix.test.mjs (gerçek stepCar) |
 | BUG-39 | plan metninde | — | OPEN | — | — |
-| BUG-40 | plan metninde | — | OPEN | — | — |
-| BUG-41 | plan metninde | — | OPEN | — | — |
+| BUG-40 | E1 online sürüm/protokol uyumluluğu | P1 | FIXED | v3.84 | PASS — node, sahte PeerJS; gerçek WebRTC NOT TESTED |
+| BUG-41 | F3 koleksiyoncu I–IV + motosiklet | P2 | FIXED | v3.84 | PASS — tests/emu economy.test.mjs |
 | BUG-42 | plan metninde | — | OPEN | — | — |
-| BUG-43 | plan metninde | — | OPEN | — | — |
-| BUG-44 | plan metninde | — | OPEN | — | — |
+| BUG-43 | C6 el freni/debriyaj, motosiklette arka fren | P1 | FIXED | v3.84 | PASS — tests/bh1 phys.test |
+| BUG-44 | C7 çevrimdışı: eksik dosyayla hazır deme | P1 | FIXED | v3.84 | PASS — tests/sw.test.mjs |
 | BUG-45 | firestore.rules oyuncu güncelleme kuralı 1000 ifade sınırına dayanıyordu | P0 | FIXED (emülatör) / BLOCKED (canlı) | v3.83 | PASS — emülatör; canlıda yayın bekliyor |
 
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
@@ -102,3 +102,66 @@ Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PAS
 - Durum: OPEN
 - Başlık, öncelik ve ayrıntılar plan metnindedir; buraya aktarılmalı.
 - Planın P1 listesinde geçen ve bu maddelerle eşleşebilecek konular (numara eşlemesi plan metninden doğrulanmalı): benzersiz kullanıcı adı rezervasyonu (atomik), liderlik/eşleştirme için onaylı e-posta, yasaklı ad filtresi, başarım kontrolleri, mod başına liderlik, FPS ölçümü, ekran yönü, kontrol modu geçişi, pitte fizik sıfırlama, trafikte boş şerit kuralı (NPC şerit değiştirmede de), el freni/debriyaj, çevrimdışı service worker, motosiklet online senkronu (pitch/lean), displayMass ile physicsMass, online sürüm denetimi, yeniden bağlanma.
+
+
+## v3.84 gece çalışması (20 Aralık 2026, 8 paralel görevli + birleştirme)
+
+Bütün dallar `integ384`'te birleştirildi; birleşmeden sonra şu testler bu kodda yeniden çalıştırıldı ve hepsi geçti: tests/emu points 38/38, account 27/27, economy 36/36 (Firebase emülatörü, yeni kurallar); tests/unit/physfix 16/16; tests/bh1 (8 dosya) hepsi; tests/sw 15/15; tests/ui 13/13; tests/phys/accel (12 aracın 0-100/0-150/azami hızı önceki ölçümle aynı); scripts/check_syntax, check_build.
+Tarayıcıda (görsel, ses, dokunmatik, gerçek Firestore/WebRTC) hiçbiri denenmedi: o kalemler NOT TESTED.
+Canlı durum: mm'ye v3.84 olarak gönderildi; firestore.rules mm ve Makas konsollarında YAYINLANMADI (sabah). Makas'a taşınmadı.
+
+| ID | Başlık | Alan | Test durumu |
+|---|---|---|---|
+| P0-1 (=BUG-45) | Oyuncu güncelleme kuralı 1000 ifade sınırına dayanıyordu, kayıtlar reddedilebiliyordu | kurallar | PASS emülatör |
+| P0-2 (=A5) | Yedek yol toplamı yazıp haftalık/günlüğü yazmıyordu | hesap/puan | PASS emülatör |
+| P0-3 (=BUG-31..33) | Çıkış yaparken bekleyen puan kaybı / iki işlemin yarışması | hesap/puan | PASS emülatör |
+| P0-4 | Eşleştirmede haftalık/günlük puan kayboluyordu | hesap/puan | PASS emülatör |
+| P0-5 | Eşleştirmede eski hesabın bekleyen puanı taşınmıyordu | hesap/puan | PASS emülatör |
+| P0-6 | Eşleştirilen eski hesap hâlâ yazabiliyordu | kurallar | PASS emülatör |
+| EC-01 (=BUG-41) | Koleksiyon başarımı tek kademe, 8 aracın hepsinde açılıyordu | başarım | PASS node + emülatör |
+| LN-01 (=BUG-22) | Tüm zamanlar "senin sıran" yasaklıları da sayıyordu | liderlik | PASS node; sorgu NOT TESTED |
+| LN-02 | Yasaklılar yüzünden liste 100'ün altına düşüyordu | liderlik | PASS node |
+| LN-03 | Yasaklı oyuncuya yanlış mesaj/sıra | liderlik | NOT TESTED (tarayıcı) |
+| LN-04 | Sekme hızlı değişince yanlış tablo | liderlik | NOT TESTED (tarayıcı) |
+| LN-05 | Eşit puanda liste sırası ile "senin sıran" farklı | liderlik | PASS node |
+| LN-06 (=BUG-40) | Online'da sürüm kontrolü yoktu | online | PASS node (sahte PeerJS) |
+| LN-07 | Online araç senkronu dizi sırasıyla (yanlış araç/kütle) | online | PASS node |
+| LN-08 | Lobide arkadaşlar eski arabayı görüyordu | online | NOT TESTED (tarayıcı) |
+| PH-01 (=BUG-24) | Otomatik kalite kırpılmış dt ile ölçülüyordu, 10 FPS'i 20 görüyordu | çizim | PASS node |
+| PH-02 | 90 Hz telefonda 60 yerine 45 FPS | çizim | PASS node |
+| PH-03 (=BUG-38) | Pitte fizik durumu tam sıfırlanmıyordu (R250 şahlanmış başlıyordu) | fizik | PASS node (gerçek stepCar) |
+| PH-04 | Pitte çarpışma beklemesi ve kamera yönü kalıyordu | fizik | NOT TESTED (tarayıcı) |
+| PH-05 (=BUG-37) | R250 modifiye ekranı fizik kütlesini gösteriyordu | arayüz | PASS node |
+| PH-06 | Kilometre sayacı duraklatmada artıyor, düşük FPS'te eksik sayıyordu | arayüz | NOT TESTED (tarayıcı) |
+| MD-01..MD-13 | Dış modellerde gömülü/yüzen parçalar (çamurluk kaplaması, tavan/A direği şekli, kaput detayları, Mustang şeritleri, P106 mod görselleri, F458 kapak, antenler, rozetler, Toros bagaj çizgisi, sürücü başının tavanı delmesi, anten tabanı) — 13 kalem | çizim | Geometri node+three ile ölçüldü; görsel NOT TESTED |
+| IN-02 | Düşük hızda duruş sönümü kare hızına bağlıydı | fizik | PASS node (30/60 fps) |
+| IN-03 | FC5 manuel 7. vites kolu kapının dışına gidiyordu | iç mekân | NOT TESTED (tarayıcı) |
+| IN-04 | FC5/FE1 devir saati rakamları kayıktı | iç mekân | NOT TESTED (tarayıcı) |
+| IN-05 | Koşu başında rastgele egzoz patlaması | ses | NOT TESTED (işitsel) |
+| BH1-01 | Çölde sis (kum fırtınası) x2 yerine x1 puan | puan | PASS node |
+| BH1-02 | Drift sürerken HUD puanı bitince geri düşüyordu | puan | PASS node |
+| BH1-03 | Kazasız mod pite dönerek uzatılabiliyordu | puan | PASS node |
+| BH1-04 | Kazasız modda kaza ekranı yanlış yazı | arayüz | NOT TESTED (tarayıcı) |
+| BH1-05 | Zamana karşı modda süre biterken drift puanı kayboluyordu | puan | PASS node |
+| BH1-06 | Yeni koşu gündüzken "gece x1,5" yazıyordu | arayüz | PASS node |
+| BH1-07 | Ana menüde gece/sabah bildirimi | arayüz | PASS node |
+| BH1-08 | Trafik ilk aday şeride takılınca diğer şeridi denemiyordu | trafik | PASS node |
+| BH1-09 (=BUG-43) | 7 km/h altında el freni debriyaj gibi çalışıyordu | fizik | PASS node (gerçek fizik) |
+| BH1-10 (=BUG-43) | Motosiklette el freni iki tekeri frenliyordu | fizik | PASS node |
+| BH1-11 | Kareye yakın ekranda "yan çevir" perdesi açıkken oyun akıyordu | arayüz | NOT TESTED (tarayıcı) |
+| BH1-12 | HUD çarpanı kazasız modun x1,5'ini göstermiyordu | arayüz | PASS node |
+| BH2-01 (=BUG-44) | sw: eksik dosyayla "hazır", eski önbelleği siliyordu | PWA | PASS node |
+| BH2-02 | 404 sayfası çevrimdışı kopyanın yerine geçiyordu | PWA | PASS node |
+| BH2-03 | ver.json istekleri önbelleğe yığılıyordu | PWA | PASS node |
+| BH2-04 | Bozuk/eski ayar menüyü çökertiyordu | ayarlar | PASS node |
+| BH2-05 | Satın alınan araba/yol/hava seçimi her açılışta sıfırlanıyordu | ayarlar | PASS node; uçtan uca NOT TESTED |
+| BH2-06 | Menüdeki bildirimler sonraki sürüşte tekrar çıkıyordu | arayüz | PASS node |
+| BH2-07 | Menü şeridi bildirim süresini yok sayıyordu | arayüz | NOT TESTED (tarayıcı) |
+| BH2-08 | Online garaj trafik açıklaması görünmüyordu | arayüz | NOT TESTED (tarayıcı) |
+| BH2-09 | Modifiye bölümü kilitli arabayı gösteriyordu | arayüz | NOT TESTED (tarayıcı) |
+| BH2-10 | Giriş ekranı garajdan açılınca ana menüye atıyordu | arayüz | NOT TESTED (tarayıcı) |
+| BH2-11 | Başarılı işlemden sonra giriş düğmesi kapalı kalıyordu | arayüz | NOT TESTED (tarayıcı) |
+| BH2-12 | iPhone yatayda menüler çentiğin altında | arayüz | NOT TESTED (tarayıcı) |
+
+Sayım: 62 düzeltme (MD 13 kalem ayrı sayıldı; MD-13 küçük). Otomatik testle doğrulanan 33, sadece tarayıcıda görülebilecek 29 (NOT TESTED). IN-01 PH-03 ile aynı olduğu için sayılmadı.
+Ayrıntılı kök neden ve düzeltme açıklamaları dalların raporlarında; birleştirme commit'leri `integ384`.

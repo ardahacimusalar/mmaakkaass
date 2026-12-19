@@ -77,11 +77,14 @@ c=await buyMod('p106','eng1',P.mod.eng1);ok('Alınmamış arabaya modifiye takı
 await setPts(P.map);G.LOG.length=0;
 await G.unlBuy('kar');ok('unlBuy: Karadeniz çölden önce açılmaz',G.LOG.includes('Önce Konya çölü açılmalı')&&!(A.p.unl||[]).includes('kar'),JSON.stringify(G.LOG));
 c=await buyUnl('kar',P.map);ok('Kurallar: Karadeniz çölden önce açılmaz',denied(c),c);
+// reddedilen yazım yerel önbellekte bir an uygulanmış görünür (Firestore gecikme telafisi); oyunun puanı geri dönene kadar bekle
+await waitP(()=>A.p&&A.p.points===P.map);
 await G.unlBuy('col');ok('unlBuy: ilk basış satın almaz',A.buyArm==='col'&&await pts()===P.map);
 await G.unlBuy('col');p=await raw('players/'+U);
 ok('unlBuy: Konya çölü yeni fiyatla (700.000) açılır',p.points===0&&(p.unl||[]).includes('col')&&G.LOG.includes('Konya çölü açıldı!'),JSON.stringify(G.LOG)+' '+p.points);
 await setPts(1000000);
 c=await buyUnl('kar',1000000);ok('Harita eski fiyatla (1.000.000) reddedilir',denied(c)&&await pts()===1000000,c);
+await waitP(()=>A.p&&A.p.points===1000000);
 await G.unlBuy('kar');await G.unlBuy('kar');await waitP(()=>A.p.points===300000);
 ok('unlBuy: Karadeniz yeni fiyatla açılır',(await pts())===300000&&(A.p.unl||[]).includes('kar'),String(await pts()));
 await waitP(()=>A.p.points===300000);

@@ -4,6 +4,19 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## v3.84 (2026-12-20)
+
+- Fiyatlar %30 ucuz ve tek fiyat tablosundan (araba 700.000, Stage 140/280/560 bin, lastik 105/210 bin, fren 105 bin, hafifletme 210 bin, harita 700.000, hava 70.000); bakiyeler ve satın alınanlar korunur
+- Koleksiyoncu I–IV ve Motosiklet Koleksiyoncusu başarımları
+- Liderlik: yasaklılar her tablodan çıkar, kendi sıran tutarlı, eşit puan aynı sıra
+- Online: sürüm/protokol kontrolü (NET_PROTO 2), "Oyunu güncelle" bildirimi, araç kalıcı kimlikle senkron
+- Fizik/çizim: gerçek FPS ölçümü (`?fps`), histerezisli otomatik kalite, 90 Hz düzeltmesi, ortak `resetVehiclePhysics`, R250 görünen 180 kg
+- Dış modeller: 13 görsel hata, gerçek iz ve lastik genişlikleri, araç başına ~430 üçgen az
+- İç mekân ve ses: devir saati ölçekleri, 7. vites kolu, R250 gidon parçaları, araç başına rölanti, dizelde patlama yok, sessiz ses düğümleri ayrılır
+- Oynanış: el freni/debriyaj ve motosiklet arka freni, kazasız mod pit açığı, çöl kum fırtınası x2, drift HUD, trafik şerit seçimi
+- Menü/PWA: ayar temizliği, seçimlerin açılışta korunması, bildirim yığılması, giriş ekranı dönüşü, safe-area, sw.js çevrimdışı düzeltmeleri, erişilebilirlik
+- Ayrıntı: `docs/BUG_REGISTER.md` (62 düzeltme)
+
 ## v3.83 (2026-12-19)
 
 - çıkışta puan güvenliği, onaysız kayıt takibi, haftalık/günlük aynı kayıtta, eşleştirmede haftalık/günlük ve bekleyen puan, emülatör testleri (`d6d66b1`)

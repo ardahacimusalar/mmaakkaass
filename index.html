@@ -860,6 +860,8 @@ function startRun(){
  hideAll();uiOpen=false;AU.init();
 }
 function toPit(reason){
+ // kazasız modda kazadan sonra pite dönülemez: koşu biter (Shift+P ya da menüden pit kazayı silmesin)
+ if(RUN.over){if(!RUN.done){RUN.done=true;runOver('Kaza yaptın. '+(RUN.km||0).toFixed(1).replace('.',',')+' km gittin, '+fmt(SC.total)+' puan.')}return}
  const p=Math.max(0,Math.floor(car.y/PIT_SP)*PIT_SP);
  SC.pend=0;SC.combo=0;SC.comboT=0;SC.drift=0;SC.driftOn=false;
  spawnAtPit(p);state='run';crashT=0;sig=0;
@@ -3180,7 +3182,7 @@ function drawHUD(){
  if(state==='crash'){
   const t=crashT,bkC=isBike(car.si);if(t<0.8&&!bkC){const r=Math.min(1,t/0.18)*Math.min(W,H)*0.42;hx.fillStyle=`rgba(245,245,240,${0.92*clamp(1-(t-0.45)/0.35,0,1)})`;hx.beginPath();hx.ellipse(W/2,H*0.55,r*1.15,r,0,0,TAU);hx.fill()}
   const bl=clamp((t-0.5)/0.6,0,1)*clamp((2.8-t)/0.3,0,1);hx.fillStyle=`rgba(0,0,0,${bl})`;hx.fillRect(0,0,W,H);
-  if(t>0.8&&t<2.7){hx.globalAlpha=clamp((t-0.8)/0.3,0,1);txt(bkC?'DÜŞTÜN':'PATLADIN',W/2,H/2,86*k,'#ff3b4e','center');stx((bkC?'Motordan düştün.':'Airbag açıldı.')+' Puanların kasada, pite dönülüyor…',W/2,H/2+48*k,20*k,'#e9f1ff','center');hx.globalAlpha=1}
+  if(t>0.8&&t<2.7){hx.globalAlpha=clamp((t-0.8)/0.3,0,1);txt(bkC?'DÜŞTÜN':'PATLADIN',W/2,H/2,86*k,'#ff3b4e','center');stx((bkC?'Motordan düştün.':'Airbag açıldı.')+(RUN.over?' Kazasız mod bitti, kasadaki puanların yazılıyor…':' Puanların kasada, pite dönülüyor…'),W/2,H/2+48*k,20*k,'#e9f1ff','center');hx.globalAlpha=1}
  }
 }
 // online: odadaki öteki oyuncular ve aradaki mesafe (yol boyunca, öndeyse +)

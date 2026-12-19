@@ -900,8 +900,8 @@ function achOpen(){store.set(CK(),AS.c);const el=$('achList');el.innerHTML='';fo
  $('achSum').textContent=AS.got.size+' / '+ACH.length+' başarım açıldı.'+(accOn()?'':' Giriş yaparsan hesabına da yazılır.');show('achP')}
 function runOver(msg){store.set(CK(),AS.c);if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
-// hava ve gece puanı: sis x2, yağmur ya da gece x1,5 (üst üste binmez, en yükseği geçer)
-const envMul=()=>WX.id==='fog'?2:(WX.id==='rain'||NIGHT>0.3)?1.5:1,mulTxt=m=>'x'+String(Math.round(m*100)/100).replace('.',',');
+// hava ve gece puanı: sis (çölde kum fırtınası) x2, yağmur ya da gece x1,5 (üst üste binmez, en yükseği geçer)
+const envMul=()=>WX.id==='fog'||WX.id==='dust'?2:(WX.id==='rain'||NIGHT>0.3)?1.5:1,mulTxt=m=>'x'+String(Math.round(m*100)/100).replace('.',',');
 function addPts(p,label,col,big,sub,keep){if(RMODE[RUN.m].np){pop(label,col);return}p*=RMODE[RUN.m].mul||1;if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(10,1+(SC.combo-1)*0.1);const v=Math.round(p*0.5*mult*MAP.mul*lvMul*envMul());SC.pend+=v;pop(label,col)}
 const fmt=n=>Math.round(n).toLocaleString('tr-TR');
 // ================= hesap, puan ve liderlik (Firebase) =================

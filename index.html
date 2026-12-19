@@ -3048,7 +3048,7 @@ function updCamera(dt){
 let menuY=0;
 function update(dt){
  simT+=dt;
- if((state==='run'||state==='crash')&&RUN.lim&&!RUN.done){RUN.t+=dt;if(RUN.t>=RUN.lim){RUN.done=true;if(state==='run')bank();runOver(RUN.m==='test'?'Test sürüşü bitti.':'Süre doldu! '+fmt(SC.total)+' puan topladın.');return}}
+ if((state==='run'||state==='crash')&&RUN.lim&&!RUN.done){RUN.t+=dt;if(RUN.t>=RUN.lim){RUN.done=true;if(state==='run'){if(SC.driftOn&&SC.drift>40)addPts(SC.drift,'DRIFT','#ffd84a');SC.drift=0;SC.driftOn=false;bank()}runOver(RUN.m==='test'?'Test sürüşü bitti.':'Süre doldu! '+fmt(SC.total)+' puan topladın.');return}}
  const net=online.on;const simTraffic=!net||online.isHost;
  if(simTraffic)clockT+=dt;
  readInput(dt);

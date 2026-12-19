@@ -144,7 +144,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612191303'</script>
+<script>window.MAKAS_BUILD='202612191310'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2147,21 +2147,21 @@ const PDEF=[
  // raked rear window running into a long boot, square headlights with a black slatted grille and the chrome diamond,
  // wrap-around black plastic bumpers, wide ribbed tail lamps, chrome drip rails and window frames, steel wheels with hub caps
  {player:1,style:'toros',cp:0.1,plate:'50 ABH 0405',noBadge:true,L:4.35,W:1.62,col:'#8b1e1e',cl:0.17,wr:0.29,fa:4.35/2-0.95,wb:2.44,
-  top:[[0,0.6],[0.006,0.78],[0.016,0.83],[0.05,0.86],[0.14,0.9],[0.24,0.93],[0.3,0.95],[0.62,0.97],[0.78,0.985],[0.88,0.975],[0.945,0.95],[0.978,0.91],[0.994,0.8],[1,0.62]],
+  top:[[0,0.6],[0.006,0.78],[0.016,0.83],[0.05,0.86],[0.14,0.9],[0.24,0.93],[0.3,0.95],[0.62,0.97],[0.78,0.985],[0.88,0.975],[0.94,0.955],[0.966,0.935],[0.982,0.905],[0.991,0.86],[0.997,0.74],[1,0.62]],
   gh:[[0.295,0.95],[0.415,1.4],[0.635,1.41],[0.8,0.985]],arc:0.02,wg:0.86,doors:4,rear:true,chromeTrim:true,bp:0.48,cowl:0.1,hoodIn:0.2,
   mir:'#1b1c1e',handle:'#c9ced4',skirt:'#1d1e21',
-  ly:0.7,hx:0.52,hw:0.36,hh:0.15,ty:0.83,tx:0.52,tw:0.44,th:0.2,ry:0.8,rpy:0.64,fpy:0.4,exh:[[0.42]],eyeBack:0.85,fuel:1,pf:0.3,cf:0.05,pr:0.28,cr:0.05,tumb:0.1,crown:0.03,rimR:0.6,
+  ly:0.7,hx:0.52,hw:0.36,hh:0.15,ty:0.8,tx:0.5,tw:0.44,th:0.19,ry:0.78,rpy:0.6,fpy:0.4,exh:[[0.42]],eyeBack:0.85,fuel:1,pf:0.3,cf:0.05,pr:0.28,cr:0.05,tumb:0.1,crown:0.03,rimR:0.6,
   rim:{style:'steel',c:'#b8bdc4'},sw:{n:2,r:0.2,t:0.018,rim:'#141414',hub:0.06,pad:'#1b1b1b',badge:'#d6dade'},
   int:{dash:'#252422',trim:'#33312e',acc:'#55514b',seat:'#4e463e',seat2:'#3a342e',door:'#3d3833',liner:'#cbc5b6'},shirt:'#5a4a3a',
-  lamps:g=>{const{H,Tl,C,M,W}=g;const Fr=g.rearF(0.83);
+  lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
     // square headlight in a chrome-edged frame, amber indicator in the bumper corner below it
     g.head(s*0.52,0.7,0.34,'rect');C.push(bxS(0.38,0.19,0.03,s*0.52,0.7,g.frontF(0.7)-0.006,'#cfd3d8'));
     g.dec(1,0.15,0.06,s*0.64,0.5,'#d98a1a',M,1,0.012);
     // wide tail lamp: red and amber with a white reverse light on the inside, ribbed lens
-    g.tail(s*0.53,0.83,0.46,0.2,'rect');for(let i=0;i<4;i++)M.push(bxS(0.44,0.007,0.034,s*0.53,0.755+i*0.048,Fr-0.003,'#3a0a0c'))}
+    const x=s*0.5;g.dec(-1,0.46,0.21,x,0.8,'#2a0a0c',C,3,0.004);g.dec(-1,0.42,0.1,x,0.84,'#fff',Tl,3,0.009);g.dec(-1,0.26,0.075,x+s*0.08,0.755,'#c7791a',M,2,0.009);g.dec(-1,0.14,0.075,x-s*0.14,0.755,'#e8e8e8',M,1,0.009);for(let i=0;i<3;i++)g.dec(-1,0.42,0.006,x,0.81+i*0.03,'#5a0c10',M,3,0.02)}
    // black panel between the tail lamps, chrome strip on its upper edge
-   M.push(bxS(0.6,0.17,0.03,0,0.82,Fr+0.012,'#18191b',6));C.push(bxS(0.6,0.02,0.03,0,0.915,g.rearF(0.915)+0.004,'#cfd3d8',6))},
+   g.dec(-1,0.54,0.16,0,0.8,'#18191b',M,4,0.004);g.dec(-1,1.42,0.02,0,0.905,'#cfd3d8',C,8,0.006)},
   more:g=>{const{S,M,C,L,W,T,gh,Wg,H}=g;
    // wrap-around black plastic bumpers with a grey rubbing line, running a little way down each side
    for(const e of[1,-1]){M.push(bxS(W+0.04,0.18,0.14,0,0.44,e*(L/2+0.015),'#1f2023',8));M.push(bxS(W+0.05,0.018,0.145,0,0.47,e*(L/2+0.018),'#4a4d52',8));

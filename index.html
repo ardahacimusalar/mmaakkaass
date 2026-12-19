@@ -1182,27 +1182,38 @@ function renderMods(){const el=$('mods');if(!el)return;const i=cfg.car,s=PS[i],h
   'Turbolu motorlar Stage’den daha çok güç alır.'+(ACC.p?' Sende '+fmt(ACC.p.points)+' puan var.':' Modifiye için giriş yapman lazım.')}
 // liderlik tablosu
 // liderlik: "Bu hafta" (Pazartesi 00:00'da, İstanbul saatiyle sıfırlanır) ve "Tüm zamanlar"; ilk 100'de değilsen kendi sıran altta görünür
-let lbMode='w';
+// LN-01/02: yasaklı (ban) hesaplar her tabloda aynı filtreyle çıkar; eşit puan aynı sırayı paylaşır (1,2,2,4). ban alanı çoğu belgede yok, bu yüzden sunucuda where('ban','==',false) kullanılamaz (alanı olmayanları da eler); filtre istemcide
+const lbOk=x=>!!x&&!x.ban,LB_BAN='Hesabın yasaklı olduğu için liderlik tablosunda görünmüyorsun.';
+function lbRank(docs,k){const all=docs.filter(x=>lbOk(x)&&(x[k]||0)>0).sort((a,b)=>(b[k]||0)-(a[k]||0));let r=0,pv=null;const rk=all.map((x,i)=>{const v=x[k]||0;if(v!==pv){r=i+1;pv=v}return r});return{all,rk}}
+// ilk listede değilsen: sunucunun "senden yüksek" sayısından senden yüksek yasaklıları düş
+const lbOwnRank=(above,banVals,v)=>Math.max(1,(above|0)-banVals.filter(b=>(b||0)>v).length+1);
+let lbMode='w',lbSq=0;
 function lbLeft(){const t=nowS(),end=(WKN(t)+1)*604800000-270000000,s=Math.max(0,(end-t)/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' gün '+h+' saat':h?h+' saat '+m+' dakika':m+' dakika'}
-async function lbOpen(){show('lb');const msg=$('lbMsg'),list=$('lbList'),meEl=$('lbMe');msg.textContent='Yükleniyor…';list.innerHTML='';meEl.textContent='';
+async function lbOpen(){show('lb');const sq=++lbSq,old=()=>sq!==lbSq;// LN-04: sekme hızlı değişince eski sorgunun cevabı yeni tablonun üstüne yazmasın
+ const msg=$('lbMsg'),list=$('lbList'),meEl=$('lbMe');msg.textContent='Yükleniyor…';list.innerHTML='';meEl.textContent='';
  for(const b of $('lbTab').querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===lbMode);
- try{await fbLoad();const{collection,query,orderBy,limit,getDocs,where,getCountFromServer}=ACC.F,P=collection(ACC.db,'players');const me=ACC.user&&ACC.user.uid,mp=ACC.p;
+ try{await fbLoad();if(old())return;const{collection,query,orderBy,limit,getDocs,where,getCountFromServer}=ACC.F,P=collection(ACC.db,'players');const me=ACC.user&&ACC.user.uid,mp=ACC.p;
   const tr=(x,i,v)=>`<tr class="${x.id===me?'me':''}"><td>${i}</td><td>${esc(x.name)}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`;
-  if(lbMode==='w'){const W=WKN(nowS());const qs=await getDocs(query(P,where('wk','==',W),limit(1000)));
-   const all=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.ban&&(x.wpts||0)>0).sort((a,b)=>(b.wpts||0)-(a.wpts||0)),rows=all.slice(0,100);
+  if(lbMode==='w'){const W=WKN(nowS());const qs=await getDocs(query(P,where('wk','==',W),limit(1000)));if(old())return;
+   const{all,rk}=lbRank(qs.docs.map(d=>({id:d.id,...d.data()})),'wpts'),rows=all.slice(0,100);
    msg.textContent=`Bu haftanın puanları. Pazartesi 00:00'da (İstanbul saatiyle) sıfırlanır, ${lbLeft()} kaldı.`+(me?'':' Giriş yaparsan sen de listeye girersin.');
-   list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Bu hafta</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>tr(x,i+1,x.wpts||0)).join('')+'</table>':'<p class="mut">Bu hafta henüz kimse puan kazanmadı. İlk sen ol!</p>';
-   if(me&&mp){const k=all.findIndex(x=>x.id===me);meEl.innerHTML=k>=0?`Bu hafta <b>${k+1}.</b> sıradasın, ${fmt(all[k].wpts)} puanla.`:'Bu hafta henüz puanın yok. Bir tur at, listeye gir.';
-    if(k>=100)list.querySelector('table').insertAdjacentHTML('beforeend','<tr class="gap"><td colspan="6">…</td></tr>'+tr(all[k],k+1,all[k].wpts))}}
-  else{const qs=await getDocs(query(P,orderBy('best','desc'),limit(100)));const rows=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.ban);
+   list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Bu hafta</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>tr(x,rk[i],x.wpts||0)).join('')+'</table>':'<p class="mut">Bu hafta henüz kimse puan kazanmadı. İlk sen ol!</p>';
+   if(me&&mp&&mp.ban)meEl.textContent=LB_BAN;
+   else if(me&&mp){const k=all.findIndex(x=>x.id===me);meEl.innerHTML=k>=0?`Bu hafta <b>${rk[k]}.</b> sıradasın, ${fmt(all[k].wpts)} puanla.`:'Bu hafta henüz puanın yok. Bir tur at, listeye gir.';
+    if(k>=100)list.querySelector('table').insertAdjacentHTML('beforeend','<tr class="gap"><td colspan="6">…</td></tr>'+tr(all[k],rk[k],all[k].wpts))}}
+  else{let ban=null;try{ban=(await getDocs(query(P,where('ban','==',true),limit(500)))).docs.map(d=>d.data().best||0)}catch(e){}
+   // yasaklılar elenince liste 100'ün altına düşmesin: yasaklı sayısı kadar fazla çek (tek alanlı sorgu, bileşik indeks gerekmez)
+   const qs=await getDocs(query(P,orderBy('best','desc'),limit(100+Math.min(ban?ban.filter(b=>b>0).length:0,200))));if(old())return;const{all,rk}=lbRank(qs.docs.map(d=>({id:d.id,...d.data()})),'best'),rows=all.slice(0,100);
    msg.textContent=rows.length?'En yüksek tek oyun rekoruna göre.'+(me?'':' Giriş yaparsan sen de listeye girersin.'):'Henüz kimse yok. İlk skoru sen koy!';
-   list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Rekor</th><th class="n">Toplam puan</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>`<tr class="${x.id===me?'me':''}"><td>${i+1}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${fmt(x.earned||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`).join('')+'</table>':'';
-   if(me&&mp){const k=rows.findIndex(x=>x.id===me);if(k>=0)meEl.innerHTML=`Tüm zamanlarda <b>${k+1}.</b> sıradasın, rekorun ${fmt(mp.best||0)}.`;
+   list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Rekor</th><th class="n">Toplam puan</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>`<tr class="${x.id===me?'me':''}"><td>${rk[i]}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${fmt(x.earned||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`).join('')+'</table>':'';
+   const atr=(x,n)=>`<tr class="gap"><td colspan="6">…</td></tr><tr class="me"><td>${fmt(n)}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${fmt(x.earned||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`;
+   if(me&&mp&&mp.ban)meEl.textContent=LB_BAN;
+   else if(me&&mp){const k=all.findIndex(x=>x.id===me);if(k>=0){meEl.innerHTML=`Tüm zamanlarda <b>${rk[k]}.</b> sıradasın, rekorun ${fmt(all[k].best||0)}.`;if(k>=100)list.querySelector('table').insertAdjacentHTML('beforeend',atr(all[k],rk[k]))}
     else if(!(mp.best>0))meEl.textContent='Henüz rekorun yok. Bir tur at, listeye gir.';
-    else{let n=null;try{n=(await getCountFromServer(query(P,where('best','>',mp.best)))).data().count+1}catch(e){}
+    else{let n=null;try{const c=(await getCountFromServer(query(P,where('best','>',mp.best)))).data().count;n=ban?lbOwnRank(c,ban,mp.best):c+1}catch(e){}if(old())return;
      meEl.innerHTML=n?`Tüm zamanlarda <b>${fmt(n)}.</b> sıradasın, rekorun ${fmt(mp.best)}.`:`Rekorun ${fmt(mp.best)}, ilk 100'ün dışındasın.`;
-     if(n&&rows.length)list.querySelector('table').insertAdjacentHTML('beforeend',`<tr class="gap"><td colspan="6">…</td></tr><tr class="me"><td>${fmt(n)}</td><td>${esc(mp.name)}</td><td class="n">${fmt(mp.best||0)}</td><td class="n">${fmt(mp.earned||0)}</td><td class="n">${Math.round(mp.games||0)}</td><td class="n">${fmtT(mp.time||0)}</td></tr>`)}}}}
- catch(e){msg.textContent='Liderlik tablosuna şu an ulaşılamadı. '+fbErr(e)}}
+     if(n&&rows.length)list.querySelector('table').insertAdjacentHTML('beforeend',atr(mp,n))}}}}
+ catch(e){if(!old())msg.textContent='Liderlik tablosuna şu an ulaşılamadı. '+fbErr(e)}}
 $('lbTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===lbMode)return;lbMode=b.dataset.v;lbOpen()});
 // admin paneli
 function openAdmin(){show('adm');const{collection,query,orderBy,limit,onSnapshot}=ACC.F;$('admCfgR').value=ACC.cfg.maxRate;$('admCfgF').value=ACC.cfg.flagRate;
@@ -1224,7 +1235,7 @@ $('admRes').addEventListener('click',async e=>{const b=e.target.closest('button'
  b.disabled=true;try{await admReset(k,ok);notify(k+(ok?': şifre yenilendi, hesabı taşındı':': istek reddedildi'),'#19e3c8')}catch(err){notify(fbErr(err),'#ff6b7a');b.disabled=false}});
 // özet: bugün kaç kişi oynadı, toplam süre, bugün ve bu hafta en çok puan kazananlar (İstanbul saatiyle)
 function renderAdmSum(rows){const t=nowS(),D=DKN(t),W=WKN(t),td=rows.filter(x=>x.dk===D&&((x.dt||0)>0||(x.dpts||0)>0||(x.dg||0)>0));
- const top=(a,k)=>a.filter(x=>(x[k]||0)>0).sort((a,b)=>(b[k]||0)-(a[k]||0)).slice(0,5),li=(a,k)=>a.length?'<ol>'+a.map(x=>`<li>${esc(x.name)} <span class="mut">· ${fmt(x[k])}</span></li>`).join('')+'</ol>':'<span class="mut">Henüz yok</span>';
+ const top=(a,k)=>a.filter(x=>lbOk(x)&&(x[k]||0)>0).sort((a,b)=>(b[k]||0)-(a[k]||0)).slice(0,5),li=(a,k)=>a.length?'<ol>'+a.map(x=>`<li>${esc(x.name)} <span class="mut">· ${fmt(x[k])}</span></li>`).join('')+'</ol>':'<span class="mut">Henüz yok</span>';
  const wk=rows.filter(x=>x.wk===W);
  $('admSum').innerHTML=`<div>Bugün oynayan<b class="big">${td.length} kişi</b><span class="mut">${td.reduce((a,x)=>a+(x.dg||0),0)} oyun · ${fmtT(td.reduce((a,x)=>a+(x.dt||0),0))}</span></div>`+
   `<div>Bugün en çok puan kazanan${li(top(td,'dpts'),'dpts')}</div><div>Bu hafta ilk 5${li(top(wk,'wpts'),'wpts')}</div>`+

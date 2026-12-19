@@ -148,7 +148,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.83</div>
 <script>window.MAKAS_BUILD='202612200120'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
- <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
+ <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
  <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv wly" data-h="KeyX">ÖN KALDIR</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
@@ -195,7 +195,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <div id="onJoin">
    <button class="pri big" id="mkRoom" style="width:100%">Oda kur</button>
    <h3>Ya da arkadaşının koduyla katıl</h3>
-   <div class="row" style="flex-wrap:nowrap"><input type="text" id="code" maxlength="6" placeholder="ODA KODU" autocomplete="off" style="text-transform:uppercase"><button id="joinRoom">Katıl</button></div>
+   <div class="row" style="flex-wrap:nowrap"><input type="text" id="code" maxlength="6" placeholder="ODA KODU" aria-label="Oda kodu" autocomplete="off" style="text-transform:uppercase"><button id="joinRoom">Katıl</button></div>
   </div>
   <div id="onIn" class="hide">
    <p class="mut">Oda kodu, arkadaşına bunu söyle:</p>
@@ -316,7 +316,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <div id="chatBox" class="hide" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px">
    <div style="font-size:12px;color:#8fa2c4;margin-bottom:6px">Sohbet</div>
    <div id="chatLog" style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.35;background:rgba(0,0,0,.22);border-radius:10px;padding:8px 10px;min-height:44px"></div>
-   <div style="display:flex;gap:8px;margin-top:8px"><input id="chatIn" maxlength="90" autocomplete="off" placeholder="Mesaj yaz, Enter ile gönder" style="flex:1;min-width:0"><button id="chatSend" class="pri">Gönder</button></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="chatIn" aria-label="Sohbet mesajı" maxlength="90" autocomplete="off" placeholder="Mesaj yaz, Enter ile gönder" style="flex:1;min-width:0"><button id="chatSend" class="pri">Gönder</button></div>
   </div>
  </div>
 </div>
@@ -904,7 +904,7 @@ function achColl(){if(ACC.p&&SHOP.every(x=>(ACC.p.cars||[]).includes(x)))achGive
 function achOpen(){store.set(CK(),AS.c);const el=$('achList');el.innerHTML='';for(const a of ACH){const r=document.createElement('div'),got=AS.got.has(a.id);r.className=got?'got':'';
   const v=a.k?AS.c[a.k]:0,pr=a.k&&!got?(a.k==='dr'||a.k==='min'||a.k==='km'||a.k==='night'?(Math.floor(v*10)/10).toFixed(1).replace('.',','):Math.floor(v))+' / '+a.g:'';
   r.innerHTML='<span><b>'+esc(a.n)+'</b><small>'+esc(a.d)+'</small></span><span>'+(got?'✓':pr||'—')+'</span>';el.appendChild(r)}
- $('achSum').textContent=AS.got.size+' / '+ACH.length+' başarım açıldı.'+(accOn()?'':' Giriş yaparsan hesabına da yazılır.');show('achP')}
+ $('achSum').textContent=ACH.filter(a=>AS.got.has(a.id)).length+' / '+ACH.length+' başarım açıldı.'+(accOn()?'':' Giriş yaparsan hesabına da yazılır.');show('achP')}
 function runOver(msg){store.set(CK(),AS.c);if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
 // hava ve gece puanı: sis x2, yağmur ya da gece x1,5 (üst üste binmez, en yükseği geçer)
@@ -1602,7 +1602,7 @@ function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(isIOS&&!standalone)$('install').classList.add('show');
 addEventListener('appinstalled',()=>{$('install').classList.remove('show');instEv=null});
-$('install').addEventListener('click',()=>{if(!instEv){if(isIOS)notify('iPhone’da: Safari’de alttaki Paylaş tuşuna bas, sonra “Ana Ekrana Ekle”yi seç','#19e3c8');return}instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').classList.remove('show')})});
+$('install').addEventListener('click',()=>{if(!instEv){if(isIOS)notify('iPhone’da: Safari’de alttaki Paylaş tuşuna bas, sonra “Ana Ekrana Ekle”yi seç','#19e3c8',7);return}instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').classList.remove('show')})});
 function readInput(dt){
  const c=car,I=c.in,k=keys,port=!!T.port&&state==='run',live=state==='run'&&!uiOpen&&!port;
  // +100 HP basılıyken gaz da basılı sayılır (bütün araçlarda)
@@ -3277,7 +3277,7 @@ let hudSk=0;
 const screens=['home','online','garage','settings','pause','lb','acct','adm','achP'];
 function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;if(isTouch&&T.relAll)T.relAll();$('board').classList.add('hide');if(id==='online'&&online.on&&online.creator&&typeof placeEnv==='function'){placeEnv('lobby');syncAll()}}
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false;if(isTouch&&T.relAll)T.relAll();const e=document.getElementById('mnote');if(e)e.style.opacity='0'}
-function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===String(get()))};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
+function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button')){const on=b.dataset.v===String(get());b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
 const syncs=[];
 // hesap daha yüklenmeden (açılışta) satın alınmış araba/yol/hava kilitli görünür: seçim silinmesin, tercih olarak saklanıp hesap gelince geri konsun
 function prefFix(){const st=accKnown&&(!ACC.user||!!ACC.p);
@@ -3290,7 +3290,7 @@ function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlo
  for(const[sel,kind]of[['mapSel','map'],['wxSel','wx']])for(const b of $(sel).querySelectorAll('button')){const id=unlId(kind,b.dataset.v),lk=!unlocked(id);b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===id)}
  const am=typeof ACC.buyArm==='string'&&MAPS[ACC.buyArm]?ACC.buyArm:null,aw=typeof ACC.buyArm==='string'&&ACC.buyArm.startsWith('w_')?ACC.buyArm:null;
  $('mapHint').textContent=am?(MAPS[am].hint+' '+lockTxt(am)):m.hint+(unlocked('col')?'':' Konya çölü 1.000.000 puanla, Karadeniz de çölden sonra 1.000.000 puanla açılır.');
- $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis 100.000 puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar. Puan: gece ve yağmurda x1,5, siste x2.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);b.classList.toggle('on',i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car));b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: 1.000.000 puana al':'🔒 1.000.000 puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
+ $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis 100.000 puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar. Puan: gece ve yağmurda x1,5, siste x2.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);{const on=i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: 1.000.000 puana al':'🔒 1.000.000 puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
 syncs.push(renderMods,segWire('rmode',()=>RMODE[cfg.rmode]?cfg.rmode:'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode]||RMODE.classic;$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
 syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('gbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('steer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});

@@ -423,6 +423,11 @@ function torqueF(r,s){if(s.tc)return tabL(s.tc,r);if(s.vt){const lo=0.5+0.22*smo
 // one tyre curve for both axles: peak near 8.5 degrees of slip, then a gentle fall to about 85% when fully sideways
 function tyre(a){return Math.sin(1.4*Math.atan(14*a))}
 function newCar(i){return{spec:PS[i],si:i,x:0,y:0,a:0,vx:0,vy:0,w:0,steer:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,ck:0,kick:0,ax:0,dl:0,fyf:0,fyr:0,espT:0,tcsT:0,absT:0,spin:0,u:0,wl:0,ar:0,hb:false,in:{thr:0,brk:0,kb:0,steerN:0,mouse:false,assist:true,tcs:false,esp:true,hb:false,boost:false,clutch:false,manual:false}}}
+// v3.84: konumdan bağımsız fizik sıfırlama (pit, yeniden başlama, araç değişimi). Konum/yön ayrı ayarlanır (spawnAtPit).
+// Sıfırlananlar: hız/ivme, yaw, direksiyon (filtre ve integratör dahil), motor/devir/vites ve kesici sayaçları, debriyaj ve el freni mandalları,
+// drift mandalı, ESP/TCS/ABS/şahlanma uyarı süreleri, motosiklet yatışı, ön teker kalkışı ve hızı, şahlanma butonunun yumuşatılmış ivmesi (wa), sürücü girişleri
+const VPHYS0={vx:0,vy:0,w:0,u:0,wl:0,ax:0,ay:0,steer:0,sd:0,swv:0,yi:0,rT:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,lc0:0,limN:0,ck:0,kick:0,bst:0,dl:0,dk:0,dpw:0,rec:0,phb:false,hbC:0,hbP:false,hb:false,fyf:0,fyr:0,spin:0,ar:0,pab:0,gm:1,espT:0,tcsT:0,absT:0,wcT:0,lean:0,pitch:0,pv:0,pg:0,wa:0};
+function resetVehiclePhysics(c){Object.assign(c,VPHYS0);delete c.pa;const I=c.in;if(I){I.thr=0;I.brk=0;I.kb=0;I.kbH=0;I.steerN=0;I.hb=false;I.clutch=false;I.boost=false;I.wly=false}return c}
 
 // tyre force for one axle from slip ratio k and slip angle tangent sy, combined (similarity method)
 const TY={g:0,k:0,fx:0,fy:0,sp:0};
@@ -831,11 +836,11 @@ window.__mkNote=(t,c)=>{try{notify(t,c)}catch(e){}};
 let car=newCar(cfg.car);
 let clockT=0,simT=0;
 // test view for checking car models: open the page with ?dev, then MMDEV.car(i) and MMDEV.orb={yaw,d,h}
-if(/[?&]dev\b/.test(location.search))window.MMDEV={orb:null,pin:null,get c(){return car},up(){shiftGear(1)},env(m,w){setEnv(m,w||'clr')},get y(){return car.y},set y(v){car.y=v;car.x=rx(v)+lc(2)},get total(){return SC.total},set total(v){SC.total=v},get kmh(){return Math.round(Math.hypot(car.vx,car.vy)*3.6)},get gear(){return car.gear},car(i){car.spec=PS[i];car.si=i},hide(){hideAll()},day(){clockT=60},get run(){return RUN},get ach(){return AS},get st(){return state},get spec(){return car.spec},get sc(){return SC},pts(p,l){addPts(p,l||'TEST','#fff')},hit(v){crashHit(v,'test')},mod:modSpec,get npcs(){return npcs},lc(l){return lc(l)},rx(y){return rx(y)}};
+if(/[?&]dev\b/.test(location.search))window.MMDEV={orb:null,pin:null,get c(){return car},up(){shiftGear(1)},env(m,w){setEnv(m,w||'clr')},get y(){return car.y},set y(v){car.y=v;car.x=rx(v)+lc(2)},get total(){return SC.total},set total(v){SC.total=v},get kmh(){return Math.round(Math.hypot(car.vx,car.vy)*3.6)},get gear(){return car.gear},car(i){car.spec=PS[i];car.si=i;resetVehiclePhysics(car)},hide(){hideAll()},day(){clockT=60},get run(){return RUN},get ach(){return AS},get st(){return state},get spec(){return car.spec},get sc(){return SC},pts(p,l){addPts(p,l||'TEST','#fff')},hit(v){crashHit(v,'test')},mod:modSpec,get npcs(){return npcs},lc(l){return lc(l)},rx(y){return rx(y)}};
 const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0};
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;
-let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0;
+let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0,odoX=0,odoY=0;
 // menüdeyken (yol HUD'u görünmüyorken) bildirim sadece menü şeridinde çıkar; HUD kuyruğuna yığılıp sonraki sürüşün başında eskimiş halde tekrar görünmesin
 function notify(t,col,life){const L=life||3.2;if(!uiOpen||(state!=='menu'&&state!=='load'))notes.push({t,col:col||'#e9f1ff',life:L,max:L});if(uiOpen)menuNote(t,col,L)}
 // online olay akışı: giriş/çıkış, yola çıkış, kaza, pit ve sohbet. Sürerken bildirim yerine düşer, menüdeki sohbet kutusunda da birikir
@@ -848,7 +853,7 @@ let ev=null,dispSc=0;function pop(t,col){ev={t,col,life:1.1}}
 function spawnAtPit(p){
  const idx=online.on?myIndex():0;
  const y=p+28+idx*0.5,d=21+PO+idx*3.4;
- car.x=rx(y)+d;car.y=y;car.a=Math.atan(rdx(y));car.vx=car.vy=car.w=0;car.gear=1;car.eng=900;car.kick=0;car.ax=0;
+ car.x=rx(y)+d;car.y=y;car.a=Math.atan(rdx(y));resetVehiclePhysics(car);camYaw=car.a;
 }
 function pickWx(m){const r=Math.random(),w=m==='kar'?[0.3,0.45]:m==='col'?[0.72,0.05]:[0.6,0.25];return r<w[0]?'clr':r<w[0]+w[1]?'rain':'fog'}
 function setEnv(mi,wi){const nm=MAPS[mi]||MAPS.oto;if(nm!==MAP){MAP=nm;for(const[k,g]of chunks){scene.remove(g);for(const d of g.userData.disp)d.dispose()}chunks.clear();npcs=[];applyMapLook()}
@@ -874,7 +879,7 @@ function toPit(reason){
  if(RUN.over){if(!RUN.done){RUN.done=true;runOver('Kaza yaptın. '+(RUN.km||0).toFixed(1).replace('.',',')+' km gittin, '+fmt(SC.total)+' puan.')}return}
  const p=Math.max(0,Math.floor(car.y/PIT_SP)*PIT_SP);
  SC.pend=0;SC.combo=0;SC.comboT=0;SC.drift=0;SC.driftOn=false;
- spawnAtPit(p);state='run';crashT=0;sig=0;
+ spawnAtPit(p);state='run';crashT=0;crashInfo=null;SC.hitCD=0;sig=0;
  if(online.on&&online.nr&&(!reason||reason==='Pite döndün')){online.ptSeq++;online.nr.presence({pt:online.ptSeq}).catch(()=>{})}
  if(!online.on||online.isHost){manageTraffic(true)}
  notify(reason||'Pite döndün','#19e3c8');
@@ -936,10 +941,12 @@ const MODS={eng1:{n:'Motor Stage 1',p:PRICE.mod.eng1,d:'güç +%8'},eng2:{n:'Mot
  tire1:{n:'Spor lastik',p:PRICE.mod.tire1,d:'tutuş +%5'},tire2:{n:'Yarış lastiği',p:PRICE.mod.tire2,need:'tire1',d:'tutuş +%10'},brk1:{n:'Yarış freni',p:PRICE.mod.brk1,d:'fren +%20'},wgt1:{n:'Hafifletme',p:PRICE.mod.wgt1,d:'ağırlık −%6'}},MOD_K=Object.keys(MODS);
 const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},toros:{e:1.1},r250:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},p106:{e:1.6,t:1.4,w:1.5}};
 const myMods=id=>((ACC.p&&ACC.p.mods)||[]).filter(x=>x.startsWith(id+':')).map(x=>x.split(':')[1]);
+// v3.84: garajda/modifiyede görünen ağırlık (kgShow varsa o, yoksa fizik kütlesi) ile fizikte kullanılan kütle (m) ayrı. Hafifletme ikisine de aynı oranda uygulanır
+const displayMass=s=>s.kgShow??s.m,physicsMass=s=>s.m;
 function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=MODF[s.id]||{},o=Object.assign({},s);
  const st=m.includes('eng3')?3:m.includes('eng2')?2:m.includes('eng1')?1:0;o.hp=Math.round(s.hp*(1+[0,0.08,0.16,0.25][st]*(f.e||1)));
  const tr=m.includes('tire2')?2:m.includes('tire1')?1:0;o.mu=s.mu*(1+[0,0.05,0.1][tr]*(f.t||1));
- if(m.includes('brk1'))o.bk=(s.bk||1)*1.2;if(m.includes('wgt1')){o.m=Math.round(s.m*(1-0.06*(f.w||1)));o.I=o.m*o.L*o.L*0.3}
+ if(m.includes('brk1'))o.bk=(s.bk||1)*1.2;if(m.includes('wgt1')){const k=1-0.06*(f.w||1);o.m=Math.round(s.m*k);o.I=o.m*o.L*o.L*0.3;if(s.kgShow!=null)o.kgShow=Math.round(s.kgShow*k)}
  o.modded=m;return o}
 // @acc-core-begin (tests/emu bu bölümü olduğu gibi çalıştırır)
 const CAR_PRICE=PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','fe1','p106'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
@@ -1203,7 +1210,7 @@ async function modBuy(i,k){const s=PS[i],id=s.id+':'+k,M=MODS[k];if(!ACC.user){o
 function renderMods(){const el=$('mods');if(!el)return;const i=cfg.car,s=PS[i],have=myMods(s.id),ms=modSpec(i);$('modTitle').textContent='Modifiye: '+s.name;el.innerHTML='';
  for(const k of MOD_K){const M=MODS[k],id=s.id+':'+k,on=have.includes(k),b=document.createElement('button');b.className=on?'on':ACC.buyArm===id?'arm':'';
   b.textContent=on?'✓ '+M.n:ACC.buyArm===id?'Tekrar bas: '+fmt(M.p)+' puana tak':M.n+' · '+fmt(M.p);b.title=M.d;if(!on)b.addEventListener('click',()=>modBuy(i,k));el.appendChild(b)}
- $('modHint').textContent=(have.length?'Şu an: '+ms.hp+' HP · '+ms.m+' kg · tutuş x'+(ms.mu/s.mu).toFixed(2).replace('.',',')+(have.includes('brk1')?' · fren +%20':'')+'. ':'Stage 1/2/3 güç, lastik tutuş, fren duruş, hafifletme ağırlık. ')+
+ $('modHint').textContent=(have.length?'Şu an: '+ms.hp+' HP · '+displayMass(ms)+' kg · tutuş x'+(ms.mu/s.mu).toFixed(2).replace('.',',')+(have.includes('brk1')?' · fren +%20':'')+'. ':'Stage 1/2/3 güç, lastik tutuş, fren duruş, hafifletme ağırlık. ')+
   'Turbolu motorlar Stage’den daha çok güç alır.'+(ACC.p?' Sende '+fmt(ACC.p.points)+' puan var.':' Modifiye için giriş yapman lazım.')}
 // liderlik tablosu
 // liderlik: "Bu hafta" (Pazartesi 00:00'da, İstanbul saatiyle sıfırlanır) ve "Tüm zamanlar"; ilk 100'de değilsen kendi sıran altta görünür
@@ -1677,7 +1684,18 @@ const hemi=new THREE.HemisphereLight(0xcfe6ff,0x4a5a3a,1.3);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2dc,2.2);sun.position.set(-60,120,40);scene.add(sun);scene.add(sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:10,far:400});sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.04;
 const spot=new THREE.SpotLight(0xfff1d2,0,110,0.5,0.55,1);scene.add(spot);scene.add(spot.target);
-let dynS=1;const PF={t:0,n:0,up:0};
+let dynS=1;const PF={lo:0,hi:0,cd:0,uw:6,su:99,sd:0};
+// v3.84 FPS: gerçek kare süresinden (fiziğin kırpılmış dt'si değil) 1 sn'lik üstel pencereyle kare/sn; sekme arkadayken oluşan 1 sn+ boşluk ölçüme girmez
+const FM={n:0,t:0,fps:60};function fpsTick(M,s){if(!(s>0)||s>1)return M.fps;const d=Math.exp(-s);M.n=M.n*d+1;M.t=M.t*d+s;M.fps=M.n/M.t;return M.fps}
+// telefonda çözünürlük kademesi (histerezisli): 48 altı 1,5 sn sürerse bir kademe in, 57+ uw sn tutarsa bir kademe çık; her değişimden sonra 2,5 sn bekle.
+// çıktıktan kısa süre sonra yine inerse (inip çıkma döngüsü) çıkış beklemesi katlanır (en çok 48 sn), 90 sn hiç inmeyince sıfırlanır
+function qualStep(P,fps,s,v){s=Math.min(Math.max(s,0),0.25);P.su+=s;P.sd+=s;if(P.sd>90)P.uw=6;if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return v}
+ if(fps<48){P.lo+=s;P.hi=0}else if(fps>=57){P.hi+=s;P.lo=0}else{P.lo=Math.max(0,P.lo-s);P.hi=0}
+ if(P.lo>=1.5&&v>0.6+1e-6){if(P.su<10)P.uw=Math.min(48,P.uw*2);P.lo=0;P.sd=0;P.cd=2.5;return Math.max(0.6,Math.round(v*10-1)/10)}
+ if(P.hi>=P.uw&&v<1-1e-6){P.hi=0;P.cd=2.5;P.su=0;return Math.min(1,Math.round(v*10+1)/10)}
+ return v}
+// telefonda kare sınırı: çizim zamanı aralık kadar ilerler (90 Hz ekranda 45 değil 60 kare); çok gecikince yeniden hizalanır
+function frameGate(G,t,iv){const e=t-G.d;if(e<iv-3)return false;G.d=e>=iv*2?t:G.d+iv;return true}
 function resize(){const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0;{const ms=sh&&!isTouch?4096:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
 const hud=$('hud'),hx=hud.getContext('2d');
 addEventListener('resize',resize);
@@ -3294,7 +3312,7 @@ function render(dt){
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
  const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
- odo+=Math.hypot(car.vx,car.vy)*dt/1000;
+ {const dd=Math.hypot(car.x-odoX,car.y-odoY);odoX=car.x;odoY=car.y;if(dd<60)odo+=dd/1000}// v3.84: gerçekten gidilen yol (duraklatmada/menüde artmaz, düşük FPS'te eksik saymaz, pit ışınlanması sayılmaz)
  const ckOn=cmv===2&&(pm.userData.player||pm.userData.bike)&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{acc:pm.userData.g.acc,lean:car.lean||0,wc:(car.wcT||0)>0,red:car.spec.rpmUp,rpm:car.rpm,max:car.spec.rpmMax,vmax:car.spec.vDial,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:false,bst:car.bst||0,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
   infT-=dt;if(infT<=0){infT=st==='p106'?0.12:1;drawInfo(st,{clock:clockStr(clockT),thr:car.in.thr,t:simT})}}
@@ -3369,7 +3387,7 @@ function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;re
  {const gr2=x.createLinearGradient(0,g0[1],0,g1[1]);gr2.addColorStop(0,'rgba(255,255,255,.35)');gr2.addColorStop(0.5,'rgba(255,255,255,0)');poly(p.pts,gr2)}
  for(const F of[p.Ff,p.Fr]){const[a,b]=Q(F,p.wr);x.fillStyle='#0d0d0d';x.beginPath();x.arc(a,b,p.wr*sc,0,TAU);x.fill();x.fillStyle='#a6adb5';x.beginPath();x.arc(a,b,p.wr*sc*0.62,0,TAU);x.fill();x.fillStyle='#4a5058';x.beginPath();x.arc(a,b,p.wr*sc*0.2,0,TAU);x.fill()}
  const[hx2,hy2]=Q(p.L/2-0.08,0.66);x.fillStyle='rgba(255,244,214,.95)';x.fillRect(hx2,hy2-2,5,3)})}
-function buildCars(){const el=$('cars');el.innerHTML='';PS.map((s,i)=>[s,i]).sort((a,b)=>(a[0].rank??a[0].hp)-(b[0].rank??b[0].hp)).forEach(([s,i])=>{const b=document.createElement('button');b.className='carc';b.dataset.i=i;b.appendChild(carIcon(i));const nm=document.createElement('b');nm.textContent=s.name;const hp=document.createElement('span');hp.className='hp';hp.textContent=s.hp+' HP · '+(s.kgShow??s.m)+' kg · '+s.rpmMax+' devir'+(s.gears.length>6?' · '+s.gears.length+' vites':'');const nt=document.createElement('span');nt.textContent=(s.bike?'Motosiklet':DRV[s.drv])+'. '+s.note;const lk=document.createElement('span');lk.className='lk';b.append(nm,hp,nt,lk);b.addEventListener('click',()=>{if(carLocked(i)){if(cfg.rmode==='test'){RUN.tc=i;ACC.buyArm=null;syncAll();return}acBuy(i);return}if(cfg.rmode==='test')RUN.tc=null;ACC.buyArm=null;cfg.car=i;delete cfg.carPref;saveCfg();syncAll()});el.appendChild(b)})}
+function buildCars(){const el=$('cars');el.innerHTML='';PS.map((s,i)=>[s,i]).sort((a,b)=>(a[0].rank??a[0].hp)-(b[0].rank??b[0].hp)).forEach(([s,i])=>{const b=document.createElement('button');b.className='carc';b.dataset.i=i;b.appendChild(carIcon(i));const nm=document.createElement('b');nm.textContent=s.name;const hp=document.createElement('span');hp.className='hp';hp.textContent=s.hp+' HP · '+displayMass(s)+' kg · '+s.rpmMax+' devir'+(s.gears.length>6?' · '+s.gears.length+' vites':'');const nt=document.createElement('span');nt.textContent=(s.bike?'Motosiklet':DRV[s.drv])+'. '+s.note;const lk=document.createElement('span');lk.className='lk';b.append(nm,hp,nt,lk);b.addEventListener('click',()=>{if(carLocked(i)){if(cfg.rmode==='test'){RUN.tc=i;ACC.buyArm=null;syncAll();return}acBuy(i);return}if(cfg.rmode==='test')RUN.tc=null;ACC.buyArm=null;cfg.car=i;delete cfg.carPref;saveCfg();syncAll()});el.appendChild(b)})}
 function renderOnlineUI(){
  const st=$('onStat');
  if(online.status==='wait')st.textContent='Online bağlantısı hazırlanıyor…';
@@ -3435,12 +3453,15 @@ function renderBoard(){
 }
 
 // ================= main loop =================
-let last=performance.now();
+let last=performance.now();const FG={d:last};let fpsEl=null,fpsUT=0;
+if(/[?&]fps\b/.test(location.search)){fpsEl=document.createElement('div');fpsEl.style.cssText='position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;color:#19e3c8;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px;pointer-events:none';document.body.appendChild(fpsEl)}
 function frame(t){
  requestAnimationFrame(frame);
  // phones: at most 60 fps while driving (120 Hz screens otherwise run hot), 30 fps in menus and pause
- if(isTouch){const act=(state==='run'||state==='crash'||state==='ride')&&!paused&&!uiOpen;if(t-last<(act?1000/60:1000/30)-3)return}
- const raw=Math.min(0.25,Math.max(0.001,(t-last)/1000));last=t;const dt=Math.min(0.05,raw);
+ if(isTouch){const act=(state==='run'||state==='crash'||state==='ride')&&!paused&&!uiOpen;if(!frameGate(FG,t,act?1000/60:1000/30))return}
+ // gerçek kare süresi (FPS ve kalite için) ile fiziğin kırpılmış adımı (raw/dt) ayrı
+ const realS=(t-last)/1000;fpsTick(FM,realS);if(fpsEl&&t-fpsUT>250){fpsUT=t;fpsEl.textContent=Math.round(FM.fps)+' FPS · '+(1000/Math.max(1,FM.fps)).toFixed(1)+' ms'+(isTouch?' · çöz. x'+dynS.toFixed(1):'')}
+ const raw=Math.min(0.25,Math.max(0.001,realS));last=t;const dt=Math.min(0.05,raw);
  T.port=isTouch&&innerHeight>=innerWidth;// CSS'teki 'Telefonu yan çevir' perdesiyle (orientation:portrait) aynı ölçü: perde açıkken oyun arkada akmasın
  // düşük FPS'te zaman yavaşlamasın: fizik 50 ms'lik adımlarla yetişir (en çok 5 adım)
  const simSteps=n=>{const k=Math.min(5,Math.ceil(raw/0.05-1e-6));for(let i=0;i<k;i++)update(raw/k)};
@@ -3451,8 +3472,8 @@ function frame(t){
  AU.update(dt);
  touchFrame();lookFrame(dt);
  const tabOn=(!!keys.Tab||T.board)&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen;$('board').classList.toggle('hide',!tabOn);if(tabOn)renderBoard();
- // phones: lower the render resolution a step when the frame rate sags, raise it again once it holds 58+ fps
- if(isTouch&&cfg.pix<2&&(state==='run'||state==='ride')&&!paused&&!uiOpen){PF.t+=dt;PF.n++;if(PF.t>=2){const fps=PF.n/PF.t;PF.t=PF.n=0;if(fps<48&&dynS>0.6){dynS=Math.max(0.6,dynS-0.1);PF.up=0;resize()}else if(fps>=57&&dynS<1){if(++PF.up>=3){dynS=Math.min(1,dynS+0.1);PF.up=0;resize()}}else PF.up=0}}
+ // phones: lower the render resolution a step when the real frame rate sags, raise it again once it holds 57+ fps (qualStep)
+ if(isTouch&&cfg.pix<2&&(state==='run'||state==='ride')&&!paused&&!uiOpen){const v=qualStep(PF,FM.fps,realS,dynS);if(v!==dynS){dynS=v;resize()}}else{PF.lo=PF.hi=0}
  render(dt);
 }
 // boot

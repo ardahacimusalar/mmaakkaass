@@ -1603,7 +1603,8 @@ $('install').addEventListener('click',()=>{if(!instEv){if(isIOS)notify('iPhone�
 function readInput(dt){
  const c=car,I=c.in,k=keys,port=!!T.port&&state==='run',live=state==='run'&&!uiOpen&&!port;
  // +100 HP basılıyken gaz da basılı sayılır (bütün araçlarda)
- const wlyK=live&&!!k.KeyX&&isBike(car.si),thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||k.ShiftLeft||k.ShiftRight||wlyK||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||k.MBrk))||port?1:0;
+ // mouse pedalları yalnız mouse direksiyon + otomatik viteste sayılır: kontrol modu değişince kalmış bir tık gaz/fren tutmasın
+ const mP=cfg.steer==='mouse'&&cfg.gbx!=='manual',wlyK=live&&!!k.KeyX&&isBike(car.si),thrK=live&&(k.KeyW||k.ArrowUp||(mP&&k.MGas)||k.ShiftLeft||k.ShiftRight||wlyK||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||(mP&&k.MBrk)))||port?1:0;
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
  I.boost=live&&!!(k.ShiftLeft||k.ShiftRight||wlyK);I.wly=wlyK;I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
  I.mouse=cfg.steer!=='kb';I.lfs=cfg.steer==='mouse';I.arc=true;I.sg=cfg.steer==='kb'?(cfg.ksens??1)*0.8:1;I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';

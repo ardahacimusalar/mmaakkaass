@@ -144,7 +144,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.77</div>
-<script>window.MAKAS_BUILD='202612191718'</script>
+<script>window.MAKAS_BUILD='202612191721'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2255,7 +2255,7 @@ const PDEF=[
   lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
     // slim horizontal headlight with a sharp inner tip, LED light guide along its top edge, dark lens under it
-    g.head(s*0.6,0.76,0.44,'proj1');g.dec(1,0.4,0.012,s*0.6,0.793,'#fff',H,4,0.006);
+    g.head(s*0.58,0.765,0.34,'proj1');
     // slim tail light: a long bar on the boot corner wrapping onto the quarter, with a C-shaped LED inside
     g.tail(s*0.6,0.935,0.44,0.07,'bar');const Ft=g.rearF(0.935);
     Tl.push(bxS(0.32,0.012,0.03,s*0.62,0.958,Ft,'#fff'));Tl.push(bxS(0.012,0.05,0.03,s*0.78,0.935,Ft,'#fff'));
@@ -2263,7 +2263,7 @@ const PDEF=[
   more:g=>{const{S,M,C,L,W,T,gh,Wg,H}=g;
    const hbadge=(y,F,dir)=>{M.push(cylZ(0.046,0.02,24,0,y,F,'#121315'));for(const x of[-0.016,0.016])C.push(bxS(0.009,0.048,0.012,x,y,F+dir*0.012,'#e4e8ec'));C.push(bxS(0.032,0.009,0.012,0,y+0.003,F+dir*0.012,'#e4e8ec'))};
    // black band joining the headlights with the H badge, wide hexagon-mesh grille below it
-   const Fw=g.frontF(0.76);g.dec(1,W*0.46,0.055,0,0.76,'#0b0c0e',M,6);hbadge(0.76,Fw+0.04,1);
+   const Fw=g.frontF(0.76);g.dec(1,W*0.4,0.04,0,0.752,'#0b0c0e',M,6);hbadge(0.76,Fw+0.04,1);
    const Fg=g.frontF(0.6);M.push(bxS(W*0.5,0.17,0.05,0,0.6,Fg+0.005,'#0b0c0e',8));
    for(let r=0;r<4;r++)for(let i=-6;i<=6;i++)M.push(bxS(0.044,0.024,0.012,i*0.058+(r%2?0.029:0),0.545+r*0.036,g.frontF(0.6)+0.028,'#262a2f'));
    // lower bumper: slim black intake across the bottom, angular black corner vents

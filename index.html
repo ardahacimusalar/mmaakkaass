@@ -146,7 +146,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.82</div>
-<script>window.MAKAS_BUILD='202612200036'</script>
+<script>window.MAKAS_BUILD='202612200048'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -401,11 +401,11 @@ const PS=[
  // motorcycles: bike:1 turns on lean, wheelie and stoppie, the bike crash and the bike dash. m is the mass the physics uses
  // (tuned so the bike runs with the Egea), kgShow is the real weight shown in the garage. lnMax = most lean (rad),
  // whG/stG = push and braking (in g) where the front or rear wheel lifts, whMax/stMax = how far it may lift (rad)
- {id:'r250',name:'RKS R250',bike:1,kgShow:180,rank:399,hp:200,m:790,L:1.38,fw:0.48,mu:1.25,cda:0.36,drv:'R',tq:1.5,hc:0.62,len:2.07,wid:0.78,col:'#1f5fbf',cyl:2,
+ {id:'r250',name:'RKS R250',bike:1,kgShow:180,rank:399,hp:200,m:790,L:1.38,fw:0.48,mu:1.25,cda:0.7,drv:'R',tq:1.75,hc:0.62,len:2.07,wid:0.78,col:'#1f5fbf',cyl:2,
   gears:[2.1,1.6,1.3,1.12,0.98,0.88],fd:5.0,rpmMax:10500,rpmUp:10200,rpmDn:5500,pkR:9500,shT:0.07,
   tc:[[1500,0.6],[3000,0.72],[5000,0.88],[7000,1.0],[8500,1.05],[9500,1.0],[10500,0.9]],
   lnMax:0.84,whG:0.62,whMax:0.24,stG:0.95,stMax:0.13,eng:'248 cc sıvı soğutmalı paralel twin',
-  note:'248 cc iki silindir, 6 vites, zincirli. Egea kadar hızlı, virajda yatar, gazda şahlanır'},
+  note:'248 cc iki silindir, 6 vites, zincirli. 150’ye kadar çok sert çeker, sonra yavaşlar; virajda yatar, gazda şahlanır'},
  {id:'fe1',name:'Honda Civic FE1',rank:640,hp:600,m:1150,L:2.735,fw:0.62,mu:1.56,cda:0.2,gears:[3.3,2.05,1.45,1.08,0.84,0.66],hc:0.4,lx:1.3,lr:1.22,drv:'F',fd:2.7,dfk:1.9,gx:0.55,
   rpmMax:6800,rpmUp:6500,rpmDn:3200,pkR:6000,tbo:0.12,spR:1500,spW:900,lag:0.16,len:4.67,wid:1.8,col:'#f1f2ef',cyl:4,
   tc:[[900,0.55],[1700,0.92],[2500,1.12],[3500,1.15],[4500,1.08],[5500,1.0],[6000,0.96],[6800,0.86]],eng:'1.5 VTEC Turbo 4 silindir',

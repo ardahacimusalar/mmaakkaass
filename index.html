@@ -117,6 +117,8 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc.tilt #tSteer{display:none}
 /* eğme modunda ikinci +100 HP solda, el freninin üstünde: sağ başparmak vites atarken sol basabilsin */
 #tc .bst2{display:none}
+/* eğme modunda selektör ve korna sol sütunla çakışmasın: sütunun sağına, en alta */
+#tc.tilt .rstk{top:auto!important;bottom:var(--b);left:calc(var(--l) + 10px + var(--g))!important;--w:clamp(84px,13vw,112px)!important}
 #tc.tilt .bst2{display:flex;right:auto;left:var(--l);bottom:calc(var(--b) + 20px + var(--g)*2.17);width:var(--g);height:calc(var(--g)*.62)}
 #tc.ride .drv{display:none!important}
 #tc:not(.ride) .rdo{display:none!important}
@@ -142,7 +144,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612191221'</script>
+<script>window.MAKAS_BUILD='202612191244'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -747,7 +749,7 @@ function manageOpp(dt,fy){opp.length=0;return;
 let state='load',mode='solo',paused=false,uiOpen=true;
 // oyun modları: klasik, zamana karşı (3 dk), kazasız (ilk çarpışmada biter), test sürüşü (puansız)
 const RMODE={classic:{n:'Klasik',h:'Sonsuz yol: makas, drift, kombo. Puanlar hesabına yazılır.'},time:{n:'Zamana karşı',h:'3 dakikada en çok puanı topla. Süre bitince kasadaki puanlar da yazılır.',lim:180},
- nocrash:{n:'Kazasız',h:'Puanlar x1,5. İlk çarpışmada oyun biter.',mul:1.5},test:{n:'Test sürüşü',h:'Almadığın bir arabayı yukarıdan seç ve 3 dakika dene. Puan yazılmaz, modifiyeler takılmaz.',np:1,lim:180}};
+ nocrash:{n:'Kazasız',h:'Puanlar x1,5. İlk sert çarpışmada oyun biter, hafif sürtünmeler sayılmaz.',mul:1.5},test:{n:'Test sürüşü',h:'Almadığın bir arabayı yukarıdan seç ve 3 dakika dene. Puan yazılmaz, modifiyeler takılmaz.',np:1,lim:180}};
 const RUN={m:'classic',t:0,lim:0,over:false,done:false,tc:null,mkNC:0,dNC:0,tNC:0,dT:0};
 // güncelleme sadece ana menüde, online değilken ve kayıt işlemi sürmüyorken sayfayı yeniler
 window.__mkSafe=()=>(state==='load'||state==='menu')&&!online.on&&!online.joining&&!ACC.busy&&!LB.runT&&!!document.getElementById('home')&&!document.getElementById('home').classList.contains('hide');
@@ -781,7 +783,7 @@ function startRun(){
  if(online.on)pushRm();
  if(online.on){const r=online.rm||['oto','clr'];setEnv(r[0],r[1])}else setEnv(mp,wx==='rnd'?pickWx(mp):wx);
  RUN.m=online.on||!RMODE[cfg.rmode]?'classic':cfg.rmode;{const M=RMODE[RUN.m];RUN.lim=M.lim||0;RUN.t=0;RUN.over=false;RUN.done=false;RUN.km=0;RUN.mkNC=0;RUN.dNC=0;RUN.tNC=0;RUN.dT=0}
- {const ci=RUN.m==='test'&&RUN.tc!=null?RUN.tc:cfg.car;car=newCar(ci);if(ci===cfg.car)car.spec=modSpec(ci)}dens=Math.min(LV.length-1,cfg.dens+MAP.dd);
+ {const ci=RUN.m==='test'&&RUN.tc!=null?RUN.tc:cfg.car;car=newCar(ci);if(ci===cfg.car&&RUN.m!=='test')car.spec=modSpec(ci)}dens=Math.min(LV.length-1,cfg.dens+MAP.dd);
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});
  spawnAtPit(0);
  if(!online.on||online.isHost){npcs=[];clockT=0}
@@ -811,21 +813,26 @@ function rideSync(dt){const r=online.on?online.rp.get(ride.peer):null;if(!r||!r.
 const ACH=[{id:'first',n:'İlk Makas',d:'İlk makasını at'},{id:'mk50',n:'Usta Sürücü',d:'Çarpmadan 50 makas',k:'mk',g:50},{id:'drift10',n:'Drift Kralı',d:'10 saniye aralıksız drift',k:'dr',g:10},
  {id:'km100',n:'Uzun Yol',d:'Kaza yapmadan 100 km',k:'km',g:100},{id:'night25',n:'Gece Sürücüsü',d:'Gece toplam 25 km sür',k:'night',g:25},{id:'coll',n:'Koleksiyoncu',d:'Bütün arabaları al'},
  {id:'rain50',n:'Yağmur Ustası',d:'Yağmurda toplam 50 makas',k:'rain',g:50},{id:'surv10',n:'Hayatta Kalan',d:'10 dakika kaza yapmadan sür',k:'min',g:10}];
-const AS={got:new Set(store.get('ach',[])),c:Object.assign({mk:0,dr:0,km:0,night:0,rain:0,min:0},store.get('achC',{})),sv:0};
-function achGive(id){if(AS.got.has(id))return;AS.got.add(id);store.set('ach',[...AS.got]);const a=ACH.find(x=>x.id===id);notify('Başarım: '+a.n,'#ffd84a',5);try{AU.tick(true)}catch(e){}achPush()}
+const AS={u:null,got:new Set(store.get('ach.guest',[])),c:Object.assign({mk:0,dr:0,km:0,night:0,rain:0,min:0},store.get('achC.guest',{})),sv:0};
+// başarımlar hesaba göre ayrı tutulur: aynı cihazda başka hesap açılınca öncekinin başarımı ona geçmez
+const AK=()=>'ach.'+(AS.u||'guest'),CK=()=>'achC.'+(AS.u||'guest');
+function achFor(uid){uid=uid||null;if(AS.ld&&AS.u===uid)return;if(AS.ld)store.set(CK(),AS.c);AS.u=uid;AS.ld=1;
+ if(uid){const L=store.get('ach',null),LC=store.get('achC',null);if(L||LC){if(L)store.set('ach.'+uid,[...new Set([...store.get('ach.'+uid,[]),...L])]);if(LC&&!store.get('achC.'+uid,null))store.set('achC.'+uid,LC);store.set('ach',null);store.set('achC',null)}}
+ AS.got=new Set(store.get(AK(),[]));AS.c=Object.assign({mk:0,dr:0,km:0,night:0,rain:0,min:0},store.get(CK(),{}))}
+function achGive(id){if(AS.got.has(id))return;AS.got.add(id);store.set(AK(),[...AS.got]);const a=ACH.find(x=>x.id===id);notify('Başarım: '+a.n,'#ffd84a',5);try{AU.tick(true)}catch(e){}achPush()}
 function achPush(){if(!accOn()||!ACC.F)return;const have=ACC.p.ach||[],add=[...AS.got].filter(x=>!have.includes(x));if(!add.length)return;const{doc,updateDoc,arrayUnion,serverTimestamp}=ACC.F;
  updateDoc(doc(ACC.db,'players',ACC.user.uid),{ach:arrayUnion(...add),lastAt:serverTimestamp()}).catch(e=>console.warn('ach',e))}
-function achMk(){if(state!=='run')return;achGive('first');RUN.mkNC++;AS.c.mk=Math.max(AS.c.mk,RUN.mkNC);if(RUN.mkNC>=50)achGive('mk50');if(WX.id==='rain'){AS.c.rain++;if(AS.c.rain>=50)achGive('rain50')}}
-function achTick(dt,spd,beta){const d=Math.max(0,spd)*dt;RUN.km=(RUN.km||0)+d/1000;RUN.dNC+=d;if(spd>5)RUN.tNC+=dt;if(NIGHT>0.3)AS.c.night+=d/1000;
+function achMk(){if(state!=='run'||RMODE[RUN.m].np)return;achGive('first');RUN.mkNC++;AS.c.mk=Math.max(AS.c.mk,RUN.mkNC);if(RUN.mkNC>=50)achGive('mk50');if(WX.id==='rain'){AS.c.rain++;if(AS.c.rain>=50)achGive('rain50')}}
+function achTick(dt,spd,beta){const d=Math.max(0,spd)*dt;RUN.km=(RUN.km||0)+d/1000;if(RMODE[RUN.m].np)return;RUN.dNC+=d;if(spd>5)RUN.tNC+=dt;if(NIGHT>0.3)AS.c.night+=d/1000;
  RUN.dT=SC.driftOn?RUN.dT+dt:0;AS.c.dr=Math.max(AS.c.dr,RUN.dT);AS.c.km=Math.max(AS.c.km,RUN.dNC/1000);AS.c.min=Math.max(AS.c.min,RUN.tNC/60);
  if(RUN.dT>=10)achGive('drift10');if(RUN.dNC>=100000)achGive('km100');if(AS.c.night>=25)achGive('night25');if(RUN.tNC>=600)achGive('surv10');
- if((AS.sv+=dt)>5){AS.sv=0;store.set('achC',AS.c)}}
-function achColl(){if(ACC.p&&SHOP.every(x=>(ACC.p.cars||[]).includes(x)))achGive('coll');if(ACC.p&&ACC.p.ach){let n=false;for(const x of ACC.p.ach)if(!AS.got.has(x)&&ACH.some(a=>a.id===x)){AS.got.add(x);n=true}if(n)store.set('ach',[...AS.got]);achPush()}}
-function achOpen(){store.set('achC',AS.c);const el=$('achList');el.innerHTML='';for(const a of ACH){const r=document.createElement('div'),got=AS.got.has(a.id);r.className=got?'got':'';
+ if((AS.sv+=dt)>5){AS.sv=0;store.set(CK(),AS.c)}}
+function achColl(){if(ACC.p&&SHOP.every(x=>(ACC.p.cars||[]).includes(x)))achGive('coll');if(ACC.p&&ACC.p.ach){let n=false;for(const x of ACC.p.ach)if(!AS.got.has(x)&&ACH.some(a=>a.id===x)){AS.got.add(x);n=true}if(n)store.set(AK(),[...AS.got]);achPush()}}
+function achOpen(){store.set(CK(),AS.c);const el=$('achList');el.innerHTML='';for(const a of ACH){const r=document.createElement('div'),got=AS.got.has(a.id);r.className=got?'got':'';
   const v=a.k?AS.c[a.k]:0,pr=a.k&&!got?(a.k==='dr'||a.k==='min'||a.k==='km'||a.k==='night'?(Math.floor(v*10)/10).toFixed(1).replace('.',','):Math.floor(v))+' / '+a.g:'';
   r.innerHTML='<span><b>'+esc(a.n)+'</b><small>'+esc(a.d)+'</small></span><span>'+(got?'✓':pr||'—')+'</span>';el.appendChild(r)}
  $('achSum').textContent=AS.got.size+' / '+ACH.length+' başarım açıldı.'+(accOn()?'':' Giriş yaparsan hesabına da yazılır.');show('achP')}
-function runOver(msg){store.set('achC',AS.c);if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
+function runOver(msg){store.set(CK(),AS.c);if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
 // hava ve gece puanı: sis x2, yağmur ya da gece x1,5 (üst üste binmez, en yükseği geçer)
 const envMul=()=>WX.id==='fog'?2:(WX.id==='rain'||NIGHT>0.3)?1.5:1,mulTxt=m=>'x'+String(Math.round(m*100)/100).replace('.',',');
@@ -869,7 +876,7 @@ function fbLoad(){if(ACC.ready)return ACC.ready;
   fs.getDoc(fs.doc(ACC.db,'config/game')).then(d=>{if(d.exists())Object.assign(ACC.cfg,d.data())}).catch(()=>{});
   auth.onAuthStateChanged(ACC.auth,u=>accUser(u));return ACC})().catch(e=>{ACC.ready=null;console.warn('firebase',e);throw e});
  return ACC.ready}
-function accUser(u){const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
+function accUser(u){const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
  if(!u){accUI();return}
  ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}const p=s.data(),prev=ACC.p;ACC.p=p;
   // sunucu saati: kendi yazdığımız lastAt geldiği an "şimdi"dir; hafta/gün numarası bununla hesaplanır
@@ -930,7 +937,7 @@ setInterval(()=>{if(LB.runT&&!ACC.busy&&ACC.run&&ACC.runAt&&Date.now()-ACC.runAt
 function acBank(v){if(!accOn()||RMODE[RUN.m].np)return;ACC.pend.pts+=v;ACC.sessBest=Math.max(ACC.sessBest,SC.total);savePend()}
 // oyun süresi ve oyun sayısı: bir koşu 5 sn'yi geçince sayılır, süre duraklatmada durur
 function lbTick(end){if(!LB.runT)return;const now=performance.now(),dt=LB.pz?0:(now-LB.runT)/1000;LB.runT=end?0:now;
- if(dt>0&&dt<6*3600){LB.st.time+=dt;LB.rd=(LB.rd||0)+dt;if(accOn())ACC.pend.t+=dt}if(!LB.cnt&&LB.rd>=5){LB.cnt=true;LB.st.games++;if(accOn())ACC.pend.g++}store.set('lbst',LB.st);savePend()}
+ const np=RMODE[RUN.m].np;if(dt>0&&dt<6*3600&&!np){LB.st.time+=dt;LB.rd=(LB.rd||0)+dt;if(accOn())ACC.pend.t+=dt}if(!np&&!LB.cnt&&LB.rd>=5){LB.cnt=true;LB.st.games++;if(accOn())ACC.pend.g++}store.set('lbst',LB.st);savePend()}
 function lbRunStart(){LB.runT=performance.now();LB.cnt=false;LB.rd=0;LB.pz=0;acOpen(true)}
 function lbRunEnd(){if(!LB.runT)return;lbTick(true);LB.pz=0;acCheckpoint(false)}
 addEventListener('pagehide',()=>{if(LB.runT)lbTick(false)});

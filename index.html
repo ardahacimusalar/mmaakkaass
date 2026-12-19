@@ -145,8 +145,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.82</div>
-<script>window.MAKAS_BUILD='202612200112'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.83</div>
+<script>window.MAKAS_BUILD='202612200120'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -919,12 +919,31 @@ function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=M
  const tr=m.includes('tire2')?2:m.includes('tire1')?1:0;o.mu=s.mu*(1+[0,0.05,0.1][tr]*(f.t||1));
  if(m.includes('brk1'))o.bk=(s.bk||1)*1.2;if(m.includes('wgt1')){o.m=Math.round(s.m*(1-0.06*(f.w||1)));o.I=o.m*o.L*o.L*0.3}
  o.modded=m;return o}
+// @acc-core-begin (tests/emu bu bölümü olduğu gibi çalıştırır)
 const CAR_PRICE=1000000,SHOP=['toros','sahin','egea','civic','fiorino','r250','fe1','p106'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:1000000,n:'Konya çölü'},kar:{price:1000000,n:'Karadeniz',need:'col'},w_clr:{price:100000,n:'Açık hava'},w_rain:{price:100000,n:'Yağmur'},w_fog:{price:100000,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
 const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:{pts:0,t:0,g:0},
  run:null,runAt:0,busy:false,sessBest:0,granted:null,unsub:null,ready:null,admUnsub:null,buyArm:null};
-const savePend=()=>{if(ACC.pendUid)store.set('acPend_'+ACC.pendUid,ACC.pend)};
+const pendKey=uid=>'acPend_'+uid,flyKey=uid=>'acFly_'+uid;
+const savePend=()=>{if(ACC.pendUid)store.set(pendKey(ACC.pendUid),ACC.pend)};
+// v3.83: bekleyen puan her değişiklikte depodan taze okunur (iki sekme birbirinin puanını ezmez)
+function pendSync(){if(ACC.pendUid)ACC.pend=Object.assign({pts:0,t:0,g:0},store.get(pendKey(ACC.pendUid),{}))}
+function pendAdd(p,t,g){if(!ACC.pendUid)return;pendSync();ACC.pend.pts+=p;ACC.pend.t+=t;ACC.pend.g+=g;savePend()}
+// kaydı sunucuya gönderilmiş ama onayı gelmemiş koşu kapanışı: koşu kimliği işlem kimliğidir (bir koşu bir kez kapanır)
+function flyDone(f,landed){if(landed&&f.uid===ACC.pendUid){pendSync();ACC.pend.pts-=f.sc;ACC.pend.t=Math.max(0,ACC.pend.t-f.tm);ACC.pend.g=Math.max(0,ACC.pend.g-f.g);savePend()}store.set(flyKey(f.uid),null)}
+const tmo=(pr,ms)=>{pr.catch(()=>{});return Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))])};
+const offErr=e=>{const c=String(e&&e.code||'');return c==='timeout'||c.includes('unavailable')||c.includes('network')||c.includes('deadline')};
+// önceki onaysız kayıt: koşu sunucuda kapanmış ve puanı aynıysa kayıt yapılmış demektir; açıksa puan bekleyende kalır
+async function acResolveFly(uid){const f=store.get(flyKey(uid),null);if(!f)return 'none';const F=ACC.F;
+ // bu sekmede kuyrukta bekleyen yazma varsa önce gitmesi beklenir (yoksa açık görünen koşu sonradan kapanabilir)
+ if(ACC.user&&ACC.user.uid===uid)await tmo(F.waitForPendingWrites(ACC.db),10000);
+ const r=await tmo(F.getDocFromServer(F.doc(ACC.db,'players',uid,'runs',f.run)),10000);const landed=r.exists()&&r.data().open===false&&r.data().score===f.sc;flyDone(f,landed);
+ if(landed){try{const pd=await tmo(F.getDocFromServer(F.doc(ACC.db,'players',uid)),10000);if(ACC.user&&ACC.user.uid===uid){ACC.run=pd.data().run||null;ACC.runAt=ACC.run?await runStartAt(uid,ACC.run):0}}catch(e){ACC.run=null}}
+ return landed?'landed':'open'}
+async function runStartAt(uid,rid){try{const F=ACC.F,d=await tmo(F.getDocFromServer(F.doc(ACC.db,'players',uid,'runs',rid)),8000),s=d.data().start;return s&&s.toMillis?s.toMillis()-(ACC.skew||0):0}catch(e){return 0}}
+// sunucu saatini öğren: sadece lastAt yazılır, geri okunur
+async function acProbe(){const F=ACC.F,r=F.doc(ACC.db,'players',ACC.user.uid);await tmo(F.updateDoc(r,{lastAt:F.serverTimestamp()}),10000);const d=await tmo(F.getDocFromServer(r),10000),la=d.data().lastAt;if(la&&la.toMillis)ACC.skew=la.toMillis()-Date.now()}
 // bekleyen puan hesaba bağlı tutulur: çıkışta silinmez, aynı hesapla girince geri gelir; eski (hesapsız) kayıt ilk giren hesaba bir kez aktarılır
 function pendFor(uid){const z={pts:0,t:0,g:0};if(!uid){ACC.pendUid=null;ACC.pend=z;return}const own=Object.assign({},z,store.get('acPend_'+uid,{})),old=store.get('acPend',null);
  if(old&&(old.pts||old.t||old.g)){own.pts+=old.pts||0;own.t+=old.t||0;own.g+=old.g||0}if(old)store.set('acPend',null);ACC.pendUid=uid;ACC.pend=own;savePend()}
@@ -979,10 +998,21 @@ async function accLink(name,pass){const F=ACC.F,u=ACC.user,n=ACC.p;if(!u||!n)thr
  const key=accKey(name),A=await import(FBU('app')),app2=A.initializeApp(FB_CFG,'lnk'+Date.now()),a2=F.initializeAuth(app2,{persistence:F.inMemoryPersistence}),db2=F.getFirestore(app2);
  try{const c=await F.signInWithEmailAndPassword(a2,await accMail(key),pass),O=c.user.uid;if(O===u.uid)throw{code:'same-acct'};
   const od=await F.getDoc(F.doc(db2,'players',O));if(!od.exists())throw{code:'no-user'};const o=od.data();if(o.ban)throw{code:'banned'};
-  const lr=F.doc(db2,'links',O),ld=await F.getDoc(lr);if(ld.exists()){if(ld.data().to!==u.uid)throw{code:'linked-elsewhere'}}else await F.setDoc(lr,{to:u.uid,at:F.serverTimestamp()});
+  // v3.83: eski hesabın bu cihazda bekleyen (sunucuya ulaşmamış) puanı da taşınır, bir kez
+  const of=store.get(flyKey(O),null);let ofLanded=false;if(of){const r=await F.getDocFromServer(F.doc(db2,'players',O,'runs',of.run));ofLanded=r.exists()&&r.data().open===false&&r.data().score===of.sc}
+  const op=Object.assign({pts:0,t:0,g:0},store.get(pendKey(O),{}));if(of&&ofLanded){op.pts-=of.sc;op.t=Math.max(0,op.t-of.tm);op.g=Math.max(0,op.g-of.g)}
+  // eşleştirme kaydı eski hesabın verisinin bir kopyasını da tutar (kurtarma için)
+  const lr=F.doc(db2,'links',O),ld=await F.getDoc(lr);if(ld.exists()){if(ld.data().to!==u.uid)throw{code:'linked-elsewhere'}}else{try{await F.setDoc(lr,{to:u.uid,at:F.serverTimestamp(),snap:o})}catch(e){if(!String(e.code||'').includes('permission'))throw e;await F.setDoc(lr,{to:u.uid,at:F.serverTimestamp()})}}
   if(!(n.merged||[]).includes(O)){const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
-   await F.updateDoc(F.doc(ACC.db,'players',u.uid),{name:o.name,key:o.key,points:n.points+o.points,earned:n.earned+o.earned,granted:(n.granted||0)+(o.granted||0),best:Math.max(n.best,o.best),
-    games:n.games+o.games,time:n.time+o.time,cars:uni(n.cars,o.cars),unl:uni(n.unl,o.unl),mods:uni(n.mods,o.mods),ach:uni(n.ach,o.ach),mergedFrom:O,merged:[...(n.merged||[]),O],lastAt:F.serverTimestamp()})}
+   const mg={name:o.name,key:o.key,points:n.points+o.points,earned:n.earned+o.earned,granted:(n.granted||0)+(o.granted||0),best:Math.max(n.best,o.best),
+    games:n.games+o.games,time:n.time+o.time,cars:uni(n.cars,o.cars),unl:uni(n.unl,o.unl),mods:uni(n.mods,o.mods),ach:uni(n.ach,o.ach),mergedFrom:O,merged:[...(n.merged||[]),O],lastAt:F.serverTimestamp()};
+   // haftalık ve günlük puanlar: sadece içinde bulunulan hafta/gün toplanır, eski dönemler bu döneme eklenmez
+   const mwd=t=>{const W=WKN(t),D=DKN(t),x={},wv=q=>q.wk===W?(q.wpts||0):0,dv=(q,k)=>q.dk===D?(q[k]||0):0;
+    if(wv(o)){x.wk=W;x.wpts=wv(n)+wv(o)}if(dv(o,'dpts')||dv(o,'dt')||dv(o,'dg')){x.dk=D;x.dpts=dv(n,'dpts')+dv(o,'dpts');x.dt=dv(n,'dt')+dv(o,'dt');x.dg=dv(n,'dg')+dv(o,'dg')}return x};
+   const pr=F.doc(ACC.db,'players',u.uid);let done=false;for(const off of[0,-900000,900000]){try{await F.updateDoc(pr,Object.assign({},mg,mwd(nowS()+off)));done=true;break}catch(e){if(!String(e.code||'').includes('permission'))throw e}}
+   if(!done){await acProbe();await F.updateDoc(pr,Object.assign({},mg,mwd(nowS())))}}
+  if(op.pts||op.t||op.g){if(ACC.pendUid===u.uid)pendAdd(op.pts,op.t,op.g);else{const q=Object.assign({pts:0,t:0,g:0},store.get(pendKey(u.uid),{}));q.pts+=op.pts;q.t+=op.t;q.g+=op.g;store.set(pendKey(u.uid),q)}}
+  store.set(pendKey(O),null);store.set(flyKey(O),null);
   try{await F.deleteDoc(F.doc(db2,'players',O))}catch(e){console.warn('old doc',e)}
   try{await F.deleteUser(c.user)}catch(e){console.warn('old user',e)}
   try{await F.updateProfile(u,{displayName:o.name})}catch(e){}
@@ -1009,7 +1039,15 @@ async function accReset(name,pass){if(!okName(name))throw{code:'bad-name'};await
  finally{try{await F.signOut(ACC.auth)}catch(e){}ACC.resetting=false}}
 async function accChangePw(cur,nw){const F=ACC.F,u=ACC.user;if(!u)throw{code:'no-user'};if(cur===nw)throw{code:'same-pw'};
  await F.reauthenticateWithCredential(u,F.EmailAuthProvider.credential(u.email,cur));await F.updatePassword(u,nw)}
-async function accSignOut(){if(LB.runT){lbTick(false);await acCheckpoint(false)}ACC.run=null;savePend();await ACC.F.signOut(ACC.auth);pendFor(null)}
+// v3.83: çıkışta koşu kapatılır; sunucu onaylamadan bekleyen puan silinmez, bu hesabın adına cihazda kalır
+async function accSignOut(){const uid=ACC.user&&ACC.user.uid;let st='none';
+ if(uid&&(LB.runT||ACC.run)){if(LB.runT)lbTick(false);notify('Puanların kaydediliyor…','#8fa2c4');st=await acCheckpoint(false)}
+ else if(uid&&store.get(flyKey(uid),null))st=await acQ(async()=>{try{return(await acResolveFly(uid))==='landed'?'ok':'none'}catch(e){return offErr(e)?'offline':'fail'}});
+ pendSync();const left=Math.floor(ACC.pend.pts||0);
+ if(st==='offline')notify('İnternet bağlantısı yok. Bekleyen puanların bu cihazda saklanıyor.','#ffc24a');
+ else if(left>0)notify(fmt(left)+' puanın bu cihazda bekliyor, aynı hesapla girince kaydedilir.','#ffc24a');
+ else if(st==='ok')notify('Bütün puanların kaydedildi.','#19e3c8');
+ ACC.run=null;await ACC.F.signOut(ACC.auth);pendFor(null);return st}
 const accOn=()=>!!(ACC.user&&ACC.p&&!ACC.p.ban);
 const carLocked=i=>SHOP.includes(PS[i].id)&&!(ACC.p&&(ACC.p.cars||[]).includes(PS[i].id));
 const hasCar=id=>!!(ACC.p&&(ACC.p.cars||[]).includes(id));
@@ -1025,17 +1063,19 @@ async function unlBuy(id){const u=UNL[id];if(!ACC.user){openAcct('in');return}co
  try{await updateDoc(doc(ACC.db,'players',ACC.user.uid),{unl:arrayUnion(id),points:increment(-u.price),lastAt:serverTimestamp()});if(id[0]==='w')cfg.wx=id.slice(2);else cfg.map=id;saveCfg();notify(u.n+' açıldı!','#19e3c8')}
  catch(e){notify(fbErr(e),'#ff6b7a')}syncAll()}
 // koşu: aç (gerekirse açık kalanı kapatarak) / kapat
-const acQ=f=>(ACC.q=(ACC.q||Promise.resolve()).then(f).catch(e=>console.warn('acQ',e)));
+const acLock=f=>{const u=ACC.user;return typeof navigator!=='undefined'&&navigator.locks&&u?navigator.locks.request('makas-acc-'+u.uid,()=>f()):f()};
+const acQ=f=>(ACC.q=(ACC.q||Promise.resolve()).then(()=>acLock(f)).catch(e=>{console.warn('acQ',e)}));
 function acOpen(n){return acQ(()=>acOpen_(n))}
 function acCheckpoint(n){return acQ(()=>acCheckpoint_(n))}
 async function acOpen_(newSess){if(!accOn())return;const{doc,collection,writeBatch,serverTimestamp}=ACC.F,db=ACC.db,uid=ACC.user.uid,p=ACC.p;
- if(p.run&&(ACC.pend.pts!==0||ACC.pend.t>0)&&ACC.run===null){ACC.run=p.run;ACC.runAt=0}
+ try{if((await acResolveFly(uid))==='landed')return acOpen_(newSess)}catch(e){if(offErr(e))return}pendSync();
+ if(p.run&&(ACC.pend.pts!==0||ACC.pend.t>0)&&ACC.run===null){ACC.run=p.run;ACC.runAt=await runStartAt(uid,p.run)}
  if(ACC.run){await acCheckpoint_(true);if(newSess)ACC.sessBest=0;return}
  const rid=doc(collection(db,'players',uid,'runs')).id,b=writeBatch(db);
  b.set(doc(db,'players',uid,'runs',rid),{start:serverTimestamp(),open:true,score:0});
  const u={run:rid,lastAt:serverTimestamp()};if(newSess)u.cur=0;b.update(doc(db,'players',uid),u);
  try{await b.commit();ACC.run=rid;ACC.runAt=Date.now();if(newSess)ACC.sessBest=0}catch(e){console.warn('open',e)}}
-async function acCheckpoint_(next){if(!ACC.user||!ACC.p||!ACC.run)return;if(ACC.p.ban){ACC.run=null;return}
+async function acCheckpoint_(next){if(!ACC.user||!ACC.p)return 'none';try{const fr=await acResolveFly(ACC.user.uid);if(fr==='landed'&&!ACC.run)return 'ok'}catch(e){if(offErr(e))return 'offline'}if(!ACC.run)return 'none';if(ACC.p.ban){ACC.run=null;return 'none'}pendSync();
  const{doc,collection,writeBatch,serverTimestamp,increment}=ACC.F,db=ACC.db,uid=ACC.user.uid,p=ACC.p,old=ACC.run;
  // sunucu tavanının altında kal: istemci saatine göre geçen süre (biraz pay bırakarak); kalan puan sonraki koşuya kalır
  const raw=ACC.runAt?(Date.now()-ACC.runAt)/1000:1800,el=Math.max(0,raw-2),cap=Math.floor((ACC.cfg.maxRate||1000)*Math.min(el,1800)*0.95);
@@ -1047,18 +1087,25 @@ async function acCheckpoint_(next){if(!ACC.user||!ACC.p||!ACC.run)return;if(ACC.
   b.update(doc(db,'players',uid,'runs',old),{open:false,score:sc,end:serverTimestamp()});
   if(rid)b.set(doc(db,'players',uid,'runs',rid),{start:serverTimestamp(),open:true,score:0});
   const u={run:rid,points:increment(sc),earned:increment(sc),cur:increment(sc),time:increment(tm),games:increment(g),lastAt:serverTimestamp()};
-  if(nb>(p.best||0))u.best=nb;if(withWD)Object.assign(u,wd(o));b.update(doc(db,'players',uid),u);await b.commit();return rid};
- try{let rid,ok=false;const perm=e=>String(e.code||'').includes('permission');for(const o of[0,-900000,900000]){try{rid=await commit(true,o);ok=true;break}catch(e){if(!perm(e))throw e}}if(!ok){rid=await commit(false);console.warn('wd: haftalık sayaç yazılamadı',sc)}ACC.pend.pts-=sc;ACC.pend.t=Math.max(0,ACC.pend.t-tm);ACC.pend.g=Math.max(0,ACC.pend.g-g);savePend();ACC.run=rid;ACC.runAt=rid?Date.now():0}
- catch(e){console.warn('checkpoint',e);if(String(e.code||'').includes('permission')){ACC.run=null;if(next)await acOpen_(false)}}}
+  if(nb>(p.best||0))u.best=nb;if(withWD)Object.assign(u,wd(o));b.update(doc(db,'players',uid),u);await tmo(b.commit(),12000);return rid};
+ const fly={uid,run:old,sc,tm,g};store.set(flyKey(uid),fly);
+ try{let rid,ok=false;const perm=e=>String(e.code||'').includes('permission');for(const o of[0,-900000,900000]){try{rid=await commit(true,o);ok=true;break}catch(e){if(!perm(e))throw e}}
+  // v3.83: haftalık/günlük sayaç tutmadıysa sunucu saati öğrenilip tekrar denenir; toplam puan tek başına yazılmaz
+  if(!ok){await acProbe();for(const o of[0,-60000,60000]){try{rid=await commit(true,o);ok=true;break}catch(e){if(!perm(e))throw e}}}
+  if(!ok)throw{code:'permission-denied'};
+  flyDone(fly,true);ACC.run=rid;ACC.runAt=rid?Date.now():0;return 'ok'}
+ catch(e){console.warn('checkpoint',e);if(offErr(e))return 'offline';
+  if(String(e.code||'').includes('permission')){let fr='open';try{fr=await acResolveFly(uid)}catch(x){if(offErr(x))return 'offline'}if(fr==='landed')return 'ok';ACC.run=null;if(next)await acOpen_(false)}return 'fail'}}
 setInterval(()=>{if(LB.runT&&!ACC.busy&&ACC.run&&ACC.runAt&&Date.now()-ACC.runAt>CP_MS){ACC.busy=true;acCheckpoint(true).finally(()=>ACC.busy=false)}},5000);
-function acBank(v){if(!accOn()||RMODE[RUN.m].np)return;ACC.pend.pts+=v;ACC.sessBest=Math.max(ACC.sessBest,SC.total);savePend()}
+function acBank(v){if(!accOn()||RMODE[RUN.m].np)return;pendAdd(v,0,0);ACC.sessBest=Math.max(ACC.sessBest,SC.total)}
 // oyun süresi ve oyun sayısı: bir koşu 5 sn'yi geçince sayılır, süre duraklatmada durur
 function lbTick(end){if(!LB.runT)return;const now=performance.now(),dt=LB.pz?0:(now-LB.runT)/1000;LB.runT=end?0:now;
- const np=RMODE[RUN.m].np;if(dt>0&&dt<6*3600&&!np){LB.st.time+=dt;LB.rd=(LB.rd||0)+dt;if(accOn())ACC.pend.t+=dt}if(!np&&!LB.cnt&&LB.rd>=5){LB.cnt=true;LB.st.games++;if(accOn())ACC.pend.g++}store.set('lbst',LB.st);savePend()}
+ const np=RMODE[RUN.m].np;if(dt>0&&dt<6*3600&&!np){LB.st.time+=dt;LB.rd=(LB.rd||0)+dt;if(accOn())pendAdd(0,dt,0)}if(!np&&!LB.cnt&&LB.rd>=5){LB.cnt=true;LB.st.games++;if(accOn())pendAdd(0,0,1)}store.set('lbst',LB.st)}
 function lbRunStart(){LB.runT=performance.now();LB.cnt=false;LB.rd=0;LB.pz=0;acOpen(true)}
 function lbRunEnd(){if(!LB.runT)return;lbTick(true);LB.pz=0;acCheckpoint(false)}
 addEventListener('pagehide',()=>{if(LB.runT)lbTick(false)});
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&LB.runT){lbTick(false);acCheckpoint(true)}else if(!document.hidden&&LB.runT)LB.runT=performance.now()});
+// @acc-core-end
 // menü kutusu
 function bestShow(){const el=$('bestTxt');if(!el)return;if(ACC.user){el.textContent='';return}el.textContent=best?'Rekorun: '+fmt(best):''}
 function accUI(){bestShow();const box=$('accBox');if(!box)return;const p=ACC.p;

@@ -61,7 +61,9 @@ service cloud.firestore {
     match /links/{oid} {
       allow get: if signedIn() && (request.auth.uid == oid || isAdmin() || resource.data.to == request.auth.uid);
       allow list: if isAdmin();
-      allow create: if signedIn() && request.auth.uid == oid && request.resource.data.keys().hasOnly(['to','at'])
+      // v3.83: kayıt, eski hesabın o anki verisinin birebir kopyasını (snap) da tutabilir
+      allow create: if signedIn() && request.auth.uid == oid && request.resource.data.keys().hasOnly(['to','at','snap'])
+        && (!('snap' in request.resource.data) || request.resource.data.snap == get(pPath(oid)).data)
         && request.resource.data.to is string && request.resource.data.to != oid && request.resource.data.at == request.time
         && get(pPath(oid)).data.ban != true;
       allow update, delete: if isAdmin();
@@ -74,12 +76,13 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid == uid && exists(lPath(uid))
         && get(pPath(get(lPath(uid)).data.to)).data.get('merged', []).hasAny([uid]);
       // eşleştirme: yeni hesap eski hesabın puanlarını, arabalarını, modifiyelerini ve başarımlarını bir kez alır
-      allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true && mergeOk(uid);
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true && !exists(lPath(uid)) && mergeOk(uid);
       allow create: if isAdmin();
       allow update: if isAdmin();
 
       // Kayıt: her şey sıfırdan başlar.
-      allow create: if signedIn() && request.auth.uid == uid
+      // v3.83: başka bir hesaba bağlanmış (eşleştirilmiş) eski hesap yeniden kayıt açamaz ve puan kazanamaz
+      allow create: if signedIn() && request.auth.uid == uid && !exists(lPath(uid))
         && request.resource.data.keys().hasOnly(['name','key','points','earned','granted','best','cur','games','time','cars','run','ban','created','lastAt'])
         && request.resource.data.keys().hasAll(['name','key','points','earned','granted','best','cur','games','time','cars','run','ban','created','lastAt'])
         && (request.resource.data.key == emailKey() || request.resource.data.key == request.auth.uid)
@@ -90,7 +93,7 @@ service cloud.firestore {
         && request.resource.data.ban == false && request.resource.data.created == request.time && request.resource.data.lastAt == request.time;
 
       // Oyuncunun kendi güncellemeleri
-      allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true && !exists(lPath(uid))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points','earned','best','cur','games','time','cars','unl','mods','lastMod','ach','run','lastAt','wk','wpts','dk','dpts','dt','dg'])
         && request.resource.data.lastAt == request.time
         && isInt(request.resource.data.points) && isInt(request.resource.data.earned) && isInt(request.resource.data.best)
@@ -100,9 +103,7 @@ service cloud.firestore {
         && validUnl()
         && validMods()
         && validAch()
-        && validMoney()
-        && validStats()
-        && validWeekDay();
+        && selfUpd(uid);
 
       function oldD() { return resource.data; }
       function uni(n, a, b) { return n is list && n.toSet() == a.toSet().union(b.toSet()) && n.toSet().size() == n.size(); }
@@ -113,7 +114,8 @@ service cloud.firestore {
         let od = resource.data;
         return o is string && o.size() > 0 && o != uid && get(lPath(o)).data.to == uid && O.get('ban', false) != true
           && !od.get('merged', []).hasAny([o]) && nd.merged == od.get('merged', []).concat([o])
-          && nd.diff(od).affectedKeys().hasOnly(['name','key','points','earned','granted','best','games','time','cars','unl','mods','ach','mergedFrom','merged','lastAt'])
+          && nd.diff(od).affectedKeys().hasOnly(['name','key','points','earned','granted','best','games','time','cars','unl','mods','ach','mergedFrom','merged','lastAt','wk','wpts','dk','dpts','dt','dg'])
+          && mergeW(nd, od, O) && mergeD(nd, od, O)
           && nd.name == O.name && nd.key == O.key
           && nd.points == od.points + O.points && nd.earned == od.earned + O.earned
           && nd.granted == od.get('granted', 0) + O.get('granted', 0)
@@ -124,6 +126,19 @@ service cloud.firestore {
           && uni(nd.get('mods', []), od.get('mods', []), O.get('mods', []))
           && uni(nd.get('ach', []), od.get('ach', []), O.get('ach', []))
           && od.run == null && nd.lastAt == request.time;
+      }
+      // v3.83: eşleştirmede sadece içinde bulunulan haftanın/günün puanı taşınır
+      function wv(x) { return x.get('wk', -1) == weekNo() ? x.get('wpts', 0) : 0; }
+      function dv(x, k) { return x.get('dk', -1) == dayNo() ? x.get(k, 0) : 0; }
+      function keep(nd, od, ks) { return !nd.diff(od).affectedKeys().hasAny(ks); }
+      function mergeW(nd, od, O) {
+        return (keep(nd, od, ['wk','wpts']) && wv(O) == 0)
+          || (nd.get('wk', -1) == weekNo() && nd.get('wpts', 0) == wv(od) + wv(O));
+      }
+      function mergeD(nd, od, O) {
+        return (keep(nd, od, ['dk','dpts','dt','dg']) && dv(O, 'dpts') == 0 && dv(O, 'dt') == 0 && dv(O, 'dg') == 0)
+          || (nd.get('dk', -1) == dayNo() && nd.get('dpts', 0) == dv(od, 'dpts') + dv(O, 'dpts')
+              && nd.get('dt', 0) == dv(od, 'dt') + dv(O, 'dt') && nd.get('dg', 0) == dv(od, 'dg') + dv(O, 'dg'));
       }
       function newD() { return request.resource.data; }
       function bought() { return newD().cars.size() - oldD().cars.size(); }
@@ -175,11 +190,17 @@ service cloud.firestore {
       }
       function runScore() { return getAfter(rPath(uid, oldD().run)).data.score; }
       function runSecs() { return (request.time - get(rPath(uid, oldD().run)).data.start).seconds(); }
-      function validMoney() {
-        return closing()
-          ? newD().earned - oldD().earned == runScore()
-            && newD().points - oldD().points == runScore() - spent()
-            && newD().cur == oldD().cur + runScore()
+      // v3.83: koşu kapanışı ve puanı bir kez hesaplanır (Firebase'in kural başına işlem sınırı için)
+      function selfUpd(uid) {
+        let c = closing();
+        let rs = c ? runScore() : 0;
+        return validMoney(c, rs) && validStats(c) && validWeekDay(c, rs);
+      }
+      function validMoney(c, rs) {
+        return c
+          ? newD().earned - oldD().earned == rs
+            && newD().points - oldD().points == rs - spent()
+            && newD().cur == oldD().cur + rs
           : newD().earned == oldD().earned
             && newD().points - oldD().points == -spent()
             && (newD().cur == oldD().cur || newD().cur == 0);
@@ -190,15 +211,15 @@ service cloud.firestore {
       function untouched() { return same('wk') && same('wpts') && same('dk') && same('dpts') && same('dt') && same('dg'); }
       function wBase() { return oldD().get('wk', -1) == weekNo() ? oldD().get('wpts', 0) : 0; }
       function dOld(k) { return oldD().get('dk', -1) == dayNo() ? oldD().get(k, 0) : 0; }
-      function validWeekDay() {
-        return untouched() || (closing()
-          && newD().wk == weekNo() && newD().wpts == wBase() + runScore()
-          && newD().dk == dayNo() && newD().dpts == dOld('dpts') + runScore()
+      function validWeekDay(c, rs) {
+        return untouched() || (c
+          && newD().wk == weekNo() && newD().wpts == wBase() + rs
+          && newD().dk == dayNo() && newD().dpts == dOld('dpts') + rs
           && newD().dt == dOld('dt') + (newD().time - oldD().time)
           && newD().dg == dOld('dg') + (newD().games - oldD().games));
       }
-      function validStats() {
-        return (closing()
+      function validStats(c) {
+        return (c
             ? newD().time - oldD().time >= 0 && newD().time - oldD().time <= runSecs() + 5
               && newD().games - oldD().games >= 0 && newD().games - oldD().games <= 1
             : newD().time == oldD().time && newD().games == oldD().games)

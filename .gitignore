@@ -1,0 +1,3 @@
+tests/emu/node_modules
+tests/emu/game.mjs
+tests/emu/*.log

@@ -146,7 +146,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.82</div>
-<script>window.MAKAS_BUILD='202612200104'</script>
+<script>window.MAKAS_BUILD='202612200112'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -798,7 +798,7 @@ function manageTraffic(allowVis){
   if(front===-Infinity){front=s-WIN_B;rear=s-WIN_B}
   let guard=0;const kf='f'+l,kr='r'+l;
   if(!nextGap[kf])nextGap[kf]=gm*rand(0.35,1.65);if(!nextGap[kr])nextGap[kr]=gm*rand(0.35,1.65);
-  while(guard++<40){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;if(pos>s&&laneWall(pos,l,win*(free>1?1.7:1.2))>=NL-free)continue;spawnAt(pos,l)}
+  while(guard++<40){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;if(pos>s&&laneWall(pos,l,win)>=NL-free)continue;spawnAt(pos,l)}
   guard=0;
   while(guard++<20){const pos=rear-nextGap[kr];if(pos<s-WIN_B)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
  }}

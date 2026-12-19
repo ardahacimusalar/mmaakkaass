@@ -144,7 +144,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612191244'</script>
+<script>window.MAKAS_BUILD='202612191303'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -385,6 +385,10 @@ const PS=[
  {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.61,mu:1.3,cda:0.64,drv:'F',dsl:1,rpmMax:5000,rpmUp:4600,rpmDn:2000,pkR:3900,fd:2.45,tq:1.9,len:4.53,wid:1.79,col:'#9aa0a6',cyl:4,note:'1.6 Multijet dizel, 400 beygir, 5000 devir'},
  {id:'civic',name:'Honda Civic FC5',hp:650,m:1100,L:2.7,fw:0.64,mu:1.62,cda:0.18,gears:[3.35,2.2,1.62,1.27,1.03,0.85,0.62],hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 650 beygir, 7. viteste 550 km/s, en çok yol tutan, en iyi fren'},
  {id:'fiorino',name:'Fiat Fiorino',hp:500,m:1150,L:2.51,fw:0.6,mu:1.42,cda:0.6,drv:'F',fd:2.06,rpmMax:5000,rpmUp:4750,rpmDn:2500,pkR:4300,dfk:1.5,gx:0.45,len:3.86,wid:1.72,col:'#f4f5f2',cyl:4,note:'Bursa’da yapılan ticari: 500 beygir, 5000 devirde keser, 350 km/s, önden çekiş'},
+ {id:'toros',name:'Renault Toros',hp:300,m:1400,L:2.44,fw:0.62,mu:1.3,cda:0.68,drv:'F',len:4.35,wid:1.62,col:'#8b1e1e',cyl:4,
+  gears:[3.82,2.24,1.48,1.03,0.86],fd:3.0,rpmMax:6500,rpmUp:6200,rpmDn:2800,pkR:5200,
+  tc:[[900,0.68],[2000,0.86],[3000,1.0],[3800,1.06],[4600,1.03],[5200,0.98],[6000,0.88],[6500,0.8]],eng:'1.4 Cléon karbüratörlü 4 silindir',
+  note:'Bursa’da yapılan efsane: karbüratörlü 1.4, 300 beygir, 5 vites, motoru önde boyuna duran önden çekiş'},
 ];
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;s.vDial=vt<=330?320:vt<=410?400:560}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};
@@ -846,14 +850,14 @@ const FBV='11.10.0',FBU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-$
 // modifiye: her araba için ayrı; turbolu motorlar Stage'lerden daha çok güç alır
 const MODS={eng1:{n:'Motor Stage 1',p:200000,d:'güç +%8'},eng2:{n:'Motor Stage 2',p:400000,need:'eng1',d:'güç +%16'},eng3:{n:'Motor Stage 3',p:800000,need:'eng2',d:'güç +%25'},
  tire1:{n:'Spor lastik',p:150000,d:'tutuş +%5'},tire2:{n:'Yarış lastiği',p:300000,need:'tire1',d:'tutuş +%10'},brk1:{n:'Yarış freni',p:150000,d:'fren +%20'},wgt1:{n:'Hafifletme',p:300000,d:'ağırlık −%6'}},MOD_K=Object.keys(MODS);
-const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3}};
+const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},toros:{e:1.1}};
 const myMods=id=>((ACC.p&&ACC.p.mods)||[]).filter(x=>x.startsWith(id+':')).map(x=>x.split(':')[1]);
 function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=MODF[s.id]||{},o=Object.assign({},s);
  const st=m.includes('eng3')?3:m.includes('eng2')?2:m.includes('eng1')?1:0;o.hp=Math.round(s.hp*(1+[0,0.08,0.16,0.25][st]*(f.e||1)));
  const tr=m.includes('tire2')?2:m.includes('tire1')?1:0;o.mu=s.mu*(1+[0,0.05,0.1][tr]*(f.t||1));
  if(m.includes('brk1'))o.bk=1.2;if(m.includes('wgt1')){o.m=Math.round(s.m*(1-0.06*(f.w||1)));o.I=o.m*o.L*o.L*0.3}
  o.modded=m;return o}
-const CAR_PRICE=1000000,SHOP=['sahin','egea','civic','fiorino'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
+const CAR_PRICE=1000000,SHOP=['toros','sahin','egea','civic','fiorino'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:1000000,n:'Konya çölü'},kar:{price:1000000,n:'Karadeniz',need:'col'},w_clr:{price:100000,n:'Açık hava'},w_rain:{price:100000,n:'Yağmur'},w_fog:{price:100000,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
 const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:{pts:0,t:0,g:0},
@@ -1193,6 +1197,7 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  sahin:{h:{4:1,8:0.6,2:0.25,12:0.35,16:0.2,6:0.15},lp:1.05,turbo:0,grit:1},
  egea:{h:{4:1,2:0.45,8:0.5,1:0.2,6:0.25,12:0.2},lp:0.85,turbo:1,grit:0.9},
  fiorino:{h:{4:1,2:0.4,8:0.55,1:0.2,6:0.2,12:0.25},lp:0.95,turbo:0,grit:0.95},
+ toros:{h:{4:1,2:0.42,8:0.6,1:0.22,6:0.25,12:0.3},lp:1.0,turbo:0,grit:1.05},
  civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:0.4,grit:0.6,vt:5000,vh:{4:0.7,8:1,12:0.85,16:0.6,20:0.35,24:0.25,6:0.2}}};
 const AU={
  init(){if(this.ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let ac;try{ac=this.ac=new AC()}catch(e){return}
@@ -1640,7 +1645,7 @@ function dial(x,cx,cy,r,a0,a1,v,vmax,nMaj,nMin,lab,red,C){
 function ctxt(x,t,px,py,sz,col,al,wt){x.fillStyle=col;x.font=`${wt||700} ${sz}px sans-serif`;x.textAlign=al||'center';x.textBaseline='middle';x.fillText(t,px,py)}
 function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.setTransform(2,0,0,2,0,0);
  // one clean, high-contrast digital layout for every car; each car keeps its own accent colour
- const AC={supra:'#ff6a13',r34:'#ffc23a',mustang:'#4fb4ff',f458:'#f2c200',sahin:'#ff8a1a',egea:'#e0262e',civic:'#e8202a'}[style]||'#19e3c8';
+ const AC={supra:'#ff6a13',r34:'#ffc23a',mustang:'#4fb4ff',f458:'#f2c200',sahin:'#ff8a1a',egea:'#e0262e',civic:'#e8202a',toros:'#e0a030'}[style]||'#19e3c8';
  const kmh=Math.round(s.kmh),gtx=s.gear===-1?'R':s.gear===0?'N':s.shT?'–':String(s.gear),fr=clamp(s.rpm/s.max,0,1);
  x.fillStyle='#000';x.fillRect(0,0,W,H);
  // the driver sees the cluster through the top half of the wheel: a dome with the hub cutting into the bottom middle,
@@ -2138,6 +2143,46 @@ const PDEF=[
    for(const x of[-0.45,0,0.45])S.push(bxS(0.05,0.014,1.3,x,1.745,-1.12,g.col,1,6));
    // bulkhead behind the seats, so from inside you see a wall, not into the cargo bay shell
    M.push(bxS(W-0.24,0.7,0.03,0,1.38,g.gh[0][0]-0.04,'#3a3c40'))}},
+ // Renault Toros (Oyak-Renault, Bursa; R12 after the 1989 facelift): long bonnet sloping down to a low nose, upright thin-pillar cabin,
+ // raked rear window running into a long boot, square headlights with a black slatted grille and the chrome diamond,
+ // wrap-around black plastic bumpers, wide ribbed tail lamps, chrome drip rails and window frames, steel wheels with hub caps
+ {player:1,style:'toros',cp:0.1,plate:'50 ABH 0405',noBadge:true,L:4.35,W:1.62,col:'#8b1e1e',cl:0.17,wr:0.29,fa:4.35/2-0.95,wb:2.44,
+  top:[[0,0.6],[0.006,0.78],[0.016,0.83],[0.05,0.86],[0.14,0.9],[0.24,0.93],[0.3,0.95],[0.62,0.97],[0.78,0.985],[0.88,0.975],[0.945,0.95],[0.978,0.91],[0.994,0.8],[1,0.62]],
+  gh:[[0.295,0.95],[0.415,1.4],[0.635,1.41],[0.8,0.985]],arc:0.02,wg:0.86,doors:4,rear:true,chromeTrim:true,bp:0.48,cowl:0.1,hoodIn:0.2,
+  mir:'#1b1c1e',handle:'#c9ced4',skirt:'#1d1e21',
+  ly:0.7,hx:0.52,hw:0.36,hh:0.15,ty:0.83,tx:0.52,tw:0.44,th:0.2,ry:0.8,rpy:0.64,fpy:0.4,exh:[[0.42]],eyeBack:0.85,fuel:1,pf:0.3,cf:0.05,pr:0.28,cr:0.05,tumb:0.1,crown:0.03,rimR:0.6,
+  rim:{style:'steel',c:'#b8bdc4'},sw:{n:2,r:0.2,t:0.018,rim:'#141414',hub:0.06,pad:'#1b1b1b',badge:'#d6dade'},
+  int:{dash:'#252422',trim:'#33312e',acc:'#55514b',seat:'#4e463e',seat2:'#3a342e',door:'#3d3833',liner:'#cbc5b6'},shirt:'#5a4a3a',
+  lamps:g=>{const{H,Tl,C,M,W}=g;const Fr=g.rearF(0.83);
+   for(const s of[-1,1]){
+    // square headlight in a chrome-edged frame, amber indicator in the bumper corner below it
+    g.head(s*0.52,0.7,0.34,'rect');C.push(bxS(0.38,0.19,0.03,s*0.52,0.7,g.frontF(0.7)-0.006,'#cfd3d8'));
+    g.dec(1,0.15,0.06,s*0.64,0.5,'#d98a1a',M,1,0.012);
+    // wide tail lamp: red and amber with a white reverse light on the inside, ribbed lens
+    g.tail(s*0.53,0.83,0.46,0.2,'rect');for(let i=0;i<4;i++)M.push(bxS(0.44,0.007,0.034,s*0.53,0.755+i*0.048,Fr-0.003,'#3a0a0c'))}
+   // black panel between the tail lamps, chrome strip on its upper edge
+   M.push(bxS(0.6,0.17,0.03,0,0.82,Fr+0.012,'#18191b',6));C.push(bxS(0.6,0.02,0.03,0,0.915,g.rearF(0.915)+0.004,'#cfd3d8',6))},
+  more:g=>{const{S,M,C,L,W,T,gh,Wg,H}=g;
+   // wrap-around black plastic bumpers with a grey rubbing line, running a little way down each side
+   for(const e of[1,-1]){M.push(bxS(W+0.04,0.18,0.14,0,0.44,e*(L/2+0.015),'#1f2023',8));M.push(bxS(W+0.05,0.018,0.145,0,0.47,e*(L/2+0.018),'#4a4d52',8));
+    for(const sx of[-1,1])M.push(bxS(0.05,0.18,0.42,sx*(W/2+0.005),0.44,e*(L/2-0.2),'#1f2023',1,3))}
+   // black slatted grille between the headlights and the chrome Renault diamond in the middle
+   g.dec(1,0.62,0.16,0,0.7,'#121315',M,4);for(let i=0;i<4;i++)g.dec(1,0.6,0.012,0,0.645+i*0.036,'#2e3135',M,4,0.006);
+   C.push(cylZ(0.07,0.02,4,0,0.7,g.frontF(0.7)+0.012,'#d6dade'));M.push(cylZ(0.045,0.022,4,0,0.7,g.frontF(0.7)+0.014,'#121315'));
+   // lower air slot in the front bumper
+   g.dec(1,0.7,0.05,0,0.4,'#0c0d0f',M,4,0.012);
+   for(const sx of[-1,1]){
+    // black rubbing strip along the doors, amber side repeater on the front wing
+    M.push(bxS(0.022,0.055,L*0.56,sx*(W/2+0.006),0.6,0.02,'#1d1d1d',1,10));C.push(bxS(0.024,0.008,L*0.56,sx*(W/2+0.008),0.6,0.02,'#b8bdc4',1,10));
+    M.push(bxS(0.014,0.035,0.08,sx*(W/2+0.006),0.74,g.Ff-0.32,'#d98a1a'));
+    // chrome drip rail above the doors, following the windscreen pillar, roof and rear pillar
+    C.push(beam(gh[0][0],gh[0][1]+0.02,gh[1][0],gh[1][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[1][0],gh[1][1]+0.02,gh[2][0],gh[2][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[2][0],gh[2][1]+0.02,gh[3][0],gh[3][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));
+    // mud flaps behind the rear wheels
+    M.push(bxS(0.03,0.16,0.2,sx*(W/2-0.2),0.22,g.Fr-0.42,'#111'))}
+   // boot: chrome diamond and the TOROS script strip, key lock in the middle
+   const Fb=g.rearF(0.93);C.push(cylZ(0.05,0.02,4,0,0.93,Fb-0.01,'#d6dade'));C.push(bxS(0.2,0.022,0.02,-0.46,0.93,g.rearF(0.93)-0.006,'#d6dade'));M.push(cylZ(0.018,0.02,12,0,0.86,g.rearF(0.86)-0.006,'#9aa0a8'));
+   // mast antenna on the front wing, undertray
+   C.push(seg3([-0.62,g.at(T(0.12))+0.02,-T(0.12)],[-0.7,g.at(T(0.12))+0.85,-(T(0.12)+0.22)],0.005,'#222'));M.push(bxS(W-0.3,0.03,0.16,0,g.cl-0.015,L/2-0.21,'#0e0f11',8))}},
 ];
 const geoCache=new Map();
 function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;

@@ -3168,7 +3168,7 @@ function drawHUD(){
  hx.fillStyle='rgba(6,12,26,.72)';rr(ox,oy,300*k,tall?132*k:84*k,16*k);hx.fill();
  stx('PUAN',X(36),Y(46),13*k,'#8fa2c4');txt(fmt(Math.round(dispSc)),X(36),Y(84),34*k,'#e9f1ff');{const gm=totMul();if(gm>1)txt(mulTxt(gm),X(304),Y(84),22*k,'#ffc24a','right')}if(accOn())stx('Hesabına yazılıyor',X(304),Y(46),12*k,'#19e3c8','right',600);
  if(lab){hx.globalAlpha=clamp(lab.life/0.25,0,1);stx(lab.t,X(36),Y(112),17*k,lab.col,'left',700);hx.globalAlpha=1}
- if(cmb){const m=Math.round(Math.min(10,1+(Math.max(1,SC.combo)-1)*0.1)*10)/10;stx('x'+(m%1?m.toFixed(2).replace('.',','):m)+' KOMBO',X(304),Y(112),13*k,'#ff6a13','right',600);hx.fillStyle='rgba(255,255,255,.1)';hx.fillRect(X(36),Y(124),264*k,5*k);hx.fillStyle='#ff6a13';hx.fillRect(X(36),Y(124),264*k*clamp(SC.comboT/4.2,0,1),5*k)}}
+ if(cmb){const m=Math.round(Math.min(10,1+(Math.max(1,SC.combo)-1)*0.1)*10)/10;stx('x'+(m%1?m.toFixed(1).replace('.',','):m)+' KOMBO',X(304),Y(112),13*k,'#ff6a13','right',600);hx.fillStyle='rgba(255,255,255,.1)';hx.fillRect(X(36),Y(124),264*k,5*k);hx.fillStyle='#ff6a13';hx.fillRect(X(36),Y(124),264*k*clamp(SC.comboT/4.2,0,1),5*k)}}
  // top right
  hx.fillStyle='rgba(6,12,26,.72)';rr(W-230*k,20*k,210*k,online.on?96*k:70*k,16*k);hx.fill();
  txt(clockStr(clockT),W-36*k,56*k,26*k,NIGHT>0.5?'#ffc98a':'#e9f1ff','right');
@@ -3405,7 +3405,7 @@ resize();buildCars();syncAll();
 spawnAtPit(0);car.a=Math.atan(rdx(car.y));
 loadBar.style.width='85%';loadTxt.textContent='Yol döşeniyor…';
 updChunks(car.y,60);manageTraffic(true);for(let i=0;i<60;i++){buildAgents();for(const n of npcs)updNPC(n,0.05)}
-camYaw=car.a;camMode=cfg.cam|0;
+camYaw=car.a;camMode=((cfg.cam|0)%CAMS.length+CAMS.length)%CAMS.length;
 state='menu';bestShow();
 loadBar.style.width='100%';
 setTimeout(()=>{$('load').remove();show('home')},150);

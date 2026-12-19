@@ -832,7 +832,7 @@ if(/[?&]dev\b/.test(location.search))window.MMDEV={orb:null,pin:null,get c(){ret
 const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0};
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;
-let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0;
+let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0,odoX=0,odoY=0;
 function notify(t,col,life){const L=life||3.2;notes.push({t,col:col||'#e9f1ff',life:L,max:L});if(uiOpen)menuNote(t,col)}
 // online olay akışı: giriş/çıkış, yola çıkış, kaza, pit ve sohbet. Sürerken bildirim yerine düşer, menüdeki sohbet kutusunda da birikir
 const CHAT=[];function feed(t,col,isChat){CHAT.push({t,col:col||'#e9f1ff',chat:!!isChat});if(CHAT.length>40)CHAT.shift();
@@ -3252,7 +3252,7 @@ function render(dt){
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
  const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
- odo+=Math.hypot(car.vx,car.vy)*dt/1000;
+ {const dd=Math.hypot(car.x-odoX,car.y-odoY);odoX=car.x;odoY=car.y;if(dd<60)odo+=dd/1000}// v3.84: gerçekten gidilen yol (duraklatmada/menüde artmaz, düşük FPS'te eksik saymaz, pit ışınlanması sayılmaz)
  const ckOn=cmv===2&&(pm.userData.player||pm.userData.bike)&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{acc:pm.userData.g.acc,lean:car.lean||0,wc:(car.wcT||0)>0,red:car.spec.rpmUp,rpm:car.rpm,max:car.spec.rpmMax,vmax:car.spec.vDial,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:false,bst:car.bst||0,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
   infT-=dt;if(infT<=0){infT=st==='p106'?0.12:1;drawInfo(st,{clock:clockStr(clockT),thr:car.in.thr,t:simT})}}

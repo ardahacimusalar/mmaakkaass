@@ -902,6 +902,8 @@ function runOver(msg){store.set(CK(),AS.c);if(SC.total>best){best=SC.total;store
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
 // hava ve gece puanı: sis (çölde kum fırtınası) x2, yağmur ya da gece x1,5 (üst üste binmez, en yükseği geçer)
 const envMul=()=>WX.id==='fog'||WX.id==='dust'?2:(WX.id==='rain'||NIGHT>0.3)?1.5:1,mulTxt=m=>'x'+String(Math.round(m*100)/100).replace('.',',');
+// süren drift HUD'da bitince eklenecek değeriyle görünür (ham sayaç gösterilince drift bitince puan geri düşüyordu)
+const driftPts=()=>SC.driftOn&&SC.drift>40&&!RMODE[RUN.m].np?Math.round(SC.drift*(RMODE[RUN.m].mul||1)*0.5*Math.min(10,1+SC.combo*0.1)*MAP.mul*lvMul*envMul()):0;
 function addPts(p,label,col,big,sub,keep){if(RMODE[RUN.m].np){pop(label,col);return}p*=RMODE[RUN.m].mul||1;if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(10,1+(SC.combo-1)*0.1);const v=Math.round(p*0.5*mult*MAP.mul*lvMul*envMul());SC.pend+=v;pop(label,col)}
 const fmt=n=>Math.round(n).toLocaleString('tr-TR');
 // ================= hesap, puan ve liderlik (Firebase) =================
@@ -3067,7 +3069,7 @@ function update(dt){
  if(simTraffic){buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false)}
  else{for(const n of npcs){n.ts+=n.v*dt;n.td+=n.vd*dt;n.s+=n.v*dt;n.d+=n.vd*dt;const k=1-Math.exp(-dt*6);n.s=lerp(n.s,n.ts,k);n.d=lerp(n.d,n.td,k);n.bd=0}}
  manageOpp(dt,car.y);
- if(ev){ev.life-=dt;if(ev.life<=0)ev=null}{const tg=SC.total+SC.pend+(SC.driftOn?SC.drift:0);if(tg<dispSc||!isFinite(dispSc))dispSc=tg;else dispSc=Math.min(tg,dispSc+Math.max((tg-dispSc)*dt*9,240*dt))}
+ if(ev){ev.life-=dt;if(ev.life<=0)ev=null}{const tg=SC.total+SC.pend+driftPts();if(tg<dispSc||!isFinite(dispSc))dispSc=tg;else dispSc=Math.min(tg,dispSc+Math.max((tg-dispSc)*dt*9,240*dt))}
  for(const nt of notes)nt.life-=dt;for(let i=notes.length-1;i>=0;i--)if(notes[i].life<=0)notes.splice(i,1);if(notes.length>4)notes.splice(0,notes.length-4);
 }
 // near miss on a pass: the closer and the faster, the more it pays

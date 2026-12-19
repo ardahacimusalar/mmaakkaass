@@ -137,7 +137,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612191121'</script>
+<script>window.MAKAS_BUILD='202612191123'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -804,7 +804,7 @@ const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:10
 const savePend=()=>{if(ACC.pendUid)store.set('acPend_'+ACC.pendUid,ACC.pend)};
 // bekleyen puan hesaba bağlı tutulur: çıkışta silinmez, aynı hesapla girince geri gelir; eski (hesapsız) kayıt ilk giren hesaba bir kez aktarılır
 function pendFor(uid){const z={pts:0,t:0,g:0};if(!uid){ACC.pendUid=null;ACC.pend=z;return}const own=Object.assign({},z,store.get('acPend_'+uid,{})),old=store.get('acPend',null);
- if(old&&(old.pts||old.t||old.g)){own.pts+=old.pts||0;own.t+=old.t||0;own.g+=old.g||0}if(old)try{localStorage.removeItem('acPend')}catch(e){}ACC.pendUid=uid;ACC.pend=own;savePend()}
+ if(old&&(old.pts||old.t||old.g)){own.pts+=old.pts||0;own.t+=old.t||0;own.g+=old.g||0}if(old)store.set('acPend',null);ACC.pendUid=uid;ACC.pend=own;savePend()}
 const nowS=()=>Date.now()+(ACC.skew||0),WKN=ms=>Math.floor((ms+270000000)/604800000),DKN=ms=>Math.floor((ms+10800000)/86400000);
 const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' sa '+m+' dk':m?m+' dk':s+' sn'};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

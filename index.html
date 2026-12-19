@@ -144,7 +144,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.76</div>
-<script>window.MAKAS_BUILD='202612191701'</script>
+<script>window.MAKAS_BUILD='202612191702'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2323,7 +2323,7 @@ function makeBikeMesh(g){const grp=new THREE.Group();
  const add=(par,geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;par.add(m);return m};
  // grp (road) > leanG (roll about the tyre contact line) > pitchG (pivot on a contact patch) > pitchC (back to bike coordinates)
  const leanG=new THREE.Group(),pitchG=new THREE.Group(),pitchC=new THREE.Group();grp.add(leanG);leanG.add(pitchG);pitchG.add(pitchC);
- add(pitchC,g.paint,makeBikeMesh.pm||(makeBikeMesh.pm=Object.assign(paintMat.clone(),{reflectivity:0.06,shininess:90})),1);add(pitchC,g.matte,vcMat,1);const gl=add(pitchC,g.glass,glassMat,0);gl.renderOrder=1;
+ add(pitchC,g.paint,makeBikeMesh.pm||(makeBikeMesh.pm=Object.assign(paintMat.clone(),{reflectivity:0.05,shininess:70,specular:new THREE.Color(0x262626)})),1);add(pitchC,g.matte,vcMat,1);const gl=add(pitchC,g.glass,glassMat,0);gl.renderOrder=1;
  add(pitchC,g.head,M_HEAD);const tail=add(pitchC,g.tail,M_TAIL),L=add(pitchC,g.L,M_IND),R=add(pitchC,g.R,M_IND);L.visible=R.visible=false;
  const rw=new THREE.Group();rw.position.set(0,g.rr,g.zr);pitchC.add(rw);add(rw,g.rw,vcMat,1);
  const stO=new THREE.Group();stO.position.set(0,g.top[1],g.top[2]);stO.rotation.x=g.rk;pitchC.add(stO);const stI=new THREE.Group();stO.add(stI);

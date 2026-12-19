@@ -113,6 +113,7 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc .rstk{position:absolute;top:10px;left:calc(10px + env(safe-area-inset-left)*0.4);display:flex;flex-direction:column;gap:8px;pointer-events:none}
 #tc .rstk .tb{position:static;width:var(--w,96px);height:50px;border-radius:13px;font-size:14px}
 #tc.tilt .brk{right:auto;left:var(--l);bottom:var(--b);width:var(--g);height:calc(var(--g)*1.55)}
+#tc.bike .drv.hbk{font-size:0}#tc.bike .drv.hbk::after{content:'ARKA FREN';font-size:12px}
 #tc.tilt .hbk{right:auto;left:var(--l);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
 #tc.tilt .gup,#tc.tilt .gdn{right:calc(var(--r) + 10px + var(--g))}
 #tc.tilt #tSteer{display:none}
@@ -172,7 +173,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>A</kbd><kbd>D</kbd>Direksiyon (ya da mouse)</div>
    <div><kbd>Shift</kbd>+100 beygir</div>
    <div><kbd>X</kbd>Motorda ön kaldır (gaz + 100 HP ile)</div>
-   <div><kbd>Space</kbd>El freni</div>
+   <div><kbd>Space</kbd>El freni (motosiklette arka fren)</div>
    <div><kbd>C</kbd>Debriyaj (bırakınca kick)</div>
    <div class="dOnly"><kbd>Sağ tık</kbd><kbd>Sol tık</kbd>Manuel vites yukarı / aşağı</div><div class="tOnly"><kbd>+</kbd><kbd>−</kbd>Manuel vites yukarı / aşağı (ekrandaki vites tuşları)</div>
    <div class="dOnly"><kbd>Sol tık</kbd><kbd>Sağ tık</kbd>Mouse direksiyonda (otomatik vites) gaz / fren</div>
@@ -459,10 +460,11 @@ function stepCar(c,h){
  // a motorcycle does not drift on the handbrake: the key is its rear brake and its clutch
  // v3.81: araç dururken çekilen el freni debriyaj gibi çalışır (fren tutar, motor boşta devirlenir, bırakınca kavrar).
  // Araç hareket halindeyken çekilirse normal el frenidir; motosiklette normal el freni arka frendir
- const bk=!!s.bike,hbK=I.hb,clK=I.clutch;
- if(hbK){if(!c.hbP&&Math.abs(u)<2)c.hbC=1;if(Math.abs(u)<0.5)c.hbC=1}else c.hbC=0;c.hbP=hbK;
+ // BH1 (BUG-43): debriyaj davranışı yalnız araç gerçekten dururken (yavaş giderken çekince değil); motosiklette giderken tuş sadece arka tekeri frenler
+ const bk=!!s.bike,hbK=I.hb,clK=I.clutch;let rbk=0;
+ if(hbK){if(Math.abs(u)<0.5)c.hbC=1}else c.hbC=0;c.hbP=hbK;
  if(hbK&&c.hbC){I.hb=false;brk=Math.max(brk,0.85);I.clutch=true}
- else if(bk&&hbK){I.hb=false;brk=Math.max(brk,0.7)}
+ else if(bk&&hbK){I.hb=false;rbk=0.7}
  // drift latch: the handbrake starts a drift; while the car stays sideways the drift helpers stay on and stability control steps back
  // at cruising speed the handbrake is a weaker drift starter: the latch is shorter above about 70 km/h
  const hsD=smooth((spd*3.6-70)/60);
@@ -574,10 +576,10 @@ function stepCar(c,h){
   if(Fxr>capR){Fxr=capR;c.tcsT=0.3}if(Fxf>capF){Fxf=capF;c.tcsT=0.3}
  }
  // brakes with ABS that is always on: each axle brakes only as hard as its tyres allow, so steering still works
- if(brk>0&&Math.abs(u)>0.05){
+ if((brk>0||rbk>0)&&Math.abs(u)>0.05){
   // stronger pedal; the split follows the axle loads so the rear never locks first and the car stays straight
   const Fb=brk*mu*m*g*1.6,sg=-Math.sign(u),fsh=clamp(Fzf/(Fzf+Fzr),0.5,0.66);
-  let bf=Fb*fsh,br=Fb*(1-fsh);
+  let bf=Fb*fsh,br=Fb*(1-fsh)+rbk*mu*m*g*0.6;
   const bkM=s.bk||1,capF=fmF*gF*1.02*bkM,capR=fmR*gR*TUNE.rb*(1-0.4*smooth(Math.abs(syR)/0.14))*bkM;
   const capF2=Math.max(0,capF-Math.abs(Fxf)*(Fxf*sg<0?0:1)),capR2=I.hb?br:Math.max(0,capR-Math.abs(Fxr)*(Fxr*sg<0?0:1));
   if(Math.abs(u)>2&&(bf>capF2||br>capR2)){c.absT=0.15}
@@ -649,7 +651,7 @@ function stepCar(c,h){
  c.vx+=(Fx*sn+Fy*cs)/m*h;c.vy+=(Fx*cs-Fy*sn)/m*h;c.w+=Mz/s.I*h;
  c.w*=1-h*TUNE.yd;
  // v3.81: motosiklet frende dönmez: dönüş gidonun istediği kadar olur, yana kayma silinir, çapa atmış gibi düz durur
- if(bk&&brk>0.15&&Math.abs(u)>0.3){const k=Math.min(1,h*14*Math.min(1,brk*1.4)),rd=clamp((c.rT||0)*(1-0.6*Math.min(1,brk)),-1,1);c.w+=(rd-c.w)*k;
+ const bkS=Math.max(brk,rbk*0.6);if(bk&&bkS>0.15&&Math.abs(u)>0.3){const k=Math.min(1,h*14*Math.min(1,bkS*1.4)),rd=clamp((c.rT||0)*(1-0.6*Math.min(1,bkS)),-1,1);c.w+=(rd-c.w)*k;
   const sn2=Math.sin(c.a),cs2=Math.cos(c.a),u2=c.vx*sn2+c.vy*cs2,w2=(c.vx*cs2-c.vy*sn2)*(1-k);c.vx=u2*sn2+w2*cs2;c.vy=u2*cs2-w2*sn2}
  if(spd<0.4&&thr<0.05){c.vx*=0.9;c.vy*=0.9;c.w*=0.85}
  c.a+=c.w*h;c.x+=c.vx*h;c.y+=c.vy*h;

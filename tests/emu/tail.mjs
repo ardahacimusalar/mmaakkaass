@@ -5,3 +5,5 @@ export {ACC,LS,LOG,LB,store,fbLoad,accSignUp,accSignUpMail,accSignIn,accMailRese
  acOpen,acCheckpoint,acCheckpoint_,acBank,lbTick,lbRunStart,lbRunEnd,accSignOut,pendFor,pendSync,pendAdd,acResolveFly,SC,RUN,WKN,DKN,nowS};
 export const opened=()=>OPENED;
 export const F=()=>ACC.F;
+// ekonomi testi (economy.test.mjs) için
+export {PRICE,CAR_PRICE,UNL,SHOP,CAR_NEED,unlBuy};

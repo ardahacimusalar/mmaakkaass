@@ -115,6 +115,9 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc.tilt .hbk{right:auto;left:var(--l);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
 #tc.tilt .gup,#tc.tilt .gdn{right:calc(var(--r) + 10px + var(--g))}
 #tc.tilt #tSteer{display:none}
+/* eğme modunda ikinci +100 HP solda, el freninin üstünde: sağ başparmak vites atarken sol basabilsin */
+#tc .bst2{display:none}
+#tc.tilt .bst2{display:flex;right:auto;left:var(--l);bottom:calc(var(--b) + 20px + var(--g)*2.17);width:var(--g);height:calc(var(--g)*.62)}
 #tc.ride .drv{display:none!important}
 #tc:not(.ride) .rdo{display:none!important}
 #tSteer{position:absolute;left:0;bottom:0;width:46%;height:76%;pointer-events:auto;touch-action:none}
@@ -139,11 +142,11 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612191214'</script>
+<script>window.MAKAS_BUILD='202612191221'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
- <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button>
+ <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
 </div>
 <div id="rot"><b>Telefonu yan çevir</b><p class="mut">Makas yatay ekranda oynanıyor.</p><p class="warn hide" id="rotOn">Online oyun devam ediyor; araban gazı bırakıp fren yapıyor.</p></div>
@@ -1326,7 +1329,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
 {
  const tc=$('tc'),zone=$('tSteer');
  const kd=(code,down)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true}));
- const R=()=>clamp(innerWidth*0.13,70,150);
+ const R=()=>clamp(innerWidth*0.11,60,125);
  zone.addEventListener('pointerdown',e=>{if(T.id!==null)return;T.id=e.pointerId;T.x0=e.clientX;T.cx=e.clientX;T.cy=e.clientY;T.sx=0;try{zone.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  zone.addEventListener('pointermove',e=>{if(e.pointerId!==T.id)return;const r=R();let d=e.clientX-T.x0;if(d>r){T.x0=e.clientX-r;d=r}else if(d<-r){T.x0=e.clientX+r;d=-r}T.sx=d/r;T.cx=e.clientX;T.cy=e.clientY;e.preventDefault()});
  const zEnd=e=>{if(e.pointerId!==T.id)return;T.id=null;T.sx=0};
@@ -1349,7 +1352,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
  }
  // phones sometimes lose a finger's 'up' (a notification, the menu opening over the button, a system swipe):
  // whenever no finger is on the screen, or the game loses focus, every held pedal, button and the wheel let go
- const relAll=()=>{T.id=null;T.sx=0;LK.id=null;for(const b of(T.holds||[]))b._rel&&b._rel();for(const h of['KeyW','KeyS','ShiftLeft','Space','KeyH','KeyF'])if(keys[h])kd(h,false)};T.relAll=relAll;
+ const relAll=()=>{T.id=null;T.sx=0;LK.id=null;for(const b of(T.holds||[]))b._rel&&b._rel();for(const h of['KeyW','KeyS','ShiftLeft','ShiftRight','Space','KeyH','KeyF'])if(keys[h])kd(h,false)};T.relAll=relAll;
  T.nt=0;const tEnd=e=>{T.nt=e.touches?e.touches.length:0;if(T.nt===0)relAll()};
  addEventListener('touchstart',e=>{T.nt=e.touches?e.touches.length:1},{passive:true,capture:true});addEventListener('touchend',tEnd,{passive:true,capture:true});addEventListener('touchcancel',tEnd,{passive:true,capture:true});
  addEventListener('blur',relAll);addEventListener('pagehide',relAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)relAll()});
@@ -2642,7 +2645,7 @@ function drawHUD(){
  if(cfg.steer!=='kb'){const bw=(tm?150:300)*k,bh=(tm?5:7)*k,bxp=W/2-bw/2,by=tm?sy-16*k:H-30*k;hx.fillStyle='rgba(6,12,26,.45)';rr(bxp,by,bw,bh,bh/2);hx.fill();hx.fillStyle='rgba(255,255,255,.35)';hx.fillRect(W/2-0.75*k,by-2*k,1.5*k,bh+4*k);const m=c.in.steerN;hx.fillStyle='rgba(25,227,200,.9)';hx.fillRect(W/2+m*bw/2-2.5*k,by-3*k,5*k,bh+6*k)}
  // pit hint
  const pd=c.x-rx(c.y);if(pd>RAIL+2&&spd<3&&state==='run'){if(!tm&&CM()===2){hx.fillStyle='rgba(6,12,26,.78)';rr(W/2-230*k,H*0.4-26*k,460*k,38*k,19*k);hx.fill()}stx(tm?'Pittesin. GAZ ile çık, rampadan trafiğe karış.':'Pittesin. W ile çık, rampadan trafiğe karış.',W/2,tm?H*0.34:CM()===2?H*0.4:H-70*k,18*k,'#e9f1ff','center',600)}
- if(tm&&cfg.steer==='touch'&&state==='run'){const q=hud.width/innerWidth,r=clamp(innerWidth*0.13,70,150)*q,x0=Math.max(innerWidth*0.21,clamp(innerWidth*0.13,70,150)+24)*q,yy=innerHeight*0.8*q,on=T.id!==null;hx.globalAlpha=on?1:0.55;hx.strokeStyle='rgba(233,241,255,.35)';hx.lineWidth=3*q;hx.beginPath();hx.moveTo(x0-r,yy);hx.lineTo(x0+r,yy);hx.stroke();hx.fillStyle='rgba(233,241,255,.5)';hx.fillRect(x0-1.5*q,yy-10*q,3*q,20*q);hx.fillStyle='rgba(25,227,200,.8)';hx.beginPath();hx.arc(x0+(on?T.sx:0)*r,yy,16*q,0,TAU);hx.fill();hx.globalAlpha=1}
+ if(tm&&cfg.steer==='touch'&&state==='run'){const q=hud.width/innerWidth,r=clamp(innerWidth*0.11,60,125)*q,x0=(clamp(innerWidth*0.11,60,125)+26)*q,yy=innerHeight*0.8*q,on=T.id!==null;hx.globalAlpha=on?1:0.55;hx.strokeStyle='rgba(233,241,255,.35)';hx.lineWidth=3*q;hx.beginPath();hx.moveTo(x0-r,yy);hx.lineTo(x0+r,yy);hx.stroke();hx.fillStyle='rgba(233,241,255,.5)';hx.fillRect(x0-1.5*q,yy-10*q,3*q,20*q);hx.fillStyle='rgba(25,227,200,.8)';hx.beginPath();hx.arc(x0+(on?T.sx:0)*r,yy,14*q,0,TAU);hx.fill();hx.globalAlpha=1}
  drawMinimap(k);
  // crash overlay
  if(state==='crash'){

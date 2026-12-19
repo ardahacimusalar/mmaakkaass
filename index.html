@@ -131,6 +131,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 #install{display:none}#install.show{display:inline-flex}
 @media(max-height:500px){.ov{padding:10px}.card{padding:14px}h1{font-size:40px}.tag{font-size:15px;margin:6px 0 10px}.homeBtns{margin:10px 0;gap:10px}.homeBtns button{padding:12px}button.big{min-height:48px;padding:12px 16px;font-size:17px}.foot{margin-top:12px}.cars{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:600;margin:4px 0 2px}.gbtn.hide{display:none}.orl{text-align:center;font-size:13px;margin:6px 0 2px}
 .accBox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:6px 0 2px;border:1px solid rgba(143,162,196,.25);border-radius:12px;background:rgba(11,21,41,.6);font-size:15px}.accBox .pts{color:var(--teal)}
 .carc.lock canvas{filter:grayscale(.85) brightness(.6)}.carc .lk{font:700 13px 'Silkscreen',monospace;color:#ffc24a}.carc.arm{border-color:#ffc24a;box-shadow:0 0 0 2px #ffc24a inset}
 #admList table{width:100%;border-collapse:collapse;font-size:14px}#admList th,#admList td{padding:6px 7px;text-align:left;border-bottom:1px solid rgba(143,162,196,.18);white-space:nowrap;vertical-align:middle}#admList th{color:#8fa2c4;font-weight:600;font-size:12px}#admList td.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -143,8 +144,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.80</div>
-<script>window.MAKAS_BUILD='202612191819'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.81</div>
+<script>window.MAKAS_BUILD='202612192136'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -248,8 +249,11 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
  <div class="card" style="max-width:440px">
   <h2 style="margin-top:0" id="acctTitle">Giriş yap</h2>
   <form id="acctForm" data-m="in" autocomplete="on">
-   <label class="set"><span>Kullanıcı adı</span><input type="text" id="acctU" name="username" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
-   <label class="set"><span id="acctPL">Şifre</span><input type="password" id="acctP" name="password" minlength="6" maxlength="64" autocomplete="current-password" required></label>
+   <button type="button" id="acctG" class="gbtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Google ile devam et</span></button>
+   <p class="mut orl" id="acctOr">ya da</p>
+   <label class="set"><span id="acctUL">Kullanıcı adı</span><input type="text" id="acctU" name="username" maxlength="80" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+   <label class="set hide" id="acctERow"><span>E-posta</span><input type="email" id="acctE" name="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
+   <label class="set" id="acctPRow"><span id="acctPL">Şifre</span><input type="password" id="acctP" name="password" minlength="6" maxlength="64" autocomplete="current-password" required></label>
    <label class="set hide" id="acctP2Row"><span id="acctP2L">Şifre (tekrar)</span><input type="password" id="acctP2" maxlength="64" autocomplete="new-password"></label>
    <label class="set hide" id="acctP3Row"><span>Yeni şifre (tekrar)</span><input type="password" id="acctP3" maxlength="64" autocomplete="new-password"></label>
    <label class="mut" style="font-size:13px;display:flex;align-items:center;gap:6px;margin:2px 0 4px"><input type="checkbox" id="acctShow" style="width:auto;min-height:0;margin:0"> Şifreyi göster</label>
@@ -404,10 +408,10 @@ const PS=[
   rpmMax:6800,rpmUp:6500,rpmDn:3200,pkR:6000,tbo:0.12,spR:1500,spW:900,lag:0.16,len:4.67,wid:1.8,col:'#f1f2ef',cyl:4,
   tc:[[900,0.55],[1700,0.92],[2500,1.12],[3500,1.15],[4500,1.08],[5500,1.0],[6000,0.96],[6800,0.86]],eng:'1.5 VTEC Turbo 4 silindir',
   note:'11. nesil Civic sedan: 1.5 VTEC Turbo, 600 beygir, 6 vites. FC5’in hemen altında, turbo ile alttan çeker'},
- {id:'p106',name:'Peugeot 106',rank:620,hp:450,m:900,L:2.385,fw:0.63,mu:1.48,cda:0.36,gears:[3.42,2.16,1.52,1.16,0.92],hc:0.46,drv:'F',fd:2.55,dfk:1.8,gx:0.6,
+ {id:'p106',name:'Peugeot 106',rank:620,hp:640,m:820,L:2.385,fw:0.63,mu:1.66,lx:1.4,lr:1.34,bk:1.45,tq:1.2,cda:0.36,gears:[3.42,2.16,1.52,1.16,0.92],hc:0.4,drv:'F',fd:3.05,dfk:1.9,gx:0.6,
   rpmMax:7600,rpmUp:7350,rpmDn:4200,pkR:6900,len:3.69,wid:1.68,col:'#ffe100',cyl:4,
   tc:[[1000,0.55],[3000,0.7],[4500,0.84],[6000,0.97],[6900,1.02],[7600,0.94]],eng:'1.6 16V, açık emme, yüksek devir',
-  note:'Otoban faresi: cırt sarı, basık, bol modifiyeli. 450 beygir ve 900 kilo; modifiyeyle hem güçlenir hem görünüşü değişir'},
+  note:'Otoban faresi: en hızlı ivmelenen, en iyi duran, en kıvrak araç. 640 beygir, 820 kilo; modifiyeyle hem güçlenir hem görünüşü değişir'},
 ];
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;s.vDial=vt<=330?320:vt<=410?400:560}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};const isBike=i=>!!(PS[i]&&PS[i].bike);
@@ -451,8 +455,12 @@ function stepCar(c,h){
  if(c.gear===-1){if(I.thr>0.3&&u>-1){c.gear=1}else{thr=I.brk*(s.bike&&u<-1.6?0:1);brk=I.thr}}// a bike only shuffles backwards at walking pace
  else if(I.brk>0.5&&I.thr<0.1&&Math.abs(u)<0.8){c.rh+=h;if(c.rh>0.35){c.gear=-1;c.rh=0}}else c.rh=0;
  // a motorcycle does not drift on the handbrake: the key is its rear brake and its clutch
- // v3.80: arabalardaki gibi el freni aynı zamanda debriyaj: basılıyken motor boşta devirlenir, bırakınca kavrar
- const bk=!!s.bike,hbK=I.hb;if(bk&&hbK){I.hb=false;brk=Math.max(brk,0.7);I.clutch=true}
+ // v3.81: araç dururken çekilen el freni debriyaj gibi çalışır (fren tutar, motor boşta devirlenir, bırakınca kavrar).
+ // Araç hareket halindeyken çekilirse normal el frenidir; motosiklette normal el freni arka frendir
+ const bk=!!s.bike,hbK=I.hb,clK=I.clutch;
+ if(hbK){if(!c.hbP&&Math.abs(u)<2)c.hbC=1;if(Math.abs(u)<0.5)c.hbC=1}else c.hbC=0;c.hbP=hbK;
+ if(hbK&&c.hbC){I.hb=false;brk=Math.max(brk,0.85);I.clutch=true}
+ else if(bk&&hbK){I.hb=false;brk=Math.max(brk,0.7)}
  // drift latch: the handbrake starts a drift; while the car stays sideways the drift helpers stay on and stability control steps back
  // at cruising speed the handbrake is a weaker drift starter: the latch is shorter above about 70 km/h
  const hsD=smooth((spd*3.6-70)/60);
@@ -568,7 +576,7 @@ function stepCar(c,h){
   if(Math.abs(u)>2&&(bf>capF2||br>capR2)){c.absT=0.15}
   if(Math.abs(u)>2){bf=Math.min(bf,capF2);br=Math.min(br,capR2)}
   // rear-lift control on a bike: the ABS holds braking just under the point where the rear wheel would come up (about 1 g)
-  if(bk){const lim=m*g*s.stG*1.05,tot=bf+br;if(tot>lim){const k=lim/tot;bf*=k;br*=k;if(Math.abs(u)>2)c.absT=0.15}}
+  if(bk){const lim=m*g*s.stG*1.3,tot=bf+br;if(tot>lim){const k=lim/tot;bf*=k;br*=k;if(Math.abs(u)>2)c.absT=0.15}}
   Fxf+=sg*bf;Fxr+=sg*br;
  }
  // combined slip: push and cornering share one grip budget. A wheel that spins up under power turns its grip
@@ -628,12 +636,15 @@ function stepCar(c,h){
   if(c.wcT>0)c.wcT-=h}
  c.vx+=(Fx*sn+Fy*cs)/m*h;c.vy+=(Fx*cs-Fy*sn)/m*h;c.w+=Mz/s.I*h;
  c.w*=1-h*TUNE.yd;
+ // v3.81: motosiklet frende dönmez: dönüş gidonun istediği kadar olur, yana kayma silinir, çapa atmış gibi düz durur
+ if(bk&&brk>0.15&&Math.abs(u)>0.3){const k=Math.min(1,h*14*Math.min(1,brk*1.4)),rd=clamp(c.rT||0,-1.2,1.2);c.w+=(rd-c.w)*k;
+  const sn2=Math.sin(c.a),cs2=Math.cos(c.a),u2=c.vx*sn2+c.vy*cs2,w2=(c.vx*cs2-c.vy*sn2)*(1-k);c.vx=u2*sn2+w2*cs2;c.vy=u2*cs2-w2*sn2}
  if(spd<0.4&&thr<0.05){c.vx*=0.9;c.vy*=0.9;c.w*=0.85}
  c.a+=c.w*h;c.x+=c.vx*h;c.y+=c.vy*h;
  if(window.MMDEV&&MMDEV.pin!=null&&c===car){const v=Math.hypot(c.vx,c.vy);c.a=Math.atan(rdx(c.y));c.x=rx(c.y)+lc(MMDEV.pin);c.vx=v*Math.sin(c.a);c.vy=v*Math.cos(c.a);c.w=0}
  if(!I.clutch){let t=Math.max(900,wRpm);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(c.shT>0)t=c.eng*0.985;if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
  c.rpm=Math.min(c.eng,s.rpmMax+40)-(cut?380*c.cutT/0.055:0);
- if(bk)I.hb=hbK;
+ I.hb=hbK;if(!c.hbC)I.clutch=clK;
 }
 // collision helpers
 function impulse(c,rxp,ryp,nx,ny,bvx,bvy,M,e,mu){
@@ -761,17 +772,19 @@ function hornAt(x,y,rng=80){
  for(const n of npcs){if(n.s<y||n.s-y>rng||n.st!==0||n.hz>0)continue;if(Math.abs(n.d-d0)>2.2)continue;if(MAP.stub&&h2(n.id||0,Math.floor(simT/4))<MAP.stub)continue;const P=LV[dens];const opts=Math.random()<0.6?[n.lane+1,n.lane-1]:[n.lane-1,n.lane+1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(NT[n.ti].heavy&&tl<NL-1&&NT[n.ti].k!=='minibus')continue;if(safe(n,tl,P,false)){startLC(n,tl,P,true);break}}}
 }
 const WIN_B=260,WIN_F=640,VIS_F=230,VIS_B=110;const nextGap={};
+// v3.81: hızlandıkça önde açılan trafik seyrelir ve aynı hizada her zaman geçecek boş şerit kalır (hızlıyken iki)
+function laneWall(pos,l,win){const seen=new Set();for(const n of npcs){if(Math.abs(n.s-pos)>win)continue;const a=n.st===2?n.from:n.lane,b=n.st===2?n.to:n.lane;if(a!==l)seen.add(a);if(b!==l)seen.add(b)}return seen.size}
 function manageTraffic(allowVis){
- const P=LV[dens],gm=1000/P.dens,ps=allPlayers().map(p=>p.y);
+ const P=LV[dens],gm0=1000/P.dens,pl=allPlayers(),ps=pl.map(p=>p.y);
  npcs=npcs.filter(n=>ps.some(s=>n.s>s-WIN_B-60&&n.s<s+WIN_F+60));
  if(npcs.length>150)return;
- for(const s of ps){for(let l=0;l<NL;l++){
+ for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,gm=gm0*(1+0.7*smooth((kmh-90)/110)+0.9*smooth((kmh-200)/150)),win=10+v*0.32,free=kmh>170?2:1;for(let l=0;l<NL;l++){
   let front=-Infinity,rear=Infinity;
   for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-WIN_B||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
   if(front===-Infinity){front=s-WIN_B;rear=s-WIN_B}
   let guard=0;const kf='f'+l,kr='r'+l;
   if(!nextGap[kf])nextGap[kf]=gm*rand(0.35,1.65);if(!nextGap[kr])nextGap[kr]=gm*rand(0.35,1.65);
-  while(guard++<40){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
+  while(guard++<40){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;if(pos>s&&laneWall(pos,l,win)>=NL-free)continue;spawnAt(pos,l)}
   guard=0;
   while(guard++<20){const pos=rear-nextGap[kr];if(pos<s-WIN_B)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
  }}
@@ -890,7 +903,7 @@ const myMods=id=>((ACC.p&&ACC.p.mods)||[]).filter(x=>x.startsWith(id+':')).map(x
 function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=MODF[s.id]||{},o=Object.assign({},s);
  const st=m.includes('eng3')?3:m.includes('eng2')?2:m.includes('eng1')?1:0;o.hp=Math.round(s.hp*(1+[0,0.08,0.16,0.25][st]*(f.e||1)));
  const tr=m.includes('tire2')?2:m.includes('tire1')?1:0;o.mu=s.mu*(1+[0,0.05,0.1][tr]*(f.t||1));
- if(m.includes('brk1'))o.bk=1.2;if(m.includes('wgt1')){o.m=Math.round(s.m*(1-0.06*(f.w||1)));o.I=o.m*o.L*o.L*0.3}
+ if(m.includes('brk1'))o.bk=(s.bk||1)*1.2;if(m.includes('wgt1')){o.m=Math.round(s.m*(1-0.06*(f.w||1)));o.I=o.m*o.L*o.L*0.3}
  o.modded=m;return o}
 const CAR_PRICE=1000000,SHOP=['toros','sahin','egea','civic','fiorino','r250','fe1','p106'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:1000000,n:'Konya çölü'},kar:{price:1000000,n:'Karadeniz',need:'col'},w_clr:{price:100000,n:'Açık hava'},w_rain:{price:100000,n:'Yağmur'},w_fog:{price:100000,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
@@ -908,31 +921,61 @@ const accKey=n=>n.trim().toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g
 const okName=n=>{n=n.trim();return /^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,16}$/.test(n)&&!/^\.|\.$|\.\./.test(n)};
 function fbErr(e){const c=(e&&e.code)||'';return c.includes('email-already-in-use')?'Bu kullanıcı adı alınmış, başka bir tane dene.':c.includes('weak-password')?'Şifre en az 6 karakter olmalı.':
  c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email')?'Kullanıcı adı ya da şifre yanlış.':c.includes('too-many-requests')?'Çok fazla deneme oldu, biraz bekleyip tekrar dene.':
- c==='reset-wait'?'Şifre yenileme isteğin admin onayı bekliyor. Onaylanınca yeni şifrenle giriş yaparsın.':c==='reset-dup'?'Bu hesap için zaten bekleyen bir istek var, admin onayını bekle.':c==='no-user'?'Bu kullanıcı adıyla bir hesap yok.':c==='same-pw'?'Yeni şifre şimdikiyle aynı olamaz.':c.includes('requires-recent-login')?'Güvenlik için çıkış yapıp tekrar gir, sonra dene.':c==='bad-name'?'Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.':c.includes('network')||c.includes('unavailable')?'İnternete ulaşılamadı. Bağlantını kontrol et.':c.includes('permission')?'Bu işleme izin yok.':'Bir şeyler ters gitti ('+(c||(e&&e.message)||'?')+').'}
+ c==='reset-wait'?'Şifre yenileme isteğin admin onayı bekliyor. Onaylanınca yeni şifrenle giriş yaparsın.':c==='reset-dup'?'Bu hesap için zaten bekleyen bir istek var, admin onayını bekle.':c==='no-user'?'Bu kullanıcı adıyla bir hesap yok.':c==='same-pw'?'Yeni şifre şimdikiyle aynı olamaz.':c.includes('requires-recent-login')?'Güvenlik için çıkış yapıp tekrar gir, sonra dene.':c==='bad-name'?'Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.':c==='name-taken'?'Bu kullanıcı adı alınmış, başka bir tane dene.':c==='bad-mail'?'E-posta adresi geçersiz.':c==='same-acct'?'Bu zaten şu an girdiğin hesap.':c==='linked-elsewhere'?'Bu eski hesap başka bir hesaba bağlanmış.':c==='banned'?'Bu eski hesap yasaklı, eşleştirilemez.':c==='run-open'?'Önce koşunu bitir, sonra eşleştir.':c==='old-new'?'Eşleştirmek için eski kullanıcı adıyla açılmış bir hesap lazım.':c.includes('popup-blocked')?'Tarayıcı Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.':c.includes('popup-closed')||c.includes('cancelled-popup')?'Google girişi kapatıldı.':c.includes('operation-not-allowed')?'Bu giriş yöntemi henüz açık değil.':c.includes('unauthorized-domain')?'Bu sayfa Google girişine henüz eklenmedi.':c.includes('account-exists-with-different-credential')?'Bu e-postayla başka yöntemle açılmış bir hesap var. O yöntemle gir.':c.includes('network')||c.includes('unavailable')?'İnternete ulaşılamadı. Bağlantını kontrol et.':c.includes('permission')?'Bu işleme izin yok.':'Bir şeyler ters gitti ('+(c||(e&&e.message)||'?')+').'}
 function fbLoad(){if(ACC.ready)return ACC.ready;
  ACC.ready=(async()=>{const[app,auth,fs]=await Promise.all([import(FBU('app')),import(FBU('auth')),import(FBU('firestore'))]);
   ACC.F={...auth,...fs};const a=app.initializeApp(FB_CFG);ACC.auth=auth.initializeAuth(a,{persistence:[auth.indexedDBLocalPersistence,auth.browserLocalPersistence]});ACC.db=fs.getFirestore(a);
   fs.getDoc(fs.doc(ACC.db,'config/game')).then(d=>{if(d.exists())Object.assign(ACC.cfg,d.data())}).catch(()=>{});
-  auth.onAuthStateChanged(ACC.auth,u=>accUser(u));return ACC})().catch(e=>{ACC.ready=null;console.warn('firebase',e);throw e});
+  auth.onAuthStateChanged(ACC.auth,u=>accUser(u));auth.getRedirectResult(ACC.auth,auth.browserPopupRedirectResolver).catch(e=>{if(e&&e.code)notify(fbErr(e),'#ff6b7a')});return ACC})().catch(e=>{ACC.ready=null;console.warn('firebase',e);throw e});
  return ACC.ready}
+// hesap türü: eski hesaplar kullanıcı adı + oyunun kendi adresiyle açılır, yeniler gerçek e-posta ya da Google ile
+const isLegacy=u=>!!(u&&u.email&&u.email.endsWith(MAIL)),hasPw=u=>!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==='password'));
+const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
+async function nameUsed(name){const F=ACC.F,db=ACC.db;const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(1)));if(!a.empty)return true;const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','==',name.trim()),F.limit(1)));return !b.empty}
 function accUser(u){if(u&&ACC.resetting)return;const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
  if(!u){accUI();return}
- ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}const p=s.data(),prev=ACC.p;ACC.p=p;
+ ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}ACC.needName=false;const p=s.data(),prev=ACC.p;ACC.p=p;
   // sunucu saati: kendi yazdığımız lastAt geldiği an "şimdi"dir; hafta/gün numarası bununla hesaplanır
   if(prev&&!s.metadata.hasPendingWrites&&p.lastAt&&p.lastAt.toMillis&&!(prev.lastAt&&prev.lastAt.isEqual&&prev.lastAt.isEqual(p.lastAt))){const d=p.lastAt.toMillis()-Date.now();if(Math.abs(d)<6*3600e3)ACC.skew=d}
   if(ACC.granted!==null&&p.granted>ACC.granted)notify('Admin hesabına '+fmt(p.granted-ACC.granted)+' puan ekledi','#19e3c8');ACC.granted=p.granted||0;
   if(prev&&!prev.ban&&p.ban)notify('Hesabın yasaklandı, puanların artık kaydedilmiyor','#ff6b7a');
   cfg.name=p.name;saveCfg();accUI()},e=>console.warn('player',e));
  ACC.admin=store.get('adm_'+u.uid,false)===true;{let tries=0;const chk=()=>getDoc(doc(ACC.db,'admins',u.uid)).then(d=>{if(ACC.user!==u)return;ACC.admin=d.exists();store.set('adm_'+u.uid,ACC.admin);accUI()}).catch(()=>{if(ACC.user===u&&++tries<6)setTimeout(chk,1500*tries)});chk()}accUI()}
-async function accCreate(){const u=ACC.user;if(!u||ACC.creating||u.email.split('@')[0].includes('-'))return;ACC.creating=true;const{doc,setDoc,serverTimestamp}=ACC.F;
- const key=u.email.split('@')[0],name=(u.displayName||store.get('acName','')||key).slice(0,16);
- try{await setDoc(doc(ACC.db,'players',u.uid),{name:name.length>=2?name:key,key,points:0,earned:0,granted:0,best:0,cur:0,games:0,time:0,cars:[],run:null,ban:false,created:serverTimestamp(),lastAt:serverTimestamp()})}catch(e){console.warn('create',e)}ACC.creating=false}
+async function accCreate(nm){const u=ACC.user;if(!u||ACC.creating)return;const lg=isLegacy(u);if(lg&&u.email.split('@')[0].includes('-'))return;
+ // yeni (e-posta / Google) hesapta kullanıcı adı kişiden gelir: kayıtta yazdığı ya da Google'la ilk girişte seçtiği
+ const pn=store.get('acNameU',null),want=nm||(pn&&pn.m===(u.email||'').toLowerCase()?pn.n:'');if(!lg&&!want){ACC.needName=true;accUI();if(!$('home').classList.contains('hide')||!$('acct').classList.contains('hide'))openAcct('nm');return}
+ ACC.creating=true;const{doc,setDoc,serverTimestamp}=ACC.F;
+ const key=lg?u.email.split('@')[0]:u.uid,name=(lg?(u.displayName||store.get('acName','')||key):want).slice(0,16);
+ try{await setDoc(doc(ACC.db,'players',u.uid),{name:name.length>=2?name:key,key,points:0,earned:0,granted:0,best:0,cur:0,games:0,time:0,cars:[],run:null,ban:false,created:serverTimestamp(),lastAt:serverTimestamp()});if(!lg){store.set('acNameU',null);ACC.needName=false}}catch(e){console.warn('create',e);if(nm){ACC.creating=false;throw e}}ACC.creating=false}
+// e-postayla kayıt: kullanıcı adı oyunda görünür, giriş e-postayla; onay e-postası gider
+async function accSignUpMail(name,mail,pass){if(!okName(name))throw{code:'bad-name'};if(!okMail(mail))throw{code:'bad-mail'};await fbLoad();name=name.trim();const F=ACC.F;
+ if(await nameUsed(name))throw{code:'name-taken'};
+ store.set('acNameU',{m:mail.trim().toLowerCase(),n:name});const c=await F.createUserWithEmailAndPassword(ACC.auth,mail.trim(),pass);try{await F.updateProfile(c.user,{displayName:name})}catch(e){}
+ ACC.user=c.user;await accCreate(name);try{ACC.auth.languageCode='tr';await F.sendEmailVerification(c.user)}catch(e){}}
+async function accGoogle(){await fbLoad();const F=ACC.F,pr=new F.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});ACC.auth.languageCode='tr';
+ try{return await F.signInWithPopup(ACC.auth,pr,F.browserPopupRedirectResolver)}catch(e){if(((e&&e.code)||'').includes('popup-blocked')&&isTouch){await F.signInWithRedirect(ACC.auth,pr,F.browserPopupRedirectResolver);return}throw e}}
+async function accMailReset(mail){if(!okMail(mail))throw{code:'bad-mail'};await fbLoad();ACC.auth.languageCode='tr';await ACC.F.sendPasswordResetEmail(ACC.auth,mail.trim())}
+// hesap eşleştirme: eski kullanıcı adı + şifresiyle girilir, puanlar, arabalar, modifiyeler ve başarımlar bu hesaba taşınır, eski hesap silinir
+async function accLink(name,pass){const F=ACC.F,u=ACC.user,n=ACC.p;if(!u||!n)throw{code:'no-user'};if(isLegacy(u))throw{code:'old-new'};if(n.run||LB.runT)throw{code:'run-open'};if(!okName(name))throw{code:'bad-name'};
+ const key=accKey(name),A=await import(FBU('app')),app2=A.initializeApp(FB_CFG,'lnk'+Date.now()),a2=F.initializeAuth(app2,{persistence:F.inMemoryPersistence}),db2=F.getFirestore(app2);
+ try{const c=await F.signInWithEmailAndPassword(a2,await accMail(key),pass),O=c.user.uid;if(O===u.uid)throw{code:'same-acct'};
+  const od=await F.getDoc(F.doc(db2,'players',O));if(!od.exists())throw{code:'no-user'};const o=od.data();if(o.ban)throw{code:'banned'};
+  const lr=F.doc(db2,'links',O),ld=await F.getDoc(lr);if(ld.exists()){if(ld.data().to!==u.uid)throw{code:'linked-elsewhere'}}else await F.setDoc(lr,{to:u.uid,at:F.serverTimestamp()});
+  if(!(n.merged||[]).includes(O)){const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
+   await F.updateDoc(F.doc(ACC.db,'players',u.uid),{name:o.name,key:o.key,points:n.points+o.points,earned:n.earned+o.earned,granted:(n.granted||0)+(o.granted||0),best:Math.max(n.best,o.best),
+    games:n.games+o.games,time:n.time+o.time,cars:uni(n.cars,o.cars),unl:uni(n.unl,o.unl),mods:uni(n.mods,o.mods),ach:uni(n.ach,o.ach),mergedFrom:O,merged:[...(n.merged||[]),O],lastAt:F.serverTimestamp()})}
+  try{await F.deleteDoc(F.doc(db2,'players',O))}catch(e){console.warn('old doc',e)}
+  try{await F.deleteUser(c.user)}catch(e){console.warn('old user',e)}
+  try{await F.updateProfile(u,{displayName:o.name})}catch(e){}
+  return o}
+ finally{try{await F.signOut(a2)}catch(e){}try{await A.deleteApp(app2)}catch(e){}}}
 async function accSignUp(name,pass){if(!okName(name))throw{code:'bad-name'};await fbLoad();name=name.trim();const key=accKey(name);
  const{createUserWithEmailAndPassword,updateProfile}=ACC.F;store.set('acName',name);
  const c=await createUserWithEmailAndPassword(ACC.auth,key+MAIL,pass);try{await updateProfile(c.user,{displayName:name})}catch(e){}ACC.user=c.user;await accCreate()}
 // şifre yenilenen hesapların giriş adresi names/{kullanıcı adı} belgesinde durur; yoksa varsayılan adres
 async function accMail(key){try{const d=await ACC.F.getDoc(ACC.F.doc(ACC.db,'names',key));if(d.exists()&&d.data().mail)return d.data().mail}catch(e){}return key+MAIL}
 async function accSignIn(name,pass){await fbLoad();const F=ACC.F,key=accKey(name);
+ if(name.includes('@'))return await F.signInWithEmailAndPassword(ACC.auth,name.trim(),pass);
  try{return await F.signInWithEmailAndPassword(ACC.auth,await accMail(key),pass)}
  catch(e){let r=null;try{const d=await F.getDoc(F.doc(ACC.db,'resets',key));r=d.exists()?d.data():null}catch(_){}if(r&&r.st==='wait')throw{code:'reset-wait'};throw e}}
 // Şifremi unuttum: yeni şifreyle geçici bir hesap açılır ve istek yazılır; admin onaylayınca puanlar, arabalar ve modifiyeler o hesaba taşınır
@@ -1000,37 +1043,53 @@ function bestShow(){const el=$('bestTxt');if(!el)return;if(ACC.user){el.textCont
 function accUI(){bestShow();const box=$('accBox');if(!box)return;const p=ACC.p;
  if(!ACC.user){box.innerHTML='<span class="mut">Misafir olarak oynuyorsun. Puan biriktirmek ve araba açmak için giriş yap.</span><span class="row" style="margin:0"><button id="accIn" class="pri">Giriş yap</button><button id="accUp">Kayıt ol</button></span>';
   $('accIn').onclick=()=>openAcct('in');$('accUp').onclick=()=>openAcct('up')}
+ else if(!p&&ACC.needName){box.innerHTML='<span class="mut">Oyunda görünecek kullanıcı adını seç.</span><span class="row" style="margin:0"><button id="accNm" class="pri">Kullanıcı adı seç</button><button id="accOut">Çıkış</button></span>';$('accNm').onclick=()=>openAcct('nm');$('accOut').onclick=()=>accSignOut()}
  else if(!p){box.innerHTML='<span class="mut">Hesabın yükleniyor…</span>'}
- else{box.innerHTML=`<span><b>${esc(p.name)}</b> <span class="mut">·</span> <b class="pts">${fmt(p.points)}</b> <span class="mut">puan · rekor ${fmt(p.best)}${p.ban?' · <span style="color:#ff6b7a">yasaklı</span>':''}</span></span><span class="row" style="margin:0">${ACC.admin?'<button id="accAdm" class="pri">Admin paneli</button>':''}<button id="accPw">Şifre değiştir</button><button id="accOut">Çıkış</button></span>`;
-  $('accOut').onclick=()=>accSignOut();$('accPw').onclick=()=>openAcct('ch');if(ACC.admin)$('accAdm').onclick=openAdmin}
+ else{box.innerHTML=`<span><b>${esc(p.name)}</b> <span class="mut">·</span> <b class="pts">${fmt(p.points)}</b> <span class="mut">puan · rekor ${fmt(p.best)}${p.ban?' · <span style="color:#ff6b7a">yasaklı</span>':''}</span></span><span class="row" style="margin:0">${ACC.admin?'<button id="accAdm" class="pri">Admin paneli</button>':''}${hasPw(ACC.user)?'<button id="accPw">Şifre değiştir</button>':''}${isLegacy(ACC.user)?'':'<button id="accLn">Hesap eşleştir</button>'}<button id="accOut">Çıkış</button></span>`;
+  $('accOut').onclick=()=>accSignOut();if($('accPw'))$('accPw').onclick=()=>openAcct('ch');if($('accLn'))$('accLn').onclick=()=>openAcct('ln');if(ACC.admin)$('accAdm').onclick=openAdmin}
  if(!$('garage').classList.contains('hide'))syncAll()}
 function openAcct(m){show('acct');acctMode(m)}
-function acctMode(m){const T={in:['Giriş yap','Giriş yap'],up:['Kayıt ol','Hesap aç'],fg:['Şifremi unuttum','İstek gönder'],ch:['Şifre değiştir','Şifreyi değiştir']}[m];
+function acctMode(m){const T={in:['Giriş yap','Giriş yap'],up:['Kayıt ol','Hesap aç'],fg:['Şifremi unuttum','Gönder'],ch:['Şifre değiştir','Şifreyi değiştir'],ln:['Hesap eşleştir','Eşleştir'],nm:['Kullanıcı adını seç','Devam']}[m];
  $('acctForm').dataset.m=m;$('acctTitle').textContent=T[0];$('acctGo').textContent=T[1];
- const U=$('acctU');U.readOnly=m==='ch';if(m==='ch'&&ACC.p)U.value=ACC.p.name;
- $('acctPL').textContent=m==='fg'?'Yeni şifre':m==='ch'?'Şimdiki şifre':'Şifre';$('acctP2L').textContent=m==='ch'?'Yeni şifre':m==='fg'?'Yeni şifre (tekrar)':'Şifre (tekrar)';
- $('acctP2Row').classList.toggle('hide',m==='in');$('acctP3Row').classList.toggle('hide',m!=='ch');
- $('acctP').setAttribute('autocomplete',m==='in'||m==='ch'?'current-password':'new-password');
- $('acctSw').textContent=m==='up'?'Hesabın var mı? Giriş yap':m==='in'?'Hesabın yok mu? Kayıt ol':'Giriş ekranına dön';$('acctSw').classList.toggle('hide',m==='ch');$('acctFg').classList.toggle('hide',m!=='in');
- $('acctHint').textContent={up:'Kullanıcı adı 3–16 harf, rakam, _ ya da nokta olabilir ve benzersizdir. Şifre en az 6 karakter. Şifreni unutursan giriş ekranındaki "Şifremi unuttum" ile admin onayıyla yenileyebilirsin.',
-  in:'Bu cihazda bir kere giriş yapman yeter, oyun seni hatırlar.',
-  fg:'Kullanıcı adını ve yeni şifreni yaz. Admin onaylayınca yeni şifrenle giriş yaparsın; puanların, arabaların ve modifiyelerin aynen kalır.',
-  ch:'Şimdiki şifreni ve yeni şifreni yaz. Yeni şifre en az 6 karakter.'}[m];
+ const U=$('acctU');U.readOnly=m==='ch';U.value=m==='ch'&&ACC.p?ACC.p.name:'';U.maxLength=m==='up'||m==='nm'||m==='ln'?16:80;
+ $('acctUL').textContent={in:'Kullanıcı adı ya da e-posta',up:'Kullanıcı adı (oyunda görünür)',fg:'E-posta ya da kullanıcı adı',ch:'Kullanıcı adı',ln:'Eski kullanıcı adı',nm:'Kullanıcı adı (oyunda görünür)'}[m];
+ $('acctG').classList.toggle('hide',m!=='in'&&m!=='up');$('acctOr').classList.toggle('hide',m!=='in'&&m!=='up');$('acctERow').classList.toggle('hide',m!=='up');$('acctE').value='';$('acctE').required=m==='up';
+ $('acctPL').textContent=m==='fg'?'Yeni şifre':m==='ch'?'Şimdiki şifre':m==='ln'?'Eski şifre':'Şifre';$('acctP2L').textContent=m==='ch'?'Yeni şifre':m==='fg'?'Yeni şifre (tekrar)':'Şifre (tekrar)';
+ acctRows();
+ $('acctP').setAttribute('autocomplete',m==='in'||m==='ch'||m==='ln'?'current-password':'new-password');
+ $('acctSw').textContent=m==='up'?'Hesabın var mı? Giriş yap':m==='in'?'Hesabın yok mu? Kayıt ol':'Giriş ekranına dön';$('acctSw').classList.toggle('hide',m==='ch'||m==='ln'||m==='nm');$('acctFg').classList.toggle('hide',m!=='in');
+ $('acctHint').textContent={up:'Kullanıcı adı 3–16 harf, rakam, _ ya da nokta olabilir. Girişi e-postanla yaparsın; şifreni unutursan e-postana yenileme bağlantısı gelir. Şifre en az 6 karakter.',
+  in:'Bu cihazda bir kere giriş yapman yeter, oyun seni hatırlar. Eski kullanıcı adınla da girebilirsin.',
+  fg:'E-postanı yazarsan şifre yenileme bağlantısı e-postana gelir. Eski kullanıcı adıyla açtığın hesapta kullanıcı adını ve yeni şifreni yaz, admin onaylar.',
+  ch:'Şimdiki şifreni ve yeni şifreni yaz. Yeni şifre en az 6 karakter.',
+  ln:'Eski kullanıcı adınla ve şifrenle eşleştir: puanların, arabaların, modifiyelerin ve başarımların bu hesaba taşınır, kullanıcı adın eski adın olur, eski hesap silinir.',
+  nm:'Liderlik tablosunda bu ad görünür: 3–16 harf, rakam, _ ya da nokta.'}[m];
  for(const k of['acctP','acctP2','acctP3'])$(k).value='';$('acctErr').textContent=''}
+// şifre kutuları: kayıtta ve yenilemede tekrar, şifre değiştirmede üç kutu; e-postayla yenilemede ve ad seçerken şifre yok
+function acctRows(){const m=$('acctForm').dataset.m,mail=m==='fg'&&$('acctU').value.includes('@'),noP=m==='nm'||mail;
+ $('acctPRow').classList.toggle('hide',noP);$('acctP').required=!noP;$('acctP2Row').classList.toggle('hide',noP||m==='in'||m==='ln');$('acctP3Row').classList.toggle('hide',m!=='ch');
+ if(m==='fg')$('acctGo').textContent=mail?'Bağlantı gönder':'İstek gönder'}
+$('acctU').addEventListener('input',acctRows);
+$('acctG').addEventListener('click',async()=>{const er=$('acctErr');er.style.color='';er.textContent='Google açılıyor…';
+ try{await accGoogle();er.textContent='';if(!ACC.needName){show('home');notify('Giriş yapıldı','#19e3c8')}}catch(e){er.style.color='#ff6b7a';er.textContent=fbErr(e)}});
 $('acctSw').addEventListener('click',e=>{e.preventDefault();acctMode($('acctForm').dataset.m==='in'?'up':'in')});
 $('acctFg').addEventListener('click',e=>{e.preventDefault();acctMode('fg')});
 $('acctShow').addEventListener('change',()=>{for(const k of['acctP','acctP2','acctP3'])$(k).type=$('acctShow').checked?'text':'password'});
-$('acctBack').addEventListener('click',()=>{$('acctU').readOnly=false;$('acctShow').checked=false;for(const k of['acctP','acctP2','acctP3']){$(k).value='';$(k).type='password'}show('home')});
+$('acctBack').addEventListener('click',()=>{$('acctU').readOnly=false;if($('acctForm').dataset.m==='nm'&&ACC.needName){accSignOut()}$('acctShow').checked=false;for(const k of['acctP','acctP2','acctP3']){$(k).value='';$(k).type='password'}show('home')});
 $('acctForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('acctForm').dataset.m,n=$('acctU').value,pw=$('acctP').value,p2=$('acctP2').value,er=$('acctErr'),bt=$('acctGo');er.style.color='#ff6b7a';
- if(m!=='ch'&&!okName(n)){er.textContent='Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.';return}
- if((m==='up'||m==='fg')&&pw!==p2){er.textContent='Şifreler aynı değil.';return}
+ const mail=n.includes('@');
+ if((m==='up'||m==='nm'||m==='ln'||(m==='in'&&!mail)||(m==='fg'&&!mail))&&!okName(n)){er.textContent='Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.';return}
+ if(m==='up'&&!okMail($('acctE').value)){er.textContent='E-posta adresi geçersiz.';return}
+ if((m==='up'||(m==='fg'&&!mail))&&pw!==p2){er.textContent='Şifreler aynı değil.';return}
  if(m==='ch'){if(p2!==$('acctP3').value){er.textContent='Yeni şifreler aynı değil.';return}if(p2.length<6){er.textContent='Yeni şifre en az 6 karakter olmalı.';return}}
- bt.disabled=true;er.style.color='';er.textContent={up:'Hesap açılıyor…',in:'Giriş yapılıyor…',fg:'İstek gönderiliyor…',ch:'Şifre değiştiriliyor…'}[m];
- try{if(m==='up')await accSignUp(n,pw);else if(m==='in')await accSignIn(n,pw);else if(m==='fg')await accReset(n,pw);else await accChangePw(pw,p2);
+ bt.disabled=true;er.style.color='';er.textContent={up:'Hesap açılıyor…',in:'Giriş yapılıyor…',fg:'Gönderiliyor…',ch:'Şifre değiştiriliyor…',ln:'Hesaplar eşleştiriliyor…',nm:'Kaydediliyor…'}[m];
+ try{let o=null;if(m==='up')await accSignUpMail(n,$('acctE').value,pw);else if(m==='in')await accSignIn(n,pw);else if(m==='fg'){if(mail)await accMailReset(n);else await accReset(n,pw)}
+  else if(m==='ch')await accChangePw(pw,p2);else if(m==='ln')o=await accLink(n,pw);
+  else{if(await nameUsed(n))throw{code:'name-taken'};await accCreate(n.trim())}
   for(const k of['acctP','acctP2','acctP3'])$(k).value='';$('acctU').readOnly=false;
-  if(m==='fg'){er.style.color='#19e3c8';er.textContent='İsteğin admine gitti. Onaylanınca yeni şifrenle giriş yapabilirsin.';bt.disabled=false;return}
-  show('home');notify(m==='up'?'Hoş geldin '+n.trim()+'!':m==='ch'?'Şifren değişti':'Giriş yapıldı','#19e3c8')}
- catch(err){er.style.color='#ff6b7a';const c=(err&&err.code)||'';er.textContent=m==='ch'&&(c.includes('invalid-credential')||c.includes('wrong-password'))?'Şimdiki şifre yanlış.':fbErr(err)}bt.disabled=false});
+  if(m==='fg'){er.style.color='#19e3c8';er.textContent=mail?'Bu e-postayla bir hesap varsa şifre yenileme bağlantısı gönderdik. Gelen kutuna ve spam klasörüne bak.':'İsteğin admine gitti. Onaylanınca yeni şifrenle giriş yapabilirsin.';bt.disabled=false;return}
+  show('home');notify(m==='up'?'Hoş geldin '+n.trim()+'! E-postana onay bağlantısı gönderdik.':m==='ch'?'Şifren değişti':m==='ln'?'Hesaplar eşleşti: '+o.name+' hesabının puanları ve arabaları buraya geldi':m==='nm'?'Hoş geldin '+n.trim()+'!':'Giriş yapıldı','#19e3c8')}
+ catch(err){er.style.color='#ff6b7a';const c=(err&&err.code)||'';er.textContent=(m==='ch'||m==='ln')&&(c.includes('invalid-credential')||c.includes('wrong-password'))?(m==='ch'?'Şimdiki şifre yanlış.':'Eski kullanıcı adı ya da şifre yanlış.'):m==='up'&&c.includes('email-already-in-use')?'Bu e-postayla zaten bir hesap var. Giriş yap ya da şifreni yenile.':m==='up'&&c.includes('invalid-email')?'E-posta adresi geçersiz.':m==='in'&&mail&&c.includes('invalid-credential')?'E-posta ya da şifre yanlış.':fbErr(err)}bt.disabled=false});
 // araba satın alma
 async function acBuy(i){const id=PS[i].id;if(!ACC.user){openAcct('in');return}const p=ACC.p;if(!p)return;
  if(p.ban){notify('Hesabın yasaklı','#ff6b7a');return}
@@ -1051,7 +1110,7 @@ async function modBuy(i,k){const s=PS[i],id=s.id+':'+k,M=MODS[k];if(!ACC.user){o
 function renderMods(){const el=$('mods');if(!el)return;const i=cfg.car,s=PS[i],have=myMods(s.id),ms=modSpec(i);$('modTitle').textContent='Modifiye: '+s.name;el.innerHTML='';
  for(const k of MOD_K){const M=MODS[k],id=s.id+':'+k,on=have.includes(k),b=document.createElement('button');b.className=on?'on':ACC.buyArm===id?'arm':'';
   b.textContent=on?'✓ '+M.n:ACC.buyArm===id?'Tekrar bas: '+fmt(M.p)+' puana tak':M.n+' · '+fmt(M.p);b.title=M.d;if(!on)b.addEventListener('click',()=>modBuy(i,k));el.appendChild(b)}
- $('modHint').textContent=(have.length?'Şu an: '+ms.hp+' HP · '+ms.m+' kg · tutuş x'+(ms.mu/s.mu).toFixed(2).replace('.',',')+(ms.bk?' · fren +%20':'')+'. ':'Stage 1/2/3 güç, lastik tutuş, fren duruş, hafifletme ağırlık. ')+
+ $('modHint').textContent=(have.length?'Şu an: '+ms.hp+' HP · '+ms.m+' kg · tutuş x'+(ms.mu/s.mu).toFixed(2).replace('.',',')+(have.includes('brk1')?' · fren +%20':'')+'. ':'Stage 1/2/3 güç, lastik tutuş, fren duruş, hafifletme ağırlık. ')+
   'Turbolu motorlar Stage’den daha çok güç alır.'+(ACC.p?' Sende '+fmt(ACC.p.points)+' puan var.':' Modifiye için giriş yapman lazım.')}
 // liderlik tablosu
 // liderlik: "Bu hafta" (Pazartesi 00:00'da, İstanbul saatiyle sıfırlanır) ve "Tüm zamanlar"; ilk 100'de değilsen kendi sıran altta görünür
@@ -2887,12 +2946,14 @@ function updCamera(dt){
   const look=clamp(LK.cur,-2.6,2.6),sh=spd>30?(Math.random()-0.5)*0.004*(spd-30)/30:0;
   lean+=(clamp(-(c.u||0)*(c.w||0)*0.003,-0.03,0.03)-lean)*(1-Math.exp(-dt*5));hfwd+=(clamp(-(c.ax||0)*0.005,-0.045,0.045)-hfwd)*(1-Math.exp(-dt*6));
   let ex=(state==='ride'?-e.x:e.x)+sh+lean,ey=e.y+sh*0.6-Math.abs(hfwd)*0.35;if(bk){const l=c.lean||0;[ex,ey]=[ex*Math.cos(l)+ey*Math.sin(l),-ex*Math.sin(l)+ey*Math.cos(l)]}
-  const ca=Math.cos(c.a),sa=Math.sin(c.a);
+  const ca=Math.cos(c.a),sa=Math.sin(c.a);let ez=-e.F-hfwd,pt=0;
+  // v3.81: motosiklette ön kalkınca göz de motorla birlikte arka teker çevresinde döner (kafa motorun içinden geçmez)
+  if(bk&&(c.pitch||0)>0){pt=c.pitch;const zr=g.zr||0,dz=ez-zr,cp=Math.cos(pt),sp=Math.sin(pt),y0=ey;ey=y0*cp-dz*sp;ez=zr+y0*sp+dz*cp}
   // local (right = +x, forward = -z) to world
-  const toW=(x,z)=>[X+x*ca-z*sa,Z+x*sa+z*ca];[px,pz]=toW(ex,-e.F-hfwd);py=ey;const lzl=-e.F-30;[lx,lz]=toW(ex+Math.sin(look)*30,lzl);{// v3.30 seating (fov 74), tilted just enough that the gauges stay in frame
+  const toW=(x,z)=>[X+x*ca-z*sa,Z+x*sa+z*ca];[px,pz]=toW(ex,ez);py=ey;const lzl=-e.F-30;[lx,lz]=toW(ex+Math.sin(look)*30,lzl);{// v3.30 seating (fov 74), tilted just enough that the gauges stay in frame
    const cl=g.cluster,clA=Math.atan2(e.y-cl.y,Math.max(0.2,cl.F-e.F)),pit=clamp(clA-0.4,0.14,0.25);
-   ly=ey-30*Math.tan(pit)-hfwd*6;fov=74+spd*0.05+kick*0.6}}
- else if(camMode===3){const cf=Math.sin(c.a+LK.cur),cz=-Math.cos(c.a+LK.cur);px=X+cf*0.4;py=1.2;pz=Z+cz*0.4;lx=X+cf*30;ly=1;lz=Z+cz*30;fov=70+spd*0.12+kick}
+   ly=ey-30*Math.tan(pit)-hfwd*6+30*Math.tan(pt*0.7);fov=74+spd*0.05+kick*0.6}}
+ else if(camMode===3){const cf=Math.sin(c.a+LK.cur),cz=-Math.cos(c.a+LK.cur);px=X+cf*0.4;py=1.2+(bk?((playerGeo(car.si,1).zr||0.7)+0.4)*Math.sin(c.pitch||0):0);pz=Z+cz*0.4;lx=X+cf*30;ly=1;lz=Z+cz*30;fov=70+spd*0.12+kick}
  else{const hh=34+spd*0.45;px=X;py=hh;pz=Z+hh*0.32;lx=X+c.vx*0.25;ly=0;lz=Z-c.vy*0.25-6;fov=50}
  if(window.MMDEV&&MMDEV.orb){const o=MMDEV.orb;px=X+Math.sin(c.a+o.yaw)*o.d;pz=Z-Math.cos(c.a+o.yaw)*o.d;py=o.h;lx=X;ly=o.ly??0.7;lz=Z;fov=o.fov||35}
  if(state==='crash'&&crashT<0.6){const sh=(0.6-crashT)*0.6;px+=(Math.random()-0.5)*sh;py+=(Math.random()-0.5)*sh}

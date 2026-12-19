@@ -56,9 +56,25 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
 
+    // Hesap eşleştirme: eski hesap (kullanıcı adı + şifre) kendini bir kez yeni hesaba bağlar; bağ değiştirilemez
+    function lPath(oid) { return /databases/$(database)/documents/links/$(oid); }
+    match /links/{oid} {
+      allow get: if signedIn() && (request.auth.uid == oid || isAdmin() || resource.data.to == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if signedIn() && request.auth.uid == oid && request.resource.data.keys().hasOnly(['to','at'])
+        && request.resource.data.to is string && request.resource.data.to != oid && request.resource.data.at == request.time
+        && get(pPath(oid)).data.ban != true;
+      allow update, delete: if isAdmin();
+    }
+
     match /players/{uid} {
       allow read: if true;
       allow delete: if isAdmin();
+      // eşleştirilen eski hesap, puanları yeni hesaba geçtikten sonra kendi kaydını siler
+      allow delete: if signedIn() && request.auth.uid == uid && exists(lPath(uid))
+        && get(pPath(get(lPath(uid)).data.to)).data.get('merged', []).hasAny([uid]);
+      // eşleştirme: yeni hesap eski hesabın puanlarını, arabalarını, modifiyelerini ve başarımlarını bir kez alır
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true && mergeOk(uid);
       allow create: if isAdmin();
       allow update: if isAdmin();
 
@@ -66,7 +82,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name','key','points','earned','granted','best','cur','games','time','cars','run','ban','created','lastAt'])
         && request.resource.data.keys().hasAll(['name','key','points','earned','granted','best','cur','games','time','cars','run','ban','created','lastAt'])
-        && request.resource.data.key == emailKey()
+        && (request.resource.data.key == emailKey() || request.resource.data.key == request.auth.uid)
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 16
         && request.resource.data.points == 0 && request.resource.data.earned == 0 && request.resource.data.granted == 0
         && request.resource.data.best == 0 && request.resource.data.cur == 0 && request.resource.data.games == 0
@@ -89,6 +105,26 @@ service cloud.firestore {
         && validWeekDay();
 
       function oldD() { return resource.data; }
+      function uni(n, a, b) { return n is list && n.toSet() == a.toSet().union(b.toSet()) && n.toSet().size() == n.size(); }
+      function mergeOk(uid) {
+        let o = request.resource.data.get('mergedFrom', '');
+        let O = get(pPath(o)).data;
+        let nd = request.resource.data;
+        let od = resource.data;
+        return o is string && o.size() > 0 && o != uid && get(lPath(o)).data.to == uid && O.get('ban', false) != true
+          && !od.get('merged', []).hasAny([o]) && nd.merged == od.get('merged', []).concat([o])
+          && nd.diff(od).affectedKeys().hasOnly(['name','key','points','earned','granted','best','games','time','cars','unl','mods','ach','mergedFrom','merged','lastAt'])
+          && nd.name == O.name && nd.key == O.key
+          && nd.points == od.points + O.points && nd.earned == od.earned + O.earned
+          && nd.granted == od.get('granted', 0) + O.get('granted', 0)
+          && nd.best == (od.best > O.best ? od.best : O.best)
+          && nd.games == od.games + O.games && nd.time == od.time + O.time
+          && uni(nd.get('cars', []), od.get('cars', []), O.get('cars', []))
+          && uni(nd.get('unl', []), od.get('unl', []), O.get('unl', []))
+          && uni(nd.get('mods', []), od.get('mods', []), O.get('mods', []))
+          && uni(nd.get('ach', []), od.get('ach', []), O.get('ach', []))
+          && od.run == null && nd.lastAt == request.time;
+      }
       function newD() { return request.resource.data; }
       function bought() { return newD().cars.size() - oldD().cars.size(); }
       function newCar(c) { return newD().cars.hasAny([c]) && !oldD().cars.hasAny([c]); }

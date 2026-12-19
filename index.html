@@ -1491,7 +1491,7 @@ const AU={
   if(thr>0.2||rpm<2600||!live)this.crk=0;
   if(this.crk>t&&t>=this.np){const left=(this.crk-t);this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}
   // gear changes
-  if(live&&c.gear!==this.lg){this.burst(0.05,220,1.5,0.18);if(c.gear>this.lg&&this.lt>0.5&&c.gear>1)this.pop(0.35)}
+  if(live&&c.gear!==this.lg){this.burst(0.05,220,1.5,0.18);if(c.gear>this.lg&&this.lt>0.5&&c.gear>1&&!s.dsl)this.pop(0.35)}
   this.lg=c.gear;this.lt=thr;
   const spd=Math.hypot(c.vx,c.vy);
   this.boost+=((p.turbo?load*(c.spec.tbo?(c.bst||0):rn):0)-this.boost)*Math.min(1,dt*(load>this.boost?2.5:6));

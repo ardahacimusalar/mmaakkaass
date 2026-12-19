@@ -144,7 +144,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.76</div>
-<script>window.MAKAS_BUILD='202612191659'</script>
+<script>window.MAKAS_BUILD='202612191701'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -555,8 +555,8 @@ function stepCar(c,h){
   const capF2=Math.max(0,capF-Math.abs(Fxf)*(Fxf*sg<0?0:1)),capR2=I.hb?br:Math.max(0,capR-Math.abs(Fxr)*(Fxr*sg<0?0:1));
   if(Math.abs(u)>2&&(bf>capF2||br>capR2)){c.absT=0.15}
   if(Math.abs(u)>2){bf=Math.min(bf,capF2);br=Math.min(br,capR2)}
-  // rear-lift control on a bike: the ABS eases the front brake once the rear wheel comes up
-  if(bk&&(c.pitch||0)<-s.stMax*0.55){bf*=0.55;c.absT=0.15}
+  // rear-lift control on a bike: the ABS holds braking just under the point where the rear wheel would come up (about 1 g)
+  if(bk){const lim=m*g*s.stG*1.05,tot=bf+br;if(tot>lim){const k=lim/tot;bf*=k;br*=k;if(Math.abs(u)>2)c.absT=0.15}}
   Fxf+=sg*bf;Fxr+=sg*br;
  }
  // combined slip: push and cornering share one grip budget. A wheel that spins up under power turns its grip

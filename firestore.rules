@@ -18,6 +18,11 @@ service cloud.firestore {
     // İstanbul saatiyle (UTC+3) hafta ve gün numarası; hafta Pazartesi 00:00'da başlar
     function weekNo() { return math.floor((request.time.toMillis() + 270000000) / 604800000); }
     function dayNo() { return math.floor((request.time.toMillis() + 10800000) / 86400000); }
+    // modifiye (araba:parça) fiyatları ve sırası; başarım kimlikleri
+    function starterCars() { return ['supra', 'r34', 'mustang', 'f458']; }
+    function modP() { return {'eng1': 200000, 'eng2': 400000, 'eng3': 800000, 'tire1': 150000, 'tire2': 300000, 'brk1': 150000, 'wgt1': 300000}; }
+    function modNeed() { return {'eng2': 'eng1', 'eng3': 'eng2', 'tire2': 'tire1'}; }
+    function achIds() { return ['first', 'mk50', 'drift10', 'km100', 'night25', 'coll', 'rain50', 'surv10']; }
     function wdKeys() { return ['wk', 'wpts', 'dk', 'dpts', 'dt', 'dg']; }
 
     match /config/{doc} {
@@ -47,13 +52,15 @@ service cloud.firestore {
 
       // Oyuncunun kendi güncellemeleri
       allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points','earned','best','cur','games','time','cars','unl','run','lastAt','wk','wpts','dk','dpts','dt','dg'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points','earned','best','cur','games','time','cars','unl','mods','lastMod','ach','run','lastAt','wk','wpts','dk','dpts','dt','dg'])
         && request.resource.data.lastAt == request.time
         && isInt(request.resource.data.points) && isInt(request.resource.data.earned) && isInt(request.resource.data.best)
         && isInt(request.resource.data.cur) && isInt(request.resource.data.games) && isInt(request.resource.data.time)
         && request.resource.data.points >= 0
         && validCars()
         && validUnl()
+        && validMods()
+        && validAch()
         && validMoney()
         && validStats()
         && validWeekDay();
@@ -78,7 +85,25 @@ service cloud.firestore {
         return !chg('unl') || nU() is list && nU().hasOnly(unlIds()) && nU().hasAll(oU()) && nU().toSet().size() == nU().size()
           && (!newU('kar') || nU().hasAny(['col']));
       }
-      function spent() { return chg('cars') || chg('unl') ? spent_() : 0; }
+      function oM() { return oldD().get('mods', []); }
+      function nM() { return newD().get('mods', []); }
+      function modOk(p) {
+        return p.size() == 2 && (p[0] in starterCars() || p[0] in newD().cars) && p[1] in modP()
+          && (!(p[1] in modNeed()) || oM().hasAny([p[0] + ':' + modNeed()[p[1]]]));
+      }
+      // bir istekte tek parça: yeni eklenen parça lastMod'a yazılır
+      function validMods() {
+        return (!chg('lastMod') || chg('mods')) && (!chg('mods') || (nM() is list && newD().lastMod is string
+          && nM().hasAll(oM()) && nM().size() == oM().size() + 1 && nM().toSet().size() == nM().size()
+          && nM().hasAny([newD().lastMod]) && !oM().hasAny([newD().lastMod]) && modOk(newD().lastMod.split(':'))));
+      }
+      function oA() { return oldD().get('ach', []); }
+      function nA() { return newD().get('ach', []); }
+      function validAch() {
+        return !chg('ach') || (nA() is list && nA().hasOnly(achIds()) && nA().hasAll(oA()) && nA().toSet().size() == nA().size());
+      }
+      function modCost() { return chg('mods') ? modP()[newD().lastMod.split(':')[1]] : 0; }
+      function spent() { return (chg('cars') || chg('unl') ? spent_() : 0) + modCost(); }
       function spent_() {
         return 1000000 * bought() + (newU('col') ? 1000000 : 0) + (newU('kar') ? 1000000 : 0)
           + (newU('w_clr') ? 100000 : 0) + (newU('w_rain') ? 100000 : 0) + (newU('w_fog') ? 100000 : 0);

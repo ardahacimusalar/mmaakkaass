@@ -137,14 +137,14 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612182359'</script>
+<script>window.MAKAS_BUILD='202612191121'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
  <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
 </div>
-<div id="rot"><b>Telefonu yan çevir</b><p class="mut">Makas yatay ekranda oynanıyor.</p></div>
+<div id="rot"><b>Telefonu yan çevir</b><p class="mut">Makas yatay ekranda oynanıyor.</p><p class="warn hide" id="rotOn">Online oyun devam ediyor; araban gazı bırakıp fren yapıyor.</p></div>
 
 <div id="home" class="ov hide">
  <div class="card">
@@ -164,8 +164,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>Shift</kbd>+100 beygir</div>
    <div><kbd>Space</kbd>El freni</div>
    <div><kbd>C</kbd>Debriyaj (bırakınca kick)</div>
-   <div><kbd>Sağ tık</kbd><kbd>Sol tık</kbd>Manuel vites yukarı / aşağı</div>
-   <div><kbd>Sol tık</kbd><kbd>Sağ tık</kbd>Mouse direksiyonda (otomatik vites) gaz / fren</div>
+   <div class="dOnly"><kbd>Sağ tık</kbd><kbd>Sol tık</kbd>Manuel vites yukarı / aşağı</div><div class="tOnly"><kbd>+</kbd><kbd>−</kbd>Manuel vites yukarı / aşağı (ekrandaki vites tuşları)</div>
+   <div class="dOnly"><kbd>Sol tık</kbd><kbd>Sağ tık</kbd>Mouse direksiyonda (otomatik vites) gaz / fren</div>
    <div><kbd>Q</kbd><kbd>E</kbd>Sol / sağ sinyal</div>
    <div><kbd>Caps</kbd>Dörtlü</div>
    <div><kbd>H</kbd>Korna (selektörü de yakar)</div><div><kbd>F</kbd>Selektör (basılı tut)</div>
@@ -261,6 +261,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <h2>Ayarlar</h2>
   <div class="set">
    <label>Direksiyon<div class="seg" id="sSteer"><button data-v="kb" class="dOnly">Klavye</button><button data-v="mouse" class="dOnly">Mouse (LFS tarzı)</button><button data-v="touch" class="tOnly">Parmakla kaydır</button><button data-v="tilt" class="tOnly">Telefonu eğ</button></div></label>
+   <label>Dokunmatik kontroller<div class="seg" id="sTouch"><button data-v="auto">Otomatik</button><button data-v="on">Açık</button><button data-v="off">Kapalı</button></div><span class="mut" style="font-size:12px">Dokunmatik ekranlı bilgisayarda ekrandaki tuşları açıp kapatır.</span></label>
+   <div class="row tOnly"><button id="tCal">Eğimi ortala</button><span class="mut" style="font-size:12px">Telefonu düz tuttuğun açıda basınca orası merkez olur.</span></div>
    <label class="chk tOnly"><input type="checkbox" id="tinv">Eğim yönünü ters çevir (telefonu sağa eğince araba sola gidiyorsa)</label>
    <label><span class="dOnly">Mouse hassasiyeti</span><span class="tOnly">Direksiyon hassasiyeti</span> <input type="range" id="sens" min="0.3" max="2.2" step="0.05"></label>
    <label class="dOnly">Klavye (A/D) hassasiyeti <input type="range" id="ksens" min="0.6" max="1.6" step="0.05"></label>
@@ -321,7 +323,7 @@ function hash(n){n=(n|0)^0x9e3779b9;n=Math.imul(n^(n>>>16),0x85ebca6b);n=Math.im
 const h2=(a,b)=>hash(Math.imul(a|0,73856093)^Math.imul(b|0,19349663));
 const store={get(k,d){try{const v=localStorage.getItem('mm.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mm.'+k,JSON.stringify(v))}catch(e){}}};
 const cfg=Object.assign({map:'oto',wx:'rnd',name:'',car:0,dens:1,steer:'kb',sens:1,ksens:1,assist:true,tcs:true,vol:0.7,gbx:'auto',pix:0,cam:0,mb:true,esp:true,v:2},store.get('cfg',{}));
-const isTouch=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches);if(isTouch){document.body.classList.add('touch');if(!store.get('cfg',null))cfg.pix=1;if(cfg.steer!=='touch'&&cfg.steer!=='tilt')cfg.steer='touch'}else if(cfg.steer==='touch'||cfg.steer==='tilt')cfg.steer='kb';
+const touchPref=store.get('touchPref','auto'),isTouch=touchPref==='on'||(touchPref!=='off'&&(matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches)));if(isTouch){document.body.classList.add('touch');if(!store.get('cfg',null))cfg.pix=1;if(cfg.steer!=='touch'&&cfg.steer!=='tilt')cfg.steer='touch'}else if(cfg.steer==='touch'||cfg.steer==='tilt')cfg.steer='kb';
 if(typeof cfg.mb!=='boolean')cfg.mb=true;if(typeof cfg.esp!=='boolean')cfg.esp=true;
 if((cfg.v|0)<2){cfg.v=2;cfg.pix=0;cfg.tcs=true;cfg.cam=0}
 const saveCfg=()=>store.set('cfg',cfg);
@@ -729,6 +731,9 @@ function manageOpp(dt,fy){opp.length=0;return;
 
 // ================= game state =================
 let state='load',mode='solo',paused=false,uiOpen=true;
+// güncelleme sadece ana menüde, online değilken ve kayıt işlemi sürmüyorken sayfayı yeniler
+window.__mkSafe=()=>(state==='load'||state==='menu')&&!online.on&&!online.joining&&!ACC.busy&&!LB.runT&&!!document.getElementById('home')&&!document.getElementById('home').classList.contains('hide');
+window.__mkNote=(t,c)=>{try{notify(t,c)}catch(e){}};
 let car=newCar(cfg.car);
 let clockT=0,simT=0;
 // test view for checking car models: open the page with ?dev, then MMDEV.car(i) and MMDEV.orb={yaw,d,h}
@@ -764,7 +769,7 @@ function startRun(){
  opp=[];sig=0;hazard=false;state='run';paused=false;lbRunStart();
  if(!online.on||online.isHost)manageTraffic(true);
  notify(online.on?'Pitten çık, trafiğe karış. Bol makas!':MAP.n+' · '+WX.n+(MAP.mul*lvMul>1?' · puan x'+String(MAP.mul*lvMul).replace('.',','):''),'#19e3c8');
- if(cfg.gbx==='manual')notify('Manuel vites: sağ tık yukarı, sol tık aşağı');
+ if(cfg.gbx==='manual')notify(isTouch?'Manuel vites: ekrandaki + ve − tuşları':'Manuel vites: sağ tık yukarı, sol tık aşağı');
  hideAll();uiOpen=false;AU.init();
 }
 function toPit(reason){
@@ -794,9 +799,12 @@ const FBV='11.10.0',FBU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-$
 const CAR_PRICE=1000000,SHOP=['sahin','egea','civic','fiorino'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:1000000,n:'Konya çölü'},kar:{price:1000000,n:'Karadeniz',need:'col'},w_clr:{price:100000,n:'Açık hava'},w_rain:{price:100000,n:'Yağmur'},w_fog:{price:100000,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
-const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:Object.assign({pts:0,t:0,g:0},store.get('acPend',{})),
+const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:{pts:0,t:0,g:0},
  run:null,runAt:0,busy:false,sessBest:0,granted:null,unsub:null,ready:null,admUnsub:null,buyArm:null};
-const savePend=()=>store.set('acPend',ACC.pend);
+const savePend=()=>{if(ACC.pendUid)store.set('acPend_'+ACC.pendUid,ACC.pend)};
+// bekleyen puan hesaba bağlı tutulur: çıkışta silinmez, aynı hesapla girince geri gelir; eski (hesapsız) kayıt ilk giren hesaba bir kez aktarılır
+function pendFor(uid){const z={pts:0,t:0,g:0};if(!uid){ACC.pendUid=null;ACC.pend=z;return}const own=Object.assign({},z,store.get('acPend_'+uid,{})),old=store.get('acPend',null);
+ if(old&&(old.pts||old.t||old.g)){own.pts+=old.pts||0;own.t+=old.t||0;own.g+=old.g||0}if(old)try{localStorage.removeItem('acPend')}catch(e){}ACC.pendUid=uid;ACC.pend=own;savePend()}
 const nowS=()=>Date.now()+(ACC.skew||0),WKN=ms=>Math.floor((ms+270000000)/604800000),DKN=ms=>Math.floor((ms+10800000)/86400000);
 const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' sa '+m+' dk':m?m+' dk':s+' sn'};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -811,7 +819,7 @@ function fbLoad(){if(ACC.ready)return ACC.ready;
   fs.getDoc(fs.doc(ACC.db,'config/game')).then(d=>{if(d.exists())Object.assign(ACC.cfg,d.data())}).catch(()=>{});
   auth.onAuthStateChanged(ACC.auth,u=>accUser(u));return ACC})().catch(e=>{ACC.ready=null;console.warn('firebase',e);throw e});
  return ACC.ready}
-function accUser(u){const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;ACC.p=null;ACC.admin=false;ACC.granted=null;
+function accUser(u){const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
  if(!u){accUI();return}
  ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}const p=s.data(),prev=ACC.p;ACC.p=p;
   // sunucu saati: kendi yazdığımız lastAt geldiği an "şimdi"dir; hafta/gün numarası bununla hesaplanır
@@ -827,7 +835,7 @@ async function accSignUp(name,pass){if(!okName(name))throw{code:'bad-name'};awai
  const{createUserWithEmailAndPassword,updateProfile}=ACC.F;store.set('acName',name);
  const c=await createUserWithEmailAndPassword(ACC.auth,key+MAIL,pass);try{await updateProfile(c.user,{displayName:name})}catch(e){}ACC.user=c.user;await accCreate()}
 async function accSignIn(name,pass){await fbLoad();return ACC.F.signInWithEmailAndPassword(ACC.auth,accKey(name)+MAIL,pass)}
-async function accSignOut(){if(LB.runT){lbTick(false);await acCheckpoint(false)}ACC.run=null;await ACC.F.signOut(ACC.auth);ACC.pend={pts:0,t:0,g:0};savePend()}
+async function accSignOut(){if(LB.runT){lbTick(false);await acCheckpoint(false)}ACC.run=null;savePend();await ACC.F.signOut(ACC.auth);pendFor(null)}
 const accOn=()=>!!(ACC.user&&ACC.p&&!ACC.p.ban);
 const carLocked=i=>SHOP.includes(PS[i].id)&&!(ACC.p&&(ACC.p.cars||[]).includes(PS[i].id));
 const hasCar=id=>!!(ACC.p&&(ACC.p.cars||[]).includes(id));
@@ -860,13 +868,13 @@ async function acCheckpoint_(next){if(!ACC.user||!ACC.p||!ACC.run)return;if(ACC.
  const sc=Math.max(-Math.max(0,Math.floor(p.points||0)),Math.min(Math.floor(ACC.pend.pts),cap)),tm=Math.max(0,Math.min(Math.floor(ACC.pend.t),Math.floor(raw))),g=ACC.pend.g>0?1:0;
  const nb=Math.min(Math.round(ACC.sessBest),(p.cur||0)+sc);
  // haftalık (Pazartesi 00:00 İstanbul) ve günlük sayaçlar: aynı hafta/gün ise üstüne ekle, yeni başladıysa sıfırdan yaz
- const wd=()=>{const t=nowS(),w=WKN(t),d=DKN(t),sw=p.wk===w,sd=p.dk===d;return{wk:w,wpts:sw?increment(sc):sc,dk:d,dpts:sd?increment(sc):sc,dt:sd?increment(tm):tm,dg:sd?increment(g):g}};
- const commit=async withWD=>{const b=writeBatch(db),rid=next?doc(collection(db,'players',uid,'runs')).id:null;
+ const wd=(o=0)=>{const t=nowS()+o,w=WKN(t),d=DKN(t),sw=p.wk===w,sd=p.dk===d;return{wk:w,wpts:sw?increment(sc):sc,dk:d,dpts:sd?increment(sc):sc,dt:sd?increment(tm):tm,dg:sd?increment(g):g}};
+ const commit=async(withWD,o=0)=>{const b=writeBatch(db),rid=next?doc(collection(db,'players',uid,'runs')).id:null;
   b.update(doc(db,'players',uid,'runs',old),{open:false,score:sc,end:serverTimestamp()});
   if(rid)b.set(doc(db,'players',uid,'runs',rid),{start:serverTimestamp(),open:true,score:0});
   const u={run:rid,points:increment(sc),earned:increment(sc),cur:increment(sc),time:increment(tm),games:increment(g),lastAt:serverTimestamp()};
-  if(nb>(p.best||0))u.best=nb;if(withWD)Object.assign(u,wd());b.update(doc(db,'players',uid),u);await b.commit();return rid};
- try{let rid;try{rid=await commit(true)}catch(e){if(!String(e.code||'').includes('permission'))throw e;rid=await commit(false)}ACC.pend.pts-=sc;ACC.pend.t=Math.max(0,ACC.pend.t-tm);ACC.pend.g=Math.max(0,ACC.pend.g-g);savePend();ACC.run=rid;ACC.runAt=rid?Date.now():0}
+  if(nb>(p.best||0))u.best=nb;if(withWD)Object.assign(u,wd(o));b.update(doc(db,'players',uid),u);await b.commit();return rid};
+ try{let rid,ok=false;const perm=e=>String(e.code||'').includes('permission');for(const o of[0,-900000,900000]){try{rid=await commit(true,o);ok=true;break}catch(e){if(!perm(e))throw e}}if(!ok){rid=await commit(false);console.warn('wd: haftalık sayaç yazılamadı',sc)}ACC.pend.pts-=sc;ACC.pend.t=Math.max(0,ACC.pend.t-tm);ACC.pend.g=Math.max(0,ACC.pend.g-g);savePend();ACC.run=rid;ACC.runAt=rid?Date.now():0}
  catch(e){console.warn('checkpoint',e);if(String(e.code||'').includes('permission')){ACC.run=null;if(next)await acOpen_(false)}}}
 setInterval(()=>{if(LB.runT&&!ACC.busy&&ACC.run&&ACC.runAt&&Date.now()-ACC.runAt>CP_MS){ACC.busy=true;acCheckpoint(true).finally(()=>ACC.busy=false)}},5000);
 function acBank(v){if(!accOn())return;ACC.pend.pts+=v;ACC.sessBest=Math.max(ACC.sessBest,SC.total);savePend()}
@@ -1029,13 +1037,15 @@ async function joinRoom(code,create,tries=0){
  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
  if(code.length<3){$('onStat').textContent='Oda kodu en az 3 karakter olmalı.';return}
  if(!online.room){renderOnlineUI();return}
+ if(online.joining&&!tries)return;online.joining=true;$('mkRoom').disabled=$('joinRoom').disabled=true;
  $('onStat').textContent='Odaya bağlanılıyor…';
  try{online.nr=await online.room.join('makas-'+code.toLowerCase(),create)}catch(e){
   const t=e&&e.type;
-  if(create&&t==='unavailable-id'&&tries<3){joinRoom(newCode(),true,tries+1);return}
+  online.joining=false;if(create&&t==='unavailable-id'&&tries<3){joinRoom(newCode(),true,tries+1);return}renderOnlineUI();
   $('onStat').className='warn';
   $('onStat').textContent=t==='peer-unavailable'?'Bu kodla açık bir oda yok. Kodu kontrol et; arkadaşının oyunda odayı açık tutması gerekiyor.':t==='full'?'Oda dolu (4/4). Başka bir kod dene.':t==='network'||t==='server-error'||t==='socket-error'||t==='timeout'?'Bağlantı sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.':'Odaya girilemedi. Biraz sonra tekrar dene.';
   return}
+online.joining=false;
  if(online.p2p)online.nr.onClose=why=>{const wasIn=state==='run'||state==='crash'||state==='ride';leaveRoom();
   for(const n of npcs){n.lane=clamp(Math.round(n.d/LANE-0.5),0,NL-1);n.from=n.to=n.lane;n.st=0;n.s=n.ts??n.s}
   if(state==='ride')endRide('Oda kapandı, arabadan indin.');
@@ -1211,7 +1221,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||'');
 addEventListener('keydown',e=>{
  const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;
  const c=e.code;
- if(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c))e.preventDefault();
+ if(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c)&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen)e.preventDefault();
  if(c==='CapsLock'){if(state==='run'||state==='crash'){hazard=!hazard;AU.tick(true)}return}
  if(e.repeat){return}
  keys[c]=true;
@@ -1227,7 +1237,7 @@ addEventListener('keydown',e=>{
  if(c==='KeyF'&&!e.repeat){flash=true;AU.tick(true);if((state==='run')&&(!online.on||online.isHost))hornAt(car.x,car.y,130)}
  if(c==='KeyV'){camMode=(camMode+1)%CAMS.length;cfg.cam=camMode;saveCfg();notify(CAMS[camMode])}
 });
-addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyH'){horn=false;if(!keys.KeyF)flash=false}if(e.code==='KeyF'&&flash&&!keys.KeyH){flash=false;AU.tick(false)}if(e.code==='Tab')e.preventDefault();if(e.code==='CapsLock'&&isMac&&(state==='run'||state==='crash')){hazard=!hazard;AU.tick(false)}});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyH'){horn=false;if(!keys.KeyF)flash=false}if(e.code==='KeyF'&&flash&&!keys.KeyH){flash=false;AU.tick(false)}if(e.code==='Tab'&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen)e.preventDefault();if(e.code==='CapsLock'&&isMac&&(state==='run'||state==='crash')){hazard=!hazard;AU.tick(false)}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;horn=false;flash=false});
 addEventListener('mousemove',e=>{if(performance.now()-lastTouch<1500)return;mouseX=e.clientX;mouseIn=true});
 const gl=$('gl');
@@ -1285,21 +1295,22 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
  addEventListener('deviceorientation',e=>{if(e.beta==null)return;T.tiltOK=true;const ang=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0);const b=e.beta*D2R,g=(e.gamma||0)*D2R;
   // gravity along the screen's right axis: tipping the phone like a wheel
   let v=ang===90?Math.sin(b):(ang===270||ang===-90)?-Math.sin(b):Math.cos(b)*Math.sin(g);
-  const deg=Math.asin(clamp(v,-1,1))/D2R;// small rest zone that fades in (no step), then straight-line: 28° of tilt is full lock, as before
+  T.tiltT=performance.now();T.tiltRaw=Math.asin(clamp(v,-1,1))/D2R;const deg=clamp(T.tiltRaw-(cfg.tilt0||0),-90,90);// small rest zone that fades in (no step), then straight-line: 28° of tilt is full lock, as before
   const ad=Math.abs(deg),e2=ad<1.2?0:ad<2.4?(ad-1.2)*(ad-1.2)/2.4:ad-1.8;T.tilt=clamp(Math.sign(deg)*e2/18.5,-1,1)});
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
-function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20===0&&T.nt===0&&(T.id!==null||(T.holds||[]).some(b=>b.classList.contains('on'))))T.relAll&&T.relAll();const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
+function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20===0&&T.nt===0&&(T.id!==null||(T.holds||[]).some(b=>b.classList.contains('on'))))T.relAll&&T.relAll();const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;{const nw=performance.now();if(ig&&state==='run'&&cfg.steer==='tilt'&&!uiOpen){if(!T.igT)T.igT=nw;if(nw-T.igT>3000&&(!T.tiltT||nw-T.tiltT>3000)){cfg.steer='touch';saveCfg();syncAll();notify('Eğim sensöründen veri gelmiyor, parmakla direksiyona geçtim','#ffb36b')}}else T.igT=0}if(T.portOn!==(T.port&&online.on)){T.portOn=T.port&&online.on;$('rotOn').classList.toggle('hide',!T.portOn)}if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
 // install as an app (only where the browser offers it)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(isIOS&&!standalone)$('install').classList.add('show');
 addEventListener('appinstalled',()=>{$('install').classList.remove('show');instEv=null});
-$('install').addEventListener('click',()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').classList.remove('show')})});
+$('install').addEventListener('click',()=>{if(!instEv){if(isIOS)notify('iPhone’da: Safari’de alttaki Paylaş tuşuna bas, sonra “Ana Ekrana Ekle”yi seç','#19e3c8');return}instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').classList.remove('show')})});
 function readInput(dt){
- const c=car,I=c.in,k=keys,live=state==='run'&&!uiOpen;
- const thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||(isTouch&&k.ShiftLeft))?1:0,brkK=live&&(k.KeyS||k.ArrowDown||k.MBrk)?1:0;
+ const c=car,I=c.in,k=keys,port=!!T.port&&state==='run',live=state==='run'&&!uiOpen&&!port;
+ const thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||k.MBrk))||port?1:0;
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
- I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!(k.KeyC||(isTouch&&k.Space));
+ I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
  I.mouse=cfg.steer!=='kb';I.lfs=cfg.steer==='mouse';I.arc=true;I.sg=cfg.steer==='kb'?(cfg.ksens??1)*0.8:1;I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
  if(cfg.steer==='touch'||cfg.steer==='tilt'){
   // tilt is straight-line (as before); the finger gets a light curve. The filter only takes sensor jitter out:
@@ -1318,6 +1329,7 @@ function readInput(dt){
 }
 
 // ================= 3D scene =================
+let glLost=false;gl.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;notify('Ekran kartı bağlantısı koptu, geri geliyor…','#ffb02e')},false);gl.addEventListener('webglcontextrestored',()=>{glLost=false;try{resize()}catch(e){}notify('Görüntü geri geldi','#19e3c8')},false);
 const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:!(isTouch&&devicePixelRatio>=2),powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.3,isTouch?640:1100);
@@ -2670,12 +2682,15 @@ syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(un
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});
 // hard reset: drop the offline copy (service worker + caches) and reload from the network; saved settings and records stay
 $('hardReset').addEventListener('click',async()=>{const b=$('hardReset');b.disabled=true;b.textContent='Yenileniyor…';
- try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
- try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+ const base=new URL('./',location.href).href,app=(location.pathname.split('/').filter(Boolean)[0]||'makas').toLowerCase();
+ try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.filter(r=>r.scope===base).map(r=>r.unregister()))}}catch(e){}
+ try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.toLowerCase().startsWith(app+'-')).map(k=>caches.delete(k)))}}catch(e){}
  try{saveCfg()}catch(e){}
  const u=new URL(location.href);u.searchParams.set('r',Date.now().toString(36));location.replace(u.toString())});
 $('assist').addEventListener('change',e=>{cfg.assist=e.target.checked;saveCfg()});
 $('tinv').addEventListener('change',e=>{cfg.tinv=e.target.checked;saveCfg()});
+syncs.push(segWire('sTouch',()=>touchPref,v=>{if(v===touchPref)return;store.set('touchPref',v);if(state==='menu'||state==='load'){notify('Kontroller değişiyor, oyun yeniden açılıyor…','#19e3c8');setTimeout(()=>location.reload(),700)}else notify('Ana menüye dönünce oyunu yeniden aç, kontroller o zaman değişir','#ffb02e')}));
+$('tCal').addEventListener('click',()=>{if(T.tiltRaw==null){notify('Eğim sensöründen henüz veri gelmedi','#ffb36b');return}cfg.tilt0=T.tiltRaw;saveCfg();notify('Eğim ortalandı','#19e3c8')});
 $('tcs').addEventListener('change',e=>{cfg.tcs=e.target.checked;saveCfg()});
 $('mb').addEventListener('change',e=>{cfg.mb=e.target.checked;saveCfg()});
 $('esp').addEventListener('change',e=>{cfg.esp=e.target.checked;saveCfg();notify(cfg.esp?'ESP açık':'ESP kapalı')});
@@ -2697,7 +2712,7 @@ function renderOnlineUI(){
  else if(online.status==='none'){st.textContent='Online açılamadı.';st.className='warn'}
  else{st.className='mut';st.textContent=online.on&&online.msg&&performance.now()<online.msg.until?online.msg.t:online.on?'Odadasın. Kodu arkadaşına söyle, o da Online > Katıl ile gelsin.':'Bir oda kur ya da arkadaşının kodunu yaz.'}
  $('onJoin').classList.toggle('hide',online.on);$('onIn').classList.toggle('hide',!online.on);$('onLeave').classList.toggle('hide',!online.on);
- $('mkRoom').disabled=$('joinRoom').disabled=online.status!=='ok';
+ $('mkRoom').disabled=$('joinRoom').disabled=online.status!=='ok'||!!online.joining;
  $('codeShow').textContent=online.code||'----';
  if(online.on&&online.creator&&!$('online').classList.contains('hide'))placeEnv('lobby');roomEnvText();
  const ul=$('plist');const vis=online.peers.filter(p=>p.presence&&p.presence.v===1);
@@ -2761,10 +2776,13 @@ function frame(t){
  requestAnimationFrame(frame);
  // phones: at most 60 fps while driving (120 Hz screens otherwise run hot), 30 fps in menus and pause
  if(isTouch){const act=(state==='run'||state==='crash'||state==='ride')&&!paused&&!uiOpen;if(t-last<(act?1000/60:1000/30)-3)return}
- const dt=Math.min(0.05,Math.max(0.001,(t-last)/1000));last=t;
+ const raw=Math.min(0.25,Math.max(0.001,(t-last)/1000));last=t;const dt=Math.min(0.05,raw);
+ T.port=isTouch&&innerHeight>innerWidth*1.05;
+ // düşük FPS'te zaman yavaşlamasın: fizik 50 ms'lik adımlarla yetişir (en çok 5 adım)
+ const simSteps=n=>{const k=Math.min(5,Math.ceil(raw/0.05-1e-6));for(let i=0;i<k;i++)update(raw/k)};
  if(state==='menu'){simT+=dt;clockT+=dt*0.5;readInput(dt);buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false);manageOpp(dt,car.y)}
- else if(state==='run'||state==='crash'){if(!paused)update(dt)}
- else if(state==='ride')update(dt);
+ else if(state==='run'||state==='crash'){if(!paused&&!(T.port&&!online.on)&&!glLost)simSteps()}
+ else if(state==='ride')simSteps();
  netUpdate(dt,t);
  AU.update(dt);
  touchFrame();lookFrame(dt);
@@ -2792,7 +2810,7 @@ requestAnimationFrame(t=>{last=t;frame(t)});
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
  // new build check: if the server has a newer build than this page, fetch it once while still on the menu, no hard reset needed
  fetch('ver.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===window.MAKAS_BUILD)return;const k='mmRl';if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);
-  let done=false;const go=()=>{if(done)return;done=true;if(performance.now()<20000||document.getElementById('home')&&!document.getElementById('home').classList.contains('hide'))location.reload()};
+  let done=false,told=false;const safe=()=>window.__mkSafe?window.__mkSafe():performance.now()<20000;const go=()=>{if(done)return;if(safe()){done=true;location.reload();return}if(!told&&window.__mkNote){told=true;window.__mkNote('Yeni sürüm hazır, ana menüye dönünce yüklenecek','#19e3c8')}setTimeout(go,3000)};
   navigator.serviceWorker.addEventListener('controllerchange',go);reg.update().catch(()=>{});setTimeout(go,4000)}).catch(()=>{})}).catch(()=>{})});</script>
 </body>
 </html>

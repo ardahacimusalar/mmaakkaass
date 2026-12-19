@@ -651,10 +651,10 @@ function stepCar(c,h){
  // v3.81: motosiklet frende dönmez: dönüş gidonun istediği kadar olur, yana kayma silinir, çapa atmış gibi düz durur
  if(bk&&brk>0.15&&Math.abs(u)>0.3){const k=Math.min(1,h*14*Math.min(1,brk*1.4)),rd=clamp((c.rT||0)*(1-0.6*Math.min(1,brk)),-1,1);c.w+=(rd-c.w)*k;
   const sn2=Math.sin(c.a),cs2=Math.cos(c.a),u2=c.vx*sn2+c.vy*cs2,w2=(c.vx*cs2-c.vy*sn2)*(1-k);c.vx=u2*sn2+w2*cs2;c.vy=u2*cs2-w2*sn2}
- if(spd<0.4&&thr<0.05){c.vx*=0.9;c.vy*=0.9;c.w*=0.85}
+ if(spd<0.4&&thr<0.05){const k=Math.exp(-h*25.3),kw=Math.exp(-h*39);c.vx*=k;c.vy*=k;c.w*=kw}// IN-02: kare hızından bağımsız (60 fps'te eskisiyle aynı)
  c.a+=c.w*h;c.x+=c.vx*h;c.y+=c.vy*h;
  if(window.MMDEV&&MMDEV.pin!=null&&c===car){const v=Math.hypot(c.vx,c.vy);c.a=Math.atan(rdx(c.y));c.x=rx(c.y)+lc(MMDEV.pin);c.vx=v*Math.sin(c.a);c.vy=v*Math.cos(c.a);c.w=0}
- if(!I.clutch){let t=Math.max(900,wRpm);if(bk&&c.gear===1&&thr>0.3)t=Math.max(t,6800);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(c.shT>0)t=c.eng*0.985;if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
+ if(!I.clutch){let t=Math.max(900,wRpm);if(bk&&c.gear===1&&thr>0.3)t=Math.max(t,6800);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
  c.rpm=Math.min(c.eng,s.rpmMax+40)-(cut?380*c.cutT/0.055:0);
  I.hb=hbK;if(!c.hbC)I.clutch=clK;
 }
@@ -840,6 +840,8 @@ function spawnAtPit(p){
  const idx=online.on?myIndex():0;
  const y=p+28+idx*0.5,d=21+PO+idx*3.4;
  car.x=rx(y)+d;car.y=y;car.a=Math.atan(rdx(y));car.vx=car.vy=car.w=0;car.gear=1;car.eng=900;car.kick=0;car.ax=0;
+ // IN-01: kaza/pit sonrası eski kayma, şahlanma, vites ve kesici durumu taşınmasın
+ Object.assign(car,{ay:0,dl:0,dk:0,dpw:0,rec:0,shT:0,cutT:0,rh:0,limN:0,pitch:0,pv:0,pg:0,wa:0,lean:0,steer:0,sd:0,yi:0,bst:0,spin:0,pab:0,rpm:900});
 }
 function pickWx(m){const r=Math.random(),w=m==='kar'?[0.3,0.45]:m==='col'?[0.72,0.05]:[0.6,0.25];return r<w[0]?'clr':r<w[0]+w[1]?'rain':'fog'}
 function setEnv(mi,wi){const nm=MAPS[mi]||MAPS.oto;if(nm!==MAP){MAP=nm;for(const[k,g]of chunks){scene.remove(g);for(const d of g.userData.disp)d.dispose()}chunks.clear();npcs=[];applyMapLook()}
@@ -1883,13 +1885,13 @@ function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.s
   clusterTex.needsUpdate=true;return}
  if(style==='civic'||style==='fe1'){// FC5 TFT: the rev counter is one wide arc over the top, digital speed inside it, gear on the right, VTEC on the left.
   // FE1 keeps the layout in its own blue, red line at 6500, and a turbo boost bar where the FC5 shows VTEC
-  const fe=style==='fe1',rl=fe?6500:8000,cx=256,cy=164,r=112,a0=Math.PI*1.06,a1=Math.PI*1.94,kmax=Math.ceil(s.max/1000),red=rl/s.max;
+  const fe=style==='fe1',rl=fe?6500:8000,cx=256,cy=164,r=112,a0=Math.PI*1.06,a1=Math.PI*1.94,kmax=Math.ceil(s.max/1000),sc=kmax*1000,red=rl/sc,fr=clamp(s.rpm/sc,0,1);
   if(fe){const g0=x.createLinearGradient(0,0,0,H);g0.addColorStop(0,'#04101f');g0.addColorStop(1,'#000');x.fillStyle=g0;x.fillRect(0,0,W,H)}
   x.lineCap='butt';x.lineWidth=14;x.strokeStyle='#15181c';x.beginPath();x.arc(cx,cy,r,a0,a1);x.stroke();
   x.strokeStyle='#5a0d12';x.beginPath();x.arc(cx,cy,r,a0+(a1-a0)*Math.min(1,red),a1);x.stroke();
   const ae=a0+(a1-a0)*fr,gr=x.createLinearGradient(cx-r,0,cx+r,0);gr.addColorStop(0,fe?'#1f6fff':'#cfe8ff');gr.addColorStop(0.75,fe?'#7fd0ff':'#ffffff');gr.addColorStop(1,'#ff4a4a');
   x.strokeStyle=fr>red?'#ff2d3c':gr;x.beginPath();x.arc(cx,cy,r,a0,ae);x.stroke();
-  for(let i=0;i<=kmax;i++){const t=Math.min(1,i*1000/s.max),a=a0+(a1-a0)*t,hot=i*1000>=rl;x.strokeStyle=hot?'#ff4a4a':'#d8dee6';x.lineWidth=3;x.beginPath();x.moveTo(cx+Math.cos(a)*(r-21),cy+Math.sin(a)*(r-21));x.lineTo(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10));x.stroke();
+  for(let i=0;i<=kmax;i++){const t=i*1000/sc,a=a0+(a1-a0)*t,hot=i*1000>=rl;x.strokeStyle=hot?'#ff4a4a':'#d8dee6';x.lineWidth=3;x.beginPath();x.moveTo(cx+Math.cos(a)*(r-21),cy+Math.sin(a)*(r-21));x.lineTo(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10));x.stroke();
    ctxt(x,String(i),cx+Math.cos(a)*(r-31),cy+Math.sin(a)*(r-31),13,hot?'#ff6a6a':'#c8d0da')}
   // digital speed sits low on the left, where nothing covers it at any speed
   ctxt(x,String(kmh),96,100,44,'#ffffff');ctxt(x,'km/h',96,128,12,'#8fa0b4');
@@ -1907,9 +1909,9 @@ function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.s
   sahin:{face:'#141210',ring:'#3a332a',tick:'#e9e2d0',num:'#e9e2d0',needle:'#ff8a1a',cap:'#2a2620'},
   egea:{face:'#0a0a0c',ring:'#5a5e66',tick:'#eeeeee',num:'#eeeeee',needle:'#e0262e',cap:'#2a2d33'},
   p106:{face:'#ffd400',ring:'#0c0c0d',tick:'#111111',num:'#111111',needle:'#e0101e',cap:'#111'}}[style]||{face:'#0b0d10',ring:'#333',tick:'#ddd',num:'#eee',needle:AC,cap:'#222'};
- const SP=style==='f458'?{...DS,face:'#0b0b0d',tick:'#ececec',num:'#f4f4f4'}:DS,a0=Math.PI*0.75,a1=Math.PI*2.25,kmax=Math.ceil(s.max/1000);
+ const SP=style==='f458'?{...DS,face:'#0b0b0d',tick:'#ececec',num:'#f4f4f4'}:DS,a0=Math.PI*0.75,a1=Math.PI*2.25,kmax=Math.ceil(s.max/1000)+(s.max%1000&&s.max%1000<=600?0:1),rlA=Math.floor(Math.min(s.red||s.max,s.max-200)/250)*250;
  dial(x,118,112,56,a0,a1,s.kmh,s.vmax||320,8,4,i=>i%2?'':String(i*(s.vmax||320)/8),null,SP);ctxt(x,'km/h',118,140,10,SP.tick);
- dial(x,394,112,56,a0,a1,s.rpm/1000,kmax,kmax,2,i=>String(i),(s.max-600)/1000,DS);ctxt(x,'x1000',394,140,10,DS.tick);
+ dial(x,394,112,56,a0,a1,s.rpm/1000,kmax,kmax,2,i=>String(i),rlA/1000,DS);ctxt(x,'x1000',394,140,10,DS.tick);
  // gear on top, speed under it: the hub hides the bottom middle of the cluster, so nothing important sits there
  x.fillStyle='#0c0f13';x.fillRect(230,6,52,44);x.strokeStyle=s.shift?'#ff2d3c':AC;x.lineWidth=3;x.strokeRect(231.5,7.5,49,41);ctxt(x,gtx,256,29,34,s.shift?'#ff2d3c':'#ffffff');
  ctxt(x,String(kmh),256,78,38,'#ffffff');ctxt(x,'km/h',256,103,11,'#8fa0b4');
@@ -2669,7 +2671,7 @@ const playerGeo=(i,mine)=>{const d=PDEF[i],k=mine?modKey(i):'';if(!k)return vehG
 const M_HEAD=new THREE.MeshBasicMaterial({color:0xfff4d6}),M_TAIL=new THREE.MeshBasicMaterial({color:0x6a0d12}),M_TAILN=new THREE.MeshBasicMaterial({color:0xc4141c}),M_BRAKE=new THREE.MeshBasicMaterial({color:0xff2a2a}),M_IND=new THREE.MeshBasicMaterial({color:0xffa31a});
 const wheelMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:30,specular:0x222222});
 const swGeo=(()=>{const P=[];const t=new THREE.TorusGeometry(0.18,0.028,8,24);P.push(prim(t,0,0,0,'#151517'));P.push(prim(new THREE.CylinderGeometry(0.06,0.06,0.05,12).rotateX(Math.PI/2),0,0,0,'#1d1e21'));P.push(prim(new THREE.BoxGeometry(0.34,0.03,0.02),0,-0.01,0,'#1d1e21'));P.push(prim(new THREE.BoxGeometry(0.03,0.16,0.02),0,-0.09,0,'#1d1e21'));P.push(prim(new THREE.BoxGeometry(0.05,0.02,0.025),0,0.178,0,'#e0e0e0'));return merge(P)})();
-function GPOS(g,man){if(!man)return[0.24,0];const m={1:[-0.3,0.22],2:[0.3,0.22],3:[-0.3,0],4:[0.3,0],5:[-0.3,-0.22],6:[0.3,-0.22],7:[0.6,0.22],'-1':[0.3,-0.42]};return m[g]||[0,0]}
+function GPOS(g,man){if(!man)return g===-1?[-0.1,0]:[0.24,0];const m={1:[-0.3,0.22],2:[0.3,0.22],3:[-0.3,0],4:[0.3,0],5:[-0.3,-0.22],6:[0.3,-0.22],7:[-0.3,-0.42],'-1':[0.3,-0.42]};return m[g]||[0,0]}
 // the body seen from the driver's seat: drop the flat deck at the belt line that would cut through the cabin trim
 function deckless(geo,R){const src=geo.index?geo.toNonIndexed():geo,P=src.attributes.position.array,keep=[];const v=[0,0,0],w=[0,0,0];
  for(let i=0;i<P.length;i+=9){const ux=P[i+3]-P[i],uy=P[i+4]-P[i+1],uz=P[i+5]-P[i+2],vx=P[i+6]-P[i],vy=P[i+7]-P[i+1],vz=P[i+8]-P[i+2];

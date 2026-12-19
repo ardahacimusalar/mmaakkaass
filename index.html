@@ -145,7 +145,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.81</div>
-<script>window.MAKAS_BUILD='202612192136'</script>
+<script>window.MAKAS_BUILD='202612192137'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -408,10 +408,10 @@ const PS=[
   rpmMax:6800,rpmUp:6500,rpmDn:3200,pkR:6000,tbo:0.12,spR:1500,spW:900,lag:0.16,len:4.67,wid:1.8,col:'#f1f2ef',cyl:4,
   tc:[[900,0.55],[1700,0.92],[2500,1.12],[3500,1.15],[4500,1.08],[5500,1.0],[6000,0.96],[6800,0.86]],eng:'1.5 VTEC Turbo 4 silindir',
   note:'11. nesil Civic sedan: 1.5 VTEC Turbo, 600 beygir, 6 vites. FC5’in hemen altında, turbo ile alttan çeker'},
- {id:'p106',name:'Peugeot 106',rank:620,hp:640,m:820,L:2.385,fw:0.63,mu:1.66,lx:1.4,lr:1.34,bk:1.45,tq:1.2,cda:0.36,gears:[3.42,2.16,1.52,1.16,0.92],hc:0.4,drv:'F',fd:3.05,dfk:1.9,gx:0.6,
+ {id:'p106',name:'Peugeot 106',rank:620,hp:700,m:820,L:2.385,fw:0.66,mu:1.8,lx:1.4,lr:1.34,bk:1.45,tq:1.2,cda:0.36,gears:[3.42,2.16,1.52,1.16,0.92],hc:0.4,drv:'F',fd:3.05,dfk:1.9,gx:0.6,
   rpmMax:7600,rpmUp:7350,rpmDn:4200,pkR:6900,len:3.69,wid:1.68,col:'#ffe100',cyl:4,
   tc:[[1000,0.55],[3000,0.7],[4500,0.84],[6000,0.97],[6900,1.02],[7600,0.94]],eng:'1.6 16V, açık emme, yüksek devir',
-  note:'Otoban faresi: en hızlı ivmelenen, en iyi duran, en kıvrak araç. 640 beygir, 820 kilo; modifiyeyle hem güçlenir hem görünüşü değişir'},
+  note:'Otoban faresi: en hızlı ivmelenen, en iyi duran, en kıvrak araç. 700 beygir, 820 kilo; modifiyeyle hem güçlenir hem görünüşü değişir'},
 ];
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;s.vDial=vt<=330?320:vt<=410?400:560}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};const isBike=i=>!!(PS[i]&&PS[i].bike);
@@ -637,7 +637,7 @@ function stepCar(c,h){
  c.vx+=(Fx*sn+Fy*cs)/m*h;c.vy+=(Fx*cs-Fy*sn)/m*h;c.w+=Mz/s.I*h;
  c.w*=1-h*TUNE.yd;
  // v3.81: motosiklet frende dönmez: dönüş gidonun istediği kadar olur, yana kayma silinir, çapa atmış gibi düz durur
- if(bk&&brk>0.15&&Math.abs(u)>0.3){const k=Math.min(1,h*14*Math.min(1,brk*1.4)),rd=clamp(c.rT||0,-1.2,1.2);c.w+=(rd-c.w)*k;
+ if(bk&&brk>0.15&&Math.abs(u)>0.3){const k=Math.min(1,h*14*Math.min(1,brk*1.4)),rd=clamp((c.rT||0)*(1-0.6*Math.min(1,brk)),-1,1);c.w+=(rd-c.w)*k;
   const sn2=Math.sin(c.a),cs2=Math.cos(c.a),u2=c.vx*sn2+c.vy*cs2,w2=(c.vx*cs2-c.vy*sn2)*(1-k);c.vx=u2*sn2+w2*cs2;c.vy=u2*cs2-w2*sn2}
  if(spd<0.4&&thr<0.05){c.vx*=0.9;c.vy*=0.9;c.w*=0.85}
  c.a+=c.w*h;c.x+=c.vx*h;c.y+=c.vy*h;

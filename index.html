@@ -1397,19 +1397,19 @@ function netUpdate(dt,now){
 
 // ================= audio =================
 const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2*2 is the firing order
- supra:{h:{6:1,12:0.5,3:0.22,9:0.18,18:0.25,24:0.1},lp:1.0,turbo:1,grit:0.5},
- r34:{h:{6:1,12:0.6,18:0.35,3:0.2,9:0.25,24:0.15},lp:1.1,turbo:1,grit:0.7},
- mustang:{h:{4:0.75,8:1,2:0.4,6:0.3,12:0.3,16:0.25,1:0.15},lp:0.75,turbo:0,grit:0.9},
- f458:{h:{8:1,16:0.75,24:0.45,4:0.15,32:0.3,12:0.2},lp:1.5,turbo:0,grit:0.5},
- sahin:{h:{4:1,8:0.6,2:0.25,12:0.35,16:0.2,6:0.15},lp:1.05,turbo:0,grit:1},
- egea:{h:{4:1,2:0.45,8:0.5,1:0.2,6:0.25,12:0.2},lp:0.85,turbo:1,grit:0.9},
+ supra:{h:{6:1,12:0.5,3:0.22,9:0.18,18:0.25,24:0.1},lp:1.0,turbo:1,grit:0.5,lmp:0.8},
+ r34:{h:{6:1,12:0.6,18:0.35,3:0.2,9:0.25,24:0.15},lp:1.1,turbo:1,grit:0.7,lmp:0.8},
+ mustang:{h:{4:0.75,8:1,2:0.4,6:0.3,12:0.3,16:0.25,1:0.15},lp:0.75,turbo:0,grit:0.9,lmp:1.8},
+ f458:{h:{8:1,16:0.75,24:0.45,4:0.15,32:0.3,12:0.2},lp:1.5,turbo:0,grit:0.5,lmp:0.6},
+ sahin:{h:{4:1,8:0.6,2:0.25,12:0.35,16:0.2,6:0.15},lp:1.05,turbo:0,grit:1,lmp:1.2},
+ egea:{h:{4:1,2:0.45,8:0.5,1:0.2,6:0.25,12:0.2},lp:0.85,turbo:1,grit:0.9,lmp:1.4},
  fiorino:{h:{4:1,2:0.4,8:0.55,1:0.2,6:0.2,12:0.25},lp:0.95,turbo:0,grit:0.95},
- toros:{h:{4:1,2:0.42,8:0.6,1:0.22,6:0.25,12:0.3},lp:1.0,turbo:0,grit:1.05},
+ toros:{h:{4:1,2:0.42,8:0.6,1:0.22,6:0.25,12:0.3},lp:1.0,turbo:0,grit:1.05,lmp:1.4},
  // parallel twin at 10,000 rpm: a thin, high, buzzy note with a strong odd half-order
- r250:{h:{2:1,1:0.5,4:0.55,3:0.3,6:0.28,8:0.18,10:0.12},lp:1.6,turbo:0,grit:0.85},
- civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:0.4,grit:0.6,vt:5000,vh:{4:0.7,8:1,12:0.85,16:0.6,20:0.35,24:0.25,6:0.2}},
+ r250:{h:{2:1,1:0.5,4:0.55,3:0.3,6:0.28,8:0.18,10:0.12},lp:1.6,turbo:0,grit:0.85,lmp:1.3},
+ civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:0.4,grit:0.6,lmp:0.7,vt:5000,vh:{4:0.7,8:1,12:0.85,16:0.6,20:0.35,24:0.25,6:0.2}},
  // FE1: small single turbo, smoother and deeper than the FC5, with a clear spool and whoosh
- fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5},
+ fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5,lmp:0.6},
  // 106: small four with an open intake and a straight-through exhaust, raspy and high
  p106:{h:{4:1,8:0.72,2:0.3,12:0.5,16:0.32,6:0.22,10:0.14},lp:1.28,turbo:0,grit:1.05}};
 const AU={
@@ -1427,7 +1427,7 @@ const AU={
   const sh=ac.createWaveShaper();this.sh=sh;this.drive(1.5);
   this.ef=filt('lowpass',800,0.9);this.ef2=filt('peaking',180,1.2);this.ef2.gain.value=5;
   this.eg=gain(0);this.exg=gain(1);this.ing=gain(0);this.inf=filt('bandpass',900,1.4);
-  const mix=gain(0.5);this.e1.connect(mix);this.e2.connect(g2);g2.connect(mix);
+  const mix=this.mx=gain(0.5);this.e1.connect(mix);this.e2.connect(g2);g2.connect(mix);
   mix.connect(sh);sh.connect(this.ef2);this.ef2.connect(this.ef);this.ef.connect(this.exg);this.exg.connect(this.eg);
   mix.connect(this.inf);this.inf.connect(this.ing);this.ing.connect(this.eg);this.eg.connect(m);
   // grit: noise pulsed at the firing rate
@@ -1442,8 +1442,11 @@ const AU={
   this.v1=osc('sine',8);this.vf=filt('highpass',600,0.7);this.vf2=filt('peaking',2400,2);this.vf2.gain.value=7;this.vg=gain(0);this.v1.connect(this.vf);this.vf.connect(this.vf2);this.vf2.connect(this.vg);this.vg.connect(m);this.vOn=0;
   // other player's engine: the nearest car on the road gets its own voice, quieter and duller with distance
   this.r1=osc('sine',8);this.r2=osc('sine',8);const rg2=gain(0.4),rmix=gain(0.5);this.r1.connect(rmix);this.r2.connect(rg2);rg2.connect(rmix);const rsh=ac.createWaveShaper();{const n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*1.6)/Math.tanh(1.6)}rsh.curve=cv}this.rf=filt('lowpass',900,0.8);this.rg=gain(0);rmix.connect(rsh);rsh.connect(this.rf);this.rf.connect(this.rg);this.rg.connect(m);this.rsi=-1;this.rpeer=null;this.rcuts=0;
-  this.si=-1;this.cuts=0;this.lt=0;this.lg=1;this.crk=0;this.np=0;this.boost=0;
+  this.si=-1;this.cuts=0;this.lt=0;this.lg=1;this.crk=0;this.np=0;this.boost=0;this.jt=0;
+  for(const g of[this.eg,this.tg,this.wg,this.sqg,this.hg,this.vg,this.rg])g._c=1;
  },
+ // CPU: a silent chain is unplugged from the mix after 0.5 s, so the phone stops computing its oscillators and filters
+ gate(g,on,t){if(on){if(!g._c){g.connect(this.m);g._c=1}g._o=0}else if(g._c){if(!g._o)g._o=t+0.5;else if(t>g._o){g.disconnect();g._c=0;g._o=0}}},
  drive(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}this.sh.curve=c},
  wave(i){const ac=this.ac,p=SND[PS[i].id]||SND.supra,N=40,re=new Float32Array(N+1),im=new Float32Array(N+1);let seed=i*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let k=1;k<=N;k++){im[k]=(p.h[k]||0)+0.05*rnd()/Math.sqrt(k)*3;re[k]=0.02*rnd()}return ac.createPeriodicWave(re,im)},
  voice(i){const ac=this.ac,p=SND[PS[i].id]||SND.supra;this.snd=p;const N=40,re=new Float32Array(N+1),im=new Float32Array(N+1);let seed=i*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -1464,23 +1467,25 @@ const AU={
  update(dt){if(!this.ac)return;if(this.ac.state==='suspended'&&!uiOpen)this.ac.resume().catch(()=>{});const t=this.ac.currentTime,c=car,s=c.spec;
   if(this.si!==c.si)this.voice(c.si);const p=this.snd;
   const live=(state==='run'||state==='ride')&&!paused;const thr=c.in.thr,rpm=Math.max(c.rpm,700),rn=clamp((rpm-900)/(s.rpmMax-900),0,1);
-  const fc=rpm/120,ff=rpm/60*s.cyl/2;// cycle and firing frequency
-  this.e1.frequency.setTargetAtTime(fc,t,0.012);this.e2.frequency.setTargetAtTime(fc*1.004,t,0.012);this.pm.frequency.setTargetAtTime(ff,t,0.012);
   const cut=c.cutT>0||c.shT>0;const load=cut?0:thr;
+  this.jt+=((Math.random()*2-1)-this.jt)*Math.min(1,dt*9);const idl=(1-smooth((rpm-950)/1300))*(1-0.7*load)*(p.lmp||1),jw=1+this.jt*0.03*idl;
+  const fc=rpm/120*jw,ff=rpm/60*s.cyl/2*jw;// cycle and firing frequency
+  this.e1.frequency.setTargetAtTime(fc,t,0.012);this.e2.frequency.setTargetAtTime(fc*1.004,t,0.012);this.pm.frequency.setTargetAtTime(ff,t,0.012);
+  this.mx.gain.setTargetAtTime(0.4+0.2*load,t,0.04);
   this.ef.frequency.setTargetAtTime((260+load*1700+rpm*0.16)*p.lp*(p.vt?1+0.5*smooth((rpm-p.vt)/350)*(0.4+0.6*load):1),t,0.03);this.ef2.frequency.setTargetAtTime(ff*1.0,t,0.03);
   this.inf.frequency.setTargetAtTime(ff*2.6,t,0.03);this.ing.gain.setTargetAtTime(load*(0.25+rn*0.5),t,0.03);
   {// VTEC: above the changeover the high cam opens, the intake howls and the note turns hard and metallic
    const vt=p.vt?smooth((rpm-p.vt+60)/120)*(load>0.25?1:0):0;this.v1.frequency.setTargetAtTime(fc,t,0.012);this.vf2.frequency.setTargetAtTime(ff*3.2,t,0.03);
-   this.vg.gain.setTargetAtTime(live&&!cut?vt*(0.05+0.07*rn):0,t,vt>this.vOn?0.02:0.05);
+   this.vg.gain.setTargetAtTime(live&&!cut?vt*(0.05+0.07*rn):0,t,vt>this.vOn?0.02:0.05);this.gate(this.vg,live&&!!p.vt,t);
    if(p.vt){if(this.vOn<0.5&&vt>=0.5&&live)this.burst(0.16,1400,1.6,0.22,3800);this.vOn=vt}
    if(vt>0)this.ing.gain.setTargetAtTime(load*(0.25+rn*0.5)*(1+0.9*vt),t,0.03)}
   this.gf.frequency.setTargetAtTime(ff*3,t,0.03);{const ga=p.grit*(0.05+load*0.14)*(0.4+rn);this.pmg.gain.setTargetAtTime(ga,t,0.03);this.gg.gain.setTargetAtTime(ga,t,0.03)}
-  this.eg.gain.setTargetAtTime(live?(cut?0.035:0.075+load*0.12+rn*0.05):0,t,cut?0.006:0.03);
+  this.eg.gain.setTargetAtTime(live?(cut?0.035:(0.075+load*0.12+rn*0.05)*(1+0.12*this.jt*idl)):0,t,cut?0.006:0.03);this.gate(this.eg,live,t);
   // rev limiter cuts
-  if(live&&c.cuts!==this.cuts){const n=c.cuts-this.cuts;if(n>0&&n<4&&Math.random()<0.9)this.pop(0.32+Math.random()*0.25);if(Math.random()<0.35)this.pop(0.22,0.03+Math.random()*0.03)}
+  if(live&&c.cuts!==this.cuts&&!s.dsl){const n=c.cuts-this.cuts;if(n>0&&n<4){if(Math.random()<0.9)this.pop(0.32+Math.random()*0.25);if(Math.random()<0.35)this.pop(0.22,0.03+Math.random()*0.03)}}
   this.cuts=c.cuts;
   // lift-off crackle
-  if(live&&this.lt>0.55&&thr<0.12&&rpm>4200&&c.gear>0){this.crk=t+0.45+rn*0.9;this.np=t+0.04;if(p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
+  if(live&&this.lt>0.55&&thr<0.12&&rpm>4200&&c.gear>0&&!s.dsl){this.crk=t+0.45+rn*0.9;this.np=t+0.04;if(p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
   if(thr>0.2||rpm<2600||!live)this.crk=0;
   if(this.crk>t&&t>=this.np){const left=(this.crk-t);this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}
   // gear changes
@@ -1488,10 +1493,10 @@ const AU={
   this.lg=c.gear;this.lt=thr;
   const spd=Math.hypot(c.vx,c.vy);
   this.boost+=((p.turbo?load*(c.spec.tbo?(c.bst||0):rn):0)-this.boost)*Math.min(1,dt*(load>this.boost?2.5:6));
-  this.tg.gain.setTargetAtTime(live?this.boost*0.022+(c.in.boost&&thr>0?0.03:0):0,t,0.08);this.tw.frequency.setTargetAtTime(1400+this.boost*2600+rpm*0.12,t,0.05);
-  this.wg.gain.setTargetAtTime(live?Math.min(0.5,spd*spd/9000):0,t,0.1);this.wf.frequency.setTargetAtTime(300+spd*12,t,0.1);
+  this.tg.gain.setTargetAtTime(live?this.boost*0.022+(c.in.boost&&thr>0?0.03:0):0,t,0.08);this.tw.frequency.setTargetAtTime(1400+this.boost*2600+rpm*0.12,t,0.05);this.gate(this.tg,live&&(this.boost>0.005||!!c.in.boost),t);
+  this.wg.gain.setTargetAtTime(live?Math.min(0.5,spd*spd/9000):0,t,0.1);this.wf.frequency.setTargetAtTime(300+spd*12,t,0.1);this.gate(this.wg,live&&spd>1.5,t);
   const sl=live?clamp((Math.abs(c.ar)-0.12)*3+(c.spin>0.05?0.4:0)+(c.hb&&spd>3?0.5:0),0,1)*clamp(spd/6,0,1):0;
-  this.sqg.gain.setTargetAtTime(sl*0.16,t,0.05);this.sq.frequency.setTargetAtTime(760+Math.random()*60,t,0.05);
+  this.sqg.gain.setTargetAtTime(sl*0.16,t,0.05);this.sq.frequency.setTargetAtTime(760+Math.random()*60,t,0.05);this.gate(this.sqg,sl>0,t);
   const att=dd=>dd>220?0:1/(1+(dd/14)*(dd/14));
   // other players' horns: only heard inside 50 m, and louder the closer they are
   const hattn=dd=>dd>=50?0:Math.pow(1-dd/50,1.7);
@@ -1499,8 +1504,8 @@ const AU={
   {let nr=null,nd=1e9,np=null;if(online.on&&(state==='run'||state==='crash'||state==='ride'))for(const[pid,r]of online.rp){if(!r.inGame||r.crash||(state==='ride'&&pid===ride.peer))continue;const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<nd){nd=dd;nr=r;np=pid}}
    if(nr&&nd<160){if(this.rsi!==nr.c){const w=this.wave(nr.c);this.r1.setPeriodicWave(w);this.r2.setPeriodicWave(w);this.rsi=nr.c}if(this.rpeer!==np){this.rpeer=np;this.rcuts=nr.cuts|0}const rr=Math.max(nr.rpm||900,700),a=att(nd*0.55),rc=!!nr.cut,rl=rc?0:(nr.thr||0);this.r1.frequency.setTargetAtTime(rr/120,t,0.03);this.r2.frequency.setTargetAtTime(rr/120*1.004,t,0.03);this.rf.frequency.setTargetAtTime((300+rl*1400+rr*0.12)*(0.45+0.55*a),t,0.05);this.rg.gain.setTargetAtTime(live?a*(rc?0.03:0.06+rl*0.09):0,t,rc?0.006:0.04);
     if(live&&(nr.cuts|0)!==this.rcuts){const n=(nr.cuts|0)-this.rcuts;if(n>0&&n<6&&a>0.04)this.pop((0.3+Math.random()*0.2)*Math.min(1,a*1.4))}this.rcuts=nr.cuts|0}
-   else{this.rg.gain.setTargetAtTime(0,t,0.1);this.rpeer=null}}
-  this.hg.gain.setTargetAtTime(hv,t,0.015);
+   else{this.rg.gain.setTargetAtTime(0,t,0.1);this.rpeer=null}this.gate(this.rg,live&&!!nr&&nd<160,t)}
+  this.hg.gain.setTargetAtTime(hv,t,0.015);this.gate(this.hg,hv>0,t);
  }
 };
 

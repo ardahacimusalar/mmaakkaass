@@ -853,6 +853,7 @@ function startRun(){
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});
  spawnAtPit(0);
  if(!online.on||online.isHost){npcs=[];clockT=0}
+ {const d=dayParams(clockT);NIGHT=d.n;lastPhase=d.phase}// başlangıç yazısındaki puan çarpanı önceki koşunun gecesinden kalmasın
  opp=[];sig=0;hazard=false;state='run';paused=false;lbRunStart();
  if(!online.on||online.isHost)manageTraffic(true);
  notify(online.on?'Pitten çık, trafiğe karış. Bol makas!':(RUN.m!=='classic'?RMODE[RUN.m].n+' · ':'')+MAP.n+' · '+WX.n+(MAP.mul*lvMul*envMul()>1?' · puan '+mulTxt(MAP.mul*lvMul*envMul()):''),'#19e3c8');
@@ -2962,7 +2963,7 @@ function clockStr(t){t=((t%CYC)+CYC)%CYC;const seg=[[0,10],[240,18],[285,20.5],[
 const tmpC2=new THREE.Color();const cDay=new THREE.Color(0xb9dcf3),cDusk=new THREE.Color(0xe98b56),cNight=new THREE.Color(0x0a1022),tmpC=new THREE.Color();
 function applyLight(){
  const{n,phase,dk}=dayParams(clockT);NIGHT=n;DUSK=dk;
- if(phase!==lastPhase){if(phase==='dusk')notify('Gece oluyor, farlar yanıyor','#ffc98a');if(phase==='dawn')notify('Sabah oluyor','#ffe9a8');lastPhase=phase}
+ if(phase!==lastPhase){if(state==='run'||state==='crash'||state==='ride'){if(phase==='dusk')notify('Gece oluyor, farlar yanıyor','#ffc98a');if(phase==='dawn')notify('Sabah oluyor','#ffe9a8')}lastPhase=phase}
  tmpC.copy(cDay).lerp(cNight,n);tmpC.lerp(cDusk,dk*0.6);scene.background=tmpC;scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);
  skyU.top.value.setHex(0x3577c9).lerp(tmpC2.setHex(0x02040c),n).lerp(tmpC2.setHex(0x2e3f7a),dk*0.5);
  const sd=skyU.sunDir.value;if(n<0.5){sd.set(-0.45,lerp(0.32,0.03,Math.max(dk,phase==='dusk'||phase==='dawn'?n*2:0)),-0.84).normalize();skyU.sunCol.value.setHex(dk>0.2?0xff9a4a:0xfff0d0);skyU.sunS.value=700;skyU.sunA.value=1-n*2}else{sd.set(0.5,0.42,-0.75).normalize();skyU.sunCol.value.setHex(0xbfd0ff);skyU.sunS.value=2600;skyU.sunA.value=(n-0.5)*1.2}

@@ -139,7 +139,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.46</div>
-<script>window.MAKAS_BUILD='202612191143'</script>
+<script>window.MAKAS_BUILD='202612191154'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -208,7 +208,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <div class="rideOffer hide" id="rideOffer2"><b id="rideTxt2"></b><button class="pri big" id="rideGo2">Yanına otur</button></div>
   <div class="cars" id="cars"></div>
   <div id="modBox" style="margin-top:14px"><h3 id="modTitle">Modifiye</h3><div class="mods" id="mods"></div><p class="mut" id="modHint" style="font-size:14px"></p></div>
-  <div id="modeBox" style="margin-top:6px"><h3>Oyun modu</h3><div class="seg" id="rmode"><button data-v="classic">Klasik</button><button data-v="time">Zamana karşı</button><button data-v="nocrash">Kazasız</button><button data-v="drift">Drift</button><button data-v="free">Serbest</button><button data-v="test">Test sürüşü</button></div><p class="mut" id="rmodeHint" style="font-size:14px"></p></div>
+  <div id="modeBox" style="margin-top:6px"><h3>Oyun modu</h3><div class="seg" id="rmode"><button data-v="classic">Klasik</button><button data-v="time">Zamana karşı</button><button data-v="nocrash">Kazasız</button><button data-v="test">Test sürüşü</button></div><p class="mut" id="rmodeHint" style="font-size:14px"></p></div>
   <div class="grid2" style="margin-top:14px" id="envBox">
       <div><h3>Yol</h3><div class="seg" id="mapSel"><button data-v="oto">Otoban x1</button><button data-v="col">Konya çölü x2</button><button data-v="kar">Karadeniz x4</button></div><p class="mut" id="mapHint" style="font-size:14px"></p></div>
       <div><h3>Hava</h3><div class="seg" id="wxSel"><button data-v="rnd">Rastgele</button><button data-v="clr">Açık</button><button data-v="rain">Yağmur</button><button data-v="fog" id="wxFog">Sis</button></div><p class="mut" id="wxHint" style="font-size:14px"></p></div>
@@ -742,10 +742,9 @@ function manageOpp(dt,fy){opp.length=0;return;
 
 // ================= game state =================
 let state='load',mode='solo',paused=false,uiOpen=true;
-// oyun modları: klasik, zamana karşı (3 dk), kazasız (ilk çarpışmada biter), drift (sadece drift), serbest ve test sürüşü (puansız)
+// oyun modları: klasik, zamana karşı (3 dk), kazasız (ilk çarpışmada biter), test sürüşü (puansız)
 const RMODE={classic:{n:'Klasik',h:'Sonsuz yol: makas, drift, kombo. Puanlar hesabına yazılır.'},time:{n:'Zamana karşı',h:'3 dakikada en çok puanı topla. Süre bitince kasadaki puanlar da yazılır.',lim:180},
- nocrash:{n:'Kazasız',h:'Puanlar x1,5. İlk çarpışmada oyun biter.',mul:1.5},drift:{n:'Drift',h:'Sadece drift puanı sayılır, x1,5. Makaslar puan vermez.',mul:1.5},
- free:{n:'Serbest',h:'Puan yok, EDS cezası yok. Sadece sür.',np:1},test:{n:'Test sürüşü',h:'Almadığın bir arabayı yukarıdan seç ve 3 dakika dene. Puan yazılmaz, modifiyeler takılmaz.',np:1,lim:180}};
+ nocrash:{n:'Kazasız',h:'Puanlar x1,5. İlk çarpışmada oyun biter.',mul:1.5},test:{n:'Test sürüşü',h:'Almadığın bir arabayı yukarıdan seç ve 3 dakika dene. Puan yazılmaz, modifiyeler takılmaz.',np:1,lim:180}};
 const RUN={m:'classic',t:0,lim:0,over:false,done:false,tc:null,mkNC:0,dNC:0,tNC:0,dT:0};
 // güncelleme sadece ana menüde, online değilken ve kayıt işlemi sürmüyorken sayfayı yeniler
 window.__mkSafe=()=>(state==='load'||state==='menu')&&!online.on&&!online.joining&&!ACC.busy&&!LB.runT&&!!document.getElementById('home')&&!document.getElementById('home').classList.contains('hide');
@@ -778,7 +777,7 @@ function startRun(){
  const mp=unlocked(unlId('map',cfg.map))?cfg.map:'oto',wx=unlocked(unlId('wx',cfg.wx))?cfg.wx:'rnd';lvMul=online.on?1:[1,1.25,1.5][cfg.dens]||1;
  if(online.on)pushRm();
  if(online.on){const r=online.rm||['oto','clr'];setEnv(r[0],r[1])}else setEnv(mp,wx==='rnd'?pickWx(mp):wx);
- RUN.m=online.on?'classic':(cfg.rmode||'classic');{const M=RMODE[RUN.m];RUN.lim=M.lim||0;RUN.t=0;RUN.over=false;RUN.done=false;RUN.km=0;RUN.mkNC=0;RUN.dNC=0;RUN.tNC=0;RUN.dT=0}
+ RUN.m=online.on||!RMODE[cfg.rmode]?'classic':cfg.rmode;{const M=RMODE[RUN.m];RUN.lim=M.lim||0;RUN.t=0;RUN.over=false;RUN.done=false;RUN.km=0;RUN.mkNC=0;RUN.dNC=0;RUN.tNC=0;RUN.dT=0}
  {const ci=RUN.m==='test'&&RUN.tc!=null?RUN.tc:cfg.car;car=newCar(ci);if(ci===cfg.car)car.spec=modSpec(ci)}dens=Math.min(LV.length-1,cfg.dens+MAP.dd);
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});
  spawnAtPit(0);
@@ -825,7 +824,7 @@ function achOpen(){store.set('achC',AS.c);const el=$('achList');el.innerHTML='';
  $('achSum').textContent=AS.got.size+' / '+ACH.length+' başarım açıldı.'+(accOn()?'':' Giriş yaparsan hesabına da yazılır.');show('achP')}
 function runOver(msg){store.set('achC',AS.c);if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
-function addPts(p,label,col,big,sub,keep){if(RMODE[RUN.m].np||(RUN.m==='drift'&&label!=='DRIFT')){pop(label,col);return}p*=RMODE[RUN.m].mul||1;if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(10,1+(SC.combo-1)*0.1);const v=Math.round(p*0.5*mult*MAP.mul*lvMul);SC.pend+=v;pop(label,col)}
+function addPts(p,label,col,big,sub,keep){if(RMODE[RUN.m].np){pop(label,col);return}p*=RMODE[RUN.m].mul||1;if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(10,1+(SC.combo-1)*0.1);const v=Math.round(p*0.5*mult*MAP.mul*lvMul);SC.pend+=v;pop(label,col)}
 const fmt=n=>Math.round(n).toLocaleString('tr-TR');
 // ================= hesap, puan ve liderlik (Firebase) =================
 // Giriş: kullanıcı adı + şifre (Firebase Auth, oturum cihazda kalır). Puan: kasaya giren puanlar "koşu" kapatılarak hesaba yazılır;
@@ -2741,7 +2740,7 @@ function syncAll(){if(!unlocked(unlId('map',cfg.map||'oto'))){cfg.map='oto';save
  const am=typeof ACC.buyArm==='string'&&MAPS[ACC.buyArm]?ACC.buyArm:null,aw=typeof ACC.buyArm==='string'&&ACC.buyArm.startsWith('w_')?ACC.buyArm:null;
  $('mapHint').textContent=am?(MAPS[am].hint+' '+lockTxt(am)):m.hint+(unlocked('col')?'':' Konya çölü 1.000.000 puanla, Karadeniz de çölden sonra 1.000.000 puanla açılır.');
  $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis 100.000 puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);b.classList.toggle('on',i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car));b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: 1.000.000 puana al':'🔒 1.000.000 puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
-syncs.push(renderMods,segWire('rmode',()=>cfg.rmode||'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode||'classic'];$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
+syncs.push(renderMods,segWire('rmode',()=>RMODE[cfg.rmode]?cfg.rmode:'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode]||RMODE.classic;$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
 syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('gbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('steer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});
 // hard reset: drop the offline copy (service worker + caches) and reload from the network; saved settings and records stay

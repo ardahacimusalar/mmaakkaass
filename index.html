@@ -146,7 +146,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.82</div>
-<script>window.MAKAS_BUILD='202612200088'</script>
+<script>window.MAKAS_BUILD='202612200096'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -734,7 +734,9 @@ function safe(n,tl,P,strict){
  return true;
 }
 function danger(n,P){const[lo,hi]=laneIv(n.to);const f=follower(n,lo,hi);if(f){const cl=f.o.v-n.v;if(f.gap<2.5)return true;if(cl>0&&f.gap/cl<P.ttc)return true}const l=leader(n,lo,hi);if(l&&l.gap<1.5)return true;return false}
-function startLC(n,tl,P,quick){n.from=n.lane;n.to=tl;n.sig=Math.sign(tl-n.lane);n.sigT=quick?0.3:(Math.random()<P.noSig?0:rand(P.sig[0],P.sig[1]));if(n.sigT===0)n.sig=Math.random()<0.5?0:n.sig;n.st=1}
+// v3.82: an NPC does not change lanes into a spot that would leave fewer free lanes in front of a player than the speed rule keeps (evasive moves still allowed)
+function lcBlocks(n,tl){for(const p of allPlayers()){const v=Math.max(0,p.vy||0),kmh=v*3.6;if(n.s<=p.y||n.s>p.y+WIN_F)continue;const free=kmh>170?2:1,win=10+v*0.32,seen=new Set([n.lane,tl]);for(const o of npcs){if(o===n||Math.abs(o.s-n.s)>win)continue;seen.add(o.st===2?o.from:o.lane);seen.add(o.st===2?o.to:o.lane)}if(NL-seen.size<free)return true}return false}
+function startLC(n,tl,P,quick){if(!quick&&lcBlocks(n,tl))return;n.from=n.lane;n.to=tl;n.sig=Math.sign(tl-n.lane);n.sigT=quick?0.3:(Math.random()<P.noSig?0:rand(P.sig[0],P.sig[1]));if(n.sigT===0)n.sig=Math.random()<0.5?0:n.sig;n.st=1}
 function abortLC(n){if(n.st===1){n.st=0;n.sig=0;n.to=n.lane;n.cd=3}else if(n.st===2){const f=n.from;n.from=n.to;n.to=f;n.lp=1-n.lp;n.sig=Math.sign(n.to-n.from);n.ab=1;n.cd=4}}
 function updNPC(n,dt){
  const P=LV[dens];const t=NT[n.ti];

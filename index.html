@@ -146,7 +146,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.82</div>
-<script>window.MAKAS_BUILD='202612200064'</script>
+<script>window.MAKAS_BUILD='202612200072'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -401,7 +401,7 @@ const PS=[
  // motorcycles: bike:1 turns on lean, wheelie and stoppie, the bike crash and the bike dash. m is the mass the physics uses
  // (tuned so the bike runs with the Egea), kgShow is the real weight shown in the garage. lnMax = most lean (rad),
  // whG/stG = push and braking (in g) where the front or rear wheel lifts, whMax/stMax = how far it may lift (rad)
- {id:'r250',name:'RKS R250',bike:1,kgShow:180,rank:399,hp:200,m:790,L:1.38,fw:0.48,mu:1.25,cda:1.3,drv:'R',tq:1.75,hc:0.62,len:2.07,wid:0.78,col:'#1f5fbf',cyl:2,
+ {id:'r250',name:'RKS R250',bike:1,kgShow:180,rank:399,hp:200,m:790,L:1.38,fw:0.48,mu:1.25,cda:0.9,drv:'R',tq:1.75,vf:[40,0.65,20],hc:0.62,len:2.07,wid:0.78,col:'#1f5fbf',cyl:2,
   gears:[2.1,1.6,1.3,1.12,0.98,0.88],fd:5.0,rpmMax:10500,rpmUp:10200,rpmDn:5500,pkR:9500,shT:0.07,
   tc:[[1500,0.6],[3000,0.72],[5000,0.88],[7000,1.0],[8500,1.05],[9500,1.0],[10500,0.9]],
   lnMax:0.84,whG:0.62,whMax:0.24,stG:0.95,stMax:0.13,eng:'248 cc sıvı soğutmalı paralel twin',
@@ -539,6 +539,8 @@ function stepCar(c,h){
   // v3.82: a bike launches on a slipping clutch in first, so it pulls from near its peak instead of bogging at idle
   else{const r=Math.max(wRpm,bk&&c.gear===1&&thrE>0.3?6800:1100);Fd=r>s.rpmMax+60||cut?0:thrE*Tpk*torqueF(r,s)*ratio*fd*0.92/s.rw}
  }
+ // v3.82: some bikes pull hard to about 150 km/h, then the push fades
+ if(s.vf&&Fd>0)Fd*=1-s.vf[1]*smooth((u-s.vf[0])/s.vf[2]);
  if(c.kick>0){Fd+=c.kick*m*g*0.85;c.kick=Math.max(0,c.kick-h*3.2)}
  // v3.82: the wheelie follows the engine's push before any trim, smoothed (fast up, slow down), so it no longer bobs
  if(bk){const pg=Math.max(0,Fd)/(m*g),p0=c.pg||0;c.pg=p0+(pg-p0)*Math.min(1,h*(pg>p0?5:1.6))}

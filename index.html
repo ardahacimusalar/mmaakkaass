@@ -101,6 +101,7 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc .brk{right:calc(var(--r) + 10px + var(--g));bottom:var(--b);width:var(--g);height:var(--g)}
 #tc .hbk{right:calc(var(--r) + 10px + var(--g));bottom:calc(var(--b) + 10px + var(--g));width:var(--g);height:calc(var(--g)*.62)}
 #tc .bst{right:var(--r);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
+#tc .wly{right:var(--r);bottom:calc(var(--b) + 20px + var(--g)*2.17);width:var(--g);height:calc(var(--g)*.62);font-size:11px}#tc:not(.bike) .wly{display:none!important}#tc .wly.on{background:rgba(255,194,74,.5);border-color:#ffc24a}
 #tc .gup,#tc .gdn{right:calc(var(--r) + 20px + var(--g)*2);width:calc(var(--g)*.62);height:calc(var(--g)*.62)}
 #tc .gup{bottom:calc(var(--b) + 10px + var(--g)*.62)}#tc .gdn{bottom:var(--b)}
 #tc .drv.gas,#tc .drv.brk,#tc .drv.hbk,#tc .drv.bst{font-size:12px}#tc .tb b{font-size:14px}
@@ -144,12 +145,12 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.81</div>
-<script>window.MAKAS_BUILD='202612192137'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.82</div>
+<script>window.MAKAS_BUILD='202612200012'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
- <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
+ <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv wly" data-h="KeyX">ÖN KALDIR</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
 </div>
 <div id="rot"><b>Telefonu yan çevir</b><p class="mut">Makas yatay ekranda oynanıyor.</p><p class="warn hide" id="rotOn">Online oyun devam ediyor; araban gazı bırakıp fren yapıyor.</p></div>
@@ -170,6 +171,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>W</kbd><kbd>S</kbd>Gaz / fren, durunca geri</div>
    <div><kbd>A</kbd><kbd>D</kbd>Direksiyon (ya da mouse)</div>
    <div><kbd>Shift</kbd>+100 beygir</div>
+   <div><kbd>X</kbd>Motorda ön kaldır (gaz + 100 HP ile)</div>
    <div><kbd>Space</kbd>El freni</div>
    <div><kbd>C</kbd>Debriyaj (bırakınca kick)</div>
    <div class="dOnly"><kbd>Sağ tık</kbd><kbd>Sol tık</kbd>Manuel vites yukarı / aşağı</div><div class="tOnly"><kbd>+</kbd><kbd>−</kbd>Manuel vites yukarı / aşağı (ekrandaki vites tuşları)</div>
@@ -534,11 +536,14 @@ function stepCar(c,h){
  let Fd=0;
  if(!clutchIn&&thrE>0){
   if(c.gear===-1){Fd=-thrE*Tpk*ratio*fd*0.9/s.rw*0.45;if(u<-9)Fd=0}
-  else{const r=Math.max(wRpm,1100);Fd=r>s.rpmMax+60||cut?0:thrE*Tpk*torqueF(r,s)*ratio*fd*0.92/s.rw}
+  // v3.82: a bike launches on a slipping clutch in first, so it pulls from near its peak instead of bogging at idle
+  else{const r=Math.max(wRpm,bk&&c.gear===1&&thrE>0.3?6800:1100);Fd=r>s.rpmMax+60||cut?0:thrE*Tpk*torqueF(r,s)*ratio*fd*0.92/s.rw}
  }
  if(c.kick>0){Fd+=c.kick*m*g*0.85;c.kick=Math.max(0,c.kick-h*3.2)}
+ // v3.82: the wheelie follows the engine's push before any trim, smoothed (fast up, slow down), so it no longer bobs
+ if(bk){const pg=Math.max(0,Fd)/(m*g),p0=c.pg||0;c.pg=p0+(pg-p0)*Math.min(1,h*(pg>p0?5:1.6))}
  // wheelie control: once the front is up past part of its limit the power is trimmed, so the wheel hangs there instead of looping
- if(bk&&Fd>0){const p=c.pitch||0,lim=I.tcs?s.whMax*0.7:s.whMax*2.1,st=I.tcs?0.55:0.8;if(p>lim*st){Fd*=1-0.75*smooth((p-lim*st)/(lim*(1-st)));if(I.tcs)c.wcT=0.3}}
+ if(bk&&Fd>0){const p=c.pitch||0,lim=I.wly?s.whMax*1.9:I.tcs?s.whMax*0.7:s.whMax*2.1,st=I.wly?0.85:I.tcs?0.55:0.8;if(p>lim*st){Fd*=1-0.75*smooth((p-lim*st)/(lim*(1-st)));if(I.tcs)c.wcT=0.3}}
  if(!I.manual&&c.gear>0&&c.shT<=0&&!I.clutch){
   // full throttle: let it bounce off the limiter a few times (hard cut) before the upshift; part throttle shifts early
   if(c.cuts!==c.lc0){c.limN=(c.limN||0)+(c.cuts-(c.lc0||0));c.lc0=c.cuts}
@@ -631,8 +636,12 @@ function stepCar(c,h){
   const lt=spd<1.2?-0.12:Math.atan(clamp(c.ay/g,-3,3)),ln0=c.lean||0;c.lean=ln0+(clamp(lt,-s.lnMax,s.lnMax)-ln0)*Math.min(1,h*(spd<1.2?1.6:3.2));
   // wheelie: the front lifts once the push passes whG; with traction control off it comes up sooner and goes much higher.
   // The rear never lifts under braking (no stoppie); a spring and damper bring the front back down
-  const wG=I.tcs?s.whG:s.whG*0.78,wM=I.tcs?s.whMax:s.whMax*2.1,axg=c.ax/g,pt=axg>wG?Math.min(wM*1.2,(axg-wG)/0.3*wM):0;
-  c.pv=(c.pv||0)+((pt-(c.pitch||0))*(pt>(c.pitch||0)?40:26)-(c.pv||0)*9)*h;c.pitch=clamp((c.pitch||0)+c.pv*h,0,wM*1.25);
+  // v3.82: target from the smoothed push (not the trimmed acceleration) and a damped spring, so it holds steady instead of bobbing;
+  // the wheelie button holds the front up while the push is strong and lets it down slowly as the push fades
+  const wG=I.tcs?s.whG:s.whG*0.78,wM=I.tcs?s.whMax:s.whMax*2.1,pgs=Math.max(c.pg||0,0),pg2=Math.min(pgs,c.ax/g+0.25);let pt=pg2>wG?Math.min(wM*1.2,(pg2-wG)/0.3*wM):0;
+  if(I.wly&&spd>1){const wh=s.whMax*1.55*smooth(clamp((pgs-0.22)/0.35,0,1));pt=Math.max(pt,wh)}
+  const up=pt>(c.pitch||0);c.pv=(c.pv||0)+((pt-(c.pitch||0))*(up?34:14)-(c.pv||0)*(up?12:8.5))*h;
+  c.pitch=clamp((c.pitch||0)+c.pv*h,0,Math.max(wM*1.25,I.wly?s.whMax*1.9:(c.pitch||0)));if(c.pitch<=0&&c.pv<0)c.pv=0;
   if(c.wcT>0)c.wcT-=h}
  c.vx+=(Fx*sn+Fy*cs)/m*h;c.vy+=(Fx*cs-Fy*sn)/m*h;c.w+=Mz/s.I*h;
  c.w*=1-h*TUNE.yd;
@@ -642,7 +651,7 @@ function stepCar(c,h){
  if(spd<0.4&&thr<0.05){c.vx*=0.9;c.vy*=0.9;c.w*=0.85}
  c.a+=c.w*h;c.x+=c.vx*h;c.y+=c.vy*h;
  if(window.MMDEV&&MMDEV.pin!=null&&c===car){const v=Math.hypot(c.vx,c.vy);c.a=Math.atan(rdx(c.y));c.x=rx(c.y)+lc(MMDEV.pin);c.vx=v*Math.sin(c.a);c.vy=v*Math.cos(c.a);c.w=0}
- if(!I.clutch){let t=Math.max(900,wRpm);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(c.shT>0)t=c.eng*0.985;if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
+ if(!I.clutch){let t=Math.max(900,wRpm);if(bk&&c.gear===1&&thr>0.3)t=Math.max(t,6800);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(c.shT>0)t=c.eng*0.985;if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
  c.rpm=Math.min(c.eng,s.rpmMax+40)-(cut?380*c.cutT/0.055:0);
  I.hb=hbK;if(!c.hbC)I.clutch=clK;
 }
@@ -1507,7 +1516,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
  }
  // phones sometimes lose a finger's 'up' (a notification, the menu opening over the button, a system swipe):
  // whenever no finger is on the screen, or the game loses focus, every held pedal, button and the wheel let go
- const relAll=()=>{T.id=null;T.sx=0;LK.id=null;for(const b of(T.holds||[]))b._rel&&b._rel();for(const h of['KeyW','KeyS','ShiftLeft','ShiftRight','Space','KeyH','KeyF'])if(keys[h])kd(h,false)};T.relAll=relAll;
+ const relAll=()=>{T.id=null;T.sx=0;LK.id=null;for(const b of(T.holds||[]))b._rel&&b._rel();for(const h of['KeyW','KeyS','ShiftLeft','ShiftRight','KeyX','Space','KeyH','KeyF'])if(keys[h])kd(h,false)};T.relAll=relAll;
  T.nt=0;const tEnd=e=>{T.nt=e.touches?e.touches.length:0;if(T.nt===0)relAll()};
  addEventListener('touchstart',e=>{T.nt=e.touches?e.touches.length:1},{passive:true,capture:true});addEventListener('touchend',tEnd,{passive:true,capture:true});addEventListener('touchcancel',tEnd,{passive:true,capture:true});
  addEventListener('blur',relAll);addEventListener('pagehide',relAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)relAll()});
@@ -1519,7 +1528,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
-function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20===0&&T.nt===0&&(T.id!==null||(T.holds||[]).some(b=>b.classList.contains('on'))))T.relAll&&T.relAll();const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;{const nw=performance.now();if(ig&&state==='run'&&cfg.steer==='tilt'&&!uiOpen){if(!T.igT)T.igT=nw;if(nw-T.igT>3000&&(!T.tiltT||nw-T.tiltT>3000)){cfg.steer='touch';saveCfg();syncAll();notify('Eğim sensöründen veri gelmiyor, parmakla direksiyona geçtim','#ffb36b')}}else T.igT=0}if(T.portOn!==(T.port&&online.on)){T.portOn=T.port&&online.on;$('rotOn').classList.toggle('hide',!T.portOn)}if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
+function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20===0&&T.nt===0&&(T.id!==null||(T.holds||[]).some(b=>b.classList.contains('on'))))T.relAll&&T.relAll();const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);const bkC=!!(car&&isBike(car.si));if(tc.classList.contains('bike')!==bkC)tc.classList.toggle('bike',bkC);if(!ig)T.board=false;{const nw=performance.now();if(ig&&state==='run'&&cfg.steer==='tilt'&&!uiOpen){if(!T.igT)T.igT=nw;if(nw-T.igT>3000&&(!T.tiltT||nw-T.tiltT>3000)){cfg.steer='touch';saveCfg();syncAll();notify('Eğim sensöründen veri gelmiyor, parmakla direksiyona geçtim','#ffb36b')}}else T.igT=0}if(T.portOn!==(T.port&&online.on)){T.portOn=T.port&&online.on;$('rotOn').classList.toggle('hide',!T.portOn)}if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
 // install as an app (only where the browser offers it)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(isIOS&&!standalone)$('install').classList.add('show');
@@ -1528,9 +1537,9 @@ $('install').addEventListener('click',()=>{if(!instEv){if(isIOS)notify('iPhone�
 function readInput(dt){
  const c=car,I=c.in,k=keys,port=!!T.port&&state==='run',live=state==='run'&&!uiOpen&&!port;
  // +100 HP basılıyken gaz da basılı sayılır (bütün araçlarda)
- const thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||k.ShiftLeft||k.ShiftRight||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||k.MBrk))||port?1:0;
+ const wlyK=live&&!!k.KeyX&&isBike(car.si),thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||k.ShiftLeft||k.ShiftRight||wlyK||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||k.MBrk))||port?1:0;
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
- I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
+ I.boost=live&&!!(k.ShiftLeft||k.ShiftRight||wlyK);I.wly=wlyK;I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
  I.mouse=cfg.steer!=='kb';I.lfs=cfg.steer==='mouse';I.arc=true;I.sg=cfg.steer==='kb'?(cfg.ksens??1)*0.8:1;I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
  if(cfg.steer==='touch'||cfg.steer==='tilt'){
   // tilt is straight-line (as before); the finger gets a light curve. The filter only takes sensor jitter out:

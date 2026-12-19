@@ -144,7 +144,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.76</div>
-<script>window.MAKAS_BUILD='202612191702'</script>
+<script>window.MAKAS_BUILD='202612191703'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2291,13 +2291,13 @@ function bikeModel(o){const col=o.col,col2=o.col2||'#f2f4f6',blk='#141517',dk='#
   for(const pts of[[[-0.8,0.92],[-0.56,0.96],[-0.54,0.92],[-0.78,0.88]],[[-0.58,0.94],[-0.5,0.93],[-0.66,0.74],[-0.74,0.75]],[[-0.76,0.77],[-0.52,0.73],[-0.5,0.69],[-0.74,0.72]]])M.push(bkPanel(pts.map(fz),0.008,s*0.214,o.col4||'#eef0f2',0.003));
   M.push(bkPanel([[-0.96,0.86],[-0.6,0.99],[-0.58,0.97],[-0.94,0.84]].map(fz),0.008,s*0.214,o.col3||red,0.003));
   M.push(bkPanel([[-0.36,0.6],[-0.24,0.56],[-0.26,0.5],[-0.38,0.54]].map(fz),0.01,s*0.214,'#0b0c0d',0.003));
-  H.push(bkBox(0.12,0.05,0.04,s*0.08,0.9,-1.035*q,'#fff',0.5,0,s*-0.15));M.push(bkBox(0.14,0.066,0.03,s*0.08,0.9,-1.02*q,'#15171b',0.5,0,s*-0.15));
+  H.push(bkBox(0.085,0.034,0.03,s*0.075,0.885,-1.035*q,'#fff',0.5));M.push(bkBox(0.11,0.05,0.03,s*0.075,0.885,-1.02*q,'#15171b',0.5));
   M.push(bkSph(0.016,s*0.2,0.94,-0.84*q,amb,1,0.7,1.8));(s<0?Li:Ri).push(bkSph(0.019,s*0.2,0.94,-0.84*q,'#ffa31a',1,0.7,1.8));
   // mirrors on tall stalks off the upper fairing: black housing, glass facing the rider
   M.push(bkTube([s*0.17,0.98,-0.74*q],[s*0.27,1.06,-0.72*q],0.011,blk));M.push(bkTube([s*0.27,1.06,-0.72*q],[s*0.32,1.1,-0.7*q],0.009,blk));
   M.push(bkBox(0.13,0.07,0.05,s*0.355,1.11,-0.71*q,blk,0,s*0.12,s*0.12));G.push(bkBox(0.115,0.058,0.006,s*0.355,1.11,-0.71*q+0.027,'#b8c6d4',0,s*0.12,s*0.12))}
  // LED daytime strips sweeping up from the nose in a V over the headlights
- for(const s of[-1,1])H.push(bkBox(0.17,0.012,0.012,s*0.11,0.955,-1.02*q,'#fff',0.5,0,s*0.3));
+ for(const s of[-1,1])H.push(bkBox(0.16,0.011,0.012,s*0.125,0.95,-1.0*q,'#fff',0.5,0,s*0.38));
  S.push(bkPanel([[-1.03,0.88],[-0.84,1.02],[-0.62,1.04],[-0.6,0.68],[-0.9,0.71]].map(fz),0.36,0,col,0.02));
  M.push(bkPanel([[-0.34,0.3],[0.0,0.24],[0.06,0.3],[-0.3,0.38]].map(fz),0.34,0,'#111214',0.01));
  G.push(bkPanel([[-0.82,1.02],[-0.72,1.13],[-0.64,1.12],[-0.62,1.06]].map(fz),0.26,0,'#1c232c',0.005));

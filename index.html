@@ -144,7 +144,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.76</div>
-<script>window.MAKAS_BUILD='202612191703'</script>
+<script>window.MAKAS_BUILD='202612191705'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1757,7 +1757,7 @@ function playerModel(o){let sideMir=null,tubR=null;
  for(const sx of[-1,1]){const x=sx*(Wg/2-0.015);SA.push(beam(fb[0],fb[1],rr1[0],rr1[1],x+sx*0.01,0.07,0.06,pc));{const cw=o.cp??0.075;S.push(beam(rb[0],rb[1]+0.01,rr0[0],rr0[1]+0.01,x-sx*(cw-0.075)/2,cw,0.1,pc))}
   if(o.bp!==false){const t=o.bp??0.45,bF=lerp(rb[0],fb[0],t);M.push(beam(bF,lerp(rb[1],fb[1],t),bF+0.03,lerp(rr0[1],rr1[1],t),x+sx*0.004,0.07,0.08,'#0e0f11'))}
   // window trim along the belt and the roof rail
-  (o.chromeTrim?C:M).push(beam(rb[0]+0.02,rb[1]+0.012,fb[0]-0.02,fb[1]+0.012,sx*(Wg/2+0.012),0.022,0.026,o.chromeTrim?'#d6dade':'#0e0f11'));
+  (o.chromeTrim?C:M).push(beam(rb[0]+0.02,rb[1]+0.012+((o.beltH??0.026)-0.026)/2,fb[0]-0.02,fb[1]+0.012+((o.beltH??0.026)-0.026)/2,sx*(Wg/2+0.012),0.022,o.beltH??0.026,o.chromeTrim?'#d6dade':'#0e0f11'));
   // mirrors
   const mF=fb[0]-0.16,mY=fb[1]+0.07;S.push(seg3([sx*(W/2-0.06),mY-0.02,-(mF+0.02)],[sx*(W/2+0.06),mY,-(mF+0.02)],[0.04,0.035],o.mir??col,true));
   S.push(sph(0.085,sx*(W/2+0.1),mY+0.03,mF,o.mir??col,0.62,0.85));C.push(bxS(0.12,0.075,0.01,sx*(W/2+0.1),mY+0.03,mF-0.07,'#8fa4b9'));sideMir={x:W/2+0.1,y:mY+0.03,F:mF-0.09};
@@ -2189,7 +2189,7 @@ const PDEF=[
  // wrap-around black plastic bumpers, wide ribbed tail lamps, chrome drip rails and window frames, steel wheels with hub caps
  {player:1,style:'toros',cp:0.12,plate:'50 UH 017',noBadge:true,L:4.41,W:1.62,col:'#f1efe8',cl:0.17,wr:0.29,fa:4.35/2-0.95,wb:2.44,
   top:[[0,0.6],[0.004,0.8],[0.01,0.89],[0.02,0.94],[0.035,0.955],[0.3,0.962],[0.62,0.97],[0.78,0.985],[0.88,0.975],[0.94,0.955],[0.966,0.935],[0.982,0.905],[0.991,0.86],[0.997,0.74],[1,0.62]],
-  gh:[[0.035,0.955],[0.058,1.41],[0.635,1.42],[0.8,0.985]],arc:0.02,wg:0.86,doors:4,rear:true,chromeTrim:true,bp:0.66,hdl:0.76,boot:false,cowl:0.1,hoodIn:0.2,
+  gh:[[0.035,0.955],[0.058,1.41],[0.635,1.42],[0.8,0.985]],arc:0.02,wg:0.86,doors:4,rear:true,chromeTrim:true,bp:0.66,hdl:0.76,boot:false,beltH:0.07,cowl:0.1,hoodIn:0.2,
   mir:'#1b1c1e',handle:'#c9ced4',skirt:'#1d1e21',
   ly:0.7,hx:0.52,hw:0.36,hh:0.15,ty:0.8,tx:0.5,tw:0.44,th:0.19,ry:0.78,rpy:0.6,fpy:0.4,exh:[[0.42]],eyeBack:0.85,fuel:1,pf:0.3,cf:0.05,pr:0.28,cr:0.05,tumb:0.1,crown:0.03,rimR:0.6,
   rim:{style:'steel',c:'#b8bdc4'},sw:{n:2,r:0.2,t:0.018,rim:'#141414',hub:0.06,pad:'#1b1b1b',badge:'#d6dade'},

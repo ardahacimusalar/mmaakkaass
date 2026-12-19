@@ -3384,7 +3384,7 @@ function frame(t){
  // phones: at most 60 fps while driving (120 Hz screens otherwise run hot), 30 fps in menus and pause
  if(isTouch){const act=(state==='run'||state==='crash'||state==='ride')&&!paused&&!uiOpen;if(t-last<(act?1000/60:1000/30)-3)return}
  const raw=Math.min(0.25,Math.max(0.001,(t-last)/1000));last=t;const dt=Math.min(0.05,raw);
- T.port=isTouch&&innerHeight>innerWidth*1.05;
+ T.port=isTouch&&innerHeight>=innerWidth;// CSS'teki 'Telefonu yan çevir' perdesiyle (orientation:portrait) aynı ölçü: perde açıkken oyun arkada akmasın
  // düşük FPS'te zaman yavaşlamasın: fizik 50 ms'lik adımlarla yetişir (en çok 5 adım)
  const simSteps=n=>{const k=Math.min(5,Math.ceil(raw/0.05-1e-6));for(let i=0;i<k;i++)update(raw/k)};
  if(state==='menu'){simT+=dt;clockT+=dt*0.5;readInput(dt);buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false);manageOpp(dt,car.y)}

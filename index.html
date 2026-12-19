@@ -656,6 +656,8 @@ function stepCar(c,h){
  if(window.MMDEV&&MMDEV.pin!=null&&c===car){const v=Math.hypot(c.vx,c.vy);c.a=Math.atan(rdx(c.y));c.x=rx(c.y)+lc(MMDEV.pin);c.vx=v*Math.sin(c.a);c.vy=v*Math.cos(c.a);c.w=0}
  if(!I.clutch){let t=Math.max(900,wRpm);if(bk&&c.gear===1&&thr>0.3)t=Math.max(t,6800);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
  c.rpm=Math.min(c.eng,s.rpmMax+40)-(cut?380*c.cutT/0.055:0);
+ // kalkışta debriyaj kayar: 1. viteste gazla devir rölantide boğulmaz, ~0.55×tepe devrine çıkar, debriyaj tuttukça biraz düşüp tekerle birleşir (yalnız gösterge/ses; itiş değişmez)
+ {const Ln=clamp((s.pkR||6200)*0.55,2200,4500),lt=!bk&&c.gear===1&&!I.clutch&&thr>0.1?Ln*Math.min(1,thr)*(1-0.6*smooth(wRpm/Ln)):0,l0=c.lr||0;c.lr=l0+(lt-l0)*Math.min(1,h*(lt>l0?8:3));if(c.lr>c.rpm)c.rpm=c.lr}
  I.hb=hbK;if(!c.hbC)I.clutch=clK;
 }
 // collision helpers

@@ -1,0 +1,129 @@
+# Mimari
+
+Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır numaraları bu sürümde koddan okunarak çıkarıldı; kod değiştikçe kayar. Bölüm başlıkları index.html içindeki `// ================= … =================` ve `// ---- … ----` yorumlarıdır; aramak için onları kullanın.
+
+## 1. Dosyalar
+
+| Dosya | Görev |
+|---|---|
+| `index.html` | Oyunun tamamı: CSS, HTML ekranları, tek büyük `<script type="module">` (three.js 0.160 CDN, Firebase 11.10.0 CDN, PeerJS 1.5.4 CDN) |
+| `sw.js` | Service worker: önbellek adı `mmaakkaass-<build>`, ilk ziyaretten sonra çevrimdışı tek kişilik oyun |
+| `ver.json` | `{"v": "<build>"}`; açık sayfa yeni build görürse menüdeyken yenilenir |
+| `firestore.rules` | Firestore güvenlik kuralları (puan tavanı, koşu aç/kapa, fiyat ve sıra, eşleştirme, admin) |
+| `manifest.webmanifest`, `icon-*.png` | PWA |
+| `tests/emu/` | `@acc-core` bölümünü Firebase emülatöründe gerçek kurallarla çalıştıran testler |
+| `scripts/` | CI kontrolleri: `check_syntax.mjs` (G1), `check_build.mjs` (G7) |
+| `.github/workflows/ci.yml` | CI |
+
+## 2. index.html haritası
+
+### 2.1 Baş, CSS ve HTML (satır 1–325)
+
+| Satır | İçerik |
+|---|---|
+| 1–18 | `<head>`: meta, PWA, fontlar (Silkscreen, Space Grotesk) |
+| 19–142 | CSS: genel tema, menü kartları, garaj (`.cars`, `.carc`, `.mods`), liderlik (`#board`, `#lbList`), dokunmatik kontroller (`#tc`, eğme modu `#tc.tilt`, yolcu modu `#tc.ride`), dik ekran uyarısı (`#rot`), hesap/admin |
+| 145–148 | Yükleme ekranı (`#load`), `#gl` (WebGL) ve `#hud` (2D) tuvalleri, sürüm etiketi `#ver` |
+| **149** | `<script>window.MAKAS_BUILD='…'</script>` — sürüm numarasının 1. yeri |
+| 150–156 | Dokunmatik butonlar (`#tc`), `#rot` |
+| 158–189 | Ana menü `#home` (hesap kutusu `#accBox`, Tek kişilik / Online, tuş listesi) |
+| 191–211 | Online oda `#online` |
+| 213–230 | Garaj `#garage`: araba kartları, modifiye, oyun modu, harita/hava, trafik, vites/direksiyon |
+| 232–248 | Başarımlar `#achP`, liderlik tablosu `#lb` (Bu hafta / Tüm zamanlar) |
+| 250–268 | Hesap formu `#acct` (Google, kullanıcı adı/e-posta, şifre, sıfırlama) |
+| 270–282 | Admin paneli `#adm` |
+| 284–305 | Ayarlar `#settings` |
+| 307–322 | Duraklatma `#pause` + online sohbet |
+| 324 | Oyun içi puan tablosu `#board` |
+
+### 2.2 Ana modül (satır 326–3408)
+
+| Satır | Bölüm | Önemli adlar |
+|---|---|---|
+| 326–339 | Açılış: three.js yükleme, WebGL var mı | `THREE_URL`, `LOCAL` |
+| 340–356 | Yardımcılar, ayarlar | `clamp`, `lerp`, `hash`, `store` (localStorage, `mm.` öneki), `cfg`, `isTouch` |
+| 357–374 | Yol | `LANE`, `NL`, `MAPS` (oto / col / kar: çarpan, viraj, tutuş, trafik), `WXS` (hava), `rx`/`rdx` (yol eğrisi), `pitNear` |
+| 375–449 | **Araç tanımları** ve lastik modeli | `PS` (376–418: 12 araç — supra, r34, mustang, f458, sahin, egea, civic, fiorino, toros, r250, fe1, p106; güç, kütle, vites oranları, devir, turbo), `DRV`, `torqueF`, `tyre`, `TY`/`tyG`/`tyXY`, `STA`/`STG`/`STC`, `TUNE` |
+| 450–661 | **Fizik** | `stepCar` (sabit adımlı araç/motosiklet fiziği, şanzıman, TCS/ABS/ESP, el freni, debriyaj, şahlanma) |
+| 662–697 | Çarpışma | `impulse`, `barrier`, `obb`, `sat`, `hitBody` |
+| 698–813 | **Trafik** | `LV`, `NT` (NPC tipleri), `makeNPC`, `buildAgents`, `safe`/`danger`, şerit değiştirme `lcBlocks`/`startLC`/`abortLC`, `updNPC`, boş şerit kuralı `laneWall`, `manageTraffic`, karşı şerit `manageOpp` |
+| 814–906 | Oyun durumu | `state`, `RMODE` (oyun modları), `RUN`, `SC` (skor), `CAMS`, `notify`, `CHAT`, `spawnAtPit`, `setEnv`, `startRun`, `toPit`, yolcu modu `startRide`/`endRide`, başarımlar `ACH`…`achOpen`, `runOver`, `bank`, `addPts` |
+| 907–921 | Firebase kurulumu, modifiyeler | `FB_CFG`, `FBV`, `MODS`, `MODF`, `modSpec` |
+| **922–1108** | **Hesap ve puan çekirdeği `@acc-core`** (tests/emu bunu olduğu gibi çalıştırır) | `CAR_PRICE`, `LB`, `ACC`, bekleyen puan `savePend`/`pendSync`/`pendAdd`, onaysız kayıt `acResolveFly`, `fbLoad`, `nameUsed`, `accCreate`, `accSignUpMail`, `accGoogle`, `accLink` (eşleştirme), `accSignIn`, `accReset`, `accChangePw`, `accSignOut`, kilitler `carLocked`/`unlBuy`, koşu `acOpen`/`acCheckpoint`, `acBank`, `lbTick`/`lbRunStart`/`lbRunEnd` |
+| 1109–1184 | Hesap arayüzü, satın alma | `accUI`, `openAcct`, `acctMode`, `acctRows`, `acBuy`, `modBuy`, `renderMods` |
+| 1185–1207 | **Liderlik** | `lbMode`, `lbOpen` |
+| 1208–1253 | Admin paneli | `openAdmin`, `admReset`, `renderAdmSum`, `renderAdmin` |
+| 1254–1266 | Kazada puan yanması | `burn`, `crashHit` |
+| 1267–1395 | **Online (PeerJS, eşler arası)** | `online`, `PEERJS_URL`, `peerRoom`, `joinRoom`, `leaveRoom`, `computeHost`, `encodeNPCs`/`applyNPCs`, `netUpdate` |
+| 1396–1504 | **Ses** | `SND`, `AU` (motor, korna, kesici, rüzgâr) |
+| 1505–1536 | Klavye/mouse girişi | `keys`, `shiftGear` |
+| 1537–1618 | Dokunmatik ve eğme | `T`, `LK`, `lookFrame`, `reqTilt`, `touchFrame`, `readInput` |
+| 1619–1674 | 3D sahne kurulumu | `renderer`, `scene`, `camera`, ışıklar, doku üreticileri (`roadTex` …), `bx`/`merge` geometri yardımcıları |
+| 1675–1758 | NPC araç modelleri | `carModel`, `npcProf`, `boxVeh`, `npcBox` |
+| 1759–2151 | Oyuncu araç modelleri (detaylı) | malzemeler, `mkShape`, jant/lastik/fren geometrisi, kokpit kadranı `drawCluster`/`drawInfo`, aynalar (`mirRT`), `playerModel`, plakalar, çıkartmalar |
+| 2152–2527 | Araç görünüş tanımları | `PDEF` (her aracın gövde profili, renk, plaka, ölçüler) |
+| 2528–2654 | Motosiklet modeli | `bikeModel`, `makeBikeMesh`, `bikePose`, `bikeIcon` (yeni motosiklet = `PS`'te `bike:1` + `PDEF` girdisi) |
+| 2655–2769 | Mesh önbelleği ve çevre | `vehGeo`, `makePlayerMesh`, `makeVehMesh`, `pool`, far/alev (`glow`, `drawFlame`), zemin, yağmur, tepeler, gökyüzü, bulutlar |
+| 2770–2886 | Yol parçaları | `buildChunk`, `updChunks`, bariyerler, EDS kameraları (`edsHit`, `edsTick`) |
+| 2887–2952 | Araç görsel senkronu, lastik izleri | `TM`, `placeVeh`, isim etiketleri |
+| 2953–2977 | Gece/gündüz | `dayParams`, `applyLight` |
+| 2978–3042 | **Kamera ve son işlem** | `camYaw`, `post` (hareket bulanıklığı), `mainRender`, `updCamera` |
+| 3043–3124 | Güncelleme ve puanlama | `update`, `passPts`, `weave`, `scoring` |
+| 3125–3223 | HUD | `drawHUD`, `drawPlayers`, `drawRideHUD`, `drawMinimap` |
+| 3224–3265 | Çizim | `render` |
+| 3266–3371 | **Menüler ve garaj** | `show`, `syncAll`, `buildCars`, `renderOnlineUI`, `openGarage`, ayarlar, duraklatma, sohbet, `renderBoard` |
+| 3372–3408 | Ana döngü | `frame` |
+
+### 2.3 Son (satır 3409–3415)
+
+Service worker kaydı ve yeni sürüm denetimi: `ver.json?<zaman>` okunur, `v` farklıysa ve oyun güvenli durumdaysa (`window.__mkSafe`) sayfa bir kez yenilenir, değilse "Yeni sürüm hazır" notu gösterilir.
+
+## 3. Veri
+
+- **localStorage** (`mm.` öneki, `store`): ayarlar `cfg`, rekor `best`, bekleyen puan `acPend_<uid>`, onaysız kayıt `acFly_<uid>`, dokunmatik tercihi.
+- **Firestore** (ayrıntı `firestore.rules`): `players/{uid}` (ad, anahtar, puan/kazanılan/verilen, rekor, oyun, süre, arabalar, açılan harita/hava `unl`, modifiyeler, başarımlar, koşu `run`, haftalık `wk`/`wpts`, günlük `dk`/`dpts`/`dt`/`dg`, eşleştirme `merged`/`mergedFrom`, `ban`), `links/{eskiUid}` (eşleştirme bağlantısı + `snap` yedeği), `config/game` (`maxRate`), `admins/{uid}`.
+- **Online**: PeerJS ile tarayıcılar arası doğrudan bağlantı; sunucuda oyun durumu tutulmaz. Oyundaki eşlerden biri (kimliği sıralamada en küçük olan, `computeHost`) NPC trafiğini yönetir ve diğerlerine dağıtır (`encodeNPCs`/`applyNPCs`).
+
+## 4. Hedef modül yapısı ve kademeli geçiş
+
+> Planın hedef modül listesinin tam metni bu depoya kopyalanmadı. Aşağıdaki yapı bugünkü bölümlerden önerilmiştir; plan metniyle karşılaştırılıp ad/sınır farkı varsa plana uyulmalı.
+
+GitHub Pages derleme adımı olmadan çalıştığı için hedef, **derleyicisiz ES modülleri**dir (`<script type="module" src="src/main.js">`). Böylece Pages'te hiçbir şey değişmez, testler modülleri doğrudan `import` eder.
+
+```
+src/
+  main.js            açılış, ana döngü (frame), ekran geçişleri
+  util.js            clamp, lerp, hash, store
+  config/
+    vehicles.js      PS (fizik tanımları)          ← 376–418
+    prices.js        CAR_PRICE, MODS fiyatları (P2: tek merkez, kurallarla aynı)
+    maps.js          MAPS, WXS
+  sim/               DOM ve three.js'e dokunmayan saf kod (node'da test edilir)
+    tyre.js          tyre, TY, torqueF
+    physics.js       stepCar                         ← 450–661
+    collision.js     impulse, barrier, obb, sat
+    traffic.js       NPC, şerit değiştirme, boş şerit kuralı ← 698–813
+    scoring.js       passPts, weave, scoring, bank, addPts
+  account/
+    core.js          @acc-core bölümü                ← 922–1108
+    ui.js            hesap formu, accUI
+    leaderboard.js   lbOpen
+    admin.js
+  net/online.js      PeerJS                          ← 1267–1395
+  audio.js
+  input/             keyboard.js, touch.js
+  render/            scene.js, vehicles.js, bike.js, pdef.js, road.js, camera.js, hud.js, env.js
+  ui/                menus.js, garage.js, settings.js
+```
+
+### Geçiş adımları (her adım ayrı sürüm, her adımda CI yeşil ve oyun davranışı aynı)
+
+1. **İşaretle, taşıma.** Saf bölümlere `@acc-core` gibi başlangıç/bitiş işaretleri koy (`@sim-physics`, `@sim-traffic`, `@sim-scoring`). `tests/emu/build.mjs` benzeri bir çıkarıcıyla node'da birim testi yaz (Vitest ya da node:test). Kod index.html'de kalır, risk sıfıra yakın.
+2. **Önce saf veriyi çıkar.** `PS`, `MAPS`, fiyatlar → `src/config/*.js`. index.html bunları `import` eder. `firestore.rules` fiyatları ile `prices.js` aynı mı diye bir CI kontrolü eklenir.
+3. **Saf simülasyonu çıkar.** `stepCar`, lastik, çarpışma, trafik, puanlama → `src/sim/`. Bunlar three.js'e dokunmamalı; dokunan yer varsa önce o bağımlılık parametreye çevrilir. Araç hissi için "0–100 ve son hız aynı kaldı mı" testi bu adımdan önce yazılır.
+4. **Hesap çekirdeğini çıkar.** `@acc-core` → `src/account/core.js`; `tests/emu` doğrudan bu dosyayı import eder (`build.mjs` gereksizleşir). Tarayıcı bağımlılıkları (`notify`, `accUI`, `store`) parametre olarak verilir.
+5. **Online, ses, giriş** modüllere ayrılır.
+6. **Çizim ve arayüz** en son ayrılır (en büyük ve gözle test gerektiren kısım; her adımdan sonra tarayıcı + telefon kontrolü).
+7. sw.js önbellek listesine (`CORE`) yeni dosyalar eklenir; çevrimdışı açılış tekrar test edilir.
+
+Her adımda: mm'de önce, sonra Makas; `check_syntax.mjs` çok dosyalı yapıya göre güncellenir (her `src/**/*.js` için `node --check`).

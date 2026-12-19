@@ -1,0 +1,139 @@
+# Değişiklik günlüğü (CHANGELOG)
+
+Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`) çıkarıldı; sürüm etiketi olmayan commit'ler kendinden önceki sürümün altına yazıldı. Her satırın sonunda commit kısaltması var. Tarihler commit tarihidir (UTC). v3.72 başlıklı bir commit git geçmişinde yok.
+
+Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
+
+## v3.83 (2026-12-19)
+
+- çıkışta puan güvenliği, onaysız kayıt takibi, haftalık/günlük aynı kayıtta, eşleştirmede haftalık/günlük ve bekleyen puan, emülatör testleri (`d6d66b1`)
+
+### Depo altyapısı (oyun kodu değişmedi, build numarası artmadı)
+
+- Sürekli kalite: `.github/workflows/ci.yml` (G1 sözdizimi, G7 sürüm tutarlılığı, G3/G4 Firebase emülatörü testleri; ücretsiz), `scripts/check_syntax.mjs`, `scripts/check_build.mjs`
+- `AGENTS.md`, `.github/pull_request_template.md`, `docs/QUALITY_STANDARD.md`, `docs/TEST_MATRIX.md`, `docs/ARCHITECTURE.md`, `docs/BUG_REGISTER.md`, bu dosya
+
+## v3.82 (2026-12-19)
+
+- boş şerit payı eski haline (yoğunluk korunur) (`178b4e3`)
+- hızlıyken boş şerit payı genişler (`4307c74`)
+- trafik şerit değiştirirken de boş şerit kuralına uyar (`be594a8`)
+- dev: trafik testi için npc erişimi (`992876a`)
+- ön kaldırmada ön daha yavaş iner (`f74d19e`)
+- R250 150'den sonra gücü azalır (`910417d`)
+- R250 150'den sonra yavaşlar (`7f978b8`)
+- ön kaldırma butonunda açı gerçek ivmeyle azalır (`054e4a4`)
+- R250 150'ye kadar sert çeker, sonra yavaşlar (`ddd6a76`)
+- şahlanma güç kesme sınırının altında kalır (`8f3ec81`)
+- ad kontrolü harf farkı gözetmez, eşleşmiş eski adla girişte doğru uyarı (`9ea7075`)
+- R250 ön kaldırma butonu, kararlı şahlanma, debriyajlı kalkış (`d0f3d72`)
+
+## v3.81 (2026-12-19)
+
+- 106 700 HP, en hızlı 0-100; R250 frende gidon etkisi azalır (`bd3cffc`)
+- el freni dururken debriyaj; R250 ön kalkışta kamera, frende düz durur; 106 en hızlı ivmelenme ve fren; trafik hızla seyrelir; e-posta ve Google girişi, mailden şifre yenileme, hesap eşleştirme (`7d5fc85`)
+
+## v3.80 (2026-12-19)
+
+- RKS R250'de el freni debriyaj olarak da çalışır (`728a6ec`)
+- +100 HP basılıyken gaz da basılır (`e50498c`)
+- Şifremi unuttum (admin onaylı), şifre değiştir, şifreyi göster (`c911697`)
+
+## v3.79 (2026-12-19)
+
+- Tofaş Doğan plakası 38 AJP 173 (`e67bd0c`)
+
+## v3.78 (2026-12-19)
+
+- black Egea, navy Tofas Dogan, white FE1, Peugeot 106 highway rat with visible mods (`7a5c040`)
+
+## v3.77 (2026-12-19)
+
+- FE1: slimmer headlights, no protruding strips (`346bde8`)
+- FE1 headlight strip, side crease; R250 mirror aim (`ee4de27`)
+- live R250 mirrors, Honda Civic FE1 (just under the FC5) (`8e38a37`)
+
+## v3.76 (2026-12-19)
+
+- Toros: cover jagged belt line with a taller chrome trim (`f3a786b`)
+- R250 farları küçük ve düz, LED şeritler V (`2a1b7ad`)
+- R250 siyah boyada parlama azaltıldı (`ecdea56`)
+- R250 frende arka kalkmasın diye ABS frenlemeyi ~1 g'de tutuyor (`043bb6c`)
+- R250 siyah boya daha az yansıtıyor (gri görünmesin); MMDEV.c (`aa4cd9b`)
+- R250 TCS kapalıyken büyük şahlanma, yumuşak yatış, frende arka kalkmıyor; siyah-kırmızı görünüm, aynalar, LED şeritler; Toros beyaz station (wagon), plaka 50 UH 017, tavan barları (`42f5652`)
+
+## v3.75 (2026-12-19)
+
+- R250 kadranı öne alındı, geri vites yürüme hızında, düşünce 'Motordan düştün' (`3caa320`)
+- RKS R250 motosiklet (yatma, şahlanma/stoppie, düşme, motosiklet kadranı, kamera yatışı, garaj ikonu); kurallara r250 (`a4165af`)
+
+## v3.74 (2026-12-19)
+
+- Toros: arka stoplar gövdeye oturdu, kırmızı-turuncu-beyaz bölmeli (`3480c82`)
+- Renault Toros (300 beygir, 5 vites, önden çekiş), 1.000.000 puanla açılır (`c1766ac`)
+
+## v3.73 (2026-12-19)
+
+- eğme modunda selektör/korna çakışması, hesaba göre başarım, test sürüşü fabrika ayarı ve sayaçsız, kazasız açıklaması (`cddbf95`)
+
+## v3.71 (2026-12-19)
+
+- Telefon: eğme modunda solda ikinci +100 HP, çubuk direksiyon küçük ve solda (`498afcd`)
+- gece ve yağmur x1,5, sis x2 puan (`ff3673a`)
+
+## v3.70 (2026-12-19)
+
+- drop Drift and Serbest modes (Arda) (`5604289`)
+- dev: test hooks for modes and achievements (`cc49700`)
+- modifiye, oyun modları, başarımlar (`e5f7989`)
+
+## v3.69 (2026-12-19)
+
+- dokunmatik açılıp kapanınca bilgisayardaki direksiyon seçimi geri gelsin (`f71d1a4`)
+- eski bekleyen puan kaydı aktarıldıktan sonra temizlensin (`ee072f2`)
+- rapor hataları — güvenli güncelleme, hesap başına bekleyen puan, sabit adımlı fizik, dik ekran, eğim yedeği/ortalama, WebGL kaybı, sadece kendi önbelleği, tuşlar, online kilit, iOS ipucu, dokunmatik seçeneği (`a7437d6`)
+
+## v3.69 öncesi (sürüm etiketi olmayan commit'ler; mmaakkaass 0.1 → Makas v3.46 tabanı) (2026-12-17 – 2026-12-18)
+
+- dev: harita ve hava kancası (`56135a3`)
+- Konya ve Karadeniz'de de yolu takip eden düz yol kenarı (`204c422`)
+- EDS mesajı: sıfır kesintiyi ve misafiri doğru yaz (`6223f34`)
+- EDS aralıkları 1/2/1,5/1,25/1 km, tabela 100 m önce sadece EDS, otobanda yolu takip eden düz yeşil kenar (`fa6f616`)
+- dev: vites ve konum kancaları (`22254c9`)
+- dev: EDS test kancası (hesaba dokunmadan) (`20e3457`)
+- EDS emniyet şeridi kameraları ve cezası, sis/kum görüşü, otobanda ağaç yok, yakın kamera, +100 lambası (`64deedf`)
+- Fiorino: son hız 350 için oran 2.06 (`882572d`)
+- Geliştirici: hız testi için şeride sabitleme (`c43cfc6`)
+- Fiorino 350 km/s; Civic 7. vites (550 km/s); kokpit hız saati arabaya göre (`af649f5`)
+- Fiorino: 5000 devir kesici, kısa vites oranı (`0d05496`)
+- Kurallar: Fiorino (Şahin'den sonra) (`0166b5c`)
+- Fiorino: headlights on the nose with dark housings and chrome brow, slimmer grille with badge, darker rear windows (`0f18626`)
+- New car: Fiat Fiorino (500 HP, front-wheel drive), detailed outside: boxy cargo body, black bumpers and side strips, barn doors, sliding door rail; shop car after Şahin (`17c24bd`)
+- HUD: ABS/TCS/ESP lamps stacked in a column beside the gear so the speed is always readable (`224675e`)
+- Horns from other players heard only within 50 m, louder up close; phone controls let go when no finger is on the screen, the menu opens or the app loses focus; phone perf: no MSAA on sharp screens, HUD at half rate, dynamic resolution in ride too (`a26b90f`)
+- Online: short dead reckoning then ease to stop, softer player contact (no lag launches), nearest player's engine and limiter pops audible, horn/engine distance falloff, passenger sees driver's selector and hears cuts (`7200481`)
+- Passenger seat: Esc/Enter or MENÜ opens the menu with chat, İN gets out; admin check retries and is remembered; signed-in home shows only the account record (`f465e9d`)
+- Road/weather picker: drop locked saved choices before highlighting (`c12dc3c`)
+- Online lobby: room creator picks road and weather there; joiners see the room's choice (`ff00ee9`)
+- Crash burns unbanked points (`223462e`)
+- Desktop notes at top, online room map+weather from creator, combo +0.10 steps and halved points, phone fps cap and lighter phone render (`f6ad436`)
+- Online chat and room feed: join/leave, start, crash and pit messages and chat lines show where notifications appear while driving; chat box at the bottom of the in-game menu (Enter opens it); players panel with distance ahead/behind; max combo x10 (`a4b6f15`)
+- Show warnings above the menu: clicking a locked map, weather or car when points are short or the earlier one isn't open now shows its message in the menu, not behind it (`5597f88`)
+- Maps and weather unlock with points (Konya 1M, Karadeniz 1M after Konya, clear/rain/fog 100k each, random free); cars in order Egea > Şahin > Civic; traffic level multiplies points (Orta x1.25, Agresif x1.5); rules enforce prices and order (`b85896e`)
+- Crashes no longer take points: the combo is banked and ends, nothing is cut from the score (`e5d3c27`)
+- Remove the guest warnings (HUD, run start, leaderboard) as Arda asked (`7fe82fc`)
+- Maps (Istanbul-Ankara x1, Konya desert x2, Black Sea x4: curvier road, less grip, denser and stubborn traffic), weather (rain, fog, sand storm), guest warnings on HUD, run start and leaderboard (`36dd6c7`)
+- Mobile: minimap in the top-left corner, selektör/korna stacked and bigger under it, horn also flashes (flash alone stays silent), bigger touch buttons, steering bar fixed in one spot (`870773f`)
+- Weekly leaderboard (resets Monday 00:00 Istanbul), own rank, admin daily summary; rules: weekly/daily counters only grow by the closed run (`c338b04`)
+- 458: longer roof so it reads as a coupe (`a1cf6e5`)
+- Lens/decal offsets, Şahin grille between headlights, Civic chrome wing on the skin (`f26cba5`)
+- Car fronts: decals that sit on the skin; R34 grille/intake, Mustang trapezoid grille + LED bars, Supra triple lamps, 458 intakes (`686a335`)
+- Geniş C direkleri: arka cam gerçek arabalardaki gibi daha dar (`bdb4ab7`)
+- Tavan kaplaması camın üstünde: coupe'ler artık üstü açık görünmüyor (`6f4c072`)
+- Supra ve 458 kabin oranları orijinale yakın (`8741f55`)
+- Başlangıç arabaları dengelendi: aynı 0-100 (6,5 sn) ve son hız (~255 km/s) (`7817d03`)
+- Model ince ayar: Supra kanat yüksekliği ve farlar, 458 far, arka ızgara ve plaka (`4adbc77`)
+- Araç modelleri: Supra hoop kanat ve yuvarlak stoplar, 458 far/egzoz/difüzör, Şahin daha küçük ve kutu, Egea daha yüksek tavan (`b33be57`)
+- Test görünümü: model kontrolü için kamera (`76262f3`)
+- Araç güçleri ve karakterleri: gerçek devir, tork eğrisi, vites oranları, turbo, ATTESA; güce göre sıralama (`810a4aa`)
+- Mmaakkaass 0.1: Firebase giriş, puan, araba açma, admin paneli (`357d722`)

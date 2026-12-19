@@ -144,7 +144,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.80</div>
-<script>window.MAKAS_BUILD='202612191814'</script>
+<script>window.MAKAS_BUILD='202612191817'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1467,7 +1467,8 @@ addEventListener('appinstalled',()=>{$('install').classList.remove('show');instE
 $('install').addEventListener('click',()=>{if(!instEv){if(isIOS)notify('iPhone’da: Safari’de alttaki Paylaş tuşuna bas, sonra “Ana Ekrana Ekle”yi seç','#19e3c8');return}instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').classList.remove('show')})});
 function readInput(dt){
  const c=car,I=c.in,k=keys,port=!!T.port&&state==='run',live=state==='run'&&!uiOpen&&!port;
- const thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||k.MBrk))||port?1:0;
+ // +100 HP basılıyken gaz da basılı sayılır (bütün araçlarda)
+ const thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||k.ShiftLeft||k.ShiftRight||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||k.MBrk))||port?1:0;
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
  I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
  I.mouse=cfg.steer!=='kb';I.lfs=cfg.steer==='mouse';I.arc=true;I.sg=cfg.steer==='kb'?(cfg.ksens??1)*0.8:1;I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';

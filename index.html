@@ -146,7 +146,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.82</div>
-<script>window.MAKAS_BUILD='202612200024'</script>
+<script>window.MAKAS_BUILD='202612200036'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -639,6 +639,7 @@ function stepCar(c,h){
   // v3.82: target from the smoothed push (not the trimmed acceleration) and a damped spring, so it holds steady instead of bobbing;
   // the wheelie button holds the front up while the push is strong and lets it down slowly as the push fades
   const wG=I.tcs?s.whG:s.whG*0.78,wM=I.tcs?s.whMax:s.whMax*2.1,pgs=Math.max(c.pg||0,0),pg2=Math.min(pgs,c.ax/g+0.25);let pt=pg2>wG?Math.min(wM*1.2,(pg2-wG)/0.3*wM):0;
+  pt=Math.min(pt,(I.tcs?s.whMax*0.7*0.55:s.whMax*2.1*0.8)*0.92);// stays just under the point where power is trimmed, so the push is never cut
   if(I.wly&&spd>1){const wh=s.whMax*1.55*smooth(clamp((pgs-0.22)/0.35,0,1));pt=Math.max(pt,wh)}
   const up=pt>(c.pitch||0);c.pv=(c.pv||0)+((pt-(c.pitch||0))*(up?34:14)-(c.pv||0)*(up?12:8.5))*h;
   c.pitch=clamp((c.pitch||0)+c.pv*h,0,Math.max(wM*1.25,I.wly?s.whMax*1.9:(c.pitch||0)));if(c.pitch<=0&&c.pv<0)c.pv=0;

@@ -867,7 +867,7 @@ function toPit(reason){
  if(!online.on||online.isHost){manageTraffic(true)}
  notify(reason||'Pite döndün','#19e3c8');
 }
-function startRide(peer){{const r=online.rm||['oto','clr'];setEnv(r[0],r[1])}const p=online.peers.find(q=>q.peer===peer);if(!p||!inGamePeer(p)||p.sameTab)return;const r=online.rp.get(peer);ride.peer=peer;ride.name=String(p.presence.n||'Oyuncu').slice(0,16);car=newCar(clamp(p.presence.c|0,0,PS.length-1));if(r){car.x=r.x;car.y=r.y;car.a=r.a}
+function startRide(peer){{const r=online.rm||['oto','clr'];setEnv(r[0],r[1])}const p=online.peers.find(q=>q.peer===peer);if(!p||!inGamePeer(p)||p.sameTab)return;const r=online.rp.get(peer);ride.peer=peer;ride.name=String(p.presence.n||'Oyuncu').slice(0,16);car=newCar(netCar(p.presence.c));if(r){car.x=r.x;car.y=r.y;car.a=r.a}
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});sig=0;hazard=false;horn=false;state='ride';rideCam=2;paused=false;hideAll();uiOpen=false;AU.init();camYaw=car.a;online.lastSend=0;
  notify(ride.name+' yanına oturdun. V: kamera, Esc: arabadan in','#19e3c8')}
 function endRide(msg){ride.peer=null;sig=0;hazard=false;state='menu';if(online.on&&online.nr)online.nr.presence({st:'lobby',ps:null,npc:null}).catch(()=>{});if(online.on){online.msg={t:msg,until:performance.now()+9000};show('online');renderOnlineUI()}else show('home')}
@@ -1188,27 +1188,38 @@ function renderMods(){const el=$('mods');if(!el)return;const i=cfg.car,s=PS[i],h
   'Turbolu motorlar Stage’den daha çok güç alır.'+(ACC.p?' Sende '+fmt(ACC.p.points)+' puan var.':' Modifiye için giriş yapman lazım.')}
 // liderlik tablosu
 // liderlik: "Bu hafta" (Pazartesi 00:00'da, İstanbul saatiyle sıfırlanır) ve "Tüm zamanlar"; ilk 100'de değilsen kendi sıran altta görünür
-let lbMode='w';
+// LN-01/02: yasaklı (ban) hesaplar her tabloda aynı filtreyle çıkar; eşit puan aynı sırayı paylaşır (1,2,2,4). ban alanı çoğu belgede yok, bu yüzden sunucuda where('ban','==',false) kullanılamaz (alanı olmayanları da eler); filtre istemcide
+const lbOk=x=>!!x&&!x.ban,LB_BAN='Hesabın yasaklı olduğu için liderlik tablosunda görünmüyorsun.';
+function lbRank(docs,k){const all=docs.filter(x=>lbOk(x)&&(x[k]||0)>0).sort((a,b)=>(b[k]||0)-(a[k]||0));let r=0,pv=null;const rk=all.map((x,i)=>{const v=x[k]||0;if(v!==pv){r=i+1;pv=v}return r});return{all,rk}}
+// ilk listede değilsen: sunucunun "senden yüksek" sayısından senden yüksek yasaklıları düş
+const lbOwnRank=(above,banVals,v)=>Math.max(1,(above|0)-banVals.filter(b=>(b||0)>v).length+1);
+let lbMode='w',lbSq=0;
 function lbLeft(){const t=nowS(),end=(WKN(t)+1)*604800000-270000000,s=Math.max(0,(end-t)/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' gün '+h+' saat':h?h+' saat '+m+' dakika':m+' dakika'}
-async function lbOpen(){show('lb');const msg=$('lbMsg'),list=$('lbList'),meEl=$('lbMe');msg.textContent='Yükleniyor…';list.innerHTML='';meEl.textContent='';
+async function lbOpen(){show('lb');const sq=++lbSq,old=()=>sq!==lbSq;// LN-04: sekme hızlı değişince eski sorgunun cevabı yeni tablonun üstüne yazmasın
+ const msg=$('lbMsg'),list=$('lbList'),meEl=$('lbMe');msg.textContent='Yükleniyor…';list.innerHTML='';meEl.textContent='';
  for(const b of $('lbTab').querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===lbMode);
- try{await fbLoad();const{collection,query,orderBy,limit,getDocs,where,getCountFromServer}=ACC.F,P=collection(ACC.db,'players');const me=ACC.user&&ACC.user.uid,mp=ACC.p;
+ try{await fbLoad();if(old())return;const{collection,query,orderBy,limit,getDocs,where,getCountFromServer}=ACC.F,P=collection(ACC.db,'players');const me=ACC.user&&ACC.user.uid,mp=ACC.p;
   const tr=(x,i,v)=>`<tr class="${x.id===me?'me':''}"><td>${i}</td><td>${esc(x.name)}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`;
-  if(lbMode==='w'){const W=WKN(nowS());const qs=await getDocs(query(P,where('wk','==',W),limit(1000)));
-   const all=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.ban&&(x.wpts||0)>0).sort((a,b)=>(b.wpts||0)-(a.wpts||0)),rows=all.slice(0,100);
+  if(lbMode==='w'){const W=WKN(nowS());const qs=await getDocs(query(P,where('wk','==',W),limit(1000)));if(old())return;
+   const{all,rk}=lbRank(qs.docs.map(d=>({id:d.id,...d.data()})),'wpts'),rows=all.slice(0,100);
    msg.textContent=`Bu haftanın puanları. Pazartesi 00:00'da (İstanbul saatiyle) sıfırlanır, ${lbLeft()} kaldı.`+(me?'':' Giriş yaparsan sen de listeye girersin.');
-   list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Bu hafta</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>tr(x,i+1,x.wpts||0)).join('')+'</table>':'<p class="mut">Bu hafta henüz kimse puan kazanmadı. İlk sen ol!</p>';
-   if(me&&mp){const k=all.findIndex(x=>x.id===me);meEl.innerHTML=k>=0?`Bu hafta <b>${k+1}.</b> sıradasın, ${fmt(all[k].wpts)} puanla.`:'Bu hafta henüz puanın yok. Bir tur at, listeye gir.';
-    if(k>=100)list.querySelector('table').insertAdjacentHTML('beforeend','<tr class="gap"><td colspan="6">…</td></tr>'+tr(all[k],k+1,all[k].wpts))}}
-  else{const qs=await getDocs(query(P,orderBy('best','desc'),limit(100)));const rows=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.ban);
+   list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Bu hafta</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>tr(x,rk[i],x.wpts||0)).join('')+'</table>':'<p class="mut">Bu hafta henüz kimse puan kazanmadı. İlk sen ol!</p>';
+   if(me&&mp&&mp.ban)meEl.textContent=LB_BAN;
+   else if(me&&mp){const k=all.findIndex(x=>x.id===me);meEl.innerHTML=k>=0?`Bu hafta <b>${rk[k]}.</b> sıradasın, ${fmt(all[k].wpts)} puanla.`:'Bu hafta henüz puanın yok. Bir tur at, listeye gir.';
+    if(k>=100)list.querySelector('table').insertAdjacentHTML('beforeend','<tr class="gap"><td colspan="6">…</td></tr>'+tr(all[k],rk[k],all[k].wpts))}}
+  else{let ban=null;try{ban=(await getDocs(query(P,where('ban','==',true),limit(500)))).docs.map(d=>d.data().best||0)}catch(e){}
+   // yasaklılar elenince liste 100'ün altına düşmesin: yasaklı sayısı kadar fazla çek (tek alanlı sorgu, bileşik indeks gerekmez)
+   const qs=await getDocs(query(P,orderBy('best','desc'),limit(100+Math.min(ban?ban.filter(b=>b>0).length:0,200))));if(old())return;const{all,rk}=lbRank(qs.docs.map(d=>({id:d.id,...d.data()})),'best'),rows=all.slice(0,100);
    msg.textContent=rows.length?'En yüksek tek oyun rekoruna göre.'+(me?'':' Giriş yaparsan sen de listeye girersin.'):'Henüz kimse yok. İlk skoru sen koy!';
-   list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Rekor</th><th class="n">Toplam puan</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>`<tr class="${x.id===me?'me':''}"><td>${i+1}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${fmt(x.earned||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`).join('')+'</table>':'';
-   if(me&&mp){const k=rows.findIndex(x=>x.id===me);if(k>=0)meEl.innerHTML=`Tüm zamanlarda <b>${k+1}.</b> sıradasın, rekorun ${fmt(mp.best||0)}.`;
+   list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Rekor</th><th class="n">Toplam puan</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>`<tr class="${x.id===me?'me':''}"><td>${rk[i]}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${fmt(x.earned||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`).join('')+'</table>':'';
+   const atr=(x,n)=>`<tr class="gap"><td colspan="6">…</td></tr><tr class="me"><td>${fmt(n)}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.best||0)}</td><td class="n">${fmt(x.earned||0)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`;
+   if(me&&mp&&mp.ban)meEl.textContent=LB_BAN;
+   else if(me&&mp){const k=all.findIndex(x=>x.id===me);if(k>=0){meEl.innerHTML=`Tüm zamanlarda <b>${rk[k]}.</b> sıradasın, rekorun ${fmt(all[k].best||0)}.`;if(k>=100)list.querySelector('table').insertAdjacentHTML('beforeend',atr(all[k],rk[k]))}
     else if(!(mp.best>0))meEl.textContent='Henüz rekorun yok. Bir tur at, listeye gir.';
-    else{let n=null;try{n=(await getCountFromServer(query(P,where('best','>',mp.best)))).data().count+1}catch(e){}
+    else{let n=null;try{const c=(await getCountFromServer(query(P,where('best','>',mp.best)))).data().count;n=ban?lbOwnRank(c,ban,mp.best):c+1}catch(e){}if(old())return;
      meEl.innerHTML=n?`Tüm zamanlarda <b>${fmt(n)}.</b> sıradasın, rekorun ${fmt(mp.best)}.`:`Rekorun ${fmt(mp.best)}, ilk 100'ün dışındasın.`;
-     if(n&&rows.length)list.querySelector('table').insertAdjacentHTML('beforeend',`<tr class="gap"><td colspan="6">…</td></tr><tr class="me"><td>${fmt(n)}</td><td>${esc(mp.name)}</td><td class="n">${fmt(mp.best||0)}</td><td class="n">${fmt(mp.earned||0)}</td><td class="n">${Math.round(mp.games||0)}</td><td class="n">${fmtT(mp.time||0)}</td></tr>`)}}}}
- catch(e){msg.textContent='Liderlik tablosuna şu an ulaşılamadı. '+fbErr(e)}}
+     if(n&&rows.length)list.querySelector('table').insertAdjacentHTML('beforeend',atr(mp,n))}}}}
+ catch(e){if(!old())msg.textContent='Liderlik tablosuna şu an ulaşılamadı. '+fbErr(e)}}
 $('lbTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===lbMode)return;lbMode=b.dataset.v;lbOpen()});
 // admin paneli
 function openAdmin(){show('adm');const{collection,query,orderBy,limit,onSnapshot}=ACC.F;$('admCfgR').value=ACC.cfg.maxRate;$('admCfgF').value=ACC.cfg.flagRate;
@@ -1230,7 +1241,7 @@ $('admRes').addEventListener('click',async e=>{const b=e.target.closest('button'
  b.disabled=true;try{await admReset(k,ok);notify(k+(ok?': şifre yenilendi, hesabı taşındı':': istek reddedildi'),'#19e3c8')}catch(err){notify(fbErr(err),'#ff6b7a');b.disabled=false}});
 // özet: bugün kaç kişi oynadı, toplam süre, bugün ve bu hafta en çok puan kazananlar (İstanbul saatiyle)
 function renderAdmSum(rows){const t=nowS(),D=DKN(t),W=WKN(t),td=rows.filter(x=>x.dk===D&&((x.dt||0)>0||(x.dpts||0)>0||(x.dg||0)>0));
- const top=(a,k)=>a.filter(x=>(x[k]||0)>0).sort((a,b)=>(b[k]||0)-(a[k]||0)).slice(0,5),li=(a,k)=>a.length?'<ol>'+a.map(x=>`<li>${esc(x.name)} <span class="mut">· ${fmt(x[k])}</span></li>`).join('')+'</ol>':'<span class="mut">Henüz yok</span>';
+ const top=(a,k)=>a.filter(x=>lbOk(x)&&(x[k]||0)>0).sort((a,b)=>(b[k]||0)-(a[k]||0)).slice(0,5),li=(a,k)=>a.length?'<ol>'+a.map(x=>`<li>${esc(x.name)} <span class="mut">· ${fmt(x[k])}</span></li>`).join('')+'</ol>':'<span class="mut">Henüz yok</span>';
  const wk=rows.filter(x=>x.wk===W);
  $('admSum').innerHTML=`<div>Bugün oynayan<b class="big">${td.length} kişi</b><span class="mut">${td.reduce((a,x)=>a+(x.dg||0),0)} oyun · ${fmtT(td.reduce((a,x)=>a+(x.dt||0),0))}</span></div>`+
   `<div>Bugün en çok puan kazanan${li(top(td,'dpts'),'dpts')}</div><div>Bu hafta ilk 5${li(top(wk,'wpts'),'wpts')}</div>`+
@@ -1274,11 +1285,20 @@ function crashHit(sev,what){
 const online={room:null,nr:null,on:false,code:'',peers:[],isHost:true,me:null,hostPeer:null,lastHostPres:null,rp:new Map(),lastSend:0,hitSeq:0,hit:null,seenHit:new Map(),status:'wait',hornPrev:new Map(),joinT:0,cmSeq:0,ptSeq:0,cmLast:0,creator:false,rm:null,rmK:'',rmCfg:''};
 function rmName(r){return MAPS[r[0]].n+', '+(r[1]==='fog'?MAPS[r[0]].fogN:WXS[r[1]].n)}
 function pushRm(){if(!online.on||!online.creator||!online.nr)return;const mp=unlocked(unlId('map',cfg.map||'oto'))?(cfg.map||'oto'):'oto',ws=unlocked(unlId('wx',cfg.wx||'rnd'))?(cfg.wx||'rnd'):'rnd',ck=mp+'|'+ws;if(ck===online.rmCfg&&online.rm)return;online.rmCfg=ck;online.rm=[mp,ws==='rnd'?pickWx(mp):ws];online.rmK=online.rm.join();online.nr.presence({rm:online.rm}).catch(()=>{});feed('Oda: '+rmName(online.rm),'#8fa2c4');roomEnvText()}
-function myIndex(){const ps=online.peers.filter(p=>p.presence&&p.presence.v===1).map(p=>p.peer).sort();const i=ps.indexOf(online.me);return i<0?0:i}
+function myIndex(){const ps=online.peers.filter(p=>p.presence&&p.presence.v===NET_PROTO).map(p=>p.peer).sort();const i=ps.indexOf(online.me);return i<0?0:i}
 function allPlayers(){const a=[{x:car.x,y:car.y,a:car.a,vx:car.vx,vy:car.vy,len:car.spec.len,wid:car.spec.wid,me:true}];if(online.on)for(const r of online.rp.values())if(r.inGame)a.push({x:r.x,y:r.y,a:r.a,vx:r.vx,vy:r.vy,len:PS[r.c].len,wid:PS[r.c].wid,r});return a}
 // peer-to-peer room for the standalone file: browsers talk to each other directly over WebRTC (PeerJS).
 // The player who sets up the room is the hub: everyone sends their state to the hub, and the hub passes it on
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm';
+// LN-05: online sürüm uyumluluğu. NET_PROTO mesaj/presence biçimi değişince artar (2: araç kalıcı kimlikle gider); netFmt trafik verisinin parmak izi (NT sırası/boyu, renk sayısı). Sadece MAKAS_BUILD farkı (kozmetik) bağlanmaya engel değil
+const NET_PROTO=2;
+function netFmt(){let h=0;const t=NT.map(o=>o.k+':'+o.L+'x'+o.W).join(',')+'|'+NCOL.length;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return(h>>>0).toString(36)}
+const netMe=()=>({np:NET_PROTO,fmt:netFmt(),b:String(window.MAKAS_BUILD||'')});
+// karar: ok | me (benim oyunum eski) | them (karşı taraf eski) | both (hangisi eski bilinmiyor)
+function netCompat(me,th){if(!th||typeof th!=='object'||!th.np)return'them';const a=+th.np|0;if(a!==me.np)return a<me.np?'them':'me';if(th.fmt===me.fmt)return'ok';const tb=String(th.b||''),mb=String(me.b||'');return tb&&mb&&tb!==mb?(tb>mb?'me':'them'):'both'}
+function netVerMsg(w){return w==='me'?'Oyunun eski sürüm, bu odaya giremezsin. Oyunu güncelle: sayfayı yenile (olmazsa uygulamayı tamamen kapatıp aç).':w==='them'?'Odadaki oyun eski sürüm, bu odaya giremezsin. Oyunu güncelle: arkadaşın sayfayı yenilesin, sonra tekrar katıl.':'Oyun sürümleri uyuşmuyor. Oyunu güncelle: ikiniz de sayfayı yenileyin, sonra tekrar deneyin.'}
+// araç kalıcı kimlikle (PS id) gelir; bilinmeyen araç (daha yeni sürümün arabası) ilk arabayla gösterilir
+const netCar=c=>{const i=typeof c==='string'?PS.findIndex(s=>s.id===c):-1;return i>=0?i:0};
 function peerRoom(){
  let PeerC=null;
  const load=async()=>{if(!PeerC){const m=await import(PEERJS_URL);PeerC=m.Peer||m.default}return PeerC};
@@ -1291,11 +1311,13 @@ function peerRoom(){
   const mkPeer=id=>new Promise((res,rej)=>{const pp=id?new P(id,{debug:0}):new P({debug:0});const t=setTimeout(()=>{try{pp.destroy()}catch(e){}rej({type:'timeout'})},12000);
    pp.on('open',()=>{clearTimeout(t);res(pp)});pp.on('error',e=>{clearTimeout(t);try{pp.destroy()}catch(x){}rej(e)})});
   const send=(c,m)=>{try{if(c.open)c.send(m)}catch(e){}};
+  nr.onReject=null;
   if(create){
    peer=await mkPeer(hubId);me=hubId;
    peer.off('error');peer.on('error',()=>{});peer.on('disconnected',()=>{if(!closed)try{peer.reconnect()}catch(e){}});
    peer.on('connection',c=>{
-    c.on('open',()=>{if(conns.size>=3){send(c,{t:'full'});setTimeout(()=>c.close(),400);return}conns.set(c.peer,c);send(c,{t:'all',pr:Object.fromEntries(pres)})});
+    c.on('open',()=>{const w=netCompat(netMe(),c.metadata);if(w!=='ok'){send(c,{t:'ver',...netMe()});setTimeout(()=>c.close(),600);if(nr.onReject)nr.onReject(w);return}
+     if(conns.size>=3){send(c,{t:'full'});setTimeout(()=>c.close(),400);return}conns.set(c.peer,c);send(c,{t:'all',pr:Object.fromEntries(pres),...netMe()})});
     c.on('data',d=>{if(!d||d.t!=='p'||!conns.has(c.peer))return;pres.set(c.peer,d.p);for(const[k,o]of conns)if(k!==c.peer)send(o,{t:'p',id:c.peer,p:d.p});emit()});
     const bye=()=>{if(!conns.has(c.peer))return;conns.delete(c.peer);pres.delete(c.peer);for(const o of conns.values())send(o,{t:'x',id:c.peer});emit([c.peer])};
     c.on('close',bye);c.on('error',bye);
@@ -1304,9 +1326,10 @@ function peerRoom(){
    peer=await mkPeer(null);me=peer.id;
    await new Promise((res,rej)=>{const t=setTimeout(()=>rej({type:'peer-unavailable'}),10000);
     peer.off('error');peer.on('error',e=>{clearTimeout(t);if(e&&e.type==='peer-unavailable'&&!hubConn?.open)rej(e)});
-    hubConn=peer.connect(hubId,{serialization:'json',reliable:true});
-    hubConn.on('open',()=>{clearTimeout(t);res()});
+    hubConn=peer.connect(hubId,{serialization:'json',reliable:true,metadata:netMe()});
+    let ok=false;// odaya giriş, kurucunun sürümü uyumlu çıkınca ('all' mesajı) tamamlanır; eski kurucu sürüm göndermez
     hubConn.on('data',d=>{if(!d)return;if(d.t==='full'){clearTimeout(t);rej({type:'full'});lost('full');return}
+     if(d.t==='ver'||(d.t==='all'&&!ok)){const w=netCompat(netMe(),d);if(d.t==='ver'||w!=='ok'){clearTimeout(t);rej({type:'version',w:w==='ok'?'both':w});lost('ver');return}ok=true;clearTimeout(t);res()}
      if(d.t==='all'){const mine=pres.get(me);pres.clear();for(const k in d.pr)pres.set(k,d.pr[k]);if(mine)pres.set(me,mine);emit()}
      else if(d.t==='p'){pres.set(d.id,d.p);emit()}else if(d.t==='x'){pres.delete(d.id);emit([d.id])}});
     hubConn.on('close',()=>lost('hub'));
@@ -1329,22 +1352,24 @@ async function joinRoom(code,create,tries=0){
   const t=e&&e.type;
   online.joining=false;if(create&&t==='unavailable-id'&&tries<3){joinRoom(newCode(),true,tries+1);return}renderOnlineUI();
   $('onStat').className='warn';
-  $('onStat').textContent=t==='peer-unavailable'?'Bu kodla açık bir oda yok. Kodu kontrol et; arkadaşının oyunda odayı açık tutması gerekiyor.':t==='full'?'Oda dolu (4/4). Başka bir kod dene.':t==='network'||t==='server-error'||t==='socket-error'||t==='timeout'?'Bağlantı sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.':'Odaya girilemedi. Biraz sonra tekrar dene.';
+  if(t==='version')notify('Oyunu güncelle: sayfayı yenile','#ffb02e');
+  $('onStat').textContent=t==='version'?netVerMsg(e.w):t==='peer-unavailable'?'Bu kodla açık bir oda yok. Kodu kontrol et; arkadaşının oyunda odayı açık tutması gerekiyor.':t==='full'?'Oda dolu (4/4). Başka bir kod dene.':t==='network'||t==='server-error'||t==='socket-error'||t==='timeout'?'Bağlantı sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.':'Odaya girilemedi. Biraz sonra tekrar dene.';
   return}
 online.joining=false;
+ online.nr.onReject=w=>feed(w==='me'?'Daha yeni sürümlü biri katılamadı. Oyunu güncelle: sayfayı yenile.':'Eski sürümlü biri katılamadı, oyununu güncellemesi gerek.','#ffb02e');
  if(online.p2p)online.nr.onClose=why=>{const wasIn=state==='run'||state==='crash'||state==='ride';leaveRoom();
   for(const n of npcs){n.lane=clamp(Math.round(n.d/LANE-0.5),0,NL-1);n.from=n.to=n.lane;n.st=0;n.s=n.ts??n.s}
   if(state==='ride')endRide('Oda kapandı, arabadan indin.');
   const m=why==='full'?'Oda dolu (4/4).':'Oda kapandı: odayı kuran oyuncu çıktı. Tek başına devam ediyorsun.';if(wasIn)notify(m,'#ffb02e');$('onStat').className='warn';$('onStat').textContent=m};
  online.code=code;online.on=true;online.creator=!!create;online.rm=null;online.rmK='';online.rmCfg='';online.joinT=performance.now();CHAT.length=0;feed('Odaya girdin: '+code,'#19e3c8');
  online.nr.onPeers(ch=>{online.peers=ch.peers;const me=ch.peers.find(p=>p.sameTab);if(me)online.me=me.peer;onPeers(ch);renderOnlineUI()},()=>{});
- await online.nr.presence({v:1,n:(cfg.name||'Oyuncu').slice(0,16),c:cfg.car,st:'lobby'}).catch(()=>{});
+ await online.nr.presence({v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[cfg.car]||PS[0]).id,st:'lobby'}).catch(()=>{});
  pushRm();renderOnlineUI();
- setTimeout(()=>{if(!online.on)return;const others=online.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.v===1);if(others.length>=4){leaveRoom();$('onStat').textContent='Oda dolu (4/4). Başka bir kod dene.'}},1600);
+ setTimeout(()=>{if(!online.on)return;const others=online.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.v===NET_PROTO);if(others.length>=4){leaveRoom();$('onStat').textContent='Oda dolu (4/4). Başka bir kod dene.'}},1600);
 }
 function leaveRoom(){if(online.nr)online.nr.leave().catch(()=>{});online.nr=null;online.on=false;online.code='';online.peers=[];online.rp.clear();online.isHost=true;online.creator=false;online.rm=null;online.rmK='';online.rmCfg='';renderOnlineUI()}
 function onPeers(ch){for(const p of ch.left){const r=online.rp.get(p.peer);if(r&&r.n)feed(r.n+' odadan çıktı','#8fa2c4');online.rp.delete(p.peer)}}
-function inGamePeer(p){return p.presence&&p.presence.v===1&&(p.presence.st==='run'||p.presence.st==='crash')}
+function inGamePeer(p){return p.presence&&p.presence.v===NET_PROTO&&(p.presence.st==='run'||p.presence.st==='crash')}
 function computeHost(){
  const c=online.peers.filter(p=>p.sameTab?state==='run'||state==='crash':inGamePeer(p)).map(p=>p.peer).sort();
  const h=c[0]||online.me;const was=online.isHost;online.hostPeer=h;online.isHost=!h||h===online.me;
@@ -1371,10 +1396,10 @@ function netUpdate(dt,now){
  computeHost();
  // remote players & host data
  for(const p of online.peers){
-  if(p.sameTab||p.kind!=='viewer'||!p.presence||p.presence.v!==1)continue;
+  if(p.sameTab||p.kind!=='viewer'||!p.presence||p.presence.v!==NET_PROTO)continue;
   const pr=p.presence;let r=online.rp.get(p.peer);
   let fresh=false;if(!r){r={x:0,y:0,a:0,vx:0,vy:0,tx:0,ty:0,ta:0,c:0,n:'',last:null,inGame:false,horn:0};online.rp.set(p.peer,r);fresh=true}
-  if(pr!==r.last){r.last=pr;if(!online.creator&&Array.isArray(pr.rm)&&MAPS[pr.rm[0]]&&WXS[pr.rm[1]]){const rk=pr.rm.join();if(rk!==online.rmK){online.rmK=rk;online.rm=[pr.rm[0],pr.rm[1]];feed('Oda: '+rmName(online.rm)+(state==='run'||state==='crash'?' (sonraki yolda)':''),'#8fa2c4');roomEnvText()}}const q=Array.isArray(pr.p)?pr.p:null;r.c=clamp(pr.c|0,0,PS.length-1);r.n=String(pr.n||'Oyuncu').slice(0,16);{const wasIn=r.inGame,wasCr=r.crash;r.inGame=pr.st==='run'||pr.st==='crash';const nm=r.n;
+  if(pr!==r.last){r.last=pr;if(!online.creator&&Array.isArray(pr.rm)&&MAPS[pr.rm[0]]&&WXS[pr.rm[1]]){const rk=pr.rm.join();if(rk!==online.rmK){online.rmK=rk;online.rm=[pr.rm[0],pr.rm[1]];feed('Oda: '+rmName(online.rm)+(state==='run'||state==='crash'?' (sonraki yolda)':''),'#8fa2c4');roomEnvText()}}const q=Array.isArray(pr.p)?pr.p:null;r.c=netCar(pr.c);r.n=String(pr.n||'Oyuncu').slice(0,16);{const wasIn=r.inGame,wasCr=r.crash;r.inGame=pr.st==='run'||pr.st==='crash';const nm=r.n;
     if(fresh){if(performance.now()-online.joinT>2500)feed(nm+' odaya girdi','#19e3c8');r.cmSeq=Array.isArray(pr.cm)?pr.cm[0]:0;r.ptSeq=pr.pt|0}
     else{if(r.inGame&&!wasIn)feed(nm+' yola çıktı','#19e3c8');else if(!r.inGame&&wasIn&&pr.st==='lobby')feed(nm+' menüye döndü','#8fa2c4');
      if(pr.st==='crash'&&!wasCr)feed(nm+' kaza yaptı','#ff6b7a');
@@ -1393,7 +1418,7 @@ function netUpdate(dt,now){
  for(const[k]of online.rp)if(!online.peers.some(p=>p.peer===k))online.rp.delete(k);
  if(now-online.lastSend>66){
   online.lastSend=now;
-  const pr={v:1,n:(cfg.name||'Oyuncu').slice(0,16),c:car.si,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0],sg:hazard?2:sig,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
+  const pr={v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0],sg:hazard?2:sig,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
   if(online.isHost&&(state==='run'||state==='crash')){pr.npc=encodeNPCs();pr.t=r1(clockT);pr.dn=dens}else{pr.npc=null;pr.t=null;pr.dn=null}
   online.nr.presence(pr).catch(()=>{});
  }
@@ -3170,7 +3195,7 @@ function drawHUD(){
  txt(clockStr(clockT),W-36*k,56*k,26*k,NIGHT>0.5?'#ffc98a':'#e9f1ff','right');
  if(RUN.m!=='classic'&&(state==='run'||state==='crash')){const rl=RUN.lim?Math.max(0,RUN.lim-RUN.t):0;stx(RMODE[RUN.m].n+(RUN.lim?'  '+Math.floor(rl/60)+':'+String(Math.floor(rl%60)).padStart(2,'0'):''),W-36*k,104*k,19*k,RUN.lim&&rl<20?'#ff6b7a':'#ffd84a','right',700)}
  stx((WX.id!=='clr'?WX.n+' · ':'')+'Trafik: '+LV[dens].n+' · '+CAMS[CM()].split(' ')[0],W-36*k,80*k,13*k,'#8fa2c4','right');
- if(online.on){const n=online.peers.filter(p=>p.presence&&p.presence.v===1).length;stx('Online '+online.code+' · '+n+'/4'+(online.isHost?' · trafik sende':''),W-36*k,102*k,13*k,'#19e3c8','right')}
+ if(online.on){const n=online.peers.filter(p=>p.presence&&p.presence.v===NET_PROTO).length;stx('Online '+online.code+' · '+n+'/4'+(online.isHost?' · trafik sende':''),W-36*k,102*k,13*k,'#19e3c8','right')}
  drawPlayers(W,H,k,false);
  // notes
  let ny=(isTouch?150:46)*k;for(const n of notes){const a=clamp(n.life/0.5,0,1)*clamp(((n.max||3.2)-n.life)/0.25,0,1);hx.globalAlpha=a;hx.font=`600 ${17*k}px "Space Grotesk",sans-serif`;const w=hx.measureText(n.t).width+36*k;hx.fillStyle='rgba(6,12,26,.82)';rr(W/2-w/2,ny-26*k,w,38*k,19*k);hx.fill();stx(n.t,W/2,ny,17*k,n.col,'center',600);hx.globalAlpha=1;ny+=46*k}
@@ -3190,7 +3215,7 @@ function drawHUD(){
 // online: odadaki öteki oyuncular ve aradaki mesafe (yol boyunca, öndeyse +)
 function drawPlayers(W,H,k,ride){
  if(!online.on)return;const rows=[];
- for(const p of online.peers){if(p.sameTab||!p.presence||p.presence.v!==1)continue;const r=online.rp.get(p.peer);if(!r)continue;const st=p.presence.st;
+ for(const p of online.peers){if(p.sameTab||!p.presence||p.presence.v!==NET_PROTO)continue;const r=online.rp.get(p.peer);if(!r)continue;const st=p.presence.st;
   let d=null,t,col='#8fa2c4';
   if(st==='run'||st==='crash'){d=Math.round(r.y-car.y);t=Math.abs(d)<8?'yanında':d>0?fmt(d)+' m önde':fmt(-d)+' m geride';col=st==='crash'?'#ff6b7a':Math.abs(d)<8?'#19e3c8':d>0?'#ffc24a':'#e9f1ff';if(st==='crash')t+=' · kazada'}
   else if(st==='ride')t='yolcu koltuğunda';else t='menüde';
@@ -3320,15 +3345,15 @@ function renderOnlineUI(){
  $('mkRoom').disabled=$('joinRoom').disabled=online.status!=='ok'||!!online.joining;
  $('codeShow').textContent=online.code||'----';
  if(online.on&&online.creator&&!$('online').classList.contains('hide'))placeEnv('lobby');roomEnvText();
- const ul=$('plist');const vis=online.peers.filter(p=>p.presence&&p.presence.v===1);
+ const ul=$('plist');const vis=online.peers.filter(p=>p.presence&&p.presence.v===NET_PROTO);
  const taken=new Set(vis.filter(p=>p.presence.st==='ride'&&p.presence.ps).map(p=>String(p.presence.ps)));
  // someone is already on the road: offer the passenger seat right away, before the car list
- {const cand=state==='ride'?null:vis.find(p=>!p.sameTab&&inGamePeer(p)&&!taken.has(p.peer));const t=cand?String(cand.presence.n||'Oyuncu').slice(0,16)+' yolda, '+(PS[clamp(cand.presence.c|0,0,PS.length-1)]||PS[0]).name+' ile':'';
+ {const cand=state==='ride'?null:vis.find(p=>!p.sameTab&&inGamePeer(p)&&!taken.has(p.peer));const t=cand?String(cand.presence.n||'Oyuncu').slice(0,16)+' yolda, '+PS[netCar(cand.presence.c)].name+' ile':'';
   for(const sf of['','2']){const el=$('rideOffer'+sf);el.classList.toggle('hide',!cand||!online.on);el.dataset.peer=cand?cand.peer:'';const tx=$('rideTxt'+sf);if(tx.textContent!==t)tx.textContent=t}
   $('toGarage').textContent=cand?'Kendi arabamla yola çık':'Araba seç ve yola çık'}
  const stTxt=p=>p.presence.st==='lobby'?'lobide':p.presence.st==='ride'?'yolcu koltuğunda':'yolda';
  const sigS=vis.map(p=>[p.peer,p.presence.n,p.presence.c,stTxt(p),taken.has(p.peer),p.sameTab].join('|')).join(';');if(ul.dataset.sig===sigS)return;ul.dataset.sig=sigS;ul.innerHTML='';
- for(const p of vis){const li=document.createElement('li');const a=document.createElement('span');a.textContent=String(p.presence.n||'Oyuncu').slice(0,16)+(p.sameTab?' (sen)':'');const b=document.createElement('span');b.className='mut';b.textContent=(PS[clamp(p.presence.c|0,0,PS.length-1)]||PS[0]).name+' · '+stTxt(p);li.append(a,b);
+ for(const p of vis){const li=document.createElement('li');const a=document.createElement('span');a.textContent=String(p.presence.n||'Oyuncu').slice(0,16)+(p.sameTab?' (sen)':'');const b=document.createElement('span');b.className='mut';b.textContent=PS[netCar(p.presence.c)].name+' · '+stTxt(p);li.append(a,b);
   if(!p.sameTab&&inGamePeer(p)&&!taken.has(p.peer)){const bt=document.createElement('button');bt.className='ride';bt.textContent='Yanına otur';bt.dataset.peer=p.peer;li.appendChild(bt)}ul.appendChild(li)}
 }
 let garageMode='solo';const envHome={p:$('envBox').parentNode,n:$('envBox').nextSibling};

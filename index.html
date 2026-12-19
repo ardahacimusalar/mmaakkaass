@@ -2104,7 +2104,7 @@ function playerModel(o){let sideMir=null,tubR=null;
   plateSty:o.plateSty,scrW:o.scrW,scrH:o.scrH,
   prof:{pts,gh:arc?[rb,...rPts,fb]:gh,L,W,wr,Ff,Fr,col,roof:o.roof??col}};
 }
-const leverGeo=(()=>{const P=[];P.push(cylY(0.05,0.06,12,0,0.03,0,'#141414',0.03));P.push(cylY(0.011,0.17,8,0,0.12,0,'#9aa0a8'));P.push(sph(0.033,0,0.215,0,'#1a1a1a',1.05));return merge(P)})();
+const leverGeo=(()=>{const P=[];P.push(cylY(0.05,0.06,12,0,0.03,0,'#141414',0.03));P.push(cylY(0.032,0.09,10,0,0.095,0,'#111214',0.013));P.push(cylY(0.011,0.17,8,0,0.12,0,'#9aa0a8'));P.push(sph(0.033,0,0.215,0,'#1a1a1a',1.05));return merge(P)})();
 const hbGeo=(()=>{const P=[];P.push(seg3([0,0,0],[0,0.05,0.26],[0.04,0.035],'#1a1b1e',true));P.push(seg3([0,0.04,0.17],[0,0.06,0.27],0.022,'#0f0f10'));P.push(cylZ(0.012,0.02,8,0,0.062,-0.28,'#c9ced4'));return merge(P)})();
 const plateMats=new Map(),PLATE='50 ABH 0405';
 function plateMat(txt,sty){if(sty==='civic')return civPlateMat(txt);if(plateMats.has(txt))return plateMats.get(txt);const c=cvs(256,58,(x,w,h)=>{x.fillStyle='#f6f6f2';x.fillRect(0,0,w,h);x.strokeStyle='#111';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#1f4fb8';x.fillRect(4,4,30,h-8);x.fillStyle='#fff';x.font='700 13px sans-serif';x.textAlign='center';x.fillText('TR',19,h-12);x.fillStyle='#111';let fs=38;do{x.font=`700 ${fs}px sans-serif`;fs--}while(x.measureText(txt).width>208&&fs>20);x.textBaseline='middle';x.fillText(txt,145,h/2+2)});const m=new THREE.MeshLambertMaterial({map:tex(c)});plateMats.set(txt,m);return m}
@@ -2557,7 +2557,11 @@ function bikeModel(o){const col=o.col,col2=o.col2||'#f2f4f6',blk='#141517',dk='#
  const fl=0.62*q,top=[0,rf+fl*Math.cos(rk),zf+fl*Math.sin(rk)];
  for(const s of[-1,1]){SM.push(bkTube([s*0.085,rf,zf],[s*0.085,rf+0.3*Math.cos(rk),zf+0.3*Math.sin(rk)],0.028,'#c9a227'));SM.push(bkTube([s*0.085,rf+0.3*Math.cos(rk),zf+0.3*Math.sin(rk)],[s*0.085,top[1],top[2]],0.022,chr));
   SM.push(bkBox(0.03,0.09,0.06,s*0.07,rf+0.1,zf+0.08,red));// radial calipers on both discs
-  SM.push(bkTube([s*0.09,top[1]+0.05,top[2]-0.04],[s*0.3,top[1]+0.02,top[2]],0.014,'#2a2c30'));SM.push(bkTube([s*0.24,top[1]+0.02,top[2]],[s*0.31,top[1]+0.02,top[2]+0.01],0.02,blk));SM.push(bkTube([s*0.24,top[1]+0.03,top[2]-0.04],[s*0.32,top[1]+0.02,top[2]-0.09],0.006,al))}
+  SM.push(bkTube([s*0.09,top[1]+0.05,top[2]-0.04],[s*0.3,top[1]+0.02,top[2]],0.014,'#2a2c30'));SM.push(bkTube([s*0.24,top[1]+0.02,top[2]],[s*0.31,top[1]+0.02,top[2]+0.01],0.02,blk));SM.push(bkTube([s*0.24,top[1]+0.03,top[2]-0.04],[s*0.32,top[1]+0.02,top[2]-0.09],0.006,al));
+  SM.push(bkCylX(0.021,0.03,10,s*0.325,top[1]+0.02,top[2]+0.012,al))}// bar-end weights
+ // top yoke over the fork tubes and the front brake fluid pot on the right bar: what the rider sees between the clocks and the bars
+ SM.push(bkBox(0.23,0.024,0.085,0,top[1]+0.055,top[2]-0.01,al));SM.push(bkBox(0.032,0.022,0.032,0,top[1]+0.077,top[2]-0.01,dk));
+ SM.push(bkBox(0.045,0.034,0.036,0.19,top[1]+0.07,top[2]-0.03,'#1e2023'));SM.push(bkBox(0.047,0.008,0.038,0.19,top[1]+0.09,top[2]-0.03,al));
  SM.push(bkBox(0.22,0.04,0.08,0,top[1],top[2],dk));SM.push(bkBox(0.2,0.03,0.07,0,top[1]-0.2,top[2]-0.08,dk));
  SP.push(bkPanel([[-0.2,0.0],[0.12,0.0],[0.18,-0.04],[-0.16,-0.04]],0.12,0,col).translate(0,rf+0.33,zf));// front mudguard
  // frame, parallel-twin engine with fins, radiator, swingarm, chain, rear disc and caliper

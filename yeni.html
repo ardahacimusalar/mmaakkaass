@@ -140,9 +140,9 @@ button:active:not(:disabled){transform:translateY(1px) scale(.99)}
 button.pri{background:linear-gradient(180deg,#3af0d6,#14cdb3);box-shadow:0 8px 24px rgba(25,227,200,.22),inset 0 1px 0 rgba(255,255,255,.35)}
 button.pri:hover:not(:disabled){box-shadow:0 10px 30px rgba(25,227,200,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .homeBtns button{position:relative;overflow:hidden;padding:22px 22px 20px;border-radius:16px;min-height:112px;justify-content:flex-end}
-.homeBtns button::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%);pointer-events:none}
+.homeBtns button::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),transparent 70%);pointer-events:none}
 .homeBtns button:not(.pri){background:linear-gradient(180deg,#18284a,#111d38)}
-.homeBtns .ico{font:700 13px/1 'Silkscreen',monospace;letter-spacing:1px;padding:5px 8px;border-radius:7px;background:rgba(4,33,29,.16);margin-bottom:auto}
+.homeBtns .ico{font:700 11px/1 'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:1.2px;padding:5px 8px;border-radius:7px;background:rgba(4,33,29,.16);margin-bottom:auto}
 .homeBtns button:not(.pri) .ico{background:rgba(25,227,200,.12);color:var(--teal)}
 .homeLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .homeLinks button{background:rgba(20,34,63,.7);font-size:15px;padding:12px 14px;border-radius:12px}
@@ -173,8 +173,8 @@ details.help .keys{margin-top:0}
   <p class="tag">Sonsuz otoyolda trafiğin arasından makas at, drift at, kombo topla. Sert çarparsan patlarsın, pitten tekrar çıkarsın.</p>
   <div id="accBox" class="accBox"><span>Hoş geldin <b>Arda</b> · <span class="pts">1.250.000 puan</span></span><span class="row" style="margin:0"><button>Adı değiştir</button><button>Çıkış</button></span></div>
   <div class="homeBtns">
-   <button class="big pri" id="goSolo"><span class="ico" aria-hidden="true">SOLO</span>Tek kişilik<small>Kendi yolun, kendi trafiğin. Duraklatma var.</small></button>
-   <button class="big" id="goOnline"><span class="ico" aria-hidden="true">4P</span>Online<small>Oda kur ya da arkadaşının koduyla katıl. En fazla 4 kişi.</small></button>
+   <button class="big pri" id="goSolo"><span class="ico" aria-hidden="true">1 oyuncu</span>Tek kişilik<small>Kendi yolun, kendi trafiğin. Duraklatma var.</small></button>
+   <button class="big" id="goOnline"><span class="ico" aria-hidden="true">2–4 oyuncu</span>Online<small>Oda kur ya da arkadaşının koduyla katıl. En fazla 4 kişi.</small></button>
   </div>
   <div class="homeLinks"><button id="openLb">Liderlik tablosu</button><button id="openAch">Başarımlar</button><button id="openSet">Ayarlar</button><button id="install">Uygulama olarak kur</button></div><span class="mut" id="bestTxt">Rekorun: 48.210</span>
   <details class="help"><summary>Kontroller</summary><div>

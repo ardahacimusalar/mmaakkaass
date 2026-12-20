@@ -55,12 +55,17 @@ t('kaza paneli: Pitten devam et ve Ana menü düğmeleri var, kaza artık kendil
  assert.match(S,/crashT>2\.8&&!uiOpen\)crashOpen\(\)/);assert.doesNotMatch(S,/crashT>2\.8[^;]*toPit\(/)});
 t('toplu toplama: düğme ve çekirdek fonksiyon var',()=>{assert.match(S,/id="achAll"/);assert.match(S,/async function acClaimAll\(ids\)/)});
 
-// --- v3.86: masaüstünde Ctrl ön kaldırma yalnız gazla birlikte; telefondaki düğme gaz + 100 HP verir ---
+// --- v3.87: masaüstünde Alt ön kaldırma yalnız gazla birlikte (Alt+W); telefondaki düğme gaz + 100 HP verir ---
 const INL=line(/ const mP=cfg\.steer[^\n]*wlyD[^\n]*/),IBL=line(/ I\.boost=live[^\n]*I\.wly=[^\n]*/);
 const mkIn=(k,bike=true)=>{const ctx={cfg:{steer:'kb',gbx:'auto'},car:{si:bike?9:0},isBike:i=>i===9,live:true,port:false,k,I:{}};vm.runInNewContext(INL+IBL+';this.thrK=thrK',ctx);return ctx};
-t('ön kaldırma: masaüstünde Ctrl tek başına gaz vermez, ön kaldırmaz, 100 HP açmaz',()=>{const x=mkIn({ControlLeft:true});assert.equal(x.thrK,0);assert.equal(x.I.wly,false);assert.equal(x.I.boost,false)});
-t('ön kaldırma: W + Ctrl ön kaldırır ama 100 HP açmaz',()=>{const x=mkIn({KeyW:true,ControlLeft:true});assert.equal(x.thrK,1);assert.equal(x.I.wly,true);assert.equal(x.I.boost,false)});
-t('ön kaldırma: yukarı ok + sağ Ctrl ve W + X de çalışır, araba için yok',()=>{assert.equal(mkIn({ArrowUp:true,ControlRight:true}).I.wly,true);assert.equal(mkIn({KeyW:true,KeyX:true}).I.wly,true);assert.equal(mkIn({KeyW:true,ControlLeft:true},false).I.wly,false)});
+t('ön kaldırma: masaüstünde Alt tek başına gaz vermez, ön kaldırmaz, 100 HP açmaz',()=>{const x=mkIn({AltLeft:true});assert.equal(x.thrK,0);assert.equal(x.I.wly,false);assert.equal(x.I.boost,false)});
+t('ön kaldırma: Alt+W ön kaldırır ama 100 HP açmaz; Ctrl artık ön kaldırmaz',()=>{const x=mkIn({KeyW:true,AltLeft:true});assert.equal(x.thrK,1);assert.equal(x.I.wly,true);assert.equal(x.I.boost,false);
+ assert.equal(mkIn({KeyW:true,ControlLeft:true}).I.wly,false)});
+t('ön kaldırma: yukarı ok + sağ Alt ve W + X de çalışır, araba için yok',()=>{assert.equal(mkIn({ArrowUp:true,AltRight:true}).I.wly,true);assert.equal(mkIn({KeyW:true,KeyX:true}).I.wly,true);assert.equal(mkIn({KeyW:true,AltLeft:true},false).I.wly,false)});
 t('ön kaldırma: telefondaki ÖN KALDIR düğmesi eskisi gibi gaz + 100 HP + ön kaldır',()=>{const x=mkIn({TWly:true});assert.equal(x.thrK,1);assert.equal(x.I.wly,true);assert.equal(x.I.boost,true);
- assert.match(S,/class="tb drv wly" data-h="TWly"/);assert.match(S,/'TBoost','TWly','KeyX'/);assert.match(S,/<kbd>Ctrl<\/kbd>Motorda ön kaldır/);assert.match(S,/addEventListener\('beforeunload'/)});
+ assert.match(S,/class="tb drv wly" data-h="TWly"/);assert.match(S,/'TBoost','TWly','KeyX'/);assert.match(S,/<kbd>Alt<\/kbd>Motorda ön kaldır/)});
+t('Alt: sürerken keydown ve keyup engellenir (Chrome menüsü/adres çubuğu/geri açılmaz), Alt basılıyken sayfadan çıkış sorulur',()=>{
+ assert.match(S,/\(e\.altKey\|\|c==='AltLeft'\|\|c==='AltRight'\)&&\(state==='run'\|\|state==='crash'\)&&!uiOpen\)e\.preventDefault\(\)/);
+ assert.match(S,/addEventListener\('keyup',e=>\{keys\[e\.code\]=false;if\(\(e\.code==='AltLeft'/);assert.match(S,/addEventListener\('beforeunload',e=>\{if\(\(keys\.AltLeft\|\|keys\.AltRight\)/)});
+
 console.log(n+' test geçti');

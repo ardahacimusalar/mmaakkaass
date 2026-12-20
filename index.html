@@ -3678,6 +3678,10 @@ function sendChat(){const i=$('chatIn');const tx=String(i.value||'').replace(/\s
 $('chatSend').addEventListener('click',sendChat);
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape'){e.preventDefault();$('chatIn').blur();resumeGame()}});
 function resumeGame(){paused=false;if(LB.pz&&LB.runT){LB.runT=performance.now();LB.pz=0}hideAll()}
+// @blur-pause-begin BF-02: tek kişilikte pencere odağı gidince (Alt+Tab, bildirim perdesi, başka uygulama) oyun duraklar;
+// tuşlar bırakıldığı için araba kontrolsüz akıyor, zamana karşı modda süre işliyordu. Online'da duraklatma yok.
+{const bp=()=>{if(state==='run'&&!online.on&&!uiOpen)openPause()};addEventListener('blur',bp);document.addEventListener('visibilitychange',()=>{if(document.hidden)bp()})}
+// @blur-pause-end
 $('resume').addEventListener('click',resumeGame);
 $('pPit').addEventListener('click',()=>{resumeGame();if(state==='ride'){endRide('Arabadan indin.');return}toPit('Pite döndün')});
 $('crPit').addEventListener('click',crashPit);$('crMenu').addEventListener('click',()=>{hideAll();$('pMenu').click()});

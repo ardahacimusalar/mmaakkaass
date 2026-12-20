@@ -52,12 +52,19 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 | BUG-43 | C6 el freni/debriyaj, motosiklette arka fren | P1 | FIXED | v3.84 | PASS — tests/bh1 phys.test |
 | BUG-44 | C7 çevrimdışı: eksik dosyayla hazır deme | P1 | FIXED | v3.84 | PASS — tests/sw.test.mjs |
 | BUG-45 | firestore.rules oyuncu güncelleme kuralı 1000 ifade sınırına dayanıyordu | P0 | FIXED (emülatör) / BLOCKED (canlı) | v3.83 | PASS — emülatör; canlıda yayın bekliyor |
+| BF-02 | Tek kişilikte pencere odağı gidince (Alt+Tab, bildirim perdesi) oyun duraklamıyordu: araba kontrolsüz akıyor, zamana karşı süre işliyordu | P1 | FIXED (dal bugfix/odak-kaybinda-duraklat) | — | PASS — tests/bh1/blurpause.test.mjs (önce FAIL); tarayıcı NOT TESTED |
 
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
 
 ## Ayrıntılar
+
+### BF-02 — Pencere odağı gidince oyun duraklamıyordu
+- Bulan: Makas Bug Finder & Fixer, 20 Ara 2026.
+- Belirti: Tek kişilik koşuda Alt+Tab, başka pencereye tıklama, telefonda bildirim perdesi ya da uygulama değişince 'blur' tuşları bırakıyor (gaz, direksiyon sıfır) ama oyun sürüyordu; pencere görünürken araba trafikte kontrolsüz akıyor, zamana karşı modunda süre işliyordu. Geri gelince oyuncu çoğu zaman kaza anında dönüyordu.
+- Düzeltme: @blur-pause bloğu: state 'run', online değil ve menü kapalıyken blur ya da sayfa gizlenince openPause(). Online'da duraklatma olmadığı için davranış aynı.
+- Test: tests/bh1/blurpause.test.mjs (önce FAIL, sonra 7 PASS). Tarayıcıda NOT TESTED. Not: Chrome uzantısıyla otomatik testlerde pencere odağı giderse oyun duraklayabilir; testler resumeGame ile devam etmeli.
 
 ### BUG-31, BUG-32, BUG-33 — v3.83 puan güvenliği (başlıklar plan metninde)
 - Öncelik: P0 (plan A1 kapsamı)

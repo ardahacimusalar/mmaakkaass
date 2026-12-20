@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#060b18;--pan:#0e1830;--pan2:#14223f;--line:#223658;--ink:#e9f1ff;--mut:#8fa2c4;--teal:#19e3c8;--teal2:#0d8f80;--org:#ff6a13;--red:#ff3b4e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Space Grotesk',system-ui,sans-serif;overflow:hidden}
+canvas{display:block}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated}
+#hud{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
+.ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at 50% 20%,rgba(9,24,52,.55),rgba(3,7,16,.9));overflow:auto;padding:max(24px,4vh,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}
+.achHF{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hide{display:none!important}
+.card{width:min(1080px,100%);margin:auto 0;background:rgba(13,23,45,.94);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.card.sm{width:min(560px,100%)}
+h1{font:700 clamp(46px,9vw,92px)/1 'Silkscreen',monospace;margin:0;color:var(--teal);letter-spacing:3px;text-shadow:0 5px 0 #08544c}
+h2{font:700 20px/1.2 'Space Grotesk';margin:0 0 12px}
+h3{font:700 16px/1.2 'Space Grotesk';margin:18px 0 8px;color:var(--mut)}
+p{margin:8px 0}
+.tag{color:var(--mut);font-size:18px;margin:10px 0 22px;max-width:60ch}
+button{font:700 16px/1 'Space Grotesk';color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--teal);color:#04211d;border-color:var(--teal)}
+button.big{font-size:20px;padding:18px 22px;min-height:64px}
+input[type=text]{font:500 16px 'Space Grotesk';color:var(--ink);background:#0a1326;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px;width:100%}
+input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.homeBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.homeBtns button{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;padding:20px}
+.homeBtns small{font:500 14px/1.3 'Space Grotesk';color:var(--mut)}
+.homeBtns .pri small{color:#0b3d37}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;font-size:15px;padding:10px 12px}
+.seg button.on{background:var(--teal);color:#04211d;border-color:var(--teal)}
+.seg button.lock{opacity:.6}.seg button.lock::after{content:' 🔒'}.seg button.lock.arm{opacity:1;color:#ffc24a;border-color:#ffc24a}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.carc{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;padding:12px;background:#0b1529}
+.carc.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset}
+.mods{display:flex;flex-wrap:wrap;gap:8px}.mods button{font-size:14px;padding:8px 11px}.mods button.on{background:var(--teal);color:#04211d;border-color:var(--teal)}.mods button.arm{color:#ffc24a;border-color:#ffc24a}
+.achL>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid #1d2a44;border-radius:10px;margin:6px 0;opacity:.75}.achL>div.got{border-color:var(--teal);opacity:1}.achL b{display:block}.achL small{color:#8fa2c4}
+.achL>div.rw{border-color:#ffd84a;opacity:1;cursor:pointer;background:rgba(255,216,74,.07);user-select:none;-webkit-user-select:none;touch-action:manipulation}.achL>div.rw.arm{background:rgba(255,216,74,.22)}.achL>div.busy{opacity:.5;pointer-events:none}
+.achL>div.pg{background:linear-gradient(90deg,rgba(25,227,200,.12) var(--q),transparent var(--q))}.achV{text-align:right;white-space:nowrap;font-weight:700}.achV small{display:block;font-weight:400;font-size:11px}
+.achH{margin:16px 0 4px;font-size:16px}.achH small{color:#8fa2c4;font-weight:400;font-size:12px;margin-left:6px}.achFoot{margin-top:14px;justify-content:space-between;position:sticky;bottom:0}.lzS{height:1px;border:0!important;padding:0!important;margin:0!important}
+.carc canvas{width:100%;height:auto;image-rendering:pixelated;background:linear-gradient(#17284a,#0b1529);border-radius:8px}
+.carc b{font-size:16px}
+.carc span{font:500 13px/1.3 'Space Grotesk';color:var(--mut)}
+.hp{font:700 13px 'Silkscreen',monospace;color:var(--org)}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mut)}
+.keys kbd{display:inline-block;min-width:26px;text-align:center;font:700 12px 'Silkscreen',monospace;color:var(--ink);background:#0a1326;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:3px 6px;margin-right:6px}
+.set{display:grid;gap:14px}
+.set label{display:grid;gap:6px;font-weight:500}
+.set .chk{display:flex;gap:10px;align-items:center}
+.code{font:700 40px/1 'Silkscreen',monospace;color:var(--org);letter-spacing:6px}
+.plist{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.plist li{background:#0a1326;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rideOffer{display:flex;flex-direction:column;gap:10px;align-items:stretch;margin:12px 0;padding:14px;border:2px solid var(--teal);border-radius:14px;background:rgba(25,227,200,.08)}.rideOffer b{font-size:17px}.rideOffer.hide{display:none}#garage .rideOffer{flex-direction:row;align-items:center;justify-content:space-between}
+.plist li button.ride{font-size:14px;padding:8px 12px;min-height:36px;border-color:var(--teal);color:var(--teal)}
+.mut{color:var(--mut)}
+.warn{color:#ffb36b}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}
+#board{position:fixed;left:50%;top:12%;transform:translateX(-50%);width:min(640px,94vw);background:rgba(8,15,32,.93);border:1px solid var(--line);border-radius:16px;padding:18px 20px;z-index:4}
+#board table{width:100%;border-collapse:collapse;font-size:15px}
+#board th{color:var(--mut);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+#board td{padding:8px;border-bottom:1px solid #16264a}
+#board td.n{text-align:right;font:700 14px 'Silkscreen',monospace}
+#board tr.me td{color:var(--teal)}
+.admSum{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:4px 0 10px}.admSum>div{background:rgba(143,162,196,.08);border:1px solid rgba(143,162,196,.18);border-radius:10px;padding:10px 12px;font-size:14px}.admSum b.big{display:block;font-size:24px;color:var(--teal)}.admSum ol{margin:4px 0 0;padding-left:20px}.admSum li{margin:2px 0}
+#lbList tr.gap td{color:#8fa2c4;text-align:center;border-bottom:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9;background:var(--bg)}
+#load .bar{width:min(320px,70vw);height:8px;background:#13213f;border-radius:4px;overflow:hidden}
+#load .bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+@media(max-width:640px){.homeBtns,.grid2{grid-template-columns:minmax(0,1fr)}}
+/* touch controls */
+body.touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.touch .ov{touch-action:pan-y}
+body.touch .dOnly,body:not(.touch) .tOnly{display:none!important}
+#tc{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;--g:clamp(54px,21vh,112px);--r:calc(6px + env(safe-area-inset-right)*0.4);--l:calc(6px + env(safe-area-inset-left)*0.4);--b:calc(10px + env(safe-area-inset-bottom)*0.3)}
+body.touch.ingame:not(.ui) #tc{display:block}
+#tc .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:16px;background:rgba(6,12,26,.5);border:1.5px solid rgba(143,162,196,.4);color:#e9f1ff;font:700 14px/1 'Space Grotesk',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;min-height:0;letter-spacing:.5px;-webkit-tap-highlight-color:transparent}
+#tc .tb b{font:700 15px/1 'Silkscreen',monospace}
+#tc .tb.on{background:rgba(25,227,200,.42);border-color:#19e3c8}
+#tc .gas.on{background:rgba(61,255,122,.38);border-color:#3dff7a}
+#tc .brk.on,#tc .hbk.on{background:rgba(255,59,78,.4);border-color:#ff3b4e}
+#tc .bst.on{background:rgba(255,106,19,.5);border-color:#ff6a13}
+#tc .gas{right:var(--r);bottom:var(--b);width:var(--g);height:calc(var(--g)*1.55)}
+#tc .brk{right:calc(var(--r) + 10px + var(--g));bottom:var(--b);width:var(--g);height:var(--g)}
+#tc .hbk{right:calc(var(--r) + 10px + var(--g));bottom:calc(var(--b) + 10px + var(--g));width:var(--g);height:calc(var(--g)*.62)}
+#tc .bst{right:var(--r);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
+#tc .wly{right:var(--r);bottom:calc(var(--b) + 20px + var(--g)*2.17);width:var(--g);height:calc(var(--g)*.62);font-size:11px}#tc:not(.bike) .wly{display:none!important}#tc .wly.on{background:rgba(255,194,74,.5);border-color:#ffc24a}
+#tc .gup,#tc .gdn{right:calc(var(--r) + 20px + var(--g)*2);width:calc(var(--g)*.62);height:calc(var(--g)*.62)}
+#tc .gup{bottom:calc(var(--b) + 10px + var(--g)*.62)}#tc .gdn{bottom:var(--b)}
+#tc .drv.gas,#tc .drv.brk,#tc .drv.hbk,#tc .drv.bst{font-size:12px}#tc .tb b{font-size:14px}
+#tc:not(.man) .gup,#tc:not(.man) .gdn{display:none}
+#tc .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
+#tc .top .tb{position:static;width:58px;height:46px;border-radius:13px;font-size:13px}
+#tc .top .tb.sig{font-size:17px}
+#lbList table{width:100%;border-collapse:collapse;font-size:15px}#lbList th,#lbList td{padding:7px 8px;text-align:left;border-bottom:1px solid rgba(143,162,196,.18);white-space:nowrap}#lbList th{color:#8fa2c4;font-weight:600;font-size:13px}#lbList td.n{text-align:right;font-variant-numeric:tabular-nums}#lbList tr.me td{color:#19e3c8;font-weight:700}
+#tc .rstk{position:absolute;top:10px;left:calc(10px + env(safe-area-inset-left)*0.4);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#tc .rstk .tb{position:static;width:var(--w,96px);height:50px;border-radius:13px;font-size:14px}
+/* Civic FC5 polis paketi: çakar (dörtlü düğmesi) ve siren düğmesi sadece FC5'te */
+#tc:not(.pol) .sir,#tc:not(.pol) .po,#tc.pol .np{display:none}
+#tc .tb.pon{color:#8fb8ff;border-color:#4d7dff;box-shadow:0 0 14px rgba(77,125,255,.55)}
+#tc.tilt .brk{right:auto;left:var(--l);bottom:var(--b);width:var(--g);height:calc(var(--g)*1.55)}
+#tc.bike .drv.hbk{font-size:0}#tc.bike .drv.hbk::after{content:'ARKA FREN';font-size:12px}
+#tc.tilt .hbk{right:auto;left:var(--l);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
+#tc.tilt .gup,#tc.tilt .gdn{right:calc(var(--r) + 10px + var(--g))}
+#tc.tilt #tSteer{display:none}
+/* eğme modunda ikinci +100 HP solda, el freninin üstünde: sağ başparmak vites atarken sol basabilsin */
+#tc .bst2{display:none}
+/* eğme modunda selektör ve korna sol sütunla çakışmasın: sütunun sağına, en alta */
+#tc.tilt .rstk{top:auto!important;bottom:var(--b);left:calc(var(--l) + 10px + var(--g))!important;--w:clamp(84px,13vw,112px)!important}
+#tc.tilt .bst2{display:flex;right:auto;left:var(--l);bottom:calc(var(--b) + 20px + var(--g)*2.17);width:var(--g);height:calc(var(--g)*.62)}
+#tc.ride .drv{display:none!important}
+#tc:not(.ride) .rdo{display:none!important}
+#tSteer{position:absolute;left:0;bottom:0;width:46%;height:76%;pointer-events:auto;touch-action:none}
+#tLook{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);text-align:center;padding:24px}
+#rot b{font:700 26px/1.2 'Silkscreen',monospace;color:var(--teal)}
+@media(orientation:portrait){body.touch.ingame #rot{display:flex}}
+body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
+#install{display:none}#install.show{display:inline-flex}
+@media(max-height:500px){.ov{padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}.card{padding:14px}h1{font-size:40px}.tag{font-size:15px;margin:6px 0 10px}.homeBtns{margin:10px 0;gap:10px}.homeBtns button{padding:12px}button.big{min-height:48px;padding:12px 16px;font-size:17px}.foot{margin-top:12px}.cars{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:600;margin:4px 0 2px}.gbtn.hide{display:none}.orl{text-align:center;font-size:13px;margin:6px 0 2px}
+.accBox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:6px 0 2px;border:1px solid rgba(143,162,196,.25);border-radius:12px;background:rgba(11,21,41,.6);font-size:15px}.accBox .pts{color:var(--teal)}
+.carc.lock canvas{filter:grayscale(.85) brightness(.6)}.carc .lk{font:700 13px 'Silkscreen',monospace;color:#ffc24a}.carc.arm{border-color:#ffc24a;box-shadow:0 0 0 2px #ffc24a inset}
+#admList table{width:100%;border-collapse:collapse;font-size:14px}#admList th,#admList td{padding:6px 7px;text-align:left;border-bottom:1px solid rgba(143,162,196,.18);white-space:nowrap;vertical-align:middle}#admList th{color:#8fa2c4;font-weight:600;font-size:12px}#admList td.n{text-align:right;font-variant-numeric:tabular-nums}
+#admList tr.bad td{background:rgba(255,107,122,.13)}#admList tr.ban td{opacity:.55}#admList button{padding:5px 9px;font-size:13px;min-height:0;margin:1px}#admList .amt{width:96px;padding:5px;font-size:13px}#admList .chip.on{background:var(--teal);color:#04211d;border-color:var(--teal)}
+#adm input,#acct input{background:#0b1529;color:inherit;border:1px solid rgba(143,162,196,.35);border-radius:8px;padding:7px 9px;font:inherit}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><style>html,body{overflow:auto!important;height:auto}.ov{overflow:visible}</style></head><body><div id="home" class="ov" style="position:relative;inset:auto;min-height:100vh">
+ <div class="card">
+  <h1>MMAAKKAASS</h1>
+  <p class="tag">Sonsuz otoyolda trafiğin arasından makas at, drift at, kombo topla. Sert çarparsan patlarsın, pitten tekrar çıkarsın.</p>
+  <div id="accBox" class="accBox"><span>Hoş geldin <b>Arda</b> · <span class="pts">1.250.000 puan</span></span><span class="row" style="margin:0"><button>Adı değiştir</button><button>Çıkış</button></span></div>
+  <div class="homeBtns">
+   <button class="big pri" id="goSolo">Tek kişilik<small>Kendi yolun, kendi trafiğin. Duraklatma var.</small></button>
+   <button class="big" id="goOnline">Online<small>Oda kur ya da arkadaşının koduyla katıl. En fazla 4 kişi.</small></button>
+  </div>
+  <div class="row"><button id="openLb">Liderlik tablosu</button><button id="openAch">Başarımlar</button><button id="openSet">Ayarlar</button><button id="install">Uygulama olarak kur</button><span class="mut" id="bestTxt">Rekorun: 48.210</span></div>
+  <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, kamera, puan tablosu ve menü; sol üstte harita, altında selektör ve korna (korna selektörü de yakar). Direksiyon çizgisi sol altta sabit durur, parmağını solda nereye koyarsan koy oradan sağa sola kaydır. Telefonu yan çevir.</p></div>
+  <h3 class="dOnly">Tuşlar</h3>
+  <div class="keys dOnly">
+   <div><kbd>W</kbd><kbd>S</kbd>Gaz / fren, durunca geri</div>
+   <div><kbd>A</kbd><kbd>D</kbd>Direksiyon (ya da mouse)</div>
+   <div><kbd>Shift</kbd>+100 beygir (gaza basarken)</div>
+   <div><kbd>Alt</kbd>Motorda ön kaldır (gazla birlikte: Alt+W; X de olur)</div>
+   <div><kbd>Space</kbd>El freni (motosiklette arka fren)</div>
+   <div><kbd>C</kbd>Debriyaj (bırakınca kick)</div>
+   <div class="dOnly"><kbd>Sağ tık</kbd><kbd>Sol tık</kbd>Manuel vites yukarı / aşağı</div><div class="tOnly"><kbd>+</kbd><kbd>−</kbd>Manuel vites yukarı / aşağı (ekrandaki vites tuşları)</div>
+   <div class="dOnly"><kbd>Sol tık</kbd><kbd>Sağ tık</kbd>Mouse direksiyonda (otomatik vites) gaz / fren</div>
+   <div><kbd>Q</kbd><kbd>E</kbd>Sol / sağ sinyal</div>
+   <div><kbd>Caps</kbd>Dörtlü</div>
+   <div><kbd>H</kbd>Korna (selektörü de yakar)</div><div><kbd>F</kbd>Selektör (basılı tut)</div>
+   <div><kbd>L</kbd><kbd>J</kbd>Civic FC5: çakar / siren aç-kapa (H polis kornası; siren açıkken trafik ortada koridor açar)</div>
+   <div><kbd>V</kbd>Kamera</div>
+   <div><kbd>Tab</kbd>Puan tablosu</div>
+   <div><kbd>P</kbd>Duraklat (tek kişilik)</div>
+   <div><kbd>Shift</kbd><kbd>P</kbd>Pite dön</div>
+   <div><kbd>Esc</kbd>Menü</div>
+  </div>
+ </div>
+</div>
+<div id="garage" class="ov" style="position:relative;inset:auto;min-height:100vh">
+ <div class="card">
+  <h2 id="garTitle">Araba seç</h2>
+  <div class="rideOffer hide" id="rideOffer2"><b id="rideTxt2"></b><button class="pri big" id="rideGo2">Yanına otur</button></div>
+  <div class="cars" id="cars"><button class="carc on"><canvas width="220" height="90" style="height:90px"></canvas><b>Honda Civic FC5</b><span>165 HP · 0-100 8,4 sn</span></button><button class="carc"><canvas width="220" height="90" style="height:90px"></canvas><b>Fiat Egea</b><span>165 HP · 0-100 8,4 sn</span></button><button class="carc"><canvas width="220" height="90" style="height:90px"></canvas><b>Renault Toros</b><span>165 HP · 0-100 8,4 sn</span></button><button class="carc lock"><canvas width="220" height="90" style="height:90px"></canvas><b>Hyundai i20</b><span>165 HP · 0-100 8,4 sn</span><span class="lk">1.000.000 PUAN</span></button></div>
+  <div id="modBox" style="margin-top:14px"><h3 id="modTitle">Modifiye</h3><div class="mods" id="mods"></div><p class="mut" id="modHint" style="font-size:14px"></p></div>
+  <div id="modeBox" style="margin-top:6px"><h3>Oyun modu</h3><div class="seg" id="rmode"><button data-v="classic" class="on">Klasik</button><button data-v="time">Zamana karşı</button><button data-v="nocrash">Kazasız</button><button data-v="test">Test sürüşü</button></div><p class="mut" id="rmodeHint" style="font-size:14px"></p></div>
+  <div class="grid2" style="margin-top:14px" id="envBox">
+      <div><h3>Yol</h3><div class="seg" id="mapSel"><button data-v="oto" class="on">Otoban x1</button><button data-v="col">Konya çölü x2</button><button data-v="kar">Karadeniz x4</button></div><p class="mut" id="mapHint" style="font-size:14px"></p></div>
+      <div><h3>Hava</h3><div class="seg" id="wxSel"><button data-v="rnd" class="on">Rastgele</button><button data-v="clr">Açık</button><button data-v="rain">Yağmur</button><button data-v="fog" id="wxFog">Sis</button></div><p class="mut" id="wxHint" style="font-size:14px"></p></div>
+     </div>
+  <div class="grid2" style="margin-top:18px">
+   <div id="densBox"><h3>Trafik</h3><div class="seg" id="dens"><button data-v="0">Kolay x1</button><button data-v="1" class="on">Orta x1,25</button><button data-v="2">Agresif x1,5</button></div><p class="mut" id="densHint" style="font-size:14px"></p></div>
+   <div><h3>Vites</h3><div class="seg" id="gbx"><button data-v="auto" class="on">Otomatik</button><button data-v="manual">Manuel</button></div><h3>Direksiyon</h3><div class="seg" id="steer"><button data-v="kb" class="dOnly on">Klavye</button><button data-v="mouse" class="dOnly">Mouse</button><button data-v="touch" class="tOnly">Parmak</button><button data-v="tilt" class="tOnly">Telefonu eğ</button></div></div>
+  </div>
+  <div class="foot"><button id="garBack">Geri</button><button class="pri big" id="go">Yola çık</button></div>
+ </div>
+</div>
+<div id="pause" class="ov" style="position:relative;inset:auto;min-height:100vh">
+ <div class="card sm">
+  <h2 id="pauseTitle">Duraklatıldı</h2>
+  <div style="display:grid;gap:10px;margin-top:14px">
+   <button class="pri big" id="resume">Devam et</button>
+   <button id="pSet">Ayarlar</button>
+   <button id="pPit">Pite dön</button>
+   <button id="pMenu">Ana menü</button>
+  </div>
+  <div id="chatBox" class="hide" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px">
+   <div style="font-size:12px;color:#8fa2c4;margin-bottom:6px">Sohbet</div>
+   <div id="chatLog" style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.35;background:rgba(0,0,0,.22);border-radius:10px;padding:8px 10px;min-height:44px"></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="chatIn" aria-label="Sohbet mesajı" maxlength="90" autocomplete="off" placeholder="Mesaj yaz, Enter ile gönder" style="flex:1;min-width:0"><button id="chatSend" class="pri">Gönder</button></div>
+  </div>
+ </div>
+</div>
+<div id="settings" class="ov" style="position:relative;inset:auto;min-height:100vh">
+ <div class="card sm">
+  <h2>Ayarlar</h2>
+  <div class="set">
+   <label>Direksiyon<div class="seg" id="sSteer"><button data-v="kb" class="dOnly">Klavye</button><button data-v="mouse" class="dOnly">Mouse (LFS tarzı)</button><button data-v="touch" class="tOnly">Parmakla kaydır</button><button data-v="tilt" class="tOnly">Telefonu eğ</button></div></label>
+   <label>Dokunmatik kontroller<div class="seg" id="sTouch"><button data-v="auto">Otomatik</button><button data-v="on">Açık</button><button data-v="off">Kapalı</button></div><span class="mut" style="font-size:12px">Dokunmatik ekranlı bilgisayarda ekrandaki tuşları açıp kapatır.</span></label>
+   <div class="row tOnly"><button id="tCal">Eğimi ortala</button><span class="mut" style="font-size:12px">Telefonu düz tuttuğun açıda basınca orası merkez olur.</span></div>
+   <label class="chk tOnly"><input type="checkbox" id="tinv">Eğim yönünü ters çevir (telefonu sağa eğince araba sola gidiyorsa)</label>
+   <label><span class="dOnly">Mouse hassasiyeti</span><span class="tOnly">Direksiyon hassasiyeti</span> <input type="range" id="sens" min="0.3" max="2.2" step="0.05"></label>
+   <label class="dOnly">Klavye (A/D) hassasiyeti <input type="range" id="ksens" min="0.6" max="1.6" step="0.05"></label>
+   <label class="chk"><input type="checkbox" id="assist">Sürüş yardımı: klavyede hafif karşı direksiyon, ESP açıksa drift modu (açı çok büyüyünce gazı biraz kısar)</label>
+   <label class="chk"><input type="checkbox" id="tcs">Çekiş kontrolü (TCS): hızlanırken patinajı keser, el freniyle drifte girince kendiliğinden çekilir</label>
+   <label class="chk"><input type="checkbox" id="esp">Denge kontrolü (ESP): sadece araba belirgin savrulunca hafifçe toparlar, tuttuğun drifte karışmaz. Kapatırsan her şey sende, yanlış gazda spin atarsın</label>
+   <label class="chk"><input type="checkbox" id="mb">Hareket bulanıklığı: hızlandıkça ekranın kenarları akar, kapatırsan görüntü daha keskin olur</label>
+   <label>Vites<div class="seg" id="sGbx"><button data-v="auto">Otomatik</button><button data-v="manual">Manuel</button></div></label>
+   <label>Grafik<div class="seg" id="sPix"><button data-v="0">Yüksek</button><button data-v="1">Orta</button><button data-v="2">Retro piksel</button></div></label>
+   <label>Ses <input type="range" id="vol" min="0" max="1" step="0.05"></label>
+   <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button id="hardReset">Hard reset</button><span style="opacity:.7;font-size:.9em">Oyunu en son sürümle yeniden yükler (Ctrl+F5 gibi). Ayarların ve rekorların silinmez.</span></div>
+  </div>
+  <div class="foot"><span></span><button class="pri" id="setClose">Tamam</button></div>
+ </div>
+</div></body></html>

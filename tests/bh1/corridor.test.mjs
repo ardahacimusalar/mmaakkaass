@@ -4,14 +4,14 @@ import fs from 'fs';
 // index.html'deki gerçek trafik kodu node'da koşturulur (tarayıcı gerekmez). Oyun içi görüntü Chrome'da denenir.
 const s=fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8');
 const L=s.split('\n');const at=re=>L.findIndex(l=>re.test(l));
-const c1=L[at(/^const LANE=3\.6,NL=4/)],c2=L[at(/^const lc=i=>/)];
+const c1=L[at(/^const LANE=3\.6,NL=4/)],c2=L[at(/^const lc=i=>/)],c3=L[at(/^const WIN_B=/)].split(';')[0]+';';
 const a=at(/^const LV=\[/),b=at(/^function hornAt\(/);let end=b;while(!/^}/.test(L[end]))end++;
 const code=L.slice(a,end+1).join('\n');
 const env=`let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;Math.random=rnd;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t),rand=(a,b)=>a+Math.random()*(b-a);
 const rx=()=>0,rdx=()=>0,angWrap=a=>a,h2=()=>0.5;const MAP={stub:0};let simT=0,state='run',polS=false,polL=false;
 const online={on:false,rp:new Map()};const car={x:0,y:0,a:0,vx:0,vy:0,ax:0,spec:{len:4.65,wid:1.8},si:0};const PS=[{id:'civic'}];const isPol=()=>true;
-${c1}\n${c2}\n${code}
+${c1}\n${c2}\n${c3}\n${code}
 const allPlayers=()=>[{x:car.x,y:car.y,a:0,vx:0,vy:car.vy,len:4.65,wid:1.8,me:true}];
 return {get npcs(){return npcs},set npcs(v){npcs=v},makeNPC,updNPC,buildAgents,corSources,hornAt,lc,NL,LANE,COR,set pol(v){polS=polL=v},car,
  set cs(v){corSrc=v},get cs(){return corSrc},NT,set dens(v){dens=v}}`;
@@ -43,4 +43,8 @@ ok(G.npcs.every(n=>Math.abs(n.co||0)<0.02),'siren kapanınca araçlar şeritleri
 ok(!/hornAt\(car\.x,car\.y,140\)/.test(s),'siren artık araçları şerit değiştirmeye zorlamıyor (koridor açıyor)');
 ok(/sr:polS&&isPol\(\)&&state==='run'\?1:0/.test(s)&&/r\.sr=!!pr\.sr/.test(s),'online: başka oyuncunun sireni de koridor açtırır (host)');
 ok(/if\(simTraffic\)\{corSrc=corSources\(\);/.test(s),'koridor kaynakları her karede yenileniyor');
+// 4) online'da trafiği yöneten oyuncu değişince koridordaki araçlar yerinden sıçramaz (yeni yönetici yan kaymayı devralır)
+ok((s.match(/n\.lane=clamp\(Math\.round\(n\.d\/LANE-0\.5\),0,NL-1\);n\.from=n\.to=n\.lane;n\.st=0;n\.co=n\.d-lc\(n\.lane\);/g)||[]).length===2,'trafik yönetimi el değiştirince yan kayma (co) korunur');
+{const keep=G.npcs;G.pol=true;step(4,true);const before=new Map(G.npcs.map(n=>[n.id,n.d]));for(const n of G.npcs){n.lane=Math.max(0,Math.min(G.NL-1,Math.round(n.d/G.LANE-0.5)));n.from=n.to=n.lane;n.st=0;n.co=n.d-G.lc(n.lane)}
+ G.cs=G.corSources();G.buildAgents();for(const n of G.npcs)G.updNPC(n,1/30);let mx=0;for(const n of G.npcs)mx=Math.max(mx,Math.abs(n.d-before.get(n.id)));ok(mx<0.1,`el değişiminde en büyük yan sıçrama ${mx.toFixed(3)} m (<0,1)`)}
 process.exit(fail)

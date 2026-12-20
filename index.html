@@ -1390,7 +1390,7 @@ function acctMode(m){const T={in:['Giriş yap','Giriş yap'],up:['Kayıt ol','He
  for(const k of['acctP','acctP2','acctP3'])$(k).value='';$('acctErr').textContent=''}
 // şifre kutuları: kayıtta ve yenilemede tekrar, şifre değiştirmede üç kutu; e-postayla yenilemede ve ad seçerken şifre yok
 function acctRows(){const m=$('acctForm').dataset.m,mail=m==='fg'&&$('acctU').value.includes('@'),noP=m==='nm'||m==='rn'||mail;
- $('acctPRow').classList.toggle('hide',noP);$('acctP').required=!noP;$('acctP2Row').classList.toggle('hide',noP||m==='in'||m==='ln');$('acctP3Row').classList.toggle('hide',m!=='ch');
+ $('acctPRow').classList.toggle('hide',noP);$('acctP').required=!noP;$('acctP2Row').classList.toggle('hide',noP||m==='in'||m==='ln');$('acctP3Row').classList.toggle('hide',m!=='ch');$('acctShow').closest('label').classList.toggle('hide',noP);
  if(m==='fg')$('acctGo').textContent=mail?'Bağlantı gönder':'İstek gönder'}
 $('acctU').addEventListener('input',acctRows);
 $('acctG').addEventListener('click',async()=>{const er=$('acctErr');er.style.color='';er.textContent='Google açılıyor…';

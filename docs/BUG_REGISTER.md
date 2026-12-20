@@ -60,6 +60,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 | BF-06 | Şifresi admin onayıyla yenilenip taşınan oyuncu, adını değiştirdikten sonra kendi eski adına dönemiyordu (yasaklı eski kopyası adı tutuyordu) | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — names2 (önce FAIL: name-taken); başkası o adı yine alamaz PASS |
 | BF-07 | Yasaklı oyuncuda "Adı değiştir" düğmesi vardı; basınca eşleştirmeye ait yanlış metin ("Bu eski hesap yasaklı, eşleştirilemez") çıkıyordu | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — tests/bh1/banrename.test.mjs (önce FAIL); tarayıcı NOT TESTED |
 | BF-08 | tests/emu npm test betiği names.test.mjs'i çalıştırmıyordu (ad testleri toplu koşuda atlanıyordu) | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | betik names + names2'yi de çalıştırır |
+| BF-13 | Ad belgeleri doldurulduktan sonra admin panelinde puan tavanı/şüpheli eşiği kaydedilince config/game baştan yazılıyordu (merge yok); unames bayrağı silinip oyun eski ad aramasına dönüyordu. Sadece feat/unames dalında | P2 | FIXED (dal bugfix/ayar-kaydi-unames) | — | PASS — tests/bh1/cfgmerge.test.mjs 4/4 (önce 3/4) |
 | BUG-46 | i20'nin 3. stop lambası arabanın önünde, havada çiziliyordu (rearF gövde üstündeki yükseklikte ön uca düşüyordu); "test edildi" denmişti | P1 | FIXED | v3.89 | PASS — tests/shots/render.mjs (eski sürümde FAIL); oyunda ekran görüntüsü |
 
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
@@ -197,3 +198,8 @@ Yasaklı oyuncuda "Adı değiştir" düğmesi gösterilmez. Kurallar (firestore.
 Testler: emülatörde names2 8/8 (önce 2/8), points 40, account 27, economy 36, ach 28, names 36 PASS.
 Düzeltilmedi, not: çevrimdışı ad değiştirmede "(timeout)" metni; ad benzersizliği sunucuda zorlanmıyor; yanlış şifreli girişte ≤600 oyuncuda bütün liste okunuyor (ücretsiz okuma kotası); çıkıştan sonra online lobide eski ad.
 
+### BF-13 — Ayar kaydı ad belgesi bayrağını siliyordu (feat/unames)
+Admin panelindeki "Kaydet" (puan tavanı, şüpheli eşiği) `config/game` belgesine `setDoc` ile merge olmadan yazıyordu.
+"Ad belgelerini doldur" `config/game.unames=true` koyduktan sonra bu kayıt bayrağı siliyor, oyuncular eski iki sorguluk ad aramasına dönüyordu (bayrak açılınca kaldırılması gereken yavaş yol).
+Düzeltme: `setDoc(..., {merge:true})`. Kurallar değişmedi (config yazımı yalnız admin).
+Test: tests/bh1/cfgmerge.test.mjs, gerçek düğme işleyicisini sahte Firestore ile çalıştırır: 4/4 (önce 3/4). Emülatör points, account, economy, ach, names, names2, unames PASS.

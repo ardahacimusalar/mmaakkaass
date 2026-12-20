@@ -22,4 +22,5 @@
 2. Kuralları ve oyunu birlikte yayınla. Eski sürümü açık kalan biri sayfayı yenileyene kadar kayıt olamaz ve adını değiştiremez (izin hatası alır); puan kaydı etkilenmez.
 3. Hemen ardından admin panelinde **Ad belgelerini doldur**: ilk basış sayar ve aynı ada düşen oyuncuları listeler, ikinci basış yazar ve `config/game.unames` açar.
    Bütün oyuncular bir kez okunur (oyuncu sayısı kadar okuma).
+   Bu sürümde BF-13 düzeltmesi (ayar kaydı `merge:true`) olmalı; yoksa sonradan puan tavanını kaydetmek `unames` bayrağını siler.
 4. Listelenen çakışmalar varsa (aynı ada iki oyuncu), belge ilk kayıt olandadır; ötekinin adı değiştirilir.

@@ -1580,7 +1580,7 @@ $('admNames').addEventListener('click',async()=>{const b=$('admNames'),m=$('admN
   else{m.innerHTML=r.players+' oyuncu, yazılacak belge: '+r.set.length+'.'+cl+bd+' Yazmak için tekrar bas.';b.dataset.arm='1';b.textContent='Emin misin? Yaz'}}
  catch(e){m.textContent=fbErr(e)}b.disabled=false});
 $('admCfgSave').addEventListener('click',async()=>{const r=Math.round(+$('admCfgR').value),f=Math.round(+$('admCfgF').value);if(!(r>0&&f>0)){notify('İki sayı da 0\'dan büyük olmalı','#ffc24a');return}
- try{await ACC.F.setDoc(ACC.F.doc(ACC.db,'config/game'),{maxRate:r,flagRate:f});Object.assign(ACC.cfg,{maxRate:r,flagRate:f});renderAdmin();notify('Ayarlar kaydedildi','#19e3c8')}catch(e){notify(fbErr(e),'#ff6b7a')}});
+ try{await ACC.F.setDoc(ACC.F.doc(ACC.db,'config/game'),{maxRate:r,flagRate:f},{merge:true});Object.assign(ACC.cfg,{maxRate:r,flagRate:f});renderAdmin();notify('Ayarlar kaydedildi','#19e3c8')}catch(e){notify(fbErr(e),'#ff6b7a')}});
 $('admBack').addEventListener('click',()=>{if(ACC.admUnsub){ACC.admUnsub();ACC.admUnsub=null}if(ACC.resUnsub){ACC.resUnsub();ACC.resUnsub=null}show('home')});
 fbLoad().catch(()=>{const b=$('accBox');if(b)b.innerHTML='<span class="mut">Hesap sistemine ulaşılamadı. Misafir olarak oynayabilirsin.</span>'});
 

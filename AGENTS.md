@@ -23,6 +23,17 @@ Bu dosya Makas / mmaakkaass deposunda çalışan her yapay zekâ geliştiricinin
 - PASS yazarken neyle geçtiği yazılır (CI işi, komut, cihaz).
 - Başkasının çalıştırdığı testin sonucu aktarılıyorsa kim/nerede çalıştırdığı belirtilir.
 
+## 3a. Araç görüntü testi (kalıcı standart, 21 Aralık 2026)
+
+Her yeni ya da değişen araba için (gövde, ışık, plaka, çıkartma, renk):
+
+1. `node tests/shots/render.mjs <stil>` çalıştırılır (ilk seferde `cd tests/shots && npm install`). Araba önden, arkadan, sol ve sağ yandan, iki çapraz açıdan ve frende (stoplar yanık) çizilir: `tests/shots/out/<stil>.png` ve `<stil>_fren.png`. Aynı komut farların önde, stop ve arka lambaların arkada ve gövde yüksekliği içinde olduğunu otomatik kontrol eder (CI'da G8).
+2. Görüntülere **tek tek bakılır**: farlar, stoplar, 3. stop lambası, logo, ızgara, aynalar, tamponlar doğru yerde mi.
+3. Oyunda (`?dev`, `MMDEV.orb`) önden, arkadan, iki yandan ve frenleyerek ekran görüntüsü alınır; plaka ve çıkartma (bunlar çizimde yok) ile ışıkların yeri görüntüde kontrol edilir.
+4. Bu üç adım yapılmadan raporda araba için **"test edildi" denmez**; yapılamayan adım NOT TESTED yazılır.
+
+Neden: v3.88'de i20'nin 3. stop lambası arabanın önünde havada kaldı, kontrol edilmeden "test edildi" dendi.
+
 ## 4. Her bug için önce yeniden üreten test
 
 1. Hatayı yeniden üreten test yazılır ve **FAIL** verdiği görülür.
@@ -90,6 +101,7 @@ npm test             # Java 21 + Node 22 gerekir; emülatör portları 9099 (aut
 | G1 | index.html ana modülü ve sw.js sözdizimi | `node scripts/check_syntax.mjs` |
 | G3/G4 | Hesap ve puan çekirdeği, kurallar (emülatör) | `cd tests/emu && npm test` |
 | G7 | Sürüm tutarlılığı | `node scripts/check_build.mjs` |
+| G8 | Araç görüntü testi: ışıklar doğru yerde, 6 açı + fren görüntüsü | `node tests/shots/render.mjs` |
 
 Diğer kapılar (lint, birim testleri, tarayıcı testleri) henüz yok; plan için `docs/QUALITY_STANDARD.md`.
 
@@ -99,7 +111,7 @@ Bir değişiklik ancak şunların hepsi doğruysa "bitti" sayılır:
 
 1. Önce mm'de geliştirildi ve test edildi.
 2. Düzeltilen her bug için önce yeniden üreten test yazıldı.
-3. CI yeşil (G1, G3/G4, G7).
+3. CI yeşil (G1, G3/G4, G7, G8).
 4. Sürüm numarası üç yerde birlikte arttı.
 5. Oyuncu verisi, puan ve satın alımlar korunuyor; şema geriye uyumlu.
 6. Canlı veri değiştiyse yedek alındı ve geri yükleme denendi.
@@ -107,6 +119,7 @@ Bir değişiklik ancak şunların hepsi doğruysa "bitti" sayılır:
 8. Ücretli servis eklenmedi.
 9. Test durumları dürüstçe yazıldı (PASS / FAIL / NOT TESTED / BLOCKED); tarayıcıda bakılacaklar listelendi.
 10. `CHANGELOG.md` ve `docs/BUG_REGISTER.md` güncellendi.
+11. Araba eklendi ya da değiştiyse 3a'daki görüntü testi yapıldı ve görüntülere bakıldı.
 
 ## 13. Git
 

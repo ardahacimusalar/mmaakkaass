@@ -30,6 +30,25 @@ jobs:
       - name: G7 sürüm tutarlılığı (index.html MAKAS_BUILD = sw.js = ver.json)
         run: node scripts/check_build.mjs
 
+  shots:
+    name: G8 araç görüntü testi (ışık yerleri + görüntüler)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: three.js kur
+        run: cd tests/shots && npm install --no-audit --no-fund
+      - name: G8 her oyuncu arabası 6 açıdan ve frende çizilir, farlar önde ve stoplar arkada mı
+        run: node tests/shots/render.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arac-goruntuleri
+          path: tests/shots/out/
+
   emulator:
     name: G3/G4 hesap ve puan testleri (Firebase emülatörü)
     runs-on: ubuntu-latest

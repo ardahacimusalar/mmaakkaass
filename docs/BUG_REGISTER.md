@@ -60,6 +60,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 | BF-06 | Şifresi admin onayıyla yenilenip taşınan oyuncu, adını değiştirdikten sonra kendi eski adına dönemiyordu (yasaklı eski kopyası adı tutuyordu) | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — names2 (önce FAIL: name-taken); başkası o adı yine alamaz PASS |
 | BF-07 | Yasaklı oyuncuda "Adı değiştir" düğmesi vardı; basınca eşleştirmeye ait yanlış metin ("Bu eski hesap yasaklı, eşleştirilemez") çıkıyordu | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — tests/bh1/banrename.test.mjs (önce FAIL); tarayıcı NOT TESTED |
 | BF-08 | tests/emu npm test betiği names.test.mjs'i çalıştırmıyordu (ad testleri toplu koşuda atlanıyordu) | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | betik names + names2'yi de çalıştırır |
+| BUG-46 | i20'nin 3. stop lambası arabanın önünde, havada çiziliyordu (rearF gövde üstündeki yükseklikte ön uca düşüyordu); "test edildi" denmişti | P1 | FIXED | v3.89 | PASS — tests/shots/render.mjs (eski sürümde FAIL); oyunda ekran görüntüsü |
 
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 

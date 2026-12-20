@@ -150,7 +150,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.85</div>
-<script>window.MAKAS_BUILD='202612201140'</script>
+<script>window.MAKAS_BUILD='202612201150'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2824,19 +2824,21 @@ function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',b
  for(const s of[-1,1]){M.push(bkTube([s*0.06,0.62,1.02*q],[s*0.16,0.62,1.04*q],0.008,blk));M.push(bkSph(0.018,s*0.17,0.62,1.04*q,amb,1,0.8,1.6));(s<0?Li:Ri).push(bkSph(0.021,s*0.17,0.62,1.04*q,'#ffa31a',1,0.8,1.6))}
  // full fairing: two-tone side panels with a vent, nose with twin headlights, belly pan, tinted screen, mirrors
  const fz=([z,y])=>[z*q,y];
+ // R25: ön kaporta burna doğru daralır (kutu gibi düz bir ön yüz yerine sivri burun)
+ const tp=g=>{if(!r25)return g;const p=g.attributes.position.array,zF=-1.07*q,zR=-0.58*q;for(let i=0;i<p.length;i+=3){const t=clamp((p[i+2]-zF)/(zR-zF),0,1);p[i]*=0.4+0.6*t}g.computeVertexNormals();return g};
  for(const s of[-1,1]){
-  S.push(bkPanel([[-1.0,0.86],[-0.84,1.02],[-0.62,1.06],[-0.5,0.94],[-0.38,0.74],[-0.2,0.6],[-0.1,0.42],[-0.3,0.32],[-0.34,0.5],[-0.5,0.66],[-0.88,0.7]].map(fz),0.03,s*0.19,col,0.012));
+  S.push(tp(bkPanel([[-1.0,0.86],[-0.84,1.02],[-0.62,1.06],[-0.5,0.94],[-0.38,0.74],[-0.2,0.6],[-0.1,0.42],[-0.3,0.32],[-0.34,0.5],[-0.5,0.66],[-0.88,0.7]].map(fz),0.03,s*0.19,col,0.012)));
   M.push(bkPanel([[-0.52,0.7],[-0.36,0.6],[-0.16,0.5],[-0.2,0.44],[-0.4,0.54]].map(fz),0.012,s*0.212,o.col3||col2,0.004));
   // big white 'S' slash graphic and a red pinstripe on the side fairing
   if(r25){// R25 Icon Blue: üst kaportada ince beyaz ve açık mavi çizgi, alt kaportada koyu panel, büyük havalandırma ızgarası, depo yanında siyah kapak
-   M.push(bkPanel([[-0.98,0.87],[-0.62,1.0],[-0.6,0.985],[-0.96,0.855]].map(fz),0.008,s*0.214,'#f4f6f8',0.003));
-   M.push(bkPanel([[-0.9,0.82],[-0.58,0.92],[-0.5,0.86],[-0.47,0.82],[-0.86,0.79]].map(fz),0.008,s*0.214,o.col4||'#9fb6e6',0.003));
+   M.push(tp(bkPanel([[-0.98,0.87],[-0.62,1.0],[-0.6,0.985],[-0.96,0.855]].map(fz),0.008,s*0.214,'#f4f6f8',0.003)));
+   M.push(tp(bkPanel([[-0.86,0.8],[-0.58,0.92],[-0.5,0.86],[-0.47,0.82],[-0.8,0.77]].map(fz),0.008,s*0.214,o.col4||'#9fb6e6',0.003)));
    M.push(bkPanel([[-0.66,0.74],[-0.46,0.7],[-0.32,0.56],[-0.18,0.46],[-0.3,0.38],[-0.46,0.56],[-0.7,0.66]].map(fz),0.01,s*0.213,col2,0.003));
    for(let i=0;i<4;i++)M.push(bkPanel([[-0.6+i*0.055,0.7-i*0.03],[-0.56+i*0.055,0.69-i*0.03],[-0.62+i*0.055,0.6-i*0.025],[-0.66+i*0.055,0.61-i*0.025]].map(fz),0.006,s*0.218,'#0b0c0d',0.002));
    M.push(bkPanel([[-0.42,0.78],[-0.3,0.9],[-0.2,0.88],[-0.28,0.76]].map(fz),0.012,s*0.18,'#121316',0.004));
-   // ön yüz: iki ince, dışa doğru yükselen LED far; ortada siyah M hava girişi; üstte iki konum lambası
-   H.push(bkBox(0.1,0.022,0.03,s*0.11,0.865,-1.015*q,'#fff',0.45,0,-s*0.22));M.push(bkBox(0.13,0.042,0.03,s*0.11,0.865,-1.0*q,'#0d0e10',0.45,0,-s*0.22));
-   H.push(bkBox(0.05,0.008,0.012,s*0.065,0.952,-0.985*q,'#fff',0.5,0,s*0.3))}
+   // ön yüz: burnun iki yanında ince, geriye doğru yükselen LED farlar; üstlerinde ince konum lambası şeridi
+   M.push(bkBox(0.012,0.05,0.15,s*0.12,0.835,-0.95*q,'#0d0e10',-0.18,s*0.245,0));H.push(bkBox(0.012,0.024,0.12,s*0.126,0.835,-0.955*q,'#fff',-0.18,s*0.245,0));
+   H.push(bkBox(0.008,0.008,0.1,s*0.124,0.885,-0.9*q,'#fff',-0.25,s*0.245,0))}
   else{for(const pts of[[[-0.8,0.92],[-0.56,0.96],[-0.54,0.92],[-0.78,0.88]],[[-0.58,0.94],[-0.5,0.93],[-0.66,0.74],[-0.74,0.75]],[[-0.76,0.77],[-0.52,0.73],[-0.5,0.69],[-0.74,0.72]]])M.push(bkPanel(pts.map(fz),0.008,s*0.214,o.col4||'#eef0f2',0.003));
   M.push(bkPanel([[-0.96,0.86],[-0.6,0.99],[-0.58,0.97],[-0.94,0.84]].map(fz),0.008,s*0.214,o.col3||red,0.003));
   M.push(bkPanel([[-0.36,0.6],[-0.24,0.56],[-0.26,0.5],[-0.38,0.54]].map(fz),0.01,s*0.214,'#0b0c0d',0.003));
@@ -2846,11 +2848,11 @@ function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',b
   M.push(bkTube([s*0.17,0.98,-0.74*q],[s*0.27,1.06,-0.72*q],0.011,blk));M.push(bkTube([s*0.27,1.06,-0.72*q],[s*0.32,1.1,-0.7*q],0.009,blk));
   M.push(bkBox(0.13,0.07,0.05,s*0.355,1.11,-0.71*q,blk,0,s*0.12,s*0.12));G.push(bkBox(0.115,0.058,0.006,s*0.355,1.11,-0.71*q+0.027,'#b8c6d4',0,s*0.12,s*0.12))}
  // LED daytime strips sweeping up from the nose in a V over the headlights (R25: M hava girişi)
- if(r25){M.push(bkBox(0.1,0.075,0.05,0,0.885,-1.02*q,'#0b0c0d',0.45));M.push(bkBox(0.06,0.05,0.02,0,0.9,-1.045*q,'#26292e',0.45));for(const s of[-1,1])M.push(bkBox(0.03,0.06,0.04,s*0.045,0.865,-1.03*q,'#0b0c0d',0.45,0,s*0.35))}
+ if(r25){M.push(bkBox(0.1,0.08,0.03,0,0.79,-1.045*q,'#0b0c0d'));M.push(bkBox(0.07,0.05,0.01,0,0.795,-1.062*q,'#2a2d33'));M.push(bkBox(0.012,0.05,0.012,0,0.795,-1.068*q,'#0b0c0d'))}
  else for(const s of[-1,1])H.push(bkBox(0.16,0.011,0.012,s*0.125,0.95,-1.0*q,'#fff',0.5,0,s*0.38));
- S.push(bkPanel([[-1.03,0.88],[-0.84,1.02],[-0.62,1.04],[-0.6,0.68],[-0.9,0.71]].map(fz),0.36,0,col,0.02));
+ S.push(tp(bkPanel([[-1.03,0.88],[-0.84,1.02],[-0.62,1.04],[-0.6,0.68],[-0.9,0.71]].map(fz),0.36,0,col,0.02)));
  M.push(bkPanel([[-0.34,0.3],[0.0,0.24],[0.06,0.3],[-0.3,0.38]].map(fz),0.34,0,'#111214',0.01));
- G.push(bkPanel([[-0.82,1.02],[-0.72,1.13],[-0.64,1.12],[-0.62,1.06]].map(fz),0.26,0,'#1c232c',0.005));
+ G.push(tp(bkPanel([[-0.82,1.02],[-0.72,1.13],[-0.64,1.12],[-0.62,1.06]].map(fz),0.26,0,'#1c232c',0.005)));
  M.push(bkBox(0.24,0.1,0.04,0,1.08,-0.6*q,'#0e0f10',-0.6));
  for(const s of[-1,1])M.push(bkTube([s*0.12,0.42,0.18*q],[s*0.21,0.42,0.18*q],0.012,al)),M.push(bkTube([s*0.12,0.5,0.5*q],[s*0.2,0.5,0.52*q],0.01,al));
  // rider in a tuck: helmet, back over the tank, arms to the bars, knees in, boots on the pegs
@@ -2865,7 +2867,7 @@ function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',b
  const toSt=g=>{g.translate(0,-top[1],-top[2]);g.rotateX(-rk);return g};
  return{bike:true,style:'bike',acc:o.acc||'#2f7bff',plateTxt:o.plate,wb,zf,zr,rf,rr,rk,top,fl,
   paint:merge(S),matte:merge(M),glass:merge(G),head:merge(H),tail:merge(T),L:merge(Li),R:merge(Ri),
-  stPaint:toSt(merge(SP)),stMatte:toSt(merge(SM)),fw:bkWheel(rf,0.12,[[-0.055,0.15],[0.055,0.15]],o.rim),rw:bkWheel(rr,0.15,[[0.075,0.12]],o.rim),lp:r25?{hx:0.11,hy:0.865,hz:-1.03}:{hx:0.075,hy:0.885,hz:-1.05},
+  stPaint:toSt(merge(SP)),stMatte:toSt(merge(SM)),fw:bkWheel(rf,0.12,[[-0.055,0.15],[0.055,0.15]],o.rim),rw:bkWheel(rr,0.15,[[0.075,0.12]],o.rim),lp:r25?{hx:0.13,hy:0.835,hz:-0.96}:{hx:0.075,hy:0.885,hz:-1.05},
   rider:merge(R),pas:merge(P),plate:{y:0.52,z:1.1*q+0.007,rx:-0.25},mirs:[-1,1].map(s=>({s,x:s*0.355,y:1.11,z:-0.71*q+0.0306,ry:s*0.12,rz:s*0.12})),dash:{y:1.095,z:-0.6*q+0.022,rx:-0.6,w:0.21,h:0.082},
   eye:{x:0,y:1.3,F:0.26*q},cluster:{y:1.09,F:0.585*q},wheels:[],len:o.L,wid:o.W}}
 const bkPlateGeo=new THREE.PlaneGeometry(0.26,0.059);
@@ -3423,7 +3425,7 @@ function drawHUD(){
  {const cmb=SC.combo>0||SC.driftOn,lab=ev?ev:(SC.driftOn&&SC.drift>5?{t:'DRIFT',col:'#ffd84a',life:1}:null),tall=cmb||lab;
  const ox=tm?W-320*k:20*k,oy=tm?(20+(online.on?96:70)+12)*k:20*k,X=v=>ox+(v-20)*k,Y=v=>oy+(v-20)*k;
  hx.fillStyle='rgba(6,12,26,.72)';rr(ox,oy,300*k,tall?132*k:84*k,16*k);hx.fill();
- stx('PUAN',X(36),Y(46),13*k,'#8fa2c4');txt(fmt(Math.round(dispSc)),X(36),Y(84),34*k,'#e9f1ff');{const gm=totMul();if(gm>1)txt(mulTxt(gm),X(304),Y(84),22*k,'#ffc24a','right')}if(accOn())stx('Hesabına yazılıyor',X(304),Y(46),12*k,'#19e3c8','right',600);
+ stx('PUAN',X(36),Y(46),13*k,'#8fa2c4');txt(fmt(Math.round(dispSc)),X(36),Y(84),34*k,'#e9f1ff');{const gm=totMul();if(gm>1)txt(mulTxt(gm),X(304),Y(84),22*k,'#ffc24a','right')}if(accOn())stx(RMODE[RUN.m].np?'Puan yazılmaz':'Hesabına yazılıyor',X(304),Y(46),12*k,RMODE[RUN.m].np?'#8fa2c4':'#19e3c8','right',600);
  if(lab){hx.globalAlpha=clamp(lab.life/0.25,0,1);stx(lab.t,X(36),Y(112),17*k,lab.col,'left',700);hx.globalAlpha=1}
  if(cmb){const m=Math.round(Math.min(10,1+(Math.max(1,SC.combo)-1)*0.1)*10)/10;stx('x'+(m%1?m.toFixed(1).replace('.',','):m)+' KOMBO',X(304),Y(112),13*k,'#ff6a13','right',600);hx.fillStyle='rgba(255,255,255,.1)';hx.fillRect(X(36),Y(124),264*k,5*k);hx.fillStyle='#ff6a13';hx.fillRect(X(36),Y(124),264*k*clamp(SC.comboT/4.2,0,1),5*k)}}
  // top right

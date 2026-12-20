@@ -1125,7 +1125,7 @@ const fmt=n=>Math.round(n).toLocaleString('tr-TR');
 const FB_CFG={apiKey:'AIzaSyCdJkG9qp2TOBGqr2JS9NUPp6AVSZj8hK4',authDomain:'mmaakkaass-cbbce.firebaseapp.com',projectId:'mmaakkaass-cbbce',storageBucket:'mmaakkaass-cbbce.firebasestorage.app',messagingSenderId:'781141262950',appId:'1:781141262950:web:8ed35711893c5a8f1763a7'};
 const FBV='11.10.0',FBU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
 // @price-begin fiyatlar TEK yerde (puan). firestore.rules'taki modP() ve spent_() aynı değerleri kullanmalı; tests/emu/build.mjs bu bloğu da alır
-const PRICE={car:700000,map:700000,wx:70000,mod:{eng1:140000,eng2:280000,eng3:560000,tire1:105000,tire2:210000,brk1:105000,wgt1:210000}};
+const PRICE={car:700000,carX:{civic:200000000},map:700000,wx:70000,mod:{eng1:140000,eng2:280000,eng3:560000,tire1:105000,tire2:210000,brk1:105000,wgt1:210000}};
 // @price-end
 // modifiye: her araba için ayrı; turbolu motorlar Stage'lerden daha çok güç alır
 const MODS={eng1:{n:'Motor Stage 1',p:PRICE.mod.eng1,d:'güç +%8'},eng2:{n:'Motor Stage 2',p:PRICE.mod.eng2,need:'eng1',d:'güç +%16'},eng3:{n:'Motor Stage 3',p:PRICE.mod.eng3,need:'eng2',d:'güç +%25'},
@@ -1140,7 +1140,7 @@ function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=M
  if(m.includes('brk1'))o.bk=(s.bk||1)*1.2;if(m.includes('wgt1')){const k=1-0.06*(f.w||1);o.m=Math.round(s.m*k);o.I=o.m*o.L*o.L*0.3;if(s.kgShow!=null)o.kgShow=Math.round(s.kgShow*k)}
  o.modded=m;return o}
 // @acc-core-begin (tests/emu bu bölümü olduğu gibi çalıştırır)
-const CAR_PRICE=PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106','i20'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
+const CAR_PRICE=PRICE.car,carPrice=id=>(PRICE.carX&&PRICE.carX[id])||PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106','i20'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:PRICE.map,n:'Konya çölü'},kar:{price:PRICE.map,n:'Karadeniz',need:'col'},w_clr:{price:PRICE.wx,n:'Açık hava'},w_rain:{price:PRICE.wx,n:'Yağmur'},w_fog:{price:PRICE.wx,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
 const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:{pts:0,t:0,g:0},
@@ -1417,10 +1417,10 @@ $('acctForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('
 async function acBuy(i){const id=PS[i].id;if(!ACC.user){openAcct('in');return}const p=ACC.p;if(!p)return;
  if(p.ban){notify('Hesabın yasaklı','#ff6b7a');return}
  {const nd=CAR_NEED[id];if(nd&&!hasCar(nd)){notify('Önce '+PS.find(q=>q.id===nd).name+' alınmalı','#ffc24a');return}}
- if(p.points<CAR_PRICE){notify(PS[i].name+' için '+fmt(CAR_PRICE-p.points)+' puan daha lazım','#ffc24a');return}
+ const pr=carPrice(id);if(p.points<pr){notify(PS[i].name+' için '+fmt(pr-p.points)+' puan daha lazım','#ffc24a');return}
  if(ACC.buyArm!==i){ACC.buyArm=i;syncAll();return}
  ACC.buyArm=null;const{doc,updateDoc,arrayUnion,increment,serverTimestamp}=ACC.F;
- try{await updateDoc(doc(ACC.db,'players',ACC.user.uid),{cars:arrayUnion(id),points:increment(-CAR_PRICE),lastAt:serverTimestamp()});cfg.car=i;delete cfg.carPref;saveCfg();notify(PS[i].name+' senin!','#19e3c8')}
+ try{await updateDoc(doc(ACC.db,'players',ACC.user.uid),{cars:arrayUnion(id),points:increment(-pr),lastAt:serverTimestamp()});cfg.car=i;delete cfg.carPref;saveCfg();notify(PS[i].name+' senin!','#19e3c8')}
  catch(e){notify(fbErr(e),'#ff6b7a')}syncAll()}
 async function modBuy(i,k){const s=PS[i],id=s.id+':'+k,M=MODS[k];if(!ACC.user){openAcct('in');return}const p=ACC.p;if(!p)return;
  if(p.ban){notify('Hesabın yasaklı','#ff6b7a');return}if(carLocked(i)){notify('Önce '+s.name+' alınmalı','#ffc24a');return}
@@ -3675,7 +3675,7 @@ function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlo
  for(const[sel,kind]of[['mapSel','map'],['wxSel','wx']])for(const b of $(sel).querySelectorAll('button')){const id=unlId(kind,b.dataset.v),lk=!unlocked(id);b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===id)}
  const am=typeof ACC.buyArm==='string'&&MAPS[ACC.buyArm]?ACC.buyArm:null,aw=typeof ACC.buyArm==='string'&&ACC.buyArm.startsWith('w_')?ACC.buyArm:null;
  $('mapHint').textContent=am?(MAPS[am].hint+' '+lockTxt(am)):m.hint+(unlocked('col')?'':' Konya çölü '+fmt(UNL.col.price)+' puanla, Karadeniz de çölden sonra '+fmt(UNL.kar.price)+' puanla açılır.');
- $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis '+fmt(UNL.w_clr.price)+' puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar. Puan: gece ve yağmurda x1,5, siste x2.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);{const on=i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: '+fmt(CAR_PRICE)+' puana al':'🔒 '+fmt(CAR_PRICE)+' puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
+ $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis '+fmt(UNL.w_clr.price)+' puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar. Puan: gece ve yağmurda x1,5, siste x2.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);{const on=i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: '+fmt(carPrice(PS[i].id))+' puana al':'🔒 '+fmt(carPrice(PS[i].id))+' puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
 syncs.push(renderMods,segWire('rmode',()=>RMODE[cfg.rmode]?cfg.rmode:'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode]||RMODE.classic;$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
 syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('gbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('steer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});

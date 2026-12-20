@@ -205,7 +205,7 @@ service cloud.firestore {
       function modCost() { return chg('mods') ? modP()[newD().lastMod.split(':')[1]] : 0; }
       function spent() { return (chg('cars') || chg('unl') ? spent_() : 0) + modCost(); }
       function spent_() {
-        return 700000 * bought() + (newU('col') ? 700000 : 0) + (newU('kar') ? 700000 : 0)
+        return 700000 * bought() + (newCar('civic') ? 199300000 : 0) + (newU('col') ? 700000 : 0) + (newU('kar') ? 700000 : 0)
           + (newU('w_clr') ? 70000 : 0) + (newU('w_rain') ? 70000 : 0) + (newU('w_fog') ? 70000 : 0);
       }
       // Kapatılan koşu: eski "run" doluysa ve bu istekte kapanıyorsa

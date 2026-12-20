@@ -6,4 +6,4 @@ export {ACC,acClaim,acClaimAll,achCap,LS,LOG,LB,store,fbLoad,accSignUp,accSignUp
 export const opened=()=>OPENED;
 export const F=()=>ACC.F;
 // ekonomi testi (economy.test.mjs) için
-export {PRICE,CAR_PRICE,UNL,SHOP,CAR_NEED,unlBuy};
+export {PRICE,CAR_PRICE,carPrice,UNL,SHOP,CAR_NEED,unlBuy};

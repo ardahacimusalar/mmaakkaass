@@ -149,12 +149,12 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.85</div>
-<script>window.MAKAS_BUILD='202612201830'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.86</div>
+<script>window.MAKAS_BUILD='202612201900'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
- <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv wly" data-h="KeyX">ÖN KALDIR</button><button class="tb drv bst" data-h="TBoost">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
+ <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv wly" data-h="TWly">ÖN KALDIR</button><button class="tb drv bst" data-h="TBoost">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
 </div>
 <div id="rot"><b>Telefonu yan çevir</b><p class="mut">Makas yatay ekranda oynanıyor.</p><p class="warn hide" id="rotOn">Online oyun devam ediyor; araban gazı bırakıp fren yapıyor.</p></div>
@@ -175,7 +175,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>W</kbd><kbd>S</kbd>Gaz / fren, durunca geri</div>
    <div><kbd>A</kbd><kbd>D</kbd>Direksiyon (ya da mouse)</div>
    <div><kbd>Shift</kbd>+100 beygir (gaza basarken)</div>
-   <div><kbd>X</kbd>Motorda ön kaldır (gaz + 100 HP ile)</div>
+   <div><kbd>Ctrl</kbd>Motorda ön kaldır (gaza basarken; X de olur)</div>
    <div><kbd>Space</kbd>El freni (motosiklette arka fren)</div>
    <div><kbd>C</kbd>Debriyaj (bırakınca kick)</div>
    <div class="dOnly"><kbd>Sağ tık</kbd><kbd>Sol tık</kbd>Manuel vites yukarı / aşağı</div><div class="tOnly"><kbd>+</kbd><kbd>−</kbd>Manuel vites yukarı / aşağı (ekrandaki vites tuşları)</div>
@@ -460,7 +460,7 @@ function newCar(i){return{spec:PS[i],si:i,x:0,y:0,a:0,vx:0,vy:0,w:0,steer:0,gear
 // v3.84: konumdan bağımsız fizik sıfırlama (pit, yeniden başlama, araç değişimi). Konum/yön ayrı ayarlanır (spawnAtPit).
 // Sıfırlananlar: hız/ivme, yaw, direksiyon (filtre ve integratör dahil), motor/devir/vites ve kesici sayaçları, debriyaj ve el freni mandalları,
 // drift mandalı, ESP/TCS/ABS/şahlanma uyarı süreleri, motosiklet yatışı, ön teker kalkışı ve hızı, şahlanma butonunun yumuşatılmış ivmesi (wa), sürücü girişleri
-const VPHYS0={lr:0,vx:0,vy:0,w:0,u:0,wl:0,ax:0,ay:0,steer:0,sd:0,swv:0,yi:0,rT:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,lc0:0,limN:0,ck:0,kick:0,bst:0,dl:0,dk:0,dpw:0,rec:0,phb:false,hbC:0,hbP:false,hb:false,fyf:0,fyr:0,spin:0,ar:0,pab:0,gm:1,espT:0,tcsT:0,absT:0,wcT:0,lean:0,pitch:0,we:0,bl:0,pv:0,pg:0,wa:0};
+const VPHYS0={lr:0,vx:0,vy:0,w:0,u:0,wl:0,ax:0,ay:0,steer:0,sd:0,swv:0,yi:0,rT:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,lc0:0,limN:0,ck:0,kick:0,bst:0,dl:0,dk:0,dpw:0,rec:0,phb:false,hbC:0,hbP:false,hb:false,fyf:0,fyr:0,spin:0,ar:0,pab:0,gm:1,espT:0,tcsT:0,absT:0,wcT:0,lean:0,pitch:0,we:0,bl:0,pv:0,pg:0,wa:0,wd:0};
 function resetVehiclePhysics(c){Object.assign(c,VPHYS0);delete c.pa;const I=c.in;if(I){I.thr=0;I.brk=0;I.kb=0;I.kbH=0;I.steerN=0;I.hb=false;I.clutch=false;I.boost=false;I.wly=false}return c}
 
 // tyre force for one axle from slip ratio k and slip angle tangent sy, combined (similarity method)
@@ -689,7 +689,12 @@ function stepCar(c,h){
    const lo=c.bl?15:E[0],hi=c.bl?E[2]:E[1],env=smooth((kmh-lo+5)/5)*(1-smooth((kmh-hi)/E[3]));
    let tg=env*(I.tcs?E[4]:E[5])*smooth((thr-0.25)/0.5);if(I.boost&&!c.bl&&kmh>hi&&thr>0.5)tg=Math.max(tg,E[6]);
    const w0=c.we||0;c.we=w0+(tg-w0)*Math.min(1,h*(tg>w0?6:0.9));pt=c.we}
-  {const ag=Math.max(0,c.ax/g),w0=c.wa||0;c.wa=w0+(ag-w0)*Math.min(1,h*(ag>w0?6:0.55))}if(I.wly&&spd>1){const wh=s.whMax*1.55*smooth(clamp((Math.min(pgs,c.wa)-0.16)/0.44,0,1));pt=Math.max(pt,wh)}
+  // v3.86: ön teker ancak motor motosikleti gerçekten hızlandırırken havada kalır (arka tekerin itişi ağırlığı devirir).
+  // Kesicide, yüksek viteste ya da azami hıza yaklaşınca ivme biter ve ön teker iner; ÖN KALDIR da ivme yoksa tutamaz
+  {const ag=Math.max(0,c.ax/g),w0=c.wd||0;c.wd=w0+(ag-w0)*Math.min(1,h*3);c.wa=c.wd}
+  // hız arttıkça ön tekeri kaldırmak için daha sert ivme gerekir (rüzgâr direnci itişi yer, ağırlık aktarımı azalır)
+  const wNeed=clamp((spd*3.6-130)/90,0,1)*0.14,wHold=smooth(clamp((c.wd-0.1-wNeed)/0.22,0,1));pt*=wHold;
+  if(I.wly&&spd>1){const wh=s.whMax*1.55*smooth(clamp((Math.min(pgs,c.wd)-0.16-wNeed)/0.36,0,1));pt=Math.max(pt,wh)}
   const up=pt>(c.pitch||0);c.pv=(c.pv||0)+((pt-(c.pitch||0))*(up?34:14)-(c.pv||0)*(up?12:8.5))*h;
   c.pitch=clamp((c.pitch||0)+c.pv*h,0,Math.max(wM*1.25,I.wly?s.whMax*1.9:(c.pitch||0)));if(c.pitch<=0&&c.pv<0)c.pv=0;
   if(c.wcT>0)c.wcT-=h}
@@ -1757,6 +1762,8 @@ addEventListener('keydown',e=>{
  const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;
  const c=e.code;
  if(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c)&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen)e.preventDefault();
+ // v3.86: motorda Ctrl ön kaldırma tuşu; sürerken Ctrl+S/D/R gibi tarayıcı kısayolları çalışmasın (Ctrl+W'yi tarayıcı bırakmaz, aşağıda sekme kapanmadan sorulur)
+ if((e.ctrlKey||c==='ControlLeft'||c==='ControlRight')&&(state==='run'||state==='crash')&&!uiOpen&&isBike(car.si))e.preventDefault();
  if(c==='CapsLock'){if(state==='run'||state==='crash'){hazard=!hazard;AU.tick(true)}return}
  if(e.repeat){return}
  keys[c]=true;
@@ -1775,6 +1782,9 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyH'){horn=false;if(!keys.KeyF)flash=false}if(e.code==='KeyF'&&flash&&!keys.KeyH){flash=false;AU.tick(false)}if(e.code==='Tab'&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen)e.preventDefault();if(e.code==='CapsLock'&&isMac&&(state==='run'||state==='crash')){hazard=!hazard;AU.tick(false)}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;horn=false;flash=false});
+// v3.86: motorda Ctrl basılıyken W'ye basmak Chrome'da sekmeyi kapatır (Ctrl+W); sürüş sırasında önce sorulsun, tam ekranda tuşlar kilitlensin
+addEventListener('beforeunload',e=>{if((keys.ControlLeft||keys.ControlRight)&&(state==='run'||state==='crash')&&isBike(car.si)){e.preventDefault();e.returnValue=''}});
+document.addEventListener('fullscreenchange',()=>{try{if(document.fullscreenElement&&!isTouch&&navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['KeyW','KeyS','KeyA','KeyD','KeyQ','KeyE','KeyR','KeyT','KeyN','Tab']).catch(()=>{})}catch(x){}});
 addEventListener('mousemove',e=>{if(performance.now()-lastTouch<1500)return;mouseX=e.clientX;mouseIn=true});
 const gl=$('gl');
 let lastTouch=-1e9;addEventListener('touchstart',()=>{lastTouch=performance.now()},{passive:true,capture:true});
@@ -1824,7 +1834,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
  }
  // phones sometimes lose a finger's 'up' (a notification, the menu opening over the button, a system swipe):
  // whenever no finger is on the screen, or the game loses focus, every held pedal, button and the wheel let go
- const relAll=()=>{T.id=null;T.sx=0;LK.id=null;for(const b of(T.holds||[]))b._rel&&b._rel();for(const h of['KeyW','KeyS','ShiftLeft','ShiftRight','TBoost','KeyX','Space','KeyH','KeyF'])if(keys[h])kd(h,false)};T.relAll=relAll;
+ const relAll=()=>{T.id=null;T.sx=0;LK.id=null;for(const b of(T.holds||[]))b._rel&&b._rel();for(const h of['KeyW','KeyS','ShiftLeft','ShiftRight','TBoost','TWly','KeyX','Space','KeyH','KeyF'])if(keys[h])kd(h,false)};T.relAll=relAll;
  T.nt=0;const tEnd=e=>{T.nt=e.touches?e.touches.length:0;if(T.nt===0)relAll()};
  addEventListener('touchstart',e=>{T.nt=e.touches?e.touches.length:1},{passive:true,capture:true});addEventListener('touchend',tEnd,{passive:true,capture:true});addEventListener('touchcancel',tEnd,{passive:true,capture:true});
  addEventListener('blur',relAll);addEventListener('pagehide',relAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)relAll()});
@@ -1846,9 +1856,10 @@ function readInput(dt){
  const c=car,I=c.in,k=keys,port=!!T.port&&state==='run',live=state==='run'&&!uiOpen&&!port;
  // +100 HP basılıyken gaz da basılı sayılır (bütün araçlarda)
  // mouse pedalları yalnız mouse direksiyon + otomatik viteste sayılır: kontrol modu değişince kalmış bir tık gaz/fren tutmasın
- const mP=cfg.steer==='mouse'&&cfg.gbx!=='manual',wlyK=live&&!!k.KeyX&&isBike(car.si),thrK=live&&(k.KeyW||k.ArrowUp||(mP&&k.MGas)||k.TBoost||wlyK||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||(mP&&k.MBrk)))||port?1:0;
+ // v3.86: telefondaki ÖN KALDIR düğmesi gaz + 100 HP + ön kaldır; masaüstünde Ctrl (ya da X) sadece ön kaldırır, gaza ayrıca basmak gerekir
+ const mP=cfg.steer==='mouse'&&cfg.gbx!=='manual',bkN=isBike(car.si),wlyK=live&&!!k.TWly&&bkN,thrK=live&&(k.KeyW||k.ArrowUp||(mP&&k.MGas)||k.TBoost||wlyK||0)?1:0,wlyD=live&&bkN&&thrK&&!!(k.ControlLeft||k.ControlRight||k.KeyX),brkK=(live&&(k.KeyS||k.ArrowDown||(mP&&k.MBrk)))||port?1:0;
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
- I.boost=live&&!!(k.ShiftLeft||k.ShiftRight||k.TBoost||wlyK);I.wly=wlyK;I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
+ I.boost=live&&!!(k.ShiftLeft||k.ShiftRight||k.TBoost||wlyK);I.wly=!!(wlyK||wlyD);I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
  I.mouse=cfg.steer!=='kb';I.lfs=cfg.steer==='mouse';I.arc=true;I.sg=cfg.steer==='kb'?(cfg.ksens??1)*0.8:1;I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
  if(cfg.steer==='touch'||cfg.steer==='tilt'){
   // tilt is straight-line (as before); the finger gets a light curve. The filter only takes sensor jitter out:

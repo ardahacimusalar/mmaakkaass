@@ -54,4 +54,13 @@ t('başarım: koşu sonu yazısı sayıyı verir, hesapsızken ödül cümlesi y
 t('kaza paneli: Pitten devam et ve Ana menü düğmeleri var, kaza artık kendiliğinden pite dönmüyor',()=>{assert.match(S,/id="crashP"/);assert.match(S,/id="crPit"[^>]*>Pitten devam et</);assert.match(S,/id="crMenu"/);
  assert.match(S,/crashT>2\.8&&!uiOpen\)crashOpen\(\)/);assert.doesNotMatch(S,/crashT>2\.8[^;]*toPit\(/)});
 t('toplu toplama: düğme ve çekirdek fonksiyon var',()=>{assert.match(S,/id="achAll"/);assert.match(S,/async function acClaimAll\(ids\)/)});
+
+// --- v3.86: masaüstünde Ctrl ön kaldırma yalnız gazla birlikte; telefondaki düğme gaz + 100 HP verir ---
+const INL=line(/ const mP=cfg\.steer[^\n]*wlyD[^\n]*/),IBL=line(/ I\.boost=live[^\n]*I\.wly=[^\n]*/);
+const mkIn=(k,bike=true)=>{const ctx={cfg:{steer:'kb',gbx:'auto'},car:{si:bike?9:0},isBike:i=>i===9,live:true,port:false,k,I:{}};vm.runInNewContext(INL+IBL+';this.thrK=thrK',ctx);return ctx};
+t('ön kaldırma: masaüstünde Ctrl tek başına gaz vermez, ön kaldırmaz, 100 HP açmaz',()=>{const x=mkIn({ControlLeft:true});assert.equal(x.thrK,0);assert.equal(x.I.wly,false);assert.equal(x.I.boost,false)});
+t('ön kaldırma: W + Ctrl ön kaldırır ama 100 HP açmaz',()=>{const x=mkIn({KeyW:true,ControlLeft:true});assert.equal(x.thrK,1);assert.equal(x.I.wly,true);assert.equal(x.I.boost,false)});
+t('ön kaldırma: yukarı ok + sağ Ctrl ve W + X de çalışır, araba için yok',()=>{assert.equal(mkIn({ArrowUp:true,ControlRight:true}).I.wly,true);assert.equal(mkIn({KeyW:true,KeyX:true}).I.wly,true);assert.equal(mkIn({KeyW:true,ControlLeft:true},false).I.wly,false)});
+t('ön kaldırma: telefondaki ÖN KALDIR düğmesi eskisi gibi gaz + 100 HP + ön kaldır',()=>{const x=mkIn({TWly:true});assert.equal(x.thrK,1);assert.equal(x.I.wly,true);assert.equal(x.I.boost,true);
+ assert.match(S,/class="tb drv wly" data-h="TWly"/);assert.match(S,/'TBoost','TWly','KeyX'/);assert.match(S,/<kbd>Ctrl<\/kbd>Motorda ön kaldır/);assert.match(S,/addEventListener\('beforeunload'/)});
 console.log(n+' test geçti');

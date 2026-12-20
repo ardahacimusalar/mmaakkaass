@@ -7,7 +7,7 @@ ok(thr&&!/Shift/.test(thr[1]),'gaz girdisinde Shift yok');
 ok(thr&&/k\.TBoost/.test(thr[1]),'telefondaki +100 düğmesi gaz vermeye devam ediyor');
 ok(/I\.boost=live&&!!\(k\.ShiftLeft\|\|k\.ShiftRight\|\|k\.TBoost/.test(s),'Shift hâlâ +100 beygir');
 ok(/data-h="TBoost"/.test(s)&&!/class="tb drv bst" data-h="ShiftLeft"/.test(s),'dokunmatik düğme yeni kodu kullanıyor');
-ok(/'ShiftRight','TBoost','KeyX'/.test(s),'dokunmatik bırakınca TBoost da bırakılıyor');
+ok(/'ShiftRight','TBoost','TWly','KeyX'/.test(s),'dokunmatik bırakınca TBoost ve ÖN KALDIR (TWly) da bırakılıyor');
 const m=s.match(/const BIKE_PTS=([\d.]+),bkMul=\(\)=>isBike\(car\.si\)\?BIKE_PTS:1;/);
 ok(m&&+m[1]===0.4,'motosiklet puan çarpanı 0,4 (%60 az)');
 ok(/envMul\(\)\*bkMul\(\)\);SC\.pend\+=v/.test(s),'makas puanları motosiklette azalıyor');

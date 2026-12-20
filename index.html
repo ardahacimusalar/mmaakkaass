@@ -150,7 +150,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.85</div>
-<script>window.MAKAS_BUILD='202612201110'</script>
+<script>window.MAKAS_BUILD='202612201125'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -374,7 +374,7 @@ const LANE=3.6,NL=4,ROADW=LANE*NL,RAIL=ROADW+3.3,PO=RAIL-14.1,DIVS=Array.from({l
 const MAPS={
  oto:{id:'oto',n:'İstanbul–Ankara otobanı',sh:'OTOBAN',mul:1,amp:1,fr:1,grip:1,dd:0,stub:0,hint:'Geniş otoban, yumuşak virajlar. Puan x1.',sign:y=>'İSTANBUL '+Math.round(400+y/1000)+'|ANKARA '+Math.max(5,Math.round(450-y/1000)),fogN:'Sis'},
  col:{id:'col',n:'Konya çölü',sh:'ÇÖL',mul:2,amp:0.5,fr:0.7,grip:0.9,dd:1,stub:0.4,hint:'Upuzun düzlükler ama kum yolu kaydırır, trafik sık ve sürücüler daha inatçı. Puan x2.',sign:y=>'KONYA '+Math.round(60+y/1000)+'|AKSARAY '+Math.max(5,Math.round(150-y/1000)),fogN:'Kum fırtınası'},
- kar:{id:'kar',n:'Karadeniz yolu',sh:'KARADENİZ',mul:4,amp:0.9,fr:2,grip:0.8,dd:2,stub:0.75,gate:190,thin:0.3,hint:'En zoru: dar virajlar, nemli yol, çok yoğun trafik ve kornaya bile yol vermeyen sürücüler. En az 200 metrede bir yolu kapatan araç sırası var, boşluk en sağda ya da en solda. Puan x4.',sign:y=>'TRABZON '+Math.round(20+y/1000)+'|RİZE '+Math.max(5,Math.round(80-y/1000)),fogN:'Sis'}};
+ kar:{id:'kar',n:'Karadeniz yolu',sh:'KARADENİZ',mul:4,amp:0.9,fr:2,grip:0.8,dd:2,stub:0.75,gate:190,hint:'En zoru: dar virajlar, nemli yol, çok yoğun trafik ve kornaya bile yol vermeyen sürücüler. En az 200 metrede bir yolu kapatan araç sırası var, boşluk en sağda ya da en solda. Puan x4.',sign:y=>'TRABZON '+Math.round(20+y/1000)+'|RİZE '+Math.max(5,Math.round(80-y/1000)),fogN:'Sis'}};
 let MAP=MAPS.oto,lvMul=1;
 const WXS={clr:{id:'clr',n:'Açık',grip:1,fog:null},rain:{id:'rain',n:'Yağmur',grip:0.82,fog:[55,330,0x8a939c,0.55]},fog:{id:'fog',n:'Sis',grip:0.95,fog:[12,105,0xc9cfd4,0.84]},dust:{id:'dust',n:'Kum fırtınası',grip:0.88,fog:[14,115,0xc9a46a,0.8]}};
 let WX=WXS.clr;const ENV={grip:1};
@@ -826,11 +826,19 @@ function hornAt(x,y,rng=80){
 const WIN_B=260,WIN_F=640,VIS_F=230,VIS_B=110;const nextGap={};
 // v3.81: hızlandıkça önde açılan trafik seyrelir ve aynı hizada her zaman geçecek boş şerit kalır (hızlıyken iki)
 function laneWall(pos,l,win){const seen=new Set();for(const n of npcs){if(Math.abs(n.s-pos)>win)continue;const a=n.st===2?n.from:n.lane,b=n.st===2?n.to:n.lane;if(a!==l)seen.add(a);if(b!==l)seen.add(b)}return seen.size}
+// v3.85: trafik yoğunluğu puan çarpanıyla (harita x trafik seviyesi: x1 ... x6) kademeli artar.
+// d: şerit başına km'deki araç, th: hız arttıkça ne kadar seyrelir (1 tam, 0.25 az), free: hızlıyken açık kalan şerit sayısı
+const TRF_D=[[1,9],[1.25,14],[1.5,23],[2,26],[2.5,29],[3,32],[4,36],[5,40],[6,44]];
+let TRF={m:1,d:13,th:1,free:2};
+function trafFor(m){const T=TRF_D;let d=T[T.length-1][1];if(m<=T[0][0])d=T[0][1];else for(let i=1;i<T.length;i++)if(m<=T[i][0]){const[a,da]=T[i-1],[b,db]=T[i];d=da+(db-da)*(m-a)/(b-a);break}
+ return{m,d,th:clamp(1.15-0.15*m,0.25,1),free:m>=3?1:2}}
+function densTxt(){const on=garageMode==='online',mp=MAPS[cfg.map]||MAPS.oto,m=mp.mul*(on?1:[1,1.25,1.5][cfg.dens]||1),f=trafFor(m);
+ return(on?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. ':'')+LV[cfg.dens].hint+' '+mp.sh.charAt(0)+mp.sh.slice(1).toLocaleLowerCase('tr')+' ile x'+String(m).replace('.',',')+': şerit başına km\'de yaklaşık '+Math.round(f.d)+' araç.'}
 function manageTraffic(allowVis){
- const P=LV[dens],gm0=1000/P.dens,pl=allPlayers(),ps=pl.map(p=>p.y);
+ const P=LV[dens],gm0=1000/TRF.d,pl=allPlayers(),ps=pl.map(p=>p.y);
  npcs=npcs.filter(n=>ps.some(s=>n.s>s-WIN_B-60&&n.s<s+WIN_F+60));
- if(npcs.length>150)return;
- for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,th=MAP.thin??1,gm=gm0*(1+th*(0.7*smooth((kmh-90)/110)+0.9*smooth((kmh-200)/150))),win=10+v*0.32,free=kmh>170&&!MAP.gate?2:1;for(let l=0;l<NL;l++){
+ if(npcs.length>170)return;
+ for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,th=TRF.th,gm=gm0*(1+th*(0.7*smooth((kmh-90)/110)+0.9*smooth((kmh-200)/150))),win=10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
   let front=-Infinity,rear=Infinity;
   for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-WIN_B||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
   if(front===-Infinity){front=s-WIN_B;rear=s-WIN_B}
@@ -906,7 +914,7 @@ function startRun(){
  if(online.on)pushRm();
  if(online.on){const r=online.rm||['oto','clr'];setEnv(r[0],r[1])}else setEnv(mp,wx==='rnd'?pickWx(mp):wx);
  RUN.m=online.on||!RMODE[cfg.rmode]?'classic':cfg.rmode;{const M=RMODE[RUN.m];RUN.lim=M.lim||0;RUN.t=0;RUN.over=false;RUN.done=false;RUN.km=0;RUN.mkNC=0;RUN.dNC=0;RUN.tNC=0;RUN.dT=0;RUN.wT=0}
- {const ci=RUN.m==='test'&&RUN.tc!=null?RUN.tc:cfg.car;car=newCar(ci);if(ci===cfg.car&&RUN.m!=='test')car.spec=modSpec(ci)}dens=Math.min(LV.length-1,cfg.dens+MAP.dd);
+ {const ci=RUN.m==='test'&&RUN.tc!=null?RUN.tc:cfg.car;car=newCar(ci);if(ci===cfg.car&&RUN.m!=='test')car.spec=modSpec(ci)}dens=Math.min(LV.length-1,cfg.dens+MAP.dd);TRF=trafFor(MAP.mul*lvMul);
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});
  spawnAtPit(0);
  if(!online.on||online.isHost){npcs=[];clockT=0}
@@ -1581,7 +1589,7 @@ function netUpdate(dt,now){
     if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,13000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,8);r.hb=!!q[9];if(q.length>=12){r.cuts=q[10]|0;r.cut=!!q[11]}}}
    {const fl=!!pr.fl;if(fl&&!r.fl&&online.isHost&&pr.st==='run')hornAt(r.x,r.y,130);r.fl=fl}const hn=pr.hn?1:0;if(hn&&!r.horn){if(online.isHost)hornAt(r.x,r.y);r.hornOn=1}r.horn=hn;
    if(online.isHost&&Array.isArray(pr.hit)&&pr.hit.length===4){const seq=pr.hit[3]|0;if(seq!==online.seenHit.get(p.peer)){online.seenHit.set(p.peer,seq);const n=npcs.find(o=>o.id===pr.hit[0]);if(n){n.v=Math.max(0,n.v+clamp(+pr.hit[1]||0,-30,30));n.bvd+=clamp(+pr.hit[2]||0,-8,8);n.hz=8;if(n.st)abortLC(n)}}}
-   if(p.peer===online.hostPeer&&!online.isHost){if(Array.isArray(pr.npc))applyNPCs(pr.npc);if(isFinite(pr.t))clockT=+pr.t;if(isFinite(pr.dn))dens=clamp(pr.dn|0,0,2)}
+   if(p.peer===online.hostPeer&&!online.isHost){if(Array.isArray(pr.npc))applyNPCs(pr.npc);if(isFinite(pr.t))clockT=+pr.t;if(isFinite(pr.dn))dens=clamp(pr.dn|0,0,LV.length-1)}
   }
   {const age=(performance.now()-(r.pt||0))/1000,ex=age<0.25?1:age<0.8?(0.8-age)/0.55:0;r.tx+=r.vx*dt*ex;r.ty+=r.vy*dt*ex;r.x+=r.vx*dt*ex;r.y+=r.vy*dt*ex;r.stale=age>0.35}const k=1-Math.exp(-dt*8);r.x=lerp(r.x,r.tx,k);r.y=lerp(r.y,r.ty,k);r.a+=angWrap(r.ta-r.a)*k;
  }
@@ -3515,7 +3523,7 @@ function prefFix(){const st=accKnown&&(!ACC.user||!!ACC.p);
  for(const[k,pk,lk,d]of[['car','carPref',v=>carLocked(v),0],['map','mapPref',v=>!unlocked(unlId('map',v)),'oto'],['wx','wxPref',v=>!unlocked(unlId('wx',v)),'rnd']]){
   if(cfg[pk]!=null){if(!lk(cfg[pk])){cfg[k]=cfg[pk];delete cfg[pk];saveCfg()}else if(st){delete cfg[pk];saveCfg()}}
   if(lk(cfg[k])){if(!st&&cfg[pk]==null)cfg[pk]=cfg[k];cfg[k]=d;saveCfg()}}}
-function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlocked(unlId('map',cfg.map||'oto'))){cfg.map='oto';saveCfg()}if(!unlocked(unlId('wx',cfg.wx||'rnd'))){cfg.wx='rnd';saveCfg()}for(const f of syncs)f();$('densHint').textContent=(garageMode==='online'?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. ':'')+LV[cfg.dens].hint;{
+function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlocked(unlId('map',cfg.map||'oto'))){cfg.map='oto';saveCfg()}if(!unlocked(unlId('wx',cfg.wx||'rnd'))){cfg.wx='rnd';saveCfg()}for(const f of syncs)f();$('densHint').textContent=densTxt();{
  const m=MAPS[cfg.map]||MAPS.oto;$('wxFog').textContent=m.fogN;
  const lockTxt=id=>{const u=UNL[id];return ACC.buyArm===id?'Tekrar bas: '+fmt(u.price)+' puana aç.':u.need&&!unlocked(u.need)?'Önce '+UNL[u.need].n+' açılmalı.':'🔒 '+fmt(u.price)+' puanla açılır'+(ACC.p?', sende '+fmt(ACC.p.points)+' var.':'. Giriş yapman lazım.')};
  for(const[sel,kind]of[['mapSel','map'],['wxSel','wx']])for(const b of $(sel).querySelectorAll('button')){const id=unlId(kind,b.dataset.v),lk=!unlocked(id);b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===id)}
@@ -3585,7 +3593,7 @@ for(const sf of['','2'])$('rideGo'+sf).addEventListener('click',()=>{const pr=$(
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button.ride');if(b&&online.on){goFull();startRide(b.dataset.peer)}});
 function placeEnv(where){const e=$('envBox');if(where==='lobby'){const sl=$('roomEnvSlot');if(e.parentNode!==sl){sl.appendChild(e);syncAll()}e.className='';e.style.display=''}else{if(e.parentNode!==envHome.p)envHome.p.insertBefore(e,envHome.n);e.className='grid2';e.style.display=where==='hide'?'none':''}}
 function roomEnvText(){const t=$('roomEnvTxt');if(!t)return;if(!online.on){t.textContent='';return}t.textContent=online.creator?'Seçtiğin yol ve hava odadaki herkese geçer'+(online.rm?'. Şu an: '+rmName(online.rm)+'.':'.'):online.rm?'Oda: '+rmName(online.rm)+'. Yolu ve havayı odayı kuran seçer.':'Oda haritası bekleniyor…'}
-function openGarage(){show('garage');placeEnv(garageMode==='online'&&!online.creator?'hide':'garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;$('densHint').textContent=garageMode==='online'?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. '+LV[cfg.dens].hint:LV[cfg.dens].hint;syncAll()}
+function openGarage(){show('garage');placeEnv(garageMode==='online'&&!online.creator?'hide':'garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;$('densHint').textContent=densTxt();syncAll()}
 $('garBack').addEventListener('click',()=>show(garageMode==='online'?'online':'home'));
 $('go').addEventListener('click',()=>{if(nameTaken())return;if(carLocked(cfg.car)){cfg.car=0;syncAll()}if(!ACC.p)cfg.name='Misafir';saveCfg();goFull();if(cfg.steer==='tilt')reqTilt();startRun()});
 $('openSet').addEventListener('click',()=>{setReturn='home';show('settings')});

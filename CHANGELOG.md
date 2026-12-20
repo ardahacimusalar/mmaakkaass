@@ -6,6 +6,7 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 
 ## v3.89 (2026-12-21)
 
+- Oyuncu arabalarında fren/arka lamba parlaması tamponun hizasında kalıyordu (araç başına lamba bilgisi oyuncu arabalarına hiç ulaşmıyordu); artık 12 arabanın hepsinde lambanın üstünde (çevrimdışı ölçüm: parlama yüksekliği ve mesafesi lamba gövdesiyle aynı)
 - Hyundai i20: 3. stop lambası arabanın önünde havada duruyordu, arka spoylerin altına taşındı (frende yanıyor)
 - i20 ön yüz: geniş füme farlar (ikiz projektör, altta LED şerit), aşağı doğru genişleyen altıgen ızgara, köşelerde dikey sis farı yuvaları, daha yuvarlak burun; arka lambalar büyüdü
 - Oyuncu arabalarında far ve stop parlaması her arabanın kendi lamba yerinde (önceden hepsi 0,75 m yükseklikte, i20'de parlama gövdenin yanında kalıyordu)

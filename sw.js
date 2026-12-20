@@ -1,5 +1,5 @@
 // Makas service worker: the game opens offline for solo play after the first visit.
-const V='mmaakkaass-202612201800';
+const V='mmaakkaass-202612201830';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const CDN=['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'];
 // kurulum: gerekli her dosya ya ağdan (HTTP önbelleği atlanarak) ya da önceki sürümün önbelleğinden gelmeli.

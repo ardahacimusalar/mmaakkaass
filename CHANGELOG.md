@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## v3.90 (2026-12-21)
+
+- Civic FC5 sireni açıkken öndeki trafik orta şeridin ortasında koridor açar: sol şerit sola, soldan ikinci şerit onun yanına, sağdaki iki şerit sağa yaslanır; ortada yaklaşık 1,5 araba genişliğinde boşluk kalır ve çakarlı araç oradan geçer. Koridordaki araçlar biraz yavaşlar, şerit değiştirmez; siren kapanınca şeritlerinin ortasına döner. Online'da başka oyuncunun sireni de koridor açtırır.
+- Siren artık öndeki araçları şerit değiştirmeye zorlamıyor (korna gibi davranmıyordu, koridor bunun yerine geçti).
+- Yeni test: tests/bh1/corridor.test.mjs (gerçek trafik kodu node'da: boşluk 2,8 m, şerit değiştiren yok, çarpışma yok, kapanınca geri dönüş).
+
 ## v3.89 (2026-12-21)
 
 - Oyuncu arabalarında fren/arka lamba parlaması tamponun hizasında kalıyordu (araç başına lamba bilgisi oyuncu arabalarına hiç ulaşmıyordu); artık 12 arabanın hepsinde lambanın üstünde (çevrimdışı ölçüm: parlama yüksekliği ve mesafesi lamba gövdesiyle aynı)

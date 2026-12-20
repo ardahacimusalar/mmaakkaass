@@ -152,8 +152,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.89</div>
-<script>window.MAKAS_BUILD='202612210245'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.90</div>
+<script>window.MAKAS_BUILD='202612210320'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -186,7 +186,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>Q</kbd><kbd>E</kbd>Sol / sağ sinyal</div>
    <div><kbd>Caps</kbd>Dörtlü</div>
    <div><kbd>H</kbd>Korna (selektörü de yakar)</div><div><kbd>F</kbd>Selektör (basılı tut)</div>
-   <div><kbd>L</kbd><kbd>J</kbd>Civic FC5: çakar / siren aç-kapa (H polis kornası)</div>
+   <div><kbd>L</kbd><kbd>J</kbd>Civic FC5: çakar / siren aç-kapa (H polis kornası; siren açıkken trafik ortada koridor açar)</div>
    <div><kbd>V</kbd>Kamera</div>
    <div><kbd>Tab</kbd>Puan tablosu</div>
    <div><kbd>P</kbd>Duraklat (tek kişilik)</div>
@@ -784,8 +784,8 @@ const TW=NT.reduce((a,t)=>a+t.wt,0);
 function pickType(lane){let r=Math.random()*TW,i=0;for(;i<NT.length;i++){r-=NT[i].wt;if(r<=0)break}i=Math.min(i,NT.length-1);if(NT[i].heavy&&lane<NL-1&&!(lane===NL-2&&NT[i].k==='minibus'))i=Math.random()<0.5?0:1;return i}
 const laneV=l=>[128,116,104,93][l]/3.6;
 let npcs=[],nid=1,opp=[],oid=1,dens=cfg.dens;
-function makeNPC(s,lane,ti,ci){const t=NT[ti],P=LV[dens],vk=t.vm*rand(0.96,1.04)*P.vb;return{id:nid++,ti,ci:ci??(Math.random()*NCOL.length|0),s,d:lc(lane),lane,from:lane,to:lane,st:0,lp:0,dur:3,sig:0,sigT:0,v:laneV(lane)*vk,vk,vd:0,bd:0,bvd:0,think:Math.random()*2,cd:0,hz:0,brk:false,L:t.L,W:t.W,M:t.M,rel:0,mg:9,ts:s,td:lc(lane)}}
-function latI(o){if(o.isP)return[o.d-o.hw,o.d+o.hw];if(o.st===2){const a=lc(o.from),b=lc(o.to);return[Math.min(a,b)-o.W/2,Math.max(a,b)+o.W/2]}const d=o.d+o.bd;return[d-o.W/2,d+o.W/2]}
+function makeNPC(s,lane,ti,ci){const t=NT[ti],P=LV[dens],vk=t.vm*rand(0.96,1.04)*P.vb;return{id:nid++,ti,ci:ci??(Math.random()*NCOL.length|0),s,d:lc(lane),lane,from:lane,to:lane,st:0,lp:0,dur:3,sig:0,sigT:0,v:laneV(lane)*vk,vk,vd:0,bd:0,bvd:0,think:Math.random()*2,cd:0,hz:0,brk:false,L:t.L,W:t.W,M:t.M,rel:0,mg:9,ts:s,td:lc(lane),co:0}}
+function latI(o){if(o.isP)return[o.d-o.hw,o.d+o.hw];if(o.st===2){const a=lc(o.from)+(o.co||0),b=lc(o.to)+(o.co||0);return[Math.min(a,b)-o.W/2,Math.max(a,b)+o.W/2]}const d=o.d+o.bd;return[d-o.W/2,d+o.W/2]}
 let agents=[];
 function buildAgents(){agents=npcs.slice();for(const p of allPlayers()){const d=p.x-rx(p.y),ra=Math.atan(rdx(p.y)),rel=angWrap(p.a-ra);const hw=Math.abs(Math.sin(rel))*p.len/2+Math.abs(Math.cos(rel))*p.wid/2;let ax=0;if(p.me)ax=(car.ax||0)*Math.cos(rel);else if(p.r){const r=p.r,tn=performance.now();if(r._pt!=null&&tn-r._pt>30){r._pa=clamp((p.vy-r._pv)/((tn-r._pt)/1000),-25,15);r._pt=tn;r._pv=p.vy}else if(r._pt==null){r._pt=tn;r._pv=p.vy}ax=r._pa||0}agents.push({isP:true,s:p.y,d,hw,L:p.len,W:p.wid,v:p.vy,ax})}for(const o of agents)o._li=latI(o)}
 // a player counts as in the way even when only an edge pokes into the lane (straddling the line, sideways after a spin)
@@ -803,13 +803,20 @@ function danger(n,P){const[lo,hi]=laneIv(n.to);const f=follower(n,lo,hi);if(f){c
 function lcBlocks(n,tl){for(const p of allPlayers()){const v=Math.max(0,p.vy||0),kmh=v*3.6;if(n.s<=p.y||n.s>p.y+WIN_F)continue;const free=kmh>170?2:1,win=10+v*0.32,seen=new Set([n.lane,tl]);for(const o of npcs){if(o===n||Math.abs(o.s-n.s)>win)continue;seen.add(o.st===2?o.from:o.lane);seen.add(o.st===2?o.to:o.lane)}if(NL-seen.size<free)return true}return false}
 function startLC(n,tl,P,quick){if(!quick&&lcBlocks(n,tl))return false;n.from=n.lane;n.to=tl;n.sig=Math.sign(tl-n.lane);n.sigT=quick?0.3:(Math.random()<P.noSig?0:rand(P.sig[0],P.sig[1]));if(n.sigT===0)n.sig=Math.random()<0.5?0:n.sig;n.st=1;return true}
 function abortLC(n){if(n.st===1){n.st=0;n.sig=0;n.to=n.lane;n.cd=3}else if(n.st===2){const f=n.from;n.from=n.to;n.to=f;n.lp=1-n.lp;n.sig=Math.sign(n.to-n.from);n.ab=1;n.cd=4}}
+// v3.90: Civic FC5 sireni açıkken önündeki trafik orta şeridin ortasında koridor açar: soldaki iki şerit sola, sağdaki iki şerit sağa yaslanır,
+// ortada yaklaşık 1,5 araba genişliğinde boşluk kalır ve çakarlı araç o aradan geçer. Koridordaki araçlar biraz yavaşlar ve şerit değiştirmez.
+const COR={G:1.4,ahead:320,behind:45,rate:1.7};let corSrc=[];
+function corSources(){const a=[];if(polS&&isPol()&&state==='run')a.push(car.y);if(online.on)for(const r of online.rp.values())if(r.inGame&&r.sr&&!r.crash)a.push(r.y);return a}
+function corTgt(l,W){const C=LANE*NL/2;if(l===0)return Math.min(lc(0),Math.max(W/2+0.2,lc(0)-0.5))-lc(0);if(l===NL-1)return Math.max(lc(l),Math.min(ROADW-W/2-0.2,lc(l)+0.5))-lc(l);return(l<NL/2?C-COR.G-W/2:C+COR.G+W/2)-lc(l)}
+function inCor(n){for(const y of corSrc)if(n.s>y-COR.behind&&n.s<y+COR.ahead)return true;return false}
 function updNPC(n,dt){
  const P=LV[dens];const t=NT[n.ti];
  n.think-=dt;n.cd=Math.max(0,n.cd-dt);n.hz=Math.max(0,n.hz-dt);
- let lo,hi;if(n.st===2){lo=Math.min(lc(n.from),lc(n.to))-n.W/2;hi=Math.max(lc(n.from),lc(n.to))+n.W/2}else{lo=n.d-n.W/2;hi=n.d+n.W/2}
+ const cor=corSrc.length>0&&inCor(n);if(cor&&n.st===1)abortLC(n);{const tg=cor?corTgt(n.st===2?n.to:n.lane,n.W):0,co=n.co||0;n.co=co+clamp(tg-co,-COR.rate*dt,COR.rate*dt);if(cor)n.think=Math.max(n.think,0.5)}
+ let lo,hi;if(n.st===2){lo=Math.min(lc(n.from),lc(n.to))+n.co-n.W/2;hi=Math.max(lc(n.from),lc(n.to))+n.co+n.W/2}else{lo=n.d-n.W/2;hi=n.d+n.W/2}
  const ld=leader(n,lo+0.2,hi-0.2);
  let vd=laneV(n.st===2?n.to:n.lane)*n.vk;if(t.heavy)vd=Math.min(vd,(t.k==='tir'||t.k==='kamyon'?86:95)/3.6);
- if(n.gk)vd=Math.min(vd,n.gv);if(n.hz>0)vd=9;
+ if(n.gk)vd=Math.min(vd,n.gv);if(n.hz>0)vd=9;if(cor)vd*=0.82;
  let acc=P.a*(1-Math.pow(n.v/Math.max(1,vd),4));
  if(ld&&ld.gap<-0.2&&!ld.o.isP&&n.st===0&&ld.o.st===0){n.s+=ld.gap-0.3;ld.gap=0.3}
  if(ld){const gap=Math.max(0.2,ld.gap),dv=n.v-ld.o.v,ss=P.s0+Math.max(0,n.v*P.T+n.v*dv/(2*Math.sqrt(P.a*P.b)));acc-=P.a*(ss/gap)*(ss/gap)}
@@ -820,13 +827,13 @@ function updNPC(n,dt){
   let req=n.v>vp?(n.v-vp)*(n.v-vp)/(2*gp):0;
   if(ap<-0.5||vp<3){const dP=vp<3?0:vp*vp/(-2*ap);req=Math.max(req,n.v*n.v/(2*Math.max(0.1,gp+dP)))}
   if(req>0.8){am=t.heavy?8:12;acc=Math.min(acc,-req*1.15)}
-  if(n.st===0&&n.hz<=0&&ld.gap<90&&n.v-vp>6&&!n.evT&&!n.gk){n.evT=1;const opts=Math.random()<0.5?[n.lane-1,n.lane+1]:[n.lane+1,n.lane-1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(t.heavy&&tl<NL-1&&t.k!=='minibus')continue;const[a2,b2]=laneIv(tl);if(o._li[1]>a2&&o._li[0]<b2)continue;if(safe(n,tl,P,true)){startLC(n,tl,P,true);break}}}
+  if(n.st===0&&n.hz<=0&&ld.gap<90&&n.v-vp>6&&!n.evT&&!n.gk&&!cor){n.evT=1;const opts=Math.random()<0.5?[n.lane-1,n.lane+1]:[n.lane+1,n.lane-1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(t.heavy&&tl<NL-1&&t.k!=='minibus')continue;const[a2,b2]=laneIv(tl);if(o._li[1]>a2&&o._li[0]<b2)continue;if(safe(n,tl,P,true)){startLC(n,tl,P,true);break}}}
  }
  if(n.evT){n.evT-=dt;if(n.evT<=0)n.evT=0}
  acc=Math.max(acc,-am);n.v=Math.max(0,n.v+acc*dt);n.brk=acc<-1.1;n.s+=n.v*dt;
  n.bvd*=Math.exp(-3*dt);n.bd+=n.bvd*dt;n.bd*=Math.exp(-1.2*dt);
  if(n.st===0){
-  n.vd=0;n.d=lc(n.lane);
+  n.vd=0;n.d=lc(n.lane)+n.co;
   if(n.think<=0&&n.hz<=0&&!n.gk){n.think=rand(P.think[0],P.think[1]);
    if(n.cd<=0){
     const want=ld&&ld.gap<55&&ld.o.v<vd-3.5;const spont=Math.random()<P.rnd;const keepR=Math.random()<P.keepR&&n.lane<NL-1;
@@ -835,20 +842,20 @@ function updNPC(n,dt){
    }
   }
  }else if(n.st===1){
-  n.d=lc(n.lane);n.vd=0;n.sigT-=dt;
+  n.d=lc(n.lane)+n.co;n.vd=0;n.sigT-=dt;
   if(!safe(n,n.to,P,true)||danger(n,P)){abortLC(n)}
   else if(n.sigT<=0){n.st=2;n.lp=0;n.dur=rand(P.dur[0],P.dur[1]);n.ab=0;if(!n.sig)n.sig=0}
  }else{
   n.lp+=dt/n.dur;
   if(!n.ab&&n.lp<0.55&&danger(n,P))abortLC(n);
   const a=lc(n.from),b=lc(n.to),tt=clamp(n.lp,0,1);
-  n.d=lerp(a,b,smooth(tt));n.vd=(b-a)*6*tt*(1-tt)/n.dur;
-  if(n.lp>=1){n.lane=n.to;n.from=n.to;n.st=0;n.sig=0;n.d=lc(n.lane);n.vd=0;n.ab=0;n.cd=Math.max(n.cd,rand(P.cool[0],P.cool[1]))}
+  n.d=lerp(a,b,smooth(tt))+n.co;n.vd=(b-a)*6*tt*(1-tt)/n.dur;
+  if(n.lp>=1){n.lane=n.to;n.from=n.to;n.st=0;n.sig=0;n.d=lc(n.lane)+n.co;n.vd=0;n.ab=0;n.cd=Math.max(n.cd,rand(P.cool[0],P.cool[1]))}
  }
 }
 function hornAt(x,y,rng=80){
  const d0=x-rx(y);
- for(const n of npcs){if(n.s<y||n.s-y>rng||n.st!==0||n.hz>0||n.gk)continue;if(Math.abs(n.d-d0)>2.2)continue;if(MAP.stub&&h2(n.id||0,Math.floor(simT/4))<MAP.stub)continue;const P=LV[dens];const opts=Math.random()<0.6?[n.lane+1,n.lane-1]:[n.lane-1,n.lane+1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(NT[n.ti].heavy&&tl<NL-1&&NT[n.ti].k!=='minibus')continue;if(safe(n,tl,P,false)){startLC(n,tl,P,true);break}}}
+ for(const n of npcs){if(n.s<y||n.s-y>rng||n.st!==0||n.hz>0||n.gk)continue;if(corSrc.length&&inCor(n))continue;if(Math.abs(n.d-d0)>2.2)continue;if(MAP.stub&&h2(n.id||0,Math.floor(simT/4))<MAP.stub)continue;const P=LV[dens];const opts=Math.random()<0.6?[n.lane+1,n.lane-1]:[n.lane-1,n.lane+1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(NT[n.ti].heavy&&tl<NL-1&&NT[n.ti].k!=='minibus')continue;if(safe(n,tl,P,false)){startLC(n,tl,P,true);break}}}
 }
 const WIN_B=260,WIN_F=640,VIS_F=230,VIS_B=110;const nextGap={};
 // v3.81: hızlandıkça önde açılan trafik seyrelir ve aynı hizada her zaman geçecek boş şerit kalır (hızlıyken iki)
@@ -1654,7 +1661,7 @@ function netUpdate(dt,now){
      if(pr.st==='crash'&&!wasCr)feed(nm+' kaza yaptı','#ff6b7a');
      if((pr.pt|0)!==r.ptSeq){r.ptSeq=pr.pt|0;if(pr.st==='run')feed(nm+' pite döndü','#ffc24a')}
      if(Array.isArray(pr.cm)&&pr.cm[0]!==r.cmSeq){r.cmSeq=pr.cm[0];const tx=String(pr.cm[1]||'').replace(/\s+/g,' ').trim().slice(0,90);if(tx)feed(nm+': '+tx,'#e9f1ff',true)}}}
-   r.sc=+pr.sc||0;r.mk=+pr.mk||0;r.bc=+pr.bc||0;r.sg=clamp(pr.sg|0,-1,2);r.pl=!!pr.pl;r.bk=!!pr.bk;r.crash=pr.st==='crash';
+   r.sc=+pr.sc||0;r.mk=+pr.mk||0;r.bc=+pr.bc||0;r.sg=clamp(pr.sg|0,-1,2);r.pl=!!pr.pl;r.sr=!!pr.sr;r.bk=!!pr.bk;r.crash=pr.st==='crash';
    {const pv=r.ride;r.ride=pr.st==='ride'&&pr.ps?String(pr.ps):null;if(state==='run'||state==='crash'){if(r.ride===online.me&&pv!==online.me)notify(r.n+' yanına oturdu','#19e3c8');else if(pv===online.me&&r.ride!==online.me)notify(r.n+' arabadan indi')}}
    if(q&&q.length>=5&&q.every(isFinite)){const jump=Math.hypot(q[0]-r.x,q[1]-r.y)>40;r.tx=q[0];r.ty=q[1];r.ta=q[2];r.vx=q[3];r.vy=q[4];r.pt=performance.now();if(jump||!r.seen){r.x=r.tx;r.y=r.ty;r.a=r.ta;r.seen=1}
     if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,13000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,8);r.hb=!!q[9];if(q.length>=12){r.cuts=q[10]|0;r.cut=!!q[11]}}}
@@ -1667,7 +1674,7 @@ function netUpdate(dt,now){
  for(const[k]of online.rp)if(!online.peers.some(p=>p.peer===k))online.rp.delete(k);
  if(now-online.lastSend>66){
   online.lastSend=now;
-  const pr={v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0],sg:hazard?2:sig,pl:polL&&isPol()&&state!=='ride'?1:0,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
+  const pr={v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0],sg:hazard?2:sig,pl:polL&&isPol()&&state!=='ride'?1:0,sr:polS&&isPol()&&state==='run'?1:0,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
   if(online.isHost&&(state==='run'||state==='crash')){pr.npc=encodeNPCs();pr.t=r1(clockT);pr.dn=dens}else{pr.npc=null;pr.t=null;pr.dn=null}
   online.nr.presence(pr).catch(()=>{});
  }
@@ -3461,7 +3468,7 @@ function update(dt){
   SC.hitCD=Math.max(0,SC.hitCD-dt);
  }
  if(state==='ride')rideSync(dt);
- if(simTraffic){buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false)}
+ if(simTraffic){corSrc=corSources();buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false)}
  else{for(const n of npcs){n.ts+=n.v*dt;n.td+=n.vd*dt;n.s+=n.v*dt;n.d+=n.vd*dt;const k=1-Math.exp(-dt*6);n.s=lerp(n.s,n.ts,k);n.d=lerp(n.d,n.td,k);n.bd=0}}
  manageOpp(dt,car.y);
  if(ev){ev.life-=dt;if(ev.life<=0)ev=null}{const tg=SC.total+SC.pend+driftPts();if(tg<dispSc||!isFinite(dispSc))dispSc=tg;else dispSc=Math.min(tg,dispSc+Math.max((tg-dispSc)*dt*9,240*dt))}
@@ -3630,9 +3637,7 @@ function render(dt){
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
- // siren açıkken öndeki araçlar kornadaki gibi yol verir
- if(polS&&isPol()&&state==='run'&&(!online.on||online.isHost)&&(polHn-=FDT)<=0){polHn=0.8;hornAt(car.x,car.y,140)}
- const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+  const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
  {const dd=Math.hypot(car.x-odoX,car.y-odoY);odoX=car.x;odoY=car.y;if(dd<60)odo+=dd/1000}// v3.84: gerçekten gidilen yol (duraklatmada/menüde artmaz, düşük FPS'te eksik saymaz, pit ışınlanması sayılmaz)
  const ckOn=cmv===2&&(pm.userData.player||pm.userData.bike)&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{acc:pm.userData.g.acc,lean:car.lean||0,wc:(car.wcT||0)>0,red:car.spec.rpmUp,rpm:car.rpm,max:car.spec.rpmMax,vmax:car.spec.vDial,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:false,bst:car.bst||0,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
@@ -3791,7 +3796,7 @@ function frame(t){
  T.port=isTouch&&innerHeight>=innerWidth;// CSS'teki 'Telefonu yan çevir' perdesiyle (orientation:portrait) aynı ölçü: perde açıkken oyun arkada akmasın
  // düşük FPS'te zaman yavaşlamasın: fizik 50 ms'lik adımlarla yetişir (en çok 5 adım)
  const simSteps=n=>{const k=Math.min(5,Math.ceil(raw/0.05-1e-6));for(let i=0;i<k;i++)update(raw/k)};
- if(state==='menu'){simT+=dt;clockT+=dt*0.5;readInput(dt);buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false);manageOpp(dt,car.y)}
+ if(state==='menu'){simT+=dt;clockT+=dt*0.5;readInput(dt);corSrc=[];buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false);manageOpp(dt,car.y)}
  else if(state==='run'||state==='crash'){if(!paused&&!(T.port&&!online.on)&&!glLost)simSteps()}
  else if(state==='ride')simSteps();
  netUpdate(dt,t);
@@ -3806,7 +3811,7 @@ function frame(t){
 resize();buildCars();syncAll();
 spawnAtPit(0);car.a=Math.atan(rdx(car.y));
 loadBar.style.width='85%';loadTxt.textContent='Yol döşeniyor…';
-updChunks(car.y,60);manageTraffic(true);for(let i=0;i<60;i++){buildAgents();for(const n of npcs)updNPC(n,0.05)}
+updChunks(car.y,60);manageTraffic(true);corSrc=[];for(let i=0;i<60;i++){buildAgents();for(const n of npcs)updNPC(n,0.05)}
 camYaw=car.a;camMode=((cfg.cam|0)%CAMS.length+CAMS.length)%CAMS.length;
 state='menu';bestShow();
 loadBar.style.width='100%';

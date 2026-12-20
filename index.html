@@ -293,6 +293,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <p class="mut" id="admMsg" style="font-size:14px"></p>
   <div class="row" style="margin:6px 0 10px"><input type="search" id="admQ" placeholder="Oyuncu ara" style="max-width:220px">
    <span class="mut" style="font-size:13px">Puan tavanı (puan/sn)</span><input type="number" id="admCfgR" style="width:90px"><span class="mut" style="font-size:13px">Şüpheli eşiği (puan/sn)</span><input type="number" id="admCfgF" style="width:90px"><button id="admCfgSave">Kaydet</button></div>
+  <div class="row" style="margin:0 0 10px"><button id="admNames">Ad belgelerini doldur</button><span class="mut" id="admNamesMsg" style="font-size:13px">Tek seferlik: her oyuncunun adını tutan belgeyi yazar. İlk basış sadece sayar.</span></div>
   <div id="admList" style="overflow-x:auto"></div>
   <p class="mut" style="font-size:13px">+1M ve Ekle oyuncunun harcanabilir puanına anında eklenir (eksi yazarsan düşer). Araba düğmesine basınca o araba verilir ya da geri alınır. Yasaklı oyuncunun puanı artık kaydedilmez ve liderlik tablosunda görünmez.</p>
   <div class="row" style="margin-top:10px"><button id="admBack">Geri</button></div>
@@ -1172,6 +1173,17 @@ const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const accKey=n=>n.trim().toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'}[c]));
 const okName=n=>{n=n.trim();return /^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,16}$/.test(n)&&!/^\.|\.$|\.\./.test(n)};
+// v3.89 ad tutma belgesi: unames/{accKey(ad)} = {uid}. Bir ad (büyük/küçük ve Türkçe harf farkı gözetmeden) tek oyuncuda olur, kurallar zorlar.
+// Ad yazan her işlem belgeyi oyuncu kaydıyla aynı toplu yazımda oluşturur, eski adın belgesini siler. Doldurma bitince (config/game.unames) arama tek okumadır, tam tarama yok
+const badNameId=n=>{const k=accKey(String(n||''));return !k||k.includes('/')||/^__.*__$/.test(k)||k==='.'||k==='..'};
+const nameRef=n=>ACC.F.doc(ACC.db,'unames',accKey(n));
+// adı tutan oyuncu; belge sahibi bu adı artık kullanmıyorsa (adı değişti, kaydı silindi ya da taşındı) belge boşta sayılır (stale)
+async function nameOwner(n){if(badNameId(n))return null;const F=ACC.F,c=await F.getDoc(nameRef(n));if(!c.exists())return null;const uid=c.data().uid;
+ const d=await F.getDoc(F.doc(ACC.db,'players',uid)),v=d.exists()?d.data():null;
+ return v&&!v.movedTo&&accKey(String(v.name||''))===accKey(n)?{uid,p:v}:{uid,stale:true}}
+// toplu yazıma (b) adın belgesini ekler; old verilirse ve adın anahtarı değiştiyse eski adın belgesi (bu oyuncununsa) silinir
+async function nameClaim(b,uid,name,old){if(badNameId(name))return;const F=ACC.F,r=nameRef(name),c=await F.getDoc(r);if(!c.exists()||c.data().uid!==uid)b.set(r,{uid});
+ if(old&&!badNameId(old)&&accKey(old)!==accKey(name)){const o=nameRef(old),oc=await F.getDoc(o);if(oc.exists()&&oc.data().uid===uid)b.delete(o)}}
 function fbErr(e){const c=(e&&e.code)||'';return c.includes('email-already-in-use')?'Bu kullanıcı adı alınmış, başka bir tane dene.':c.includes('weak-password')?'Şifre en az 6 karakter olmalı.':
  c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email')?'Kullanıcı adı ya da şifre yanlış.':c.includes('too-many-requests')?'Çok fazla deneme oldu, biraz bekleyip tekrar dene.':
  c==='reset-wait'?'Şifre yenileme isteğin admin onayı bekliyor. Onaylanınca yeni şifrenle giriş yaparsın.':c==='reset-dup'?'Bu hesap için zaten bekleyen bir istek var, admin onayını bekle.':c==='no-user'?'Bu kullanıcı adıyla bir hesap yok.':c==='same-pw'?'Yeni şifre şimdikiyle aynı olamaz.':c.includes('requires-recent-login')?'Güvenlik için çıkış yapıp tekrar gir, sonra dene.':c==='bad-name'?'Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.':c==='name-taken'?'Bu kullanıcı adı alınmış, başka bir tane dene.':c==='same-name'?'Bu zaten şimdiki kullanıcı adın.':c==='name-wait'?'Kullanıcı adını saatte bir değiştirebilirsin, '+(e.min||1)+' dakika sonra tekrar dene.':c==='bad-mail'?'E-posta adresi geçersiz.':c==='linked-login'?'Bu hesap e-posta ya da Google hesabına bağlandı. Oradan gir: e-postanı yaz ya da Google ile devam et.':c==='same-acct'?'Bu zaten şu an girdiğin hesap.':c==='linked-elsewhere'?'Bu eski hesap başka bir hesaba bağlanmış.':c==='banned'?'Bu eski hesap yasaklı, eşleştirilemez.':c==='run-open'?'Önce koşunu bitir, sonra eşleştir.':c==='old-new'?'Eşleştirmek için eski kullanıcı adıyla açılmış bir hesap lazım.':c.includes('popup-blocked')?'Tarayıcı Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.':c.includes('popup-closed')||c.includes('cancelled-popup')?'Google girişi kapatıldı.':c.includes('operation-not-allowed')?'Bu giriş yöntemi henüz açık değil.':c.includes('unauthorized-domain')?'Bu sayfa Google girişine henüz eklenmedi.':c.includes('account-exists-with-different-credential')?'Bu e-postayla başka yöntemle açılmış bir hesap var. O yöntemle gir.':c.includes('network')||c.includes('unavailable')?'İnternete ulaşılamadı. Bağlantını kontrol et.':c.includes('permission')?'Bu işleme izin yok.':'Bir şeyler ters gitti ('+(c||(e&&e.message)||'?')+').'}
@@ -1186,12 +1198,14 @@ const isLegacy=u=>!!(u&&u.email&&u.email.endsWith(MAIL)),hasPw=u=>!!(u&&u.provid
 const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
 // v3.88: self verilirse (ad değiştirirken) oyuncunun kendi kaydı sayılmaz: kendi adının harflerini değiştirebilir, eski adına dönebilir
 // BF-06: şifresi yenilenip taşınan oyuncunun yasaklı eski kopyası (movedTo = kendisi) da onun sayılır, eski adına dönebilir
-async function nameUsed(name,self){const F=ACC.F,db=ACC.db,mine=d=>!!self&&(d.id===self||d.data().movedTo===self),oth=q=>q.docs.some(d=>!mine(d));const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(2)));if(oth(a))return true;
+async function nameUsed(name,self){if(badNameId(name))return true;const o=await nameOwner(name);if(o&&!o.stale)return o.uid!==self;
+ if(ACC.cfg.unames)return false;
+ // doldurma bitene kadar: belgesi olmayan eski kayıtlar için iki küçük sorgu (en çok 2'şer belge); tam tarama yok
+ const F=ACC.F,db=ACC.db,mine=d=>!!self&&(d.id===self||d.data().movedTo===self),oth=q=>q.docs.some(d=>!mine(d)&&!d.data().movedTo);
+ const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(2)));if(oth(a))return true;
  // v3.82: yeni hesapların anahtarı uid olduğu için ad, büyük/küçük harf biçimleriyle de aranır (YeniTest ile yenitest aynı sayılır)
  const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,n.toLocaleUpperCase('tr'),lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1),accKey(n)])];
- const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','in',vs),F.limit(2)));if(oth(b))return true;
- // oyuncu sayısı azken hepsi harf farkı gözetmeden karşılaştırılır (YeniTest = yenitest)
- try{const cnt=(await F.getCountFromServer(F.collection(db,'players'))).data().count;if(cnt<=600){const all=await F.getDocs(F.collection(db,'players'));const k=accKey(n);return all.docs.some(d=>!mine(d)&&accKey(String(d.data().name||''))===k)}}catch(e){}return false}
+ const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','in',vs),F.limit(2)));return oth(b)}
 function accUser(u){if(u&&ACC.resetting)return;const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
  if(!u){accUI();return}
  ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}ACC.needName=false;const p=s.data(),prev=ACC.p;ACC.p=p;
@@ -1204,9 +1218,16 @@ function accUser(u){if(u&&ACC.resetting)return;const{doc,onSnapshot,getDoc}=ACC.
 async function accCreate(nm){const u=ACC.user;if(!u||ACC.creating)return;const lg=isLegacy(u);if(lg&&u.email.split('@')[0].includes('-'))return;
  // yeni (e-posta / Google) hesapta kullanıcı adı kişiden gelir: kayıtta yazdığı ya da Google'la ilk girişte seçtiği
  const pn=store.get('acNameU',null),want=nm||(pn&&pn.m===(u.email||'').toLowerCase()?pn.n:'');if(!lg&&!want){ACC.needName=true;accUI();if(!$('home').classList.contains('hide')||!$('acct').classList.contains('hide'))openAcct('nm');return}
- ACC.creating=true;const{doc,setDoc,serverTimestamp}=ACC.F;
- const key=lg?u.email.split('@')[0]:u.uid,name=(lg?(u.displayName||store.get('acName','')||key):want).slice(0,16);
- try{await setDoc(doc(ACC.db,'players',u.uid),{name:name.length>=2?name:key,key,points:0,earned:0,granted:0,best:0,cur:0,games:0,time:0,cars:[],run:null,ban:false,created:serverTimestamp(),lastAt:serverTimestamp()});if(!lg){store.set('acNameU',null);ACC.needName=false}}catch(e){console.warn('create',e);if(nm){ACC.creating=false;throw e}}ACC.creating=false}
+ ACC.creating=true;const{doc,writeBatch,serverTimestamp}=ACC.F;
+ const key=lg?u.email.split('@')[0]:u.uid,n0=(lg?(u.displayName||store.get('acName','')||key):want).slice(0,16);let name=n0.length>=2?n0:key;
+ // v3.89: kayıt ve adın tutma belgesi birlikte yazılır; eski tip hesabın adı başkasındaysa giriş adı (key) kullanılır
+ try{if(lg&&(badNameId(name)||await nameUsed(name,u.uid)))name=key;const b=writeBatch(ACC.db);
+  b.set(doc(ACC.db,'players',u.uid),{name,key,points:0,earned:0,granted:0,best:0,cur:0,games:0,time:0,cars:[],run:null,ban:false,created:serverTimestamp(),lastAt:serverTimestamp()});
+  await nameClaim(b,u.uid,name);await b.commit();if(!lg){store.set('acNameU',null);ACC.needName=false}}
+ catch(e){console.warn('create',e);let tk=false;if(!lg){try{tk=await nameUsed(name,u.uid)}catch(_){}}
+  // ad bu arada başkasına geçtiyse yeni ad sorulur
+  if(tk){store.set('acNameU',null);ACC.needName=true;ACC.creating=false;accUI();if(nm)throw{code:'name-taken'};return}
+  if(nm){ACC.creating=false;throw e}}ACC.creating=false}
 // e-postayla kayıt: kullanıcı adı oyunda görünür, giriş e-postayla; onay e-postası gider
 async function accSignUpMail(name,mail,pass){if(!okName(name))throw{code:'bad-name'};if(!okMail(mail))throw{code:'bad-mail'};await fbLoad();name=name.trim();const F=ACC.F;
  if(await nameUsed(name))throw{code:'name-taken'};
@@ -1240,24 +1261,28 @@ async function accLink(name,pass){const F=ACC.F,u=ACC.user,n=ACC.p;if(!u||!n)thr
    if(!done){await acProbe();await F.updateDoc(pr,Object.assign({},mg,mwd(nowS())))}}
   if(op.pts||op.t||op.g){if(ACC.pendUid===u.uid)pendAdd(op.pts,op.t,op.g);else{const q=Object.assign({pts:0,t:0,g:0},store.get(pendKey(u.uid),{}));q.pts+=op.pts;q.t+=op.t;q.g+=op.g;store.set(pendKey(u.uid),q)}}
   store.set(pendKey(O),null);store.set(flyKey(O),null);
+  // v3.89: eski hesabın adını tutan belge bu hesaba geçer, bu hesabın önceki adı boşa çıkar (eski kayıt silinmeden önce)
+  try{const b=F.writeBatch(ACC.db);await nameClaim(b,u.uid,o.name,n.name);await b.commit()}catch(e){console.warn('ad belgesi',e)}
   try{await F.deleteDoc(F.doc(db2,'players',O))}catch(e){console.warn('old doc',e)}
   try{await F.deleteUser(c.user)}catch(e){console.warn('old user',e)}
   try{await F.updateProfile(u,{displayName:o.name})}catch(e){}
   return o}
  finally{try{await F.signOut(a2)}catch(e){}try{await A.deleteApp(app2)}catch(e){}}}
-async function accSignUp(name,pass){if(!okName(name))throw{code:'bad-name'};await fbLoad();name=name.trim();const key=accKey(name);
+async function accSignUp(name,pass){if(!okName(name))throw{code:'bad-name'};await fbLoad();name=name.trim();const key=accKey(name);if(await nameUsed(name))throw{code:'name-taken'};
  const{createUserWithEmailAndPassword,updateProfile}=ACC.F;store.set('acName',name);
  const c=await createUserWithEmailAndPassword(ACC.auth,key+MAIL,pass);try{await updateProfile(c.user,{displayName:name})}catch(e){}ACC.user=c.user;await accCreate()}
 // şifre yenilenen hesapların giriş adresi names/{kullanıcı adı} belgesinde durur; yoksa varsayılan adres
 async function accMail(key){try{const d=await ACC.F.getDoc(ACC.F.doc(ACC.db,'names',key));if(d.exists()&&d.data().mail)return d.data().mail}catch(e){}return key+MAIL}
 // v3.88 + BF-03/04/05: adını değiştirmiş eski tip hesabın oyunda görünen adından giriş adını (key) bulur; yoksa null.
 // linked: bu ad, eski bir hesabı eşleştirmiş yeni (e-posta/Google) hesaba ait; girişi e-postayla yapılır
-async function renamedKey(name,key){const F=ACC.F,n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1)])];
- const hit=x=>{const v=x.data();return typeof v.key==='string'&&v.key!==x.id&&v.key!==key&&accKey(String(v.name||''))===key};
- const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('name','in',vs),F.limit(3)));let d=q.docs.find(hit);
- // farklı harf biçimiyle yazıldıysa (YeniAd ↔ yeniad) oyuncu sayısı azken hepsi taranır, nameUsed ile aynı yol
- if(!d){const cnt=(await F.getCountFromServer(F.collection(ACC.db,'players'))).data().count;if(cnt<=600)d=(await F.getDocs(F.collection(ACC.db,'players'))).docs.find(hit)}
- return d?{key:d.data().key,linked:(d.data().merged||[]).length>0}:null}
+async function renamedKey(name,key){const F=ACC.F,o=await nameOwner(name);let v=null,id=null;
+ if(o&&!o.stale){v=o.p;id=o.uid}
+ // doldurma bitene kadar belgesi olmayan eski kayıt: oyunda görünen adla küçük bir sorgu (tam tarama yok)
+ else if(!ACC.cfg.unames){const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1)])];
+  const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('name','in',vs),F.limit(3)));
+  const d=q.docs.find(x=>{const w=x.data();return !w.movedTo&&typeof w.key==='string'&&w.key!==x.id&&w.key!==key&&accKey(String(w.name||''))===key});if(d){v=d.data();id=d.id}}
+ if(!v||typeof v.key!=='string'||v.key===id||v.key===key)return null;
+ return{key:v.key,linked:(v.merged||[]).length>0}}
 async function accSignIn(name,pass){await fbLoad();const F=ACC.F,key=accKey(name);
  if(name.includes('@'))return await F.signInWithEmailAndPassword(ACC.auth,name.trim(),pass);
  try{return await F.signInWithEmailAndPassword(ACC.auth,await accMail(key),pass)}
@@ -1286,7 +1311,9 @@ const nameWait=p=>{const t=p&&p.nmAt&&p.nmAt.toMillis?p.nmAt.toMillis():0;return
 async function accRename(name){const F=ACC.F,u=ACC.user,p=ACC.p;if(!u||!p)throw{code:'no-user'};if(p.ban)throw{code:'banned'};if(!okName(name))throw{code:'bad-name'};name=name.trim();
  if(name===p.name)throw{code:'same-name'};const w=nameWait(p);if(w>0)throw{code:'name-wait',min:Math.ceil(w/60000)};
  if(await nameUsed(name,u.uid))throw{code:'name-taken'};
- await tmo(F.updateDoc(F.doc(ACC.db,'players',u.uid),{name,nmAt:F.serverTimestamp(),lastAt:F.serverTimestamp()}),12000);
+ // v3.89: yeni adın belgesi kayıtla birlikte yazılır, eski adın belgesi silinir; ad arada başkasına geçtiyse kurallar reddeder
+ const b=F.writeBatch(ACC.db);b.update(F.doc(ACC.db,'players',u.uid),{name,nmAt:F.serverTimestamp(),lastAt:F.serverTimestamp()});await nameClaim(b,u.uid,name,p.name);
+ try{await tmo(b.commit(),12000)}catch(e){if(String(e.code||'').includes('permission')){let tk=false;try{tk=await nameUsed(name,u.uid)}catch(_){}if(tk)throw{code:'name-taken'}}throw e}
  try{await F.updateProfile(u,{displayName:name})}catch(e){}cfg.name=name;saveCfg();return name}
 async function accChangePw(cur,nw){const F=ACC.F,u=ACC.user;if(!u)throw{code:'no-user'};if(cur===nw)throw{code:'same-pw'};
  await F.reauthenticateWithCredential(u,F.EmailAuthProvider.credential(u.email,cur));await F.updatePassword(u,nw)}
@@ -1367,6 +1394,21 @@ async function acClaimAll(ids){const p=ACC.p;if(!ACC.user||!p)throw{code:'no-use
 async function acClaim(id){const p=ACC.p;if(!ACC.user||!p)throw{code:'no-user'};if(p.ban)throw{code:'banned'};if((p.achR||[]).includes(id))return 'had';
  if((p.achR||[]).length+1>achCap(p))throw{code:'ach-cap'};const F=ACC.F;
  await tmo(F.updateDoc(F.doc(ACC.db,'players',ACC.user.uid),{ach:F.arrayUnion(id),achR:F.arrayUnion(id),points:F.increment(ACH_REWARD),lastAt:F.serverTimestamp()}),12000);return 'ok'}
+// v3.89 tek seferlik doldurma (admin, oyundaki admin panelinden): her oyuncunun şimdiki adına tutma belgesi yazar, sonra config/game.unames açılır.
+// Taşınmış (movedTo) eski kopyalar atlanır. Aynı ada iki oyuncu düşerse belge önce onu tutanda, yoksa ilk kayıt olanda kalır; öteki listelenir (admin adını değiştirtir)
+function unamesPlan(ps,cl){const byId=new Map(ps.map(p=>[p.id,p])),own=new Map(),clash=[],bad=[],ms=t=>t&&t.toMillis?t.toMillis():+t||0;
+ for(const[k,uid]of cl){const p=byId.get(uid);if(p&&!p.movedTo&&!badNameId(p.name)&&accKey(String(p.name))===k)own.set(k,uid)}
+ for(const p of[...ps].sort((a,b)=>ms(a.created)-ms(b.created))){if(p.movedTo)continue;if(badNameId(p.name)){bad.push({uid:p.id,name:p.name});continue}const k=accKey(String(p.name));
+  if(!own.has(k))own.set(k,p.id);else if(own.get(k)!==p.id)clash.push({k,uid:p.id,name:p.name,by:own.get(k),byName:(byId.get(own.get(k))||{}).name})}
+ return{set:[...own].filter(([k,uid])=>cl.get(k)!==uid),clash,bad,players:ps.length}}
+// write=false yalnız sayar, hiçbir şey yazmaz. Bir kez bütün oyuncular okunur (oyuncu sayısı kadar okuma)
+async function admFillNames(write){const F=ACC.F,db=ACC.db;
+ const ps=(await F.getDocs(F.collection(db,'players'))).docs.map(d=>({id:d.id,...d.data()}));
+ const cl=new Map((await F.getDocs(F.collection(db,'unames'))).docs.map(d=>[d.id,d.data().uid]));
+ const plan=unamesPlan(ps,cl);
+ if(write){for(let i=0;i<plan.set.length;i+=400){const b=F.writeBatch(db);for(const[k,uid]of plan.set.slice(i,i+400))b.set(F.doc(db,'unames',k),{uid});await b.commit()}
+  await F.setDoc(F.doc(db,'config','game'),{unames:true},{merge:true});ACC.cfg.unames=true}
+ return plan}
 // @acc-core-end
 // menü kutusu
 function bestShow(){const el=$('bestTxt');if(!el)return;if(ACC.user){el.textContent='';return}el.textContent=best?'Rekorun: '+fmt(best):''}
@@ -1495,6 +1537,7 @@ async function admReset(key,ok){const F=ACC.F,db=ACC.db,rr=await F.getDoc(F.doc(
  b.set(F.doc(db,'players',r.newUid),{...o,run:null,lastAt:F.serverTimestamp(),movedFrom:r.oldUid});
  b.update(od.ref,{ban:true,run:null,movedTo:r.newUid,lastAt:F.serverTimestamp()});
  b.set(F.doc(db,'names',key),{mail:r.mail,uid:r.newUid,at:F.serverTimestamp()});
+ if(!badNameId(o.name))b.set(F.doc(db,'unames',accKey(o.name)),{uid:r.newUid});
  b.update(rr.ref,{st:'done',doneAt:F.serverTimestamp()});await b.commit()}
 $('admRes').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('[data-k]').dataset.k,ok=b.dataset.r==='ok';
  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=ok?'Emin misin? Onayla':'Emin misin? Reddet';return}
@@ -1523,6 +1566,12 @@ $('admList').addEventListener('click',async e=>{const b=e.target.closest('button
  else if(a==='ban'){u={ban:!x.ban};msg=x.name+(x.ban?': yasak kalktı':': yasaklandı')}
  else if(a==='car'){const c=b.dataset.c,has=(x.cars||[]).includes(c);u={cars:has?arrayRemove(c):arrayUnion(c)};msg=x.name+': '+c+(has?' geri alındı':' verildi')}
  if(!u)return;b.disabled=true;try{await updateDoc(ref,u);notify(msg,'#19e3c8')}catch(err){notify(fbErr(err),'#ff6b7a')}b.disabled=false});
+// v3.89: ad belgelerini doldurma: ilk basış sayar, ikinci basış yazar
+$('admNames').addEventListener('click',async()=>{const b=$('admNames'),m=$('admNamesMsg'),w=b.dataset.arm==='1';b.disabled=true;
+ try{const r=await admFillNames(w);const cl=r.clash.length?' Aynı ada düşenler: '+r.clash.map(x=>esc(x.name)+' ('+esc(x.byName||x.by)+' ile)').join(', ')+'.':'',bd=r.bad.length?' Belgesi yazılamayan ad: '+r.bad.length+'.':'';
+  if(w){m.innerHTML=r.set.length+' belge yazıldı, arama artık tek okuma.'+cl+bd;b.dataset.arm='';b.textContent='Ad belgelerini doldur'}
+  else{m.innerHTML=r.players+' oyuncu, yazılacak belge: '+r.set.length+'.'+cl+bd+' Yazmak için tekrar bas.';b.dataset.arm='1';b.textContent='Emin misin? Yaz'}}
+ catch(e){m.textContent=fbErr(e)}b.disabled=false});
 $('admCfgSave').addEventListener('click',async()=>{const r=Math.round(+$('admCfgR').value),f=Math.round(+$('admCfgF').value);if(!(r>0&&f>0)){notify('İki sayı da 0\'dan büyük olmalı','#ffc24a');return}
  try{await ACC.F.setDoc(ACC.F.doc(ACC.db,'config/game'),{maxRate:r,flagRate:f});Object.assign(ACC.cfg,{maxRate:r,flagRate:f});renderAdmin();notify('Ayarlar kaydedildi','#19e3c8')}catch(e){notify(fbErr(e),'#ff6b7a')}});
 $('admBack').addEventListener('click',()=>{if(ACC.admUnsub){ACC.admUnsub();ACC.admUnsub=null}if(ACC.resUnsub){ACC.resUnsub();ACC.resUnsub=null}show('home')});

@@ -22,4 +22,5 @@ ok('BF-09 Ret uzun beklemeden gelir (12 sn zaman aşımını beklemez)',dt<9000,
 // BF-12
 await G.accSignOut();await waitP(()=>!A.user);await sleep(300);
 ok('BF-12 Çıkıştan sonra online lobide görünen ad çıkan hesabın adı değil',G.cfg.name!=='Cevrim1'&&G.cfg.name!=='Cevrim2',JSON.stringify(G.cfg.name));
+ok('BF-12 Çıkıştan sonra lobide Misafir görünür (Oyuncu değil)',G.cfg.name==='Misafir',JSON.stringify(G.cfg.name));
 done();

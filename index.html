@@ -1192,7 +1192,8 @@ async function nameUsed(name,self){const F=ACC.F,db=ACC.db,oth=q=>q.docs.some(d=
  // oyuncu sayısı azken hepsi harf farkı gözetmeden karşılaştırılır (YeniTest = yenitest)
  try{const cnt=(await F.getCountFromServer(F.collection(db,'players'))).data().count;if(cnt<=600){const all=await F.getDocs(F.collection(db,'players'));const k=accKey(n);return all.docs.some(d=>d.id!==self&&accKey(String(d.data().name||''))===k)}}catch(e){}return false}
 function accUser(u){if(u&&ACC.resetting)return;const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
- if(!u){if(cfg.name){cfg.name='';saveCfg()}accUI();return}
+ // BF-12: çıkışta (ya da süresi dolmuş oturumla açılışta) hesabın adı lobide kalmasın; misafirin adı (Misafir) olduğu gibi kalır
+ if(!u){if(cfg.name&&cfg.name!=='Misafir'){cfg.name='Misafir';saveCfg()}accUI();return}
  ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}ACC.needName=false;const p=s.data(),prev=ACC.p;ACC.p=p;
   // sunucu saati: kendi yazdığımız lastAt geldiği an "şimdi"dir; hafta/gün numarası bununla hesaplanır
   if(prev&&!s.metadata.hasPendingWrites&&p.lastAt&&p.lastAt.toMillis&&!(prev.lastAt&&prev.lastAt.isEqual&&prev.lastAt.isEqual(p.lastAt))){const d=p.lastAt.toMillis()-Date.now();if(Math.abs(d)<6*3600e3)ACC.skew=d}

@@ -188,3 +188,5 @@ Ayrıntılı kök neden ve düzeltme açıklamaları dalların raporlarında; bi
 ### BF-09 / BF-12 ayrıntı (Bug Finder oturum 3)
 - BF-09 kök neden: accRename çevrimdışıyken updateDoc'u Firestore kuyruğuna bırakıyordu; tmo 12 sn sonra 'timeout' atıyor, fbErr bunu tanımıyordu. Düzeltme: yazmadan önce `getDocFromServer` ile sunucuya ulaşılıyor mu bakılıyor (8 sn); ulaşılamazsa yazma hiç kuyruğa girmez. fbErr 'timeout' kodunu da "İnternete ulaşılamadı" mesajına bağlıyor (acClaim gibi başka tmo kullananlar da düzelir).
 - BF-12 kök neden: accUser(null) cfg.name'i sıfırlamıyordu; online varlık ve sohbet cfg.name kullanıyor. Düzeltme: çıkışta cfg.name boşaltılıyor (lobide 'Oyuncu', başlatınca 'Misafir' görünür).
+
+BF-12 inceleme notu (Mmaakkaass test görevi): çıkış satırı hiç giriş yapmamış misafirin adını da siliyordu, lobide "Misafir" yerine "Oyuncu" görünüyordu. Artık çıkışta (ya da süresi dolmuş oturumla açılışta) hesabın adı "Misafir" olur, misafirin adına dokunulmaz. Test: tests/bh1/cikisad.test.mjs 4/4 (önce 2/4), oturum3 5/5.

@@ -4,6 +4,14 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## v3.89 (2026-12-21)
+
+- Hyundai i20: 3. stop lambası arabanın önünde havada duruyordu, arka spoylerin altına taşındı (frende yanıyor)
+- i20 ön yüz: geniş füme farlar (ikiz projektör, altta LED şerit), aşağı doğru genişleyen altıgen ızgara, köşelerde dikey sis farı yuvaları, daha yuvarlak burun; arka lambalar büyüdü
+- Oyuncu arabalarında far ve stop parlaması her arabanın kendi lamba yerinde (önceden hepsi 0,75 m yükseklikte, i20'de parlama gövdenin yanında kalıyordu)
+- Burun/kuyruk yüzeyinin dışında kalan yükseklikte `rearF`/`frontF` artık arabanın öbür ucuna değil en yüksek noktasına düşüyor
+- Kalıcı araç görüntü testi: `tests/shots/render.mjs` her oyuncu arabasını 6 açıdan ve frende çizer, ışık yerlerini kontrol eder (CI G8, AGENTS.md 3a)
+
 ## v3.88 (2026-12-20)
 
 - Fiat Fiorino'nun plakası 54 GB 997 (Arda'nın isteği); plaka testi `tests/unit/plates.test.mjs`

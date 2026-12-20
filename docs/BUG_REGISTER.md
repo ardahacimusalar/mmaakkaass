@@ -54,6 +54,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 | BUG-45 | firestore.rules oyuncu güncelleme kuralı 1000 ifade sınırına dayanıyordu | P0 | FIXED (emülatör) / BLOCKED (canlı) | v3.83 | PASS — emülatör; canlıda yayın bekliyor |
 | BF-01 | Kaza paneli (v3.85) açıkken oyun duraklamıyordu: oyun süresi sayılıyor, zamana karşı süre akıyordu | P2 | FIXED (main, v3.88) | — | PASS — tests/bh1/crashpanel.test.mjs (önce FAIL: 90 sn sayıldı, beklenen 30); tarayıcı NOT TESTED |
 | BF-02 | Tek kişilikte pencere odağı gidince (Alt+Tab, bildirim perdesi) oyun duraklamıyordu: araba kontrolsüz akıyor, zamana karşı süre işliyordu | P1 | FIXED (main, v3.88) | — | PASS — tests/bh1/blurpause.test.mjs (önce FAIL); tarayıcı NOT TESTED |
+| BUG-46 | i20'nin 3. stop lambası arabanın önünde, havada çiziliyordu (rearF gövde üstündeki yükseklikte ön uca düşüyordu); "test edildi" denmişti | P1 | FIXED | v3.89 | PASS — tests/shots/render.mjs (eski sürümde FAIL); oyunda ekran görüntüsü |
 
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 

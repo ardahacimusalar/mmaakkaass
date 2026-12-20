@@ -4,6 +4,10 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## v3.88 (2026-12-20)
+
+- Fiat Fiorino'nun plakası 54 GB 997 (Arda'nın isteği); plaka testi `tests/unit/plates.test.mjs`
+
 ## v3.84 (2026-12-20)
 
 - Fiyatlar %30 ucuz ve tek fiyat tablosundan (araba 700.000, Stage 140/280/560 bin, lastik 105/210 bin, fren 105 bin, hafifletme 210 bin, harita 700.000, hava 70.000); bakiyeler ve satın alınanlar korunur

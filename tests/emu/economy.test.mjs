@@ -20,6 +20,8 @@ ok('Kurallar modP() = oyundaki modifiye fiyatları',!!rmod&&JSON.stringify(rmod)
 const sp=rules.match(/function spent_\(\) \{([\s\S]*?)\}/),sb=sp?sp[1]:'';
 const num=re=>{const m=sb.match(re);return m?Number(m[1]):NaN};
 ok('Kurallar spent_(): araba fiyatı aynı',num(/(\d+) \* bought\(\)/)===P.car,sb.trim());
+ok('v3.89: FC5 (civic) 200.000.000 puan, diğer arabalar tablo fiyatı',P.carX&&P.carX.civic===200000000&&G.carPrice('civic')===200000000&&G.carPrice('egea')===P.car&&G.carPrice('i20')===P.car,JSON.stringify(P.carX));
+ok('Kurallar spent_(): Civic farkı + araba fiyatı = 200.000.000',num(/newCar\('civic'\) \? (\d+)/)+P.car===P.carX.civic,sb.trim());
 ok('Kurallar spent_(): harita fiyatları aynı',num(/newU\('col'\) \? (\d+)/)===P.map&&num(/newU\('kar'\) \? (\d+)/)===P.map);
 ok('Kurallar spent_(): hava fiyatları aynı',['w_clr','w_rain','w_fog'].every(k=>num(new RegExp("newU\\('"+k+"'\\) \\? (\\d+)"))===P.wx));
 const ac=html.match(/const ACH=\(\(\)=>\{([\s\S]*?)return A\}\)\(\);/);
@@ -57,8 +59,13 @@ c=await buyCar('sahin',P.car);p=await raw('players/'+U);
 ok('Şahin yeni fiyatla alınır, kalan bakiye doğru',!c&&p.points===300000&&p.cars.includes('sahin'),c||p.points);
 c=await buyCar('civic',P.car);ok('Yetersiz bakiyeyle araba alınamaz',denied(c)&&await pts()===300000,c);
 await setPts(P.car*2);
-c=await err(()=>F.updateDoc(me(),{cars:F.arrayUnion('civic','fiorino'),points:F.increment(-P.car*2),lastAt:F.serverTimestamp()}));
+c=await err(()=>F.updateDoc(me(),{cars:F.arrayUnion('fiorino','i20'),points:F.increment(-P.car*2),lastAt:F.serverTimestamp()}));
 ok('Aynı istekte iki araba: iki kez fiyat',!c&&await pts()===0,c);
+await setPts(P.carX.civic);
+c=await buyCar('civic',P.car);ok('v3.89: FC5 normal araba fiyatıyla (700.000) alınamaz',denied(c)&&await pts()===P.carX.civic,c);
+c=await buyCar('civic',P.carX.civic-1);ok('v3.89: FC5 bir puan eksik düşmeyle alınamaz',denied(c)&&await pts()===P.carX.civic,c);
+c=await buyCar('civic',P.carX.civic);p=await raw('players/'+U);
+ok('v3.89: FC5 200.000.000 puanla alınır',!c&&p.points===0&&p.cars.includes('civic'),c||p.points);
 
 // --- 2. Modifiye
 await setPts(5000000);

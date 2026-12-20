@@ -150,7 +150,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.88</div>
-<script>window.MAKAS_BUILD='202612210032'</script>
+<script>window.MAKAS_BUILD='202612210050'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1161,7 +1161,7 @@ const accKey=n=>n.trim().toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g
 const okName=n=>{n=n.trim();return /^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,16}$/.test(n)&&!/^\.|\.$|\.\./.test(n)};
 function fbErr(e){const c=(e&&e.code)||'';return c.includes('email-already-in-use')?'Bu kullanıcı adı alınmış, başka bir tane dene.':c.includes('weak-password')?'Şifre en az 6 karakter olmalı.':
  c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email')?'Kullanıcı adı ya da şifre yanlış.':c.includes('too-many-requests')?'Çok fazla deneme oldu, biraz bekleyip tekrar dene.':
- c==='reset-wait'?'Şifre yenileme isteğin admin onayı bekliyor. Onaylanınca yeni şifrenle giriş yaparsın.':c==='reset-dup'?'Bu hesap için zaten bekleyen bir istek var, admin onayını bekle.':c==='no-user'?'Bu kullanıcı adıyla bir hesap yok.':c==='same-pw'?'Yeni şifre şimdikiyle aynı olamaz.':c.includes('requires-recent-login')?'Güvenlik için çıkış yapıp tekrar gir, sonra dene.':c==='bad-name'?'Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.':c==='name-taken'?'Bu kullanıcı adı alınmış, başka bir tane dene.':c==='bad-mail'?'E-posta adresi geçersiz.':c==='linked-login'?'Bu hesap e-posta ya da Google hesabına bağlandı. Oradan gir: e-postanı yaz ya da Google ile devam et.':c==='same-acct'?'Bu zaten şu an girdiğin hesap.':c==='linked-elsewhere'?'Bu eski hesap başka bir hesaba bağlanmış.':c==='banned'?'Bu eski hesap yasaklı, eşleştirilemez.':c==='run-open'?'Önce koşunu bitir, sonra eşleştir.':c==='old-new'?'Eşleştirmek için eski kullanıcı adıyla açılmış bir hesap lazım.':c.includes('popup-blocked')?'Tarayıcı Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.':c.includes('popup-closed')||c.includes('cancelled-popup')?'Google girişi kapatıldı.':c.includes('operation-not-allowed')?'Bu giriş yöntemi henüz açık değil.':c.includes('unauthorized-domain')?'Bu sayfa Google girişine henüz eklenmedi.':c.includes('account-exists-with-different-credential')?'Bu e-postayla başka yöntemle açılmış bir hesap var. O yöntemle gir.':c.includes('network')||c.includes('unavailable')?'İnternete ulaşılamadı. Bağlantını kontrol et.':c.includes('permission')?'Bu işleme izin yok.':'Bir şeyler ters gitti ('+(c||(e&&e.message)||'?')+').'}
+ c==='reset-wait'?'Şifre yenileme isteğin admin onayı bekliyor. Onaylanınca yeni şifrenle giriş yaparsın.':c==='reset-dup'?'Bu hesap için zaten bekleyen bir istek var, admin onayını bekle.':c==='no-user'?'Bu kullanıcı adıyla bir hesap yok.':c==='same-pw'?'Yeni şifre şimdikiyle aynı olamaz.':c.includes('requires-recent-login')?'Güvenlik için çıkış yapıp tekrar gir, sonra dene.':c==='bad-name'?'Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.':c==='name-taken'?'Bu kullanıcı adı alınmış, başka bir tane dene.':c==='same-name'?'Bu zaten şimdiki kullanıcı adın.':c==='name-wait'?'Kullanıcı adını saatte bir değiştirebilirsin, '+(e.min||1)+' dakika sonra tekrar dene.':c==='bad-mail'?'E-posta adresi geçersiz.':c==='linked-login'?'Bu hesap e-posta ya da Google hesabına bağlandı. Oradan gir: e-postanı yaz ya da Google ile devam et.':c==='same-acct'?'Bu zaten şu an girdiğin hesap.':c==='linked-elsewhere'?'Bu eski hesap başka bir hesaba bağlanmış.':c==='banned'?'Bu eski hesap yasaklı, eşleştirilemez.':c==='run-open'?'Önce koşunu bitir, sonra eşleştir.':c==='old-new'?'Eşleştirmek için eski kullanıcı adıyla açılmış bir hesap lazım.':c.includes('popup-blocked')?'Tarayıcı Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.':c.includes('popup-closed')||c.includes('cancelled-popup')?'Google girişi kapatıldı.':c.includes('operation-not-allowed')?'Bu giriş yöntemi henüz açık değil.':c.includes('unauthorized-domain')?'Bu sayfa Google girişine henüz eklenmedi.':c.includes('account-exists-with-different-credential')?'Bu e-postayla başka yöntemle açılmış bir hesap var. O yöntemle gir.':c.includes('network')||c.includes('unavailable')?'İnternete ulaşılamadı. Bağlantını kontrol et.':c.includes('permission')?'Bu işleme izin yok.':'Bir şeyler ters gitti ('+(c||(e&&e.message)||'?')+').'}
 function fbLoad(){if(ACC.ready)return ACC.ready;
  ACC.ready=(async()=>{const[app,auth,fs]=await Promise.all([import(FBU('app')),import(FBU('auth')),import(FBU('firestore'))]);
   ACC.F={...auth,...fs};const a=app.initializeApp(FB_CFG);ACC.auth=auth.initializeAuth(a,{persistence:[auth.indexedDBLocalPersistence,auth.browserLocalPersistence]});ACC.db=fs.getFirestore(a);
@@ -1171,12 +1171,13 @@ function fbLoad(){if(ACC.ready)return ACC.ready;
 // hesap türü: eski hesaplar kullanıcı adı + oyunun kendi adresiyle açılır, yeniler gerçek e-posta ya da Google ile
 const isLegacy=u=>!!(u&&u.email&&u.email.endsWith(MAIL)),hasPw=u=>!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==='password'));
 const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
-async function nameUsed(name){const F=ACC.F,db=ACC.db;const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(1)));if(!a.empty)return true;
+// v3.88: self verilirse (ad değiştirirken) oyuncunun kendi kaydı sayılmaz: kendi adının harflerini değiştirebilir, eski adına dönebilir
+async function nameUsed(name,self){const F=ACC.F,db=ACC.db,oth=q=>q.docs.some(d=>d.id!==self);const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(2)));if(oth(a))return true;
  // v3.82: yeni hesapların anahtarı uid olduğu için ad, büyük/küçük harf biçimleriyle de aranır (YeniTest ile yenitest aynı sayılır)
  const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,n.toLocaleUpperCase('tr'),lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1),accKey(n)])];
- const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','in',vs),F.limit(1)));if(!b.empty)return true;
+ const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','in',vs),F.limit(2)));if(oth(b))return true;
  // oyuncu sayısı azken hepsi harf farkı gözetmeden karşılaştırılır (YeniTest = yenitest)
- try{const cnt=(await F.getCountFromServer(F.collection(db,'players'))).data().count;if(cnt<=600){const all=await F.getDocs(F.collection(db,'players'));const k=accKey(n);return all.docs.some(d=>accKey(String(d.data().name||''))===k)}}catch(e){}return false}
+ try{const cnt=(await F.getCountFromServer(F.collection(db,'players'))).data().count;if(cnt<=600){const all=await F.getDocs(F.collection(db,'players'));const k=accKey(n);return all.docs.some(d=>d.id!==self&&accKey(String(d.data().name||''))===k)}}catch(e){}return false}
 function accUser(u){if(u&&ACC.resetting)return;const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
  if(!u){accUI();return}
  ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}ACC.needName=false;const p=s.data(),prev=ACC.p;ACC.p=p;
@@ -1236,6 +1237,14 @@ async function accSignIn(name,pass){await fbLoad();const F=ACC.F,key=accKey(name
  if(name.includes('@'))return await F.signInWithEmailAndPassword(ACC.auth,name.trim(),pass);
  try{return await F.signInWithEmailAndPassword(ACC.auth,await accMail(key),pass)}
  catch(e){let r=null;try{const d=await F.getDoc(F.doc(ACC.db,'resets',key));r=d.exists()?d.data():null}catch(_){}if(r&&r.st==='wait')throw{code:'reset-wait'};
+  // v3.88: adını değiştirmiş eski tip hesap yeni adıyla da girebilir: ad o hesabın giriş adına (key) çevrilir
+  if(okName(name)){let k2=null;try{const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1)])];
+   const hit=x=>{const v=x.data();return typeof v.key==='string'&&v.key!==x.id&&v.key!==key&&accKey(String(v.name||''))===key};
+   const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('name','in',vs),F.limit(3)));let d=q.docs.find(hit);
+   // farklı harf biçimiyle yazıldıysa (YeniAd ↔ yeniad) oyuncu sayısı azken hepsi taranır, nameUsed ile aynı yol
+   if(!d){const cnt=(await F.getCountFromServer(F.collection(ACC.db,'players'))).data().count;if(cnt<=600)d=(await F.getDocs(F.collection(ACC.db,'players'))).docs.find(hit)}
+   if(d)k2=d.data().key}catch(_){}
+   if(k2)return await F.signInWithEmailAndPassword(ACC.auth,await accMail(k2),pass)}
   // v3.82: eşleştirilip silinen eski hesabın adıyla girilirse doğru yol söylenir
   try{const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('key','==',key),F.limit(1)));if(!q.empty&&(q.docs[0].data().merged||[]).length)throw{code:'linked-login'}}catch(x){if(x&&x.code==='linked-login')throw x}throw e}}
 // Şifremi unuttum: yeni şifreyle geçici bir hesap açılır ve istek yazılır; admin onaylayınca puanlar, arabalar ve modifiyeler o hesaba taşınır
@@ -1246,6 +1255,15 @@ async function accReset(name,pass){if(!okName(name))throw{code:'bad-name'};await
  try{const c=await F.createUserWithEmailAndPassword(ACC.auth,key+'-r'+Date.now().toString(36)+MAIL,pass);
   await F.setDoc(F.doc(db,'resets',key),{name:old.data().name,key,oldUid:old.id,newUid:c.user.uid,mail:c.user.email,st:'wait',at:F.serverTimestamp()})}
  finally{try{await F.signOut(ACC.auth)}catch(e){}ACC.resetting=false}}
+// v3.88: kullanıcı adını değiştirme: oyunda görünen ad (liderlik tabloları, online oda, sohbet) değişir.
+// Ad başkasında olamaz (büyük/küçük harf farkı da sayılmaz); saatte bir kez. Eski tip hesabın giriş adı (key) değişmez, girişte yeni ad da çalışır
+const NAME_GAP=3600e3;
+const nameWait=p=>{const t=p&&p.nmAt&&p.nmAt.toMillis?p.nmAt.toMillis():0;return t?Math.max(0,t+NAME_GAP-nowS()):0};
+async function accRename(name){const F=ACC.F,u=ACC.user,p=ACC.p;if(!u||!p)throw{code:'no-user'};if(p.ban)throw{code:'banned'};if(!okName(name))throw{code:'bad-name'};name=name.trim();
+ if(name===p.name)throw{code:'same-name'};const w=nameWait(p);if(w>0)throw{code:'name-wait',min:Math.ceil(w/60000)};
+ if(await nameUsed(name,u.uid))throw{code:'name-taken'};
+ await tmo(F.updateDoc(F.doc(ACC.db,'players',u.uid),{name,nmAt:F.serverTimestamp(),lastAt:F.serverTimestamp()}),12000);
+ try{await F.updateProfile(u,{displayName:name})}catch(e){}cfg.name=name;saveCfg();return name}
 async function accChangePw(cur,nw){const F=ACC.F,u=ACC.user;if(!u)throw{code:'no-user'};if(cur===nw)throw{code:'same-pw'};
  await F.reauthenticateWithCredential(u,F.EmailAuthProvider.credential(u.email,cur));await F.updatePassword(u,nw)}
 // v3.83: çıkışta koşu kapatılır; sunucu onaylamadan bekleyen puan silinmez, bu hesabın adına cihazda kalır
@@ -1334,30 +1352,31 @@ function accUI(){accKnown=true;bestShow();const box=$('accBox');if(!box)return;c
   $('accIn').onclick=()=>openAcct('in');$('accUp').onclick=()=>openAcct('up')}
  else if(!p&&ACC.needName){box.innerHTML='<span class="mut">Oyunda görünecek kullanıcı adını seç.</span><span class="row" style="margin:0"><button id="accNm" class="pri">Kullanıcı adı seç</button><button id="accOut">Çıkış</button></span>';$('accNm').onclick=()=>openAcct('nm');$('accOut').onclick=()=>accSignOut()}
  else if(!p){box.innerHTML='<span class="mut">Hesabın yükleniyor…</span>'}
- else{box.innerHTML=`<span><b>${esc(p.name)}</b> <span class="mut">·</span> <b class="pts">${fmt(p.points)}</b> <span class="mut">puan · rekor ${fmt(p.best)}${p.ban?' · <span style="color:#ff6b7a">yasaklı</span>':''}</span></span><span class="row" style="margin:0">${ACC.admin?'<button id="accAdm" class="pri">Admin paneli</button>':''}${hasPw(ACC.user)?'<button id="accPw">Şifre değiştir</button>':''}${isLegacy(ACC.user)?'':'<button id="accLn">Hesap eşleştir</button>'}<button id="accOut">Çıkış</button></span>`;
-  $('accOut').onclick=()=>accSignOut();if($('accPw'))$('accPw').onclick=()=>openAcct('ch');if($('accLn'))$('accLn').onclick=()=>openAcct('ln');if(ACC.admin)$('accAdm').onclick=openAdmin}
+ else{box.innerHTML=`<span><b>${esc(p.name)}</b> <span class="mut">·</span> <b class="pts">${fmt(p.points)}</b> <span class="mut">puan · rekor ${fmt(p.best)}${p.ban?' · <span style="color:#ff6b7a">yasaklı</span>':''}</span></span><span class="row" style="margin:0">${ACC.admin?'<button id="accAdm" class="pri">Admin paneli</button>':''}<button id="accRn">Adı değiştir</button>${hasPw(ACC.user)?'<button id="accPw">Şifre değiştir</button>':''}${isLegacy(ACC.user)?'':'<button id="accLn">Hesap eşleştir</button>'}<button id="accOut">Çıkış</button></span>`;
+  $('accOut').onclick=()=>accSignOut();$('accRn').onclick=()=>openAcct('rn');if($('accPw'))$('accPw').onclick=()=>openAcct('ch');if($('accLn'))$('accLn').onclick=()=>openAcct('ln');if(ACC.admin)$('accAdm').onclick=openAdmin}
  if(!$('garage').classList.contains('hide'))syncAll()}
 // giriş ekranı açıldığı yere döner (garajda araba/modifiye alırken açıldıysa garaja, online odadan açıldıysa odaya)
 let acctRet='home';function openAcct(m){const cur=screens.find(s=>!$(s).classList.contains('hide'));if(cur!=='acct')acctRet=cur==='garage'||cur==='online'?cur:'home';show('acct');acctMode(m)}
 function acctDone(){const r=acctRet;acctRet='home';if(r==='garage')openGarage();else if(r==='online'){show('online');renderOnlineUI()}else show('home')}
-function acctMode(m){const T={in:['Giriş yap','Giriş yap'],up:['Kayıt ol','Hesap aç'],fg:['Şifremi unuttum','Gönder'],ch:['Şifre değiştir','Şifreyi değiştir'],ln:['Hesap eşleştir','Eşleştir'],nm:['Kullanıcı adını seç','Devam']}[m];
+function acctMode(m){const T={in:['Giriş yap','Giriş yap'],up:['Kayıt ol','Hesap aç'],fg:['Şifremi unuttum','Gönder'],ch:['Şifre değiştir','Şifreyi değiştir'],ln:['Hesap eşleştir','Eşleştir'],nm:['Kullanıcı adını seç','Devam'],rn:['Kullanıcı adını değiştir','Değiştir']}[m];
  $('acctForm').dataset.m=m;$('acctTitle').textContent=T[0];$('acctGo').textContent=T[1];
- const U=$('acctU');U.readOnly=m==='ch';U.value=m==='ch'&&ACC.p?ACC.p.name:'';U.maxLength=m==='up'||m==='nm'||m==='ln'?16:80;
- $('acctUL').textContent={in:'Kullanıcı adı ya da e-posta',up:'Kullanıcı adı (oyunda görünür)',fg:'E-posta ya da kullanıcı adı',ch:'Kullanıcı adı',ln:'Eski kullanıcı adı',nm:'Kullanıcı adı (oyunda görünür)'}[m];
+ const U=$('acctU');U.readOnly=m==='ch';U.value=(m==='ch'||m==='rn')&&ACC.p?ACC.p.name:'';U.maxLength=m==='up'||m==='nm'||m==='ln'||m==='rn'?16:80;
+ $('acctUL').textContent={in:'Kullanıcı adı ya da e-posta',up:'Kullanıcı adı (oyunda görünür)',fg:'E-posta ya da kullanıcı adı',ch:'Kullanıcı adı',ln:'Eski kullanıcı adı',nm:'Kullanıcı adı (oyunda görünür)',rn:'Yeni kullanıcı adı'}[m];
  $('acctG').classList.toggle('hide',m!=='in'&&m!=='up');$('acctOr').classList.toggle('hide',m!=='in'&&m!=='up');$('acctERow').classList.toggle('hide',m!=='up');$('acctE').value='';$('acctE').required=m==='up';
  $('acctPL').textContent=m==='fg'?'Yeni şifre':m==='ch'?'Şimdiki şifre':m==='ln'?'Eski şifre':'Şifre';$('acctP2L').textContent=m==='ch'?'Yeni şifre':m==='fg'?'Yeni şifre (tekrar)':'Şifre (tekrar)';
  acctRows();
  $('acctP').setAttribute('autocomplete',m==='in'||m==='ch'||m==='ln'?'current-password':'new-password');
- $('acctSw').textContent=m==='up'?'Hesabın var mı? Giriş yap':m==='in'?'Hesabın yok mu? Kayıt ol':'Giriş ekranına dön';$('acctSw').classList.toggle('hide',m==='ch'||m==='ln'||m==='nm');$('acctFg').classList.toggle('hide',m!=='in');
+ $('acctSw').textContent=m==='up'?'Hesabın var mı? Giriş yap':m==='in'?'Hesabın yok mu? Kayıt ol':'Giriş ekranına dön';$('acctSw').classList.toggle('hide',m==='ch'||m==='ln'||m==='nm'||m==='rn');$('acctFg').classList.toggle('hide',m!=='in');
  $('acctHint').textContent={up:'Kullanıcı adı 3–16 harf, rakam, _ ya da nokta olabilir. Girişi e-postanla yaparsın; şifreni unutursan e-postana yenileme bağlantısı gelir. Şifre en az 6 karakter.',
   in:'Bu cihazda bir kere giriş yapman yeter, oyun seni hatırlar. Eski kullanıcı adınla da girebilirsin.',
   fg:'E-postanı yazarsan şifre yenileme bağlantısı e-postana gelir. Eski kullanıcı adıyla açtığın hesapta kullanıcı adını ve yeni şifreni yaz, admin onaylar.',
   ch:'Şimdiki şifreni ve yeni şifreni yaz. Yeni şifre en az 6 karakter.',
   ln:'Eski kullanıcı adınla ve şifrenle eşleştir: puanların, arabaların, modifiyelerin ve başarımların bu hesaba taşınır, kullanıcı adın eski adın olur, eski hesap silinir.',
-  nm:'Liderlik tablosunda bu ad görünür: 3–16 harf, rakam, _ ya da nokta.'}[m];
+  nm:'Liderlik tablosunda bu ad görünür: 3–16 harf, rakam, _ ya da nokta.',
+  rn:'Liderlik tablolarında ve online odada yeni adın görünür. Puanların, arabaların ve başarımların aynı kalır. 3–16 harf, rakam, _ ya da nokta; saatte bir kez değiştirebilirsin.'+(isLegacy(ACC.user)?' Girişte eski adını da yeni adını da kullanabilirsin.':'')}[m];
  for(const k of['acctP','acctP2','acctP3'])$(k).value='';$('acctErr').textContent=''}
 // şifre kutuları: kayıtta ve yenilemede tekrar, şifre değiştirmede üç kutu; e-postayla yenilemede ve ad seçerken şifre yok
-function acctRows(){const m=$('acctForm').dataset.m,mail=m==='fg'&&$('acctU').value.includes('@'),noP=m==='nm'||mail;
+function acctRows(){const m=$('acctForm').dataset.m,mail=m==='fg'&&$('acctU').value.includes('@'),noP=m==='nm'||m==='rn'||mail;
  $('acctPRow').classList.toggle('hide',noP);$('acctP').required=!noP;$('acctP2Row').classList.toggle('hide',noP||m==='in'||m==='ln');$('acctP3Row').classList.toggle('hide',m!=='ch');
  if(m==='fg')$('acctGo').textContent=mail?'Bağlantı gönder':'İstek gönder'}
 $('acctU').addEventListener('input',acctRows);
@@ -1369,17 +1388,17 @@ $('acctShow').addEventListener('change',()=>{for(const k of['acctP','acctP2','ac
 $('acctBack').addEventListener('click',()=>{$('acctU').readOnly=false;if($('acctForm').dataset.m==='nm'&&ACC.needName){accSignOut()}$('acctShow').checked=false;for(const k of['acctP','acctP2','acctP3']){$(k).value='';$(k).type='password'}acctDone()});
 $('acctForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('acctForm').dataset.m,n=$('acctU').value,pw=$('acctP').value,p2=$('acctP2').value,er=$('acctErr'),bt=$('acctGo');er.style.color='#ff6b7a';
  const mail=n.includes('@');
- if((m==='up'||m==='nm'||m==='ln'||(m==='in'&&!mail)||(m==='fg'&&!mail))&&!okName(n)){er.textContent='Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.';return}
+ if((m==='up'||m==='nm'||m==='rn'||m==='ln'||(m==='in'&&!mail)||(m==='fg'&&!mail))&&!okName(n)){er.textContent='Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.';return}
  if(m==='up'&&!okMail($('acctE').value)){er.textContent='E-posta adresi geçersiz.';return}
  if((m==='up'||(m==='fg'&&!mail))&&pw!==p2){er.textContent='Şifreler aynı değil.';return}
  if(m==='ch'){if(p2!==$('acctP3').value){er.textContent='Yeni şifreler aynı değil.';return}if(p2.length<6){er.textContent='Yeni şifre en az 6 karakter olmalı.';return}}
- bt.disabled=true;er.style.color='';er.textContent={up:'Hesap açılıyor…',in:'Giriş yapılıyor…',fg:'Gönderiliyor…',ch:'Şifre değiştiriliyor…',ln:'Hesaplar eşleştiriliyor…',nm:'Kaydediliyor…'}[m];
+ bt.disabled=true;er.style.color='';er.textContent={up:'Hesap açılıyor…',in:'Giriş yapılıyor…',fg:'Gönderiliyor…',ch:'Şifre değiştiriliyor…',ln:'Hesaplar eşleştiriliyor…',nm:'Kaydediliyor…',rn:'Kontrol ediliyor…'}[m];
  try{let o=null;if(m==='up')await accSignUpMail(n,$('acctE').value,pw);else if(m==='in')await accSignIn(n,pw);else if(m==='fg'){if(mail)await accMailReset(n);else await accReset(n,pw)}
-  else if(m==='ch')await accChangePw(pw,p2);else if(m==='ln')o=await accLink(n,pw);
+  else if(m==='ch')await accChangePw(pw,p2);else if(m==='ln')o=await accLink(n,pw);else if(m==='rn')await accRename(n);
   else{if(await nameUsed(n))throw{code:'name-taken'};await accCreate(n.trim())}
   for(const k of['acctP','acctP2','acctP3'])$(k).value='';$('acctU').readOnly=false;
   if(m==='fg'){er.style.color='#19e3c8';er.textContent=mail?'Bu e-postayla bir hesap varsa şifre yenileme bağlantısı gönderdik. Gelen kutuna ve spam klasörüne bak.':'İsteğin admine gitti. Onaylanınca yeni şifrenle giriş yapabilirsin.';bt.disabled=false;return}
-  bt.disabled=false;acctDone();notify(m==='up'?'Hoş geldin '+n.trim()+'! E-postana onay bağlantısı gönderdik.':m==='ch'?'Şifren değişti':m==='ln'?'Hesaplar eşleşti: '+o.name+' hesabının puanları ve arabaları buraya geldi':m==='nm'?'Hoş geldin '+n.trim()+'!':'Giriş yapıldı','#19e3c8')}
+  bt.disabled=false;acctDone();notify(m==='up'?'Hoş geldin '+n.trim()+'! E-postana onay bağlantısı gönderdik.':m==='ch'?'Şifren değişti':m==='ln'?'Hesaplar eşleşti: '+o.name+' hesabının puanları ve arabaları buraya geldi':m==='nm'?'Hoş geldin '+n.trim()+'!':m==='rn'?'Kullanıcı adın artık '+n.trim():'Giriş yapıldı','#19e3c8')}
  catch(err){er.style.color='#ff6b7a';const c=(err&&err.code)||'';er.textContent=(m==='ch'||m==='ln')&&(c.includes('invalid-credential')||c.includes('wrong-password'))?(m==='ch'?'Şimdiki şifre yanlış.':'Eski kullanıcı adı ya da şifre yanlış.'):m==='up'&&c.includes('email-already-in-use')?'Bu e-postayla zaten bir hesap var. Giriş yap ya da şifreni yenile.':m==='up'&&c.includes('invalid-email')?'E-posta adresi geçersiz.':m==='in'&&mail&&c.includes('invalid-credential')?'E-posta ya da şifre yanlış.':fbErr(err)}bt.disabled=false});
 // araba satın alma
 async function acBuy(i){const id=PS[i].id;if(!ACC.user){openAcct('in');return}const p=ACC.p;if(!p)return;

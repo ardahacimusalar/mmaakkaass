@@ -81,6 +81,7 @@ service cloud.firestore {
       allow create: if isAdmin();
       allow update: if isAdmin();
 
+
       // Kayıt: her şey sıfırdan başlar.
       // v3.83: başka bir hesaba bağlanmış (eşleştirilmiş) eski hesap yeniden kayıt açamaz ve puan kazanamaz
       allow create: if signedIn() && request.auth.uid == uid && !exists(lPath(uid))
@@ -107,6 +108,18 @@ service cloud.firestore {
         && validAchR()
         && (!chg('achC') || (newD().achC is map && newD().achC.size() <= 150))
         && selfUpd(uid);
+
+      // v3.88: kullanıcı adını değiştirme: yalnız ad (+ zaman damgaları), geçerli biçimde, saatte en fazla bir kez.
+      // Adın başkasında olmadığını oyun kontrol eder (kayıttaki gibi); key (eski hesabın giriş adı) değişmez.
+      // önce ucuz kontrol: yalnız bu yazmada nmAt sunucu saatine eşitse değerlendirilir (puan kaydı yazmalarında hemen elenir; kural ifade sınırı 1000)
+      allow update: if request.resource.data.get('nmAt', null) == request.time
+        && signedIn() && request.auth.uid == uid && resource.data.ban != true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','nmAt','lastAt']) && !exists(lPath(uid))
+        && request.resource.data.name is string && request.resource.data.name.matches('^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,16}$')
+        && !request.resource.data.name.matches('^[.].*|.*[.]$|.*[.][.].*')
+        && request.resource.data.name != resource.data.name
+        && request.resource.data.nmAt == request.time && request.resource.data.lastAt == request.time
+        && (!('nmAt' in resource.data) || request.time > resource.data.nmAt + duration.value(1, 'h'));
 
       function oldD() { return resource.data; }
       function uni(n, a, b) { return n is list && n.toSet() == a.toSet().union(b.toSet()) && n.toSet().size() == n.size(); }

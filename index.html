@@ -147,7 +147,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 #adm input,#acct input{background:#0b1529;color:inherit;border:1px solid rgba(143,162,196,.35);border-radius:8px;padding:7px 9px;font:inherit}
 /* Menü görünümü (Bug Finder, menü cilası): kart, başlık, ana düğmeler, seçim grupları, araba kartları. Sadece görünüm; davranış aynı. */
 .ov{background:radial-gradient(ellipse at 50% -10%,rgba(25,227,200,.10),transparent 55%),radial-gradient(ellipse at 50% 20%,rgba(9,24,52,.55),rgba(3,7,16,.92))}
-.card{position:relative;background:linear-gradient(180deg,rgba(17,29,56,.94),rgba(9,16,33,.95));border-color:rgba(143,162,196,.16);border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card{position:relative;background:linear-gradient(180deg,rgba(17,29,56,.94),rgba(9,16,33,.95));border-color:rgba(143,162,196,.16);border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);}
 .card::before{content:'';position:absolute;left:24px;right:24px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--teal),transparent);opacity:.7;pointer-events:none}
 h1{text-shadow:0 5px 0 #08544c,0 0 34px rgba(25,227,200,.28)}
 h2{font-size:22px;letter-spacing:.2px}
@@ -1408,6 +1408,8 @@ async function acClaim(id){const p=ACC.p;if(!ACC.user||!p)throw{code:'no-user'};
 // @acc-core-end
 // menü kutusu
 function bestShow(){const el=$('bestTxt');if(!el)return;if(ACC.user){el.textContent='';return}el.textContent=best?'Rekorun: '+fmt(best):''}
+// ilk kez oynayan (rekoru yok) kontrolleri açık görür; sonra bölüm kapalı başlar
+{const h=document.querySelector('details.help');if(h&&!best)h.open=true}
 let accKnown=false;// hesap durumu (misafir mi, hesap mı) ilk kez belli olunca true
 function accUI(){accKnown=true;bestShow();const box=$('accBox');if(!box)return;const p=ACC.p;
  if(!ACC.user){box.innerHTML='<span class="mut">Misafir olarak oynuyorsun. Puan biriktirmek ve araba açmak için giriş yap.</span><span class="row" style="margin:0"><button id="accIn" class="pri">Giriş yap</button><button id="accUp">Kayıt ol</button></span>';

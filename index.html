@@ -150,7 +150,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.85</div>
-<script>window.MAKAS_BUILD='202612201205'</script>
+<script>window.MAKAS_BUILD='202612201210'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -887,7 +887,7 @@ window.__mkNote=(t,c)=>{try{notify(t,c)}catch(e){}};
 let car=newCar(cfg.car);
 let clockT=0,simT=0;
 // test view for checking car models: open the page with ?dev, then MMDEV.car(i) and MMDEV.orb={yaw,d,h}
-if(/[?&]dev\b/.test(location.search))window.MMDEV={orb:null,pin:null,get c(){return car},up(){shiftGear(1)},env(m,w){setEnv(m,w||'clr')},get y(){return car.y},set y(v){car.y=v;car.x=rx(v)+lc(2)},get total(){return SC.total},set total(v){SC.total=v},get kmh(){return Math.round(Math.hypot(car.vx,car.vy)*3.6)},get gear(){return car.gear},car(i){car.spec=PS[i];car.si=i;resetVehiclePhysics(car)},hide(){hideAll()},day(){clockT=60},get run(){return RUN},get ach(){return AS},get st(){return state},get spec(){return car.spec},get sc(){return SC},pts(p,l){addPts(p,l||'TEST','#fff')},hit(v){crashHit(v,'test')},mod:modSpec,get npcs(){return npcs},lc(l){return lc(l)},rx(y){return rx(y)}};
+if(/[?&]dev\b/.test(location.search))window.MMDEV={orb:null,pin:null,get c(){return car},up(){shiftGear(1)},env(m,w){setEnv(m,w||'clr')},get y(){return car.y},set y(v){car.y=v;car.x=rx(v)+lc(2)},get total(){return SC.total},set total(v){SC.total=v},get kmh(){return Math.round(Math.hypot(car.vx,car.vy)*3.6)},get gear(){return car.gear},car(i){car.spec=PS[i];car.si=i;resetVehiclePhysics(car)},hide(){hideAll()},day(){clockT=60},get clock(){return clockT},set clock(v){clockT=v},get run(){return RUN},get ach(){return AS},get st(){return state},get spec(){return car.spec},get sc(){return SC},pts(p,l){addPts(p,l||'TEST','#fff')},hit(v){crashHit(v,'test')},mod:modSpec,get npcs(){return npcs},lc(l){return lc(l)},rx(y){return rx(y)}};
 const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0};
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;

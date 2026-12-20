@@ -2342,7 +2342,7 @@ function playerModel(o){let sideMir=null,tubR=null;
    if(dt.refl!==false)dec(-1,0.12,0.035,sx*(W/2-(dt.reflIn??0.2)),dt.reflY??cl+0.24,'#7a0e12',M,1,0.006)}
   // roof antenna: shark fin at the back of the roof, or a thin mast at the front of it
   if(dt.ant==='fin'){const F=rr0[0]+(dt.antF??0.14),y=roofAt(F)+0.045;M.push(extr([[F-0.1,y],[F+0.1,y],[F+0.03,y+0.02],[F-0.07,y+0.07],[F-0.095,y+0.065]],0.05,'#141518',0.008,0,2))}
-  if(dt.ant==='mast'){const F=rr1[0]-0.12,y=roofAt(F)+0.05,x=dt.antX??0.35;C.push(cyl(0.018,0.02,10,x,y+0.005,F,'#1a1b1e'));C.push(seg3([x,y,-F],[x,y+0.42,-(F-0.3)],0.004,'#222'))}
+  if(dt.ant==='mast'){const F=rr1[0]-0.12,y=roofAt(F)+0.05,x=dt.antX??0.35;C.push(cyl(0.018,0.02,10,x,y+0.005,F,'#1a1b1e'));const al=dt.antL??0.42;C.push(seg3([x,y,-F],[x,y+al,-(F-al*0.7)],0.004,'#222'))}
   // rear wiper on a hatch: arm from the bottom middle of the rear window, lying on the glass
   if(dt.rwip){const a=rb,b=rr0,dF0=b[0]-a[0],dy0=b[1]-a[1],n=Math.hypot(dF0,dy0)||1,nF=-dy0/n*0.03,ny=dF0/n*0.03,p=t=>[a[0]+dF0*t+nF,a[1]+dy0*t+ny];
    const[F0,y0]=p(0.1),[F1,y1]=p(0.4);M.push(seg3([0,y0,-F0],[0.32,y1,-F1],[0.024,0.018],'#111214',true));M.push(cylZ(0.035,0.04,12,0,y0,F0+0.01,'#111214'))}}
@@ -2692,7 +2692,7 @@ const PDEF=[
    for(const sd of[-1,1]){const x=sd*(W/2-0.12);C.push(bxS(0.01,0.012,0.5,sd*(W/2-0.142),belt-0.06,eyeF+0.2,'#b3b9c0'));I.push(bxS(0.012,0.004,0.48,x-sd*0.1,belt-0.245,eyeF+0.12,'#c8102e'))}}},
  // Fiat Fiorino (Bursa, Tofaş): short sloping nose, tall boxy cargo body, black plastic bumpers and side strips,
  // big swept headlights, tall tail lamps in the rear corners, twin rear barn doors with windows, sliding side door
- {player:1,style:'fiorino',det:{rep:false,seam:false,ant:'mast'},cp:0.2,plate:'54 GB 997',L:3.86,W:1.72,col:'#f4f5f2',cl:0.17,wr:0.31,fa:3.86/2-0.75,wb:2.51,tk:1.47,tyw:0.185,
+ {player:1,style:'fiorino',det:{rep:false,seam:false,ant:'mast',antL:0.18},cp:0.2,plate:'54 GB 997',L:3.86,W:1.72,col:'#f4f5f2',cl:0.17,wr:0.31,fa:3.86/2-0.75,wb:2.51,tk:1.47,tyw:0.185,
   top:[[0,0.56],[0.004,0.8],[0.008,1.2],[0.013,1.5],[0.022,1.64],[0.036,1.705],[0.06,1.732],[0.2,1.742],[0.36,1.742],[0.38,1.735],[0.384,1.72],[0.389,1.06],[0.395,1.045],[0.74,1.04],[0.775,1.015],[0.82,0.98],[0.875,0.935],[0.925,0.885],[0.958,0.84],[0.978,0.79],[0.992,0.72],[1,0.6]],
   gh:[[0.39,1.045],[0.39,1.722],[0.605,1.722],[0.765,1.03]],arc:0.01,wg:0.985,doors:2,rear:false,boot:false,bp:false,cowl:0.08,hoodIn:0.22,
   mir:'#1b1c1e',handle:'#1b1c1e',skirt:'#2a2c2f',

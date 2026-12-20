@@ -54,6 +54,12 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 | BUG-45 | firestore.rules oyuncu güncelleme kuralı 1000 ifade sınırına dayanıyordu | P0 | FIXED (emülatör) / BLOCKED (canlı) | v3.83 | PASS — emülatör; canlıda yayın bekliyor |
 | BF-01 | Kaza paneli (v3.85) açıkken oyun duraklamıyordu: oyun süresi sayılıyor, zamana karşı süre akıyordu | P2 | FIXED (main, v3.88) | — | PASS — tests/bh1/crashpanel.test.mjs (önce FAIL: 90 sn sayıldı, beklenen 30); tarayıcı NOT TESTED |
 | BF-02 | Tek kişilikte pencere odağı gidince (Alt+Tab, bildirim perdesi) oyun duraklamıyordu: araba kontrolsüz akıyor, zamana karşı süre işliyordu | P1 | FIXED (main, v3.88) | — | PASS — tests/bh1/blurpause.test.mjs (önce FAIL); tarayıcı NOT TESTED |
+| BF-03 | Adını değiştirmiş eski hesap, Hesap eşleştir'de oyunda görünen yeni adıyla eşleştirilemiyordu ("eski kullanıcı adı ya da şifre yanlış") | P2 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — tests/emu/names2.test.mjs (önce FAIL: auth/user-not-found) |
+| BF-04 | Adını değiştirmiş eski hesap "Şifremi unuttum"da yeni adını yazınca "Bu kullanıcı adıyla bir hesap yok"; istek beklerken yeni adla girişte "admin onayı bekliyor" yerine "şifre yanlış" | P2 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — names2 (önce FAIL: no-user, auth/wrong-password) |
+| BF-05 | Eşleştirilip silinmiş eski hesabın yeni adıyla girişte "e-postanla gir" yerine "şifre yanlış" çıkıyordu | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — names2 (BF-03 düzelmeden denenemiyordu) |
+| BF-06 | Şifresi admin onayıyla yenilenip taşınan oyuncu, adını değiştirdikten sonra kendi eski adına dönemiyordu (yasaklı eski kopyası adı tutuyordu) | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — names2 (önce FAIL: name-taken); başkası o adı yine alamaz PASS |
+| BF-07 | Yasaklı oyuncuda "Adı değiştir" düğmesi vardı; basınca eşleştirmeye ait yanlış metin ("Bu eski hesap yasaklı, eşleştirilemez") çıkıyordu | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — tests/bh1/banrename.test.mjs (önce FAIL); tarayıcı NOT TESTED |
+| BF-08 | tests/emu npm test betiği names.test.mjs'i çalıştırmıyordu (ad testleri toplu koşuda atlanıyordu) | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | betik names + names2'yi de çalıştırır |
 
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
@@ -180,3 +186,13 @@ Canlı durum: mm'ye v3.84 olarak gönderildi; firestore.rules mm ve Makas konsol
 
 Sayım: 62 düzeltme (MD 13 kalem ayrı sayıldı; MD-13 küçük). Otomatik testle doğrulanan 33, sadece tarayıcıda görülebilecek 29 (NOT TESTED). IN-01 PH-03 ile aynı olduğu için sayılmadı.
 Ayrıntılı kök neden ve düzeltme açıklamaları dalların raporlarında; birleştirme commit'leri `integ384`.
+
+### BF-03…BF-08 — Adını değiştirmiş eski tip hesaplar (v3.88 ad değiştirme)
+v3.88 girişte yeni addan eski giriş adına (key) çeviriyordu, ama aynı çeviri eşleştirme ve "Şifremi unuttum"da yoktu.
+Düzeltme: çeviri `renamedKey(name,key)` yardımcısına alındı (acc-core); accSignIn, accLink ve accReset aynı yolu kullanır.
+Ad eski bir hesabı eşleştirmiş yeni hesaba aitse (merged dolu) girişte `linked-login`, istek beklerken `reset-wait` söylenir.
+nameUsed oyuncunun kendi yasaklı taşınmış kopyasını (movedTo = kendisi) onun sayar; başkası için ad yine alınmış.
+Yasaklı oyuncuda "Adı değiştir" düğmesi gösterilmez. Kurallar (firestore.rules) değişmedi.
+Testler: emülatörde names2 8/8 (önce 2/8), points 40, account 27, economy 36, ach 28, names 36 PASS.
+Düzeltilmedi, not: çevrimdışı ad değiştirmede "(timeout)" metni; ad benzersizliği sunucuda zorlanmıyor; yanlış şifreli girişte ≤600 oyuncuda bütün liste okunuyor (ücretsiz okuma kotası); çıkıştan sonra online lobide eski ad.
+

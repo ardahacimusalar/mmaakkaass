@@ -1185,12 +1185,13 @@ function fbLoad(){if(ACC.ready)return ACC.ready;
 const isLegacy=u=>!!(u&&u.email&&u.email.endsWith(MAIL)),hasPw=u=>!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==='password'));
 const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
 // v3.88: self verilirse (ad değiştirirken) oyuncunun kendi kaydı sayılmaz: kendi adının harflerini değiştirebilir, eski adına dönebilir
-async function nameUsed(name,self){const F=ACC.F,db=ACC.db,oth=q=>q.docs.some(d=>d.id!==self);const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(2)));if(oth(a))return true;
+// BF-06: şifresi yenilenip taşınan oyuncunun yasaklı eski kopyası (movedTo = kendisi) da onun sayılır, eski adına dönebilir
+async function nameUsed(name,self){const F=ACC.F,db=ACC.db,mine=d=>!!self&&(d.id===self||d.data().movedTo===self),oth=q=>q.docs.some(d=>!mine(d));const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(2)));if(oth(a))return true;
  // v3.82: yeni hesapların anahtarı uid olduğu için ad, büyük/küçük harf biçimleriyle de aranır (YeniTest ile yenitest aynı sayılır)
  const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,n.toLocaleUpperCase('tr'),lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1),accKey(n)])];
  const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','in',vs),F.limit(2)));if(oth(b))return true;
  // oyuncu sayısı azken hepsi harf farkı gözetmeden karşılaştırılır (YeniTest = yenitest)
- try{const cnt=(await F.getCountFromServer(F.collection(db,'players'))).data().count;if(cnt<=600){const all=await F.getDocs(F.collection(db,'players'));const k=accKey(n);return all.docs.some(d=>d.id!==self&&accKey(String(d.data().name||''))===k)}}catch(e){}return false}
+ try{const cnt=(await F.getCountFromServer(F.collection(db,'players'))).data().count;if(cnt<=600){const all=await F.getDocs(F.collection(db,'players'));const k=accKey(n);return all.docs.some(d=>!mine(d)&&accKey(String(d.data().name||''))===k)}}catch(e){}return false}
 function accUser(u){if(u&&ACC.resetting)return;const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
  if(!u){accUI();return}
  ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}ACC.needName=false;const p=s.data(),prev=ACC.p;ACC.p=p;
@@ -1217,7 +1218,10 @@ async function accMailReset(mail){if(!okMail(mail))throw{code:'bad-mail'};await 
 // hesap eşleştirme: eski kullanıcı adı + şifresiyle girilir, puanlar, arabalar, modifiyeler ve başarımlar bu hesaba taşınır, eski hesap silinir
 async function accLink(name,pass){const F=ACC.F,u=ACC.user,n=ACC.p;if(!u||!n)throw{code:'no-user'};if(isLegacy(u))throw{code:'old-new'};if(n.run||LB.runT)throw{code:'run-open'};if(!okName(name))throw{code:'bad-name'};
  const key=accKey(name),A=await import(FBU('app')),app2=A.initializeApp(FB_CFG,'lnk'+Date.now()),a2=F.initializeAuth(app2,{persistence:F.inMemoryPersistence}),db2=F.getFirestore(app2);
- try{const c=await F.signInWithEmailAndPassword(a2,await accMail(key),pass),O=c.user.uid;if(O===u.uid)throw{code:'same-acct'};
+ try{let c;try{c=await F.signInWithEmailAndPassword(a2,await accMail(key),pass)}
+  // BF-03: eski hesap adını değiştirdiyse oyunda görünen yeni adıyla da eşleştirilebilir
+  catch(e){let r=null;try{r=await renamedKey(name,key)}catch(_){}if(!r||r.linked)throw e;c=await F.signInWithEmailAndPassword(a2,await accMail(r.key),pass)}
+  const O=c.user.uid;if(O===u.uid)throw{code:'same-acct'};
   const od=await F.getDoc(F.doc(db2,'players',O));if(!od.exists())throw{code:'no-user'};const o=od.data();if(o.ban)throw{code:'banned'};
   // v3.83: eski hesabın bu cihazda bekleyen (sunucuya ulaşmamış) puanı da taşınır, bir kez
   const of=store.get(flyKey(O),null);let ofLanded=false;if(of){const r=await F.getDocFromServer(F.doc(db2,'players',O,'runs',of.run));ofLanded=r.exists()&&r.data().open===false&&r.data().score===of.sc}
@@ -1246,23 +1250,30 @@ async function accSignUp(name,pass){if(!okName(name))throw{code:'bad-name'};awai
  const c=await createUserWithEmailAndPassword(ACC.auth,key+MAIL,pass);try{await updateProfile(c.user,{displayName:name})}catch(e){}ACC.user=c.user;await accCreate()}
 // şifre yenilenen hesapların giriş adresi names/{kullanıcı adı} belgesinde durur; yoksa varsayılan adres
 async function accMail(key){try{const d=await ACC.F.getDoc(ACC.F.doc(ACC.db,'names',key));if(d.exists()&&d.data().mail)return d.data().mail}catch(e){}return key+MAIL}
+// v3.88 + BF-03/04/05: adını değiştirmiş eski tip hesabın oyunda görünen adından giriş adını (key) bulur; yoksa null.
+// linked: bu ad, eski bir hesabı eşleştirmiş yeni (e-posta/Google) hesaba ait; girişi e-postayla yapılır
+async function renamedKey(name,key){const F=ACC.F,n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1)])];
+ const hit=x=>{const v=x.data();return typeof v.key==='string'&&v.key!==x.id&&v.key!==key&&accKey(String(v.name||''))===key};
+ const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('name','in',vs),F.limit(3)));let d=q.docs.find(hit);
+ // farklı harf biçimiyle yazıldıysa (YeniAd ↔ yeniad) oyuncu sayısı azken hepsi taranır, nameUsed ile aynı yol
+ if(!d){const cnt=(await F.getCountFromServer(F.collection(ACC.db,'players'))).data().count;if(cnt<=600)d=(await F.getDocs(F.collection(ACC.db,'players'))).docs.find(hit)}
+ return d?{key:d.data().key,linked:(d.data().merged||[]).length>0}:null}
 async function accSignIn(name,pass){await fbLoad();const F=ACC.F,key=accKey(name);
  if(name.includes('@'))return await F.signInWithEmailAndPassword(ACC.auth,name.trim(),pass);
  try{return await F.signInWithEmailAndPassword(ACC.auth,await accMail(key),pass)}
  catch(e){let r=null;try{const d=await F.getDoc(F.doc(ACC.db,'resets',key));r=d.exists()?d.data():null}catch(_){}if(r&&r.st==='wait')throw{code:'reset-wait'};
   // v3.88: adını değiştirmiş eski tip hesap yeni adıyla da girebilir: ad o hesabın giriş adına (key) çevrilir
-  if(okName(name)){let k2=null;try{const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1)])];
-   const hit=x=>{const v=x.data();return typeof v.key==='string'&&v.key!==x.id&&v.key!==key&&accKey(String(v.name||''))===key};
-   const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('name','in',vs),F.limit(3)));let d=q.docs.find(hit);
-   // farklı harf biçimiyle yazıldıysa (YeniAd ↔ yeniad) oyuncu sayısı azken hepsi taranır, nameUsed ile aynı yol
-   if(!d){const cnt=(await F.getCountFromServer(F.collection(ACC.db,'players'))).data().count;if(cnt<=600)d=(await F.getDocs(F.collection(ACC.db,'players'))).docs.find(hit)}
-   if(d)k2=d.data().key}catch(_){}
-   if(k2)return await F.signInWithEmailAndPassword(ACC.auth,await accMail(k2),pass)}
+  if(okName(name)){let r=null;try{r=await renamedKey(name,key)}catch(_){}
+   if(r&&r.linked)throw{code:'linked-login'};
+   if(r){let rr=null;try{const d=await F.getDoc(F.doc(ACC.db,'resets',r.key));rr=d.exists()?d.data():null}catch(_){}if(rr&&rr.st==='wait')throw{code:'reset-wait'};
+    return await F.signInWithEmailAndPassword(ACC.auth,await accMail(r.key),pass)}}
   // v3.82: eşleştirilip silinen eski hesabın adıyla girilirse doğru yol söylenir
   try{const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('key','==',key),F.limit(1)));if(!q.empty&&(q.docs[0].data().merged||[]).length)throw{code:'linked-login'}}catch(x){if(x&&x.code==='linked-login')throw x}throw e}}
 // Şifremi unuttum: yeni şifreyle geçici bir hesap açılır ve istek yazılır; admin onaylayınca puanlar, arabalar ve modifiyeler o hesaba taşınır
-async function accReset(name,pass){if(!okName(name))throw{code:'bad-name'};await fbLoad();const F=ACC.F,db=ACC.db,key=accKey(name);
- const qs=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',key),F.limit(10)));const old=qs.docs.find(d=>!d.data().movedTo);if(!old)throw{code:'no-user'};
+async function accReset(name,pass){if(!okName(name))throw{code:'bad-name'};await fbLoad();const F=ACC.F,db=ACC.db;let key=accKey(name);
+ const byKey=async k=>(await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',k),F.limit(10)))).docs.find(d=>!d.data().movedTo);
+ // BF-04: adını değiştirmiş eski hesap oyunda gördüğü adla da istek açabilir (istek eski giriş adına yazılır)
+ let old=await byKey(key);if(!old){let r=null;try{r=await renamedKey(name,key)}catch(e){}if(r&&r.linked)throw{code:'linked-login'};if(r){key=r.key;old=await byKey(key)}}if(!old)throw{code:'no-user'};
  let r=null;try{const d=await F.getDoc(F.doc(db,'resets',key));r=d.exists()?d.data():null}catch(e){}if(r&&r.st==='wait')throw{code:'reset-dup'};
  if(ACC.user)await F.signOut(ACC.auth);ACC.resetting=true;
  try{const c=await F.createUserWithEmailAndPassword(ACC.auth,key+'-r'+Date.now().toString(36)+MAIL,pass);
@@ -1365,8 +1376,8 @@ function accUI(){accKnown=true;bestShow();const box=$('accBox');if(!box)return;c
   $('accIn').onclick=()=>openAcct('in');$('accUp').onclick=()=>openAcct('up')}
  else if(!p&&ACC.needName){box.innerHTML='<span class="mut">Oyunda görünecek kullanıcı adını seç.</span><span class="row" style="margin:0"><button id="accNm" class="pri">Kullanıcı adı seç</button><button id="accOut">Çıkış</button></span>';$('accNm').onclick=()=>openAcct('nm');$('accOut').onclick=()=>accSignOut()}
  else if(!p){box.innerHTML='<span class="mut">Hesabın yükleniyor…</span>'}
- else{box.innerHTML=`<span><b>${esc(p.name)}</b> <span class="mut">·</span> <b class="pts">${fmt(p.points)}</b> <span class="mut">puan · rekor ${fmt(p.best)}${p.ban?' · <span style="color:#ff6b7a">yasaklı</span>':''}</span></span><span class="row" style="margin:0">${ACC.admin?'<button id="accAdm" class="pri">Admin paneli</button>':''}<button id="accRn">Adı değiştir</button>${hasPw(ACC.user)?'<button id="accPw">Şifre değiştir</button>':''}${isLegacy(ACC.user)?'':'<button id="accLn">Hesap eşleştir</button>'}<button id="accOut">Çıkış</button></span>`;
-  $('accOut').onclick=()=>accSignOut();$('accRn').onclick=()=>openAcct('rn');if($('accPw'))$('accPw').onclick=()=>openAcct('ch');if($('accLn'))$('accLn').onclick=()=>openAcct('ln');if(ACC.admin)$('accAdm').onclick=openAdmin}
+ else{box.innerHTML=`<span><b>${esc(p.name)}</b> <span class="mut">·</span> <b class="pts">${fmt(p.points)}</b> <span class="mut">puan · rekor ${fmt(p.best)}${p.ban?' · <span style="color:#ff6b7a">yasaklı</span>':''}</span></span><span class="row" style="margin:0">${ACC.admin?'<button id="accAdm" class="pri">Admin paneli</button>':''}${p.ban?'':'<button id="accRn">Adı değiştir</button>'}${hasPw(ACC.user)?'<button id="accPw">Şifre değiştir</button>':''}${isLegacy(ACC.user)?'':'<button id="accLn">Hesap eşleştir</button>'}<button id="accOut">Çıkış</button></span>`;
+  $('accOut').onclick=()=>accSignOut();if($('accRn'))$('accRn').onclick=()=>openAcct('rn');if($('accPw'))$('accPw').onclick=()=>openAcct('ch');if($('accLn'))$('accLn').onclick=()=>openAcct('ln');if(ACC.admin)$('accAdm').onclick=openAdmin}
  if(!$('garage').classList.contains('hide'))syncAll()}
 // giriş ekranı açıldığı yere döner (garajda araba/modifiye alırken açıldıysa garaja, online odadan açıldıysa odaya)
 let acctRet='home';function openAcct(m){const cur=screens.find(s=>!$(s).classList.contains('hide'));if(cur!=='acct')acctRet=cur==='garage'||cur==='online'?cur:'home';show('acct');acctMode(m)}

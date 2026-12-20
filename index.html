@@ -145,7 +145,47 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 #admList table{width:100%;border-collapse:collapse;font-size:14px}#admList th,#admList td{padding:6px 7px;text-align:left;border-bottom:1px solid rgba(143,162,196,.18);white-space:nowrap;vertical-align:middle}#admList th{color:#8fa2c4;font-weight:600;font-size:12px}#admList td.n{text-align:right;font-variant-numeric:tabular-nums}
 #admList tr.bad td{background:rgba(255,107,122,.13)}#admList tr.ban td{opacity:.55}#admList button{padding:5px 9px;font-size:13px;min-height:0;margin:1px}#admList .amt{width:96px;padding:5px;font-size:13px}#admList .chip.on{background:var(--teal);color:#04211d;border-color:var(--teal)}
 #adm input,#acct input{background:#0b1529;color:inherit;border:1px solid rgba(143,162,196,.35);border-radius:8px;padding:7px 9px;font:inherit}
+/* Menü görünümü (Bug Finder, menü cilası): kart, başlık, ana düğmeler, seçim grupları, araba kartları. Sadece görünüm; davranış aynı. */
+.ov{background:radial-gradient(ellipse at 50% -10%,rgba(25,227,200,.10),transparent 55%),radial-gradient(ellipse at 50% 20%,rgba(9,24,52,.55),rgba(3,7,16,.92))}
+.card{position:relative;background:linear-gradient(180deg,rgba(17,29,56,.94),rgba(9,16,33,.95));border-color:rgba(143,162,196,.16);border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);}
+.card::before{content:'';position:absolute;left:24px;right:24px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--teal),transparent);opacity:.7;pointer-events:none}
+h1{text-shadow:0 5px 0 #08544c,0 0 34px rgba(25,227,200,.28)}
+h2{font-size:22px;letter-spacing:.2px}
+h3{font:700 12px/1.2 'Space Grotesk';text-transform:uppercase;letter-spacing:1.4px;color:#7f93b8;margin:20px 0 9px}
+button{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .1s}
+button:hover:not(:disabled){border-color:var(--teal);box-shadow:0 0 0 1px rgba(25,227,200,.25),0 6px 18px rgba(0,0,0,.25)}
+button:active:not(:disabled){transform:translateY(1px) scale(.99)}
+button.pri{background:linear-gradient(180deg,#3af0d6,#14cdb3);box-shadow:0 8px 24px rgba(25,227,200,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+button.pri:hover:not(:disabled){box-shadow:0 10px 30px rgba(25,227,200,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.homeBtns button{position:relative;overflow:hidden;padding:22px 22px 20px;border-radius:16px;min-height:112px;justify-content:flex-end}
+.homeBtns button::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),transparent 70%);pointer-events:none}
+.homeBtns button:not(.pri){background:linear-gradient(180deg,#18284a,#111d38)}
+.homeBtns .ico{font:700 11px/1 'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:1.2px;padding:5px 8px;border-radius:7px;background:rgba(4,33,29,.16);margin-bottom:auto}
+.homeBtns button:not(.pri) .ico{background:rgba(25,227,200,.12);color:var(--teal)}
+.homeLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.homeLinks button{background:rgba(20,34,63,.7);font-size:15px;padding:12px 14px;border-radius:12px}
+#bestTxt{display:block;margin-top:10px;font-size:14px}#bestTxt:empty{display:none}
+.homeLinks button{justify-content:center}
+details.help{margin-top:18px;border:1px solid rgba(143,162,196,.16);border-radius:14px;background:rgba(6,12,26,.35)}
+details.help>summary{cursor:pointer;list-style:none;padding:13px 16px;font-weight:700;font-size:15px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;min-height:44px}
+details.help>summary::-webkit-details-marker{display:none}
+details.help>summary::after{content:'+';font:700 18px/1 'Silkscreen',monospace;color:var(--teal)}
+details.help[open]>summary::after{content:'−'}
+details.help>summary:hover{color:var(--ink)}
+details.help>summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:14px}
+details.help>div{padding:0 16px 14px}
+details.help .keys{margin-top:0}
+.seg{gap:4px;padding:4px;background:rgba(6,12,26,.55);border:1px solid rgba(143,162,196,.14);border-radius:13px}
+.seg button{background:transparent;border-color:transparent;border-radius:10px;min-height:40px;color:#b9c7e2}
+.seg button:hover:not(:disabled){background:rgba(25,227,200,.08);box-shadow:none}
+.seg button.on{box-shadow:0 4px 14px rgba(25,227,200,.25)}
+.carc{border-radius:14px;background:linear-gradient(180deg,#0f1c36,#0a1427)}
+.carc:hover:not(:disabled){transform:translateY(-2px)}
+.carc.on{box-shadow:0 0 0 2px var(--teal) inset,0 10px 28px rgba(25,227,200,.18)}
+.accBox{border-radius:14px;background:rgba(6,12,26,.45)}
+@media(max-height:500px){.homeBtns button{min-height:0;padding:12px 14px}.homeBtns .ico{display:none}details.help{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.carc:hover:not(:disabled),button:active:not(:disabled){transform:none}}
 </style>
 </head>
 <body>
@@ -168,10 +208,11 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <p class="tag">Sonsuz otoyolda trafiğin arasından makas at, drift at, kombo topla. Sert çarparsan patlarsın, pitten tekrar çıkarsın.</p>
   <div id="accBox" class="accBox"><span class="mut">Hesap sistemi yükleniyor…</span></div>
   <div class="homeBtns">
-   <button class="big pri" id="goSolo">Tek kişilik<small>Kendi yolun, kendi trafiğin. Duraklatma var.</small></button>
-   <button class="big" id="goOnline">Online<small>Oda kur ya da arkadaşının koduyla katıl. En fazla 4 kişi.</small></button>
+   <button class="big pri" id="goSolo"><span class="ico" aria-hidden="true">1 oyuncu</span>Tek kişilik<small>Kendi yolun, kendi trafiğin. Duraklatma var.</small></button>
+   <button class="big" id="goOnline"><span class="ico" aria-hidden="true">2–4 oyuncu</span>Online<small>Oda kur ya da arkadaşının koduyla katıl. En fazla 4 kişi.</small></button>
   </div>
-  <div class="row"><button id="openLb">Liderlik tablosu</button><button id="openAch">Başarımlar</button><button id="openSet">Ayarlar</button><button id="install">Uygulama olarak kur</button><span class="mut" id="bestTxt"></span></div>
+  <div class="homeLinks"><button id="openLb">Liderlik tablosu</button><button id="openAch">Başarımlar</button><button id="openSet">Ayarlar</button><button id="install">Uygulama olarak kur</button></div><span class="mut" id="bestTxt"></span>
+  <details class="help"><summary>Kontroller</summary><div>
   <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, kamera, puan tablosu ve menü; sol üstte harita, altında selektör ve korna (korna selektörü de yakar). Direksiyon çizgisi sol altta sabit durur, parmağını solda nereye koyarsan koy oradan sağa sola kaydır. Telefonu yan çevir.</p></div>
   <h3 class="dOnly">Tuşlar</h3>
   <div class="keys dOnly">
@@ -193,6 +234,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>Shift</kbd><kbd>P</kbd>Pite dön</div>
    <div><kbd>Esc</kbd>Menü</div>
   </div>
+  </div></details>
  </div>
 </div>
 
@@ -1368,6 +1410,8 @@ async function acClaim(id){const p=ACC.p;if(!ACC.user||!p)throw{code:'no-user'};
 // @acc-core-end
 // menü kutusu
 function bestShow(){const el=$('bestTxt');if(!el)return;if(ACC.user){el.textContent='';return}el.textContent=best?'Rekorun: '+fmt(best):''}
+// ilk kez oynayan (rekoru yok) kontrolleri açık görür; sonra bölüm kapalı başlar
+{const h=document.querySelector('details.help');if(h&&!best)h.open=true}
 let accKnown=false;// hesap durumu (misafir mi, hesap mı) ilk kez belli olunca true
 function accUI(){accKnown=true;bestShow();const box=$('accBox');if(!box)return;const p=ACC.p;
  if(!ACC.user){box.innerHTML='<span class="mut">Misafir olarak oynuyorsun. Puan biriktirmek ve araba açmak için giriş yap.</span><span class="row" style="margin:0"><button id="accIn" class="pri">Giriş yap</button><button id="accUp">Kayıt ol</button></span>';

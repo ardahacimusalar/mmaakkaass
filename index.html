@@ -153,7 +153,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.89</div>
-<script>window.MAKAS_BUILD='202612210150'</script>
+<script>window.MAKAS_BUILD='202612210205'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2856,14 +2856,14 @@ const PDEF=[
  {player:1,style:'i20',cp:0.2,plate:'54 FRK 558',noBadge:true,L:4.04,W:1.73,col:'#f2f3f1',cl:0.14,wr:0.31,fa:4.04/2-0.82,wb:2.57,tk:1.5,tyw:0.195,
   top:[[0,0.55],[0.004,0.78],[0.01,0.92],[0.025,0.98],[0.05,1.0],[0.07,1.005],[0.4,0.995],[0.73,0.975],[0.78,0.95],[0.85,0.905],[0.92,0.855],[0.96,0.8],[0.985,0.72],[0.996,0.62],[1,0.53]],
   gh:[[0.07,1.005],[0.16,1.44],[0.56,1.47],[0.73,0.975]],arc:0.02,wg:0.86,doors:4,rear:true,cowl:0.1,hoodIn:0.24,
-  ly:0.71,hx:0.6,hw:0.4,hh:0.1,ty:0.95,tx:0.645,tw:0.29,th:0.17,ry:0.86,rpy:0.84,fpy:0.45,exh:[[0.42]],eyeBack:0.85,fuel:1,
+  ly:0.71,hx:0.57,hw:0.4,hh:0.1,ty:0.95,tx:0.645,tw:0.29,th:0.17,ry:0.86,rpy:0.84,fpy:0.45,exh:[[0.42]],eyeBack:0.85,fuel:1,
   pf:0.75,cf:0.14,pr:0.5,cr:0.1,tumb:0.14,crown:0.03,rimR:0.7,handle:'#f2f3f1',skirt:'#1d1e21',mir:'#1d1e21',glass:'#0f151c',
   rim:{n:5,dbl:true,c:'#c9ced4',lip:'#c9ced4',cal:'#7a7f86',cap:'#1b2a5e'},sw:{n:3,r:0.18,badge:'#1b2a5e',grip:'#1e1f22',btn:'#c9ced4'},
   int:{dash:'#1d1e21',acc:'#6b7078',seat:'#2a2c31',seat2:'#3a3d44',door:'#26282c',trim:'#2c2e33',liner:'#c9c9c4'},shirt:'#2b3a52',
   lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
-    // wide smoked headlight with twin projectors and an LED strip along its lower edge (no 106-style eyelid)
-    g.dec(1,0.44,0.12,s*0.6,0.705,'#14171c',C,3,0.002);g.head(s*0.6,0.715,0.42,'proj2');g.dec(1,0.34,0.014,s*0.6,0.66,'#e8f2ff',H,3,0.008);
+    // smoked headlight with twin projectors and an LED strip, all laid on the skin so nothing floats at the curved corners
+    g.dec(1,0.4,0.12,s*0.57,0.705,'#14171c',C,4,0.003);for(const o2 of[-0.085,0.065])g.dec(1,0.1,0.058,s*(0.57+o2),0.718,'#fff',H,1,0.008);g.dec(1,0.34,0.016,s*0.57,0.657,'#fff',H,3,0.008);
     // tail light wrapping the corner: red outer band, white reverse lamp inside
     g.tail(s*0.645,0.95,0.29,0.17,'rect')}
    // third brake light in the roof spoiler

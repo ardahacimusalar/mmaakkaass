@@ -86,6 +86,13 @@ ok('Cihaz saati sunucuya göre düzeltilir',Math.abs(A.skew)<60000,String(A.skew
 await setF('players/'+U1,{wk:W()-1,wpts:5000,dk:D()-1,dpts:4000,dt:300,dg:9});
 G.acBank(250);await sleep(2700);st=await G.acCheckpoint(true);p=await raw('players/'+U1);
 ok('Yeni hafta/gün: sayaç geçen dönemin üstüne eklenmez, sıfırdan başlar',p.wk===W()&&p.wpts===250&&p.dk===D()&&p.dpts===250&&p.dg<=1,JSON.stringify({wk:p.wk,wpts:p.wpts,dk:p.dk,dpts:p.dpts,dg:p.dg}));
+// v3.85: cihazdaki kayıt eskiyse (başka hafta/gün sanıyorsa) sayaç yine doğru yazılır, puan kaybolmaz
+{const before=await raw('players/'+U1);A.p.wk=W()-1;A.p.dk=D()-1;G.acBank(300);await sleep(2700);st=await G.acCheckpoint(true);p=await raw('players/'+U1);
+ok('Eski yerel kayıtla kapanış: haftalık/günlük sunucudakinin üstüne eklenir',st==='ok'&&p.points===before.points+300&&p.wpts===before.wpts+300&&p.dpts===before.dpts+300,`${st} ${p.points}/${before.points} wpts ${p.wpts}/${before.wpts}`);}
+// v3.85: eski sürüm gibi sayaçlara dokunmadan puanlı kapanış reddedilir (haftalık eksik sayılmasın)
+{await sleep(2700);const rid=A.run,b=F.writeBatch(A.db);b.update(F.doc(A.db,'players',U1,'runs',rid),{open:false,score:200,end:F.serverTimestamp()});
+ b.update(F.doc(A.db,'players',U1),{run:null,points:F.increment(200),earned:F.increment(200),cur:F.increment(200),time:F.increment(2),games:F.increment(1),lastAt:F.serverTimestamp()});
+ let c=null;try{await b.commit()}catch(x){c=x}ok('Kurallar: puanlı koşu haftalık/günlük sayaçsız kapanamaz',c&&String(c.code).includes('permission'),c&&c.code);}
 await G.accSignOut();
 
 // --- 7. Eşleştirme: haftalık/günlük ve cihazda bekleyen puan taşınır, yarıda kalan eşleştirme tamamlanır

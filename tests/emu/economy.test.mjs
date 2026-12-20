@@ -22,10 +22,9 @@ const num=re=>{const m=sb.match(re);return m?Number(m[1]):NaN};
 ok('Kurallar spent_(): araba fiyatı aynı',num(/(\d+) \* bought\(\)/)===P.car,sb.trim());
 ok('Kurallar spent_(): harita fiyatları aynı',num(/newU\('col'\) \? (\d+)/)===P.map&&num(/newU\('kar'\) \? (\d+)/)===P.map);
 ok('Kurallar spent_(): hava fiyatları aynı',['w_clr','w_rain','w_fog'].every(k=>num(new RegExp("newU\\('"+k+"'\\) \\? (\\d+)"))===P.wx));
-const ai=rules.match(/function achIds\(\) \{ return \[([^\]]*)\]/),rIds=ai?ai[1].match(/'(\w+)'/g).map(x=>x.slice(1,-1)):[];
-const am=html.match(/const ACH=\[([\s\S]*?)\];/),gIds=am?[...am[1].matchAll(/\{id:'(\w+)'/g)].map(x=>x[1]):[];
-ok('Kurallar achIds(): yeni koleksiyon başarımları var, eski "coll" duruyor',['coll','coll2','coll3','coll4','moto'].every(x=>rIds.includes(x)),rIds.join(','));
-ok('Oyundaki bütün başarım kimlikleri kurallarda kabul edilir',gIds.length>0&&gIds.every(x=>rIds.includes(x)),gIds.filter(x=>!rIds.includes(x)).join(',')||gIds.join(','));
+const ac=html.match(/const ACH=\(\(\)=>\{([\s\S]*?)return A\}\)\(\);/);
+ok('v3.85: başarımlar kimlik listesiyle değil sayı sınırıyla denetlenir, ödül kuralı var',!/achIds\(\)/.test(rules)&&/nA\(\)\.size\(\) <= 1000/.test(rules)&&/function achReward\(\) \{ return 10000; \}/.test(rules));
+ok('Eski 12 başarımın kimlikleri oyunda duruyor',!!ac&&['first','mk50','drift10','km100','night25','coll','coll2','coll3','coll4','moto','rain50','surv10'].every(x=>ac[1].includes("add('"+x+"'")));
 ok('Oyunda gömülü eski fiyat metni kalmadı',!/1\.000\.000 puan|100\.000 puan/.test(html));
 if(process.env.STATIC){done()}
 
@@ -98,7 +97,7 @@ c=await buyUnl('w_fog',P.wx);ok('Kurallar: yetersiz bakiyeyle hava açılmaz',de
 // --- 4. Başarımlar
 c=await err(()=>F.updateDoc(me(),{ach:F.arrayUnion('coll','coll2','coll3','coll4','moto'),lastAt:F.serverTimestamp()}));
 p=await raw('players/'+U);ok('Yeni koleksiyon başarımları kabul edilir',!c&&['coll','coll2','coll3','coll4','moto'].every(x=>p.ach.includes(x)),c);
-c=await err(()=>F.updateDoc(me(),{ach:F.arrayUnion('yok_boyle'),lastAt:F.serverTimestamp()}));ok('Bilinmeyen başarım reddedilir',denied(c),c);
+c=await err(()=>F.updateDoc(me(),{ach:['first'],lastAt:F.serverTimestamp()}));ok('Kazanılmış başarım silinemez',denied(c),c);
 
 // --- 5. Satın almalar kazanılan puanı (earned) değiştirmez
 p=await raw('players/'+U);ok('Kazanılan puan (earned) değişmedi',p.earned===0,String(p.earned));

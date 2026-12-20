@@ -56,6 +56,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
 .carc.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset}
 .mods{display:flex;flex-wrap:wrap;gap:8px}.mods button{font-size:14px;padding:8px 11px}.mods button.on{background:var(--teal);color:#04211d;border-color:var(--teal)}.mods button.arm{color:#ffc24a;border-color:#ffc24a}
 .achL>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid #1d2a44;border-radius:10px;margin:6px 0;opacity:.75}.achL>div.got{border-color:var(--teal);opacity:1}.achL b{display:block}.achL small{color:#8fa2c4}
+.achL>div.rw{border-color:#ffd84a;opacity:1;cursor:pointer;background:rgba(255,216,74,.07);user-select:none;-webkit-user-select:none;touch-action:manipulation}.achL>div.rw.arm{background:rgba(255,216,74,.22)}.achL>div.busy{opacity:.5;pointer-events:none}
+.achL>div.pg{background:linear-gradient(90deg,rgba(25,227,200,.12) var(--q),transparent var(--q))}.achV{text-align:right;white-space:nowrap;font-weight:700}.achV small{display:block;font-weight:400;font-size:11px}
+.achH{margin:16px 0 4px;font-size:16px}.achH small{color:#8fa2c4;font-weight:400;font-size:12px;margin-left:6px}.achFoot{margin-top:14px;justify-content:space-between;position:sticky;bottom:0}.lzS{height:1px;border:0!important;padding:0!important;margin:0!important}
 .carc canvas{width:100%;height:auto;image-rendering:pixelated;background:linear-gradient(#17284a,#0b1529);border-radius:8px}
 .carc b{font-size:16px}
 .carc span{font:500 13px/1.3 'Space Grotesk';color:var(--mut)}
@@ -146,8 +149,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.84</div>
-<script>window.MAKAS_BUILD='202612200140'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.85</div>
+<script>window.MAKAS_BUILD='202612201110'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -233,8 +236,18 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="achP" class="ov hide">
  <div class="card" style="max-width:560px">
   <h2 style="margin-top:0">Başarımlar</h2><p class="mut" id="achSum" style="font-size:14px"></p>
+  <h3 class="achH" id="achRwH">Ödülünü al <small>her başarım 10.000 puan · iki kez dokun</small></h3>
+  <div id="achRw" class="achL"></div>
+  <h3 class="achH" id="achGotH">Kazandıkların</h3><p class="mut hide" id="achNone" style="font-size:14px">Henüz ödülünü aldığın başarım yok.</p>
   <div id="achList" class="achL"></div>
-  <div class="row" style="margin-top:14px"><button id="achBack">Geri</button></div>
+  <div class="row achFoot"><button id="achBack">Geri</button><button id="achWait" class="pri">Kazanılmayı bekleyen başarımlar ›</button></div>
+ </div>
+</div>
+<div id="achW" class="ov hide">
+ <div class="card" style="max-width:560px">
+  <h2 style="margin-top:0">Kazanılmayı bekleyen başarımlar</h2><p class="mut" id="achWSum" style="font-size:14px"></p>
+  <div id="achWL" class="achL"></div>
+  <div class="row achFoot"><button id="achWBack">‹ Başarımlar</button></div>
  </div>
 </div>
 <div id="lb" class="ov hide">
@@ -361,7 +374,7 @@ const LANE=3.6,NL=4,ROADW=LANE*NL,RAIL=ROADW+3.3,PO=RAIL-14.1,DIVS=Array.from({l
 const MAPS={
  oto:{id:'oto',n:'İstanbul–Ankara otobanı',sh:'OTOBAN',mul:1,amp:1,fr:1,grip:1,dd:0,stub:0,hint:'Geniş otoban, yumuşak virajlar. Puan x1.',sign:y=>'İSTANBUL '+Math.round(400+y/1000)+'|ANKARA '+Math.max(5,Math.round(450-y/1000)),fogN:'Sis'},
  col:{id:'col',n:'Konya çölü',sh:'ÇÖL',mul:2,amp:0.5,fr:0.7,grip:0.9,dd:1,stub:0.4,hint:'Upuzun düzlükler ama kum yolu kaydırır, trafik sık ve sürücüler daha inatçı. Puan x2.',sign:y=>'KONYA '+Math.round(60+y/1000)+'|AKSARAY '+Math.max(5,Math.round(150-y/1000)),fogN:'Kum fırtınası'},
- kar:{id:'kar',n:'Karadeniz yolu',sh:'KARADENİZ',mul:4,amp:0.9,fr:2,grip:0.8,dd:2,stub:0.75,hint:'En zoru: dar virajlar, nemli yol, çok yoğun trafik ve kornaya bile yol vermeyen sürücüler. Puan x4.',sign:y=>'TRABZON '+Math.round(20+y/1000)+'|RİZE '+Math.max(5,Math.round(80-y/1000)),fogN:'Sis'}};
+ kar:{id:'kar',n:'Karadeniz yolu',sh:'KARADENİZ',mul:4,amp:0.9,fr:2,grip:0.8,dd:2,stub:0.75,gate:190,thin:0.3,hint:'En zoru: dar virajlar, nemli yol, çok yoğun trafik ve kornaya bile yol vermeyen sürücüler. En az 200 metrede bir yolu kapatan araç sırası var, boşluk en sağda ya da en solda. Puan x4.',sign:y=>'TRABZON '+Math.round(20+y/1000)+'|RİZE '+Math.max(5,Math.round(80-y/1000)),fogN:'Sis'}};
 let MAP=MAPS.oto,lvMul=1;
 const WXS={clr:{id:'clr',n:'Açık',grip:1,fog:null},rain:{id:'rain',n:'Yağmur',grip:0.82,fog:[55,330,0x8a939c,0.55]},fog:{id:'fog',n:'Sis',grip:0.95,fog:[12,105,0xc9cfd4,0.84]},dust:{id:'dust',n:'Kum fırtınası',grip:0.88,fog:[14,115,0xc9a46a,0.8]}};
 let WX=WXS.clr;const ENV={grip:1};
@@ -402,11 +415,14 @@ const PS=[
  // motorcycles: bike:1 turns on lean, wheelie and stoppie, the bike crash and the bike dash. m is the mass the physics uses
  // (tuned so the bike runs with the Egea), kgShow is the real weight shown in the garage. lnMax = most lean (rad),
  // whG/stG = push and braking (in g) where the front or rear wheel lifts, whMax/stMax = how far it may lift (rad)
- {id:'r250',name:'RKS R250',bike:1,kgShow:180,rank:399,hp:200,m:790,L:1.38,fw:0.48,mu:1.25,cda:0.9,drv:'R',tq:1.75,vf:[40,0.65,20],hc:0.62,len:2.07,wid:0.78,col:'#1f5fbf',cyl:2,
-  gears:[2.1,1.6,1.3,1.12,0.98,0.88],fd:5.0,rpmMax:10500,rpmUp:10200,rpmDn:5500,pkR:9500,shT:0.07,
-  tc:[[1500,0.6],[3000,0.72],[5000,0.88],[7000,1.0],[8500,1.05],[9500,1.0],[10500,0.9]],
+ {id:'r250',name:'RKS R250',bike:1,kgShow:180,rank:399,hp:200,m:790,L:1.38,fw:0.48,mu:1.25,cda:0.68,drv:'R',tq:1.35,hc:0.62,len:2.07,wid:0.78,col:'#1f5fbf',cyl:2,
+  // v3.85: uzun 6. vites (kesici 280 km/sa), sakin ve düzgün çekiş: +100 HP'siz 260'a yaklaştıkça yavaşlar, +100 HP ile 280'e varır
+  gears:[2.3,1.75,1.42,1.2,1.05,0.933],fd:5.0,rpmMax:10500,rpmUp:10200,rpmDn:5500,pkR:9500,shT:0.07,
+  tc:[[1500,0.5],[3000,0.6],[5000,0.72],[7000,0.86],[8500,0.97],[9500,1.0],[10500,0.95]],
+  // ön kaldırma hız aralığı: [başlangıç, bitiş, +100 HP'yle kalkışta bitiş, iniş (km/sa), TCS açık yükseklik, TCS kapalı yükseklik, yüksek hızda +100 HP ile hafif kalkış]
+  whE:[20,150,170,24,0.085,0.3,0.025],
   lnMax:0.84,whG:0.62,whMax:0.24,stG:0.95,stMax:0.13,eng:'248 cc sıvı soğutmalı paralel twin',
-  note:'248 cc iki silindir, 6 vites, zincirli. 150’ye kadar çok sert çeker, sonra yavaşlar; virajda yatar, gazda şahlanır'},
+  note:'248 cc iki silindir, 6 vites, zincirli. 260’a kadar düzgün çeker, +100 HP ile 280; 20-150 arası gazda ön kalkar, virajda yatar'},
  {id:'fe1',name:'Honda Civic FE1',rank:640,hp:600,m:1150,L:2.735,fw:0.62,mu:1.56,cda:0.2,gears:[3.3,2.05,1.45,1.08,0.84,0.66],hc:0.4,lx:1.3,lr:1.22,drv:'F',fd:2.7,dfk:1.9,gx:0.55,
   rpmMax:6800,rpmUp:6500,rpmDn:3200,pkR:6000,tbo:0.12,spR:1500,spW:900,lag:0.16,len:4.67,wid:1.8,col:'#f1f2ef',cyl:4,
   tc:[[900,0.55],[1700,0.92],[2500,1.12],[3500,1.15],[4500,1.08],[5500,1.0],[6000,0.96],[6800,0.86]],eng:'1.5 VTEC Turbo 4 silindir',
@@ -415,6 +431,13 @@ const PS=[
   rpmMax:7600,rpmUp:7350,rpmDn:4200,pkR:6900,len:3.69,wid:1.68,col:'#ffe100',cyl:4,
   tc:[[1000,0.55],[3000,0.7],[4500,0.84],[6000,0.97],[6900,1.02],[7600,0.94]],eng:'1.6 16V, açık emme, yüksek devir',
   note:'Otoban faresi: en hızlı ivmelenen, en iyi duran, en kıvrak araç. 700 beygir, 820 kilo; modifiyeyle hem güçlenir hem görünüşü değişir'},
+ // v3.85: Yamaha R25: R250'den yaklaşık %10 daha güçlü, daha yüksek devirli; +100 HP'siz 300, +100 HP ile 320 (6. vites kesicisi)
+ {id:'r25',name:'Yamaha R25',bike:1,kgShow:166,rank:420,hp:220,m:760,L:1.38,fw:0.48,mu:1.27,cda:0.56,drv:'R',tq:1.45,hc:0.62,len:2.09,wid:0.73,col:'#1d4fd1',cyl:2,
+  gears:[2.45,1.85,1.5,1.27,1.1,0.938],fd:5.8,rpmMax:14000,rpmUp:13600,rpmDn:7600,pkR:12000,lnR:9000,shT:0.065,
+  tc:[[2000,0.5],[4000,0.6],[7000,0.72],[9500,0.86],[11000,0.97],[12500,1.0],[14000,0.95]],
+  whE:[20,150,170,24,0.085,0.3,0.025],
+  lnMax:0.86,whG:0.62,whMax:0.24,stG:0.95,stMax:0.13,eng:'249 cc sıvı soğutmalı paralel twin, 14.000 devir',
+  note:'249 cc iki silindir, 14.000 devir, 6 vites. R250’den %10 güçlü: 300’e kadar çeker, +100 HP ile 320; 20-150 arası gazda ön kalkar'},
 ];
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;s.vDial=vt<=330?320:vt<=410?400:560}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};const isBike=i=>!!(PS[i]&&PS[i].bike);
@@ -426,7 +449,7 @@ function newCar(i){return{spec:PS[i],si:i,x:0,y:0,a:0,vx:0,vy:0,w:0,steer:0,gear
 // v3.84: konumdan bağımsız fizik sıfırlama (pit, yeniden başlama, araç değişimi). Konum/yön ayrı ayarlanır (spawnAtPit).
 // Sıfırlananlar: hız/ivme, yaw, direksiyon (filtre ve integratör dahil), motor/devir/vites ve kesici sayaçları, debriyaj ve el freni mandalları,
 // drift mandalı, ESP/TCS/ABS/şahlanma uyarı süreleri, motosiklet yatışı, ön teker kalkışı ve hızı, şahlanma butonunun yumuşatılmış ivmesi (wa), sürücü girişleri
-const VPHYS0={lr:0,vx:0,vy:0,w:0,u:0,wl:0,ax:0,ay:0,steer:0,sd:0,swv:0,yi:0,rT:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,lc0:0,limN:0,ck:0,kick:0,bst:0,dl:0,dk:0,dpw:0,rec:0,phb:false,hbC:0,hbP:false,hb:false,fyf:0,fyr:0,spin:0,ar:0,pab:0,gm:1,espT:0,tcsT:0,absT:0,wcT:0,lean:0,pitch:0,pv:0,pg:0,wa:0};
+const VPHYS0={lr:0,vx:0,vy:0,w:0,u:0,wl:0,ax:0,ay:0,steer:0,sd:0,swv:0,yi:0,rT:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,lc0:0,limN:0,ck:0,kick:0,bst:0,dl:0,dk:0,dpw:0,rec:0,phb:false,hbC:0,hbP:false,hb:false,fyf:0,fyr:0,spin:0,ar:0,pab:0,gm:1,espT:0,tcsT:0,absT:0,wcT:0,lean:0,pitch:0,we:0,bl:0,pv:0,pg:0,wa:0};
 function resetVehiclePhysics(c){Object.assign(c,VPHYS0);delete c.pa;const I=c.in;if(I){I.thr=0;I.brk=0;I.kb=0;I.kbH=0;I.steerN=0;I.hb=false;I.clutch=false;I.boost=false;I.wly=false}return c}
 
 // tyre force for one axle from slip ratio k and slip angle tangent sy, combined (similarity method)
@@ -544,7 +567,7 @@ function stepCar(c,h){
  if(!clutchIn&&thrE>0){
   if(c.gear===-1){Fd=-thrE*Tpk*ratio*fd*0.9/s.rw*0.45;if(u<-9)Fd=0}
   // v3.82: a bike launches on a slipping clutch in first, so it pulls from near its peak instead of bogging at idle
-  else{const r=Math.max(wRpm,bk&&c.gear===1&&thrE>0.3?6800:1100);Fd=r>s.rpmMax+60||cut?0:thrE*Tpk*torqueF(r,s)*ratio*fd*0.92/s.rw}
+  else{const r=Math.max(wRpm,bk&&c.gear===1&&thrE>0.3?(s.lnR||6800):1100);Fd=r>s.rpmMax+60||cut?0:thrE*Tpk*torqueF(r,s)*ratio*fd*0.92/s.rw}
  }
  // v3.82: some bikes pull hard to about 150 km/h, then the push fades
  if(s.vf&&Fd>0)Fd*=1-s.vf[1]*smooth((u-s.vf[0])/s.vf[2]);
@@ -649,6 +672,12 @@ function stepCar(c,h){
   // the wheelie button holds the front up while the push is strong and lets it down slowly as the push fades
   const wG=I.tcs?s.whG:s.whG*0.78,wM=I.tcs?s.whMax:s.whMax*2.1,pgs=Math.max(c.pg||0,0),pg2=Math.min(pgs,c.ax/g+0.25);let pt=pg2>wG?Math.min(wM*1.2,(pg2-wG)/0.3*wM):0;
   pt=Math.min(pt,(I.tcs?s.whMax*0.7*0.55:s.whMax*2.1*0.8)*0.92);// stays just under the point where power is trimmed, so the push is never cut
+  // v3.85: ön teker hız aralığına göre kalkar (whE): aralıkta gazla kalkık durur, üst sınırdan sonra yavaşça iner.
+  // +100 HP basılı kalkışta aralık uzar (15-170); yüksek hızda +100 HP'ye basınca çok az kalkar
+  if(s.whE){const E=s.whE,kmh=Math.abs(u)*3.6;if(I.boost&&kmh<15&&thr>0.5)c.bl=1;if(!I.boost||thr<0.3||c.gear<1)c.bl=0;
+   const lo=c.bl?15:E[0],hi=c.bl?E[2]:E[1],env=smooth((kmh-lo+5)/5)*(1-smooth((kmh-hi)/E[3]));
+   let tg=env*(I.tcs?E[4]:E[5])*smooth((thr-0.25)/0.5);if(I.boost&&!c.bl&&kmh>hi&&thr>0.5)tg=Math.max(tg,E[6]);
+   const w0=c.we||0;c.we=w0+(tg-w0)*Math.min(1,h*(tg>w0?6:0.9));pt=c.we}
   {const ag=Math.max(0,c.ax/g),w0=c.wa||0;c.wa=w0+(ag-w0)*Math.min(1,h*(ag>w0?6:0.55))}if(I.wly&&spd>1){const wh=s.whMax*1.55*smooth(clamp((Math.min(pgs,c.wa)-0.16)/0.44,0,1));pt=Math.max(pt,wh)}
   const up=pt>(c.pitch||0);c.pv=(c.pv||0)+((pt-(c.pitch||0))*(up?34:14)-(c.pv||0)*(up?12:8.5))*h;
   c.pitch=clamp((c.pitch||0)+c.pv*h,0,Math.max(wM*1.25,I.wly?s.whMax*1.9:(c.pitch||0)));if(c.pitch<=0&&c.pv<0)c.pv=0;
@@ -661,7 +690,7 @@ function stepCar(c,h){
  if(spd<0.4&&thr<0.05){const k=Math.exp(-h*25.3),kw=Math.exp(-h*39);c.vx*=k;c.vy*=k;c.w*=kw}// IN-02: kare hızından bağımsız (60 fps'te eskisiyle aynı)
  c.a+=c.w*h;c.x+=c.vx*h;c.y+=c.vy*h;
  if(window.MMDEV&&MMDEV.pin!=null&&c===car){const v=Math.hypot(c.vx,c.vy);c.a=Math.atan(rdx(c.y));c.x=rx(c.y)+lc(MMDEV.pin);c.vx=v*Math.sin(c.a);c.vy=v*Math.cos(c.a);c.w=0}
- if(!I.clutch){let t=Math.max(900,wRpm);if(bk&&c.gear===1&&thr>0.3)t=Math.max(t,6800);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
+ if(!I.clutch){let t=Math.max(900,wRpm);if(bk&&c.gear===1&&thr>0.3)t=Math.max(t,s.lnR||6800);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
  c.rpm=Math.min(c.eng,s.rpmMax+40)-(cut?380*c.cutT/0.055:0);
  // kalkışta debriyaj kayar: 1. viteste gazla devir rölantide boğulmaz, ~0.55×tepe devrine çıkar, debriyaj tuttukça biraz düşüp tekerle birleşir (yalnız gösterge/ses; itiş değişmez)
  {const Ln=clamp((s.pkR||6200)*0.55,2200,4500),lt=!bk&&c.gear===1&&!I.clutch&&thr>0.1?Ln*Math.min(1,thr)*(1-0.6*smooth(wRpm/Ln)):0,l0=c.lr||0;c.lr=l0+(lt-l0)*Math.min(1,h*(lt>l0?8:3));if(c.lr>c.rpm)c.rpm=c.lr}
@@ -753,7 +782,7 @@ function updNPC(n,dt){
  let lo,hi;if(n.st===2){lo=Math.min(lc(n.from),lc(n.to))-n.W/2;hi=Math.max(lc(n.from),lc(n.to))+n.W/2}else{lo=n.d-n.W/2;hi=n.d+n.W/2}
  const ld=leader(n,lo+0.2,hi-0.2);
  let vd=laneV(n.st===2?n.to:n.lane)*n.vk;if(t.heavy)vd=Math.min(vd,(t.k==='tir'||t.k==='kamyon'?86:95)/3.6);
- if(n.hz>0)vd=9;
+ if(n.gk)vd=Math.min(vd,n.gv);if(n.hz>0)vd=9;
  let acc=P.a*(1-Math.pow(n.v/Math.max(1,vd),4));
  if(ld&&ld.gap<-0.2&&!ld.o.isP&&n.st===0&&ld.o.st===0){n.s+=ld.gap-0.3;ld.gap=0.3}
  if(ld){const gap=Math.max(0.2,ld.gap),dv=n.v-ld.o.v,ss=P.s0+Math.max(0,n.v*P.T+n.v*dv/(2*Math.sqrt(P.a*P.b)));acc-=P.a*(ss/gap)*(ss/gap)}
@@ -764,14 +793,14 @@ function updNPC(n,dt){
   let req=n.v>vp?(n.v-vp)*(n.v-vp)/(2*gp):0;
   if(ap<-0.5||vp<3){const dP=vp<3?0:vp*vp/(-2*ap);req=Math.max(req,n.v*n.v/(2*Math.max(0.1,gp+dP)))}
   if(req>0.8){am=t.heavy?8:12;acc=Math.min(acc,-req*1.15)}
-  if(n.st===0&&n.hz<=0&&ld.gap<90&&n.v-vp>6&&!n.evT){n.evT=1;const opts=Math.random()<0.5?[n.lane-1,n.lane+1]:[n.lane+1,n.lane-1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(t.heavy&&tl<NL-1&&t.k!=='minibus')continue;const[a2,b2]=laneIv(tl);if(o._li[1]>a2&&o._li[0]<b2)continue;if(safe(n,tl,P,true)){startLC(n,tl,P,true);break}}}
+  if(n.st===0&&n.hz<=0&&ld.gap<90&&n.v-vp>6&&!n.evT&&!n.gk){n.evT=1;const opts=Math.random()<0.5?[n.lane-1,n.lane+1]:[n.lane+1,n.lane-1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(t.heavy&&tl<NL-1&&t.k!=='minibus')continue;const[a2,b2]=laneIv(tl);if(o._li[1]>a2&&o._li[0]<b2)continue;if(safe(n,tl,P,true)){startLC(n,tl,P,true);break}}}
  }
  if(n.evT){n.evT-=dt;if(n.evT<=0)n.evT=0}
  acc=Math.max(acc,-am);n.v=Math.max(0,n.v+acc*dt);n.brk=acc<-1.1;n.s+=n.v*dt;
  n.bvd*=Math.exp(-3*dt);n.bd+=n.bvd*dt;n.bd*=Math.exp(-1.2*dt);
  if(n.st===0){
   n.vd=0;n.d=lc(n.lane);
-  if(n.think<=0&&n.hz<=0){n.think=rand(P.think[0],P.think[1]);
+  if(n.think<=0&&n.hz<=0&&!n.gk){n.think=rand(P.think[0],P.think[1]);
    if(n.cd<=0){
     const want=ld&&ld.gap<55&&ld.o.v<vd-3.5;const spont=Math.random()<P.rnd;const keepR=Math.random()<P.keepR&&n.lane<NL-1;
     let cands=[];if(want)cands=[n.lane-1,n.lane+1];else if(spont)cands=Math.random()<0.5?[n.lane-1,n.lane+1]:[n.lane+1,n.lane-1];else if(keepR)cands=[n.lane+1];
@@ -792,7 +821,7 @@ function updNPC(n,dt){
 }
 function hornAt(x,y,rng=80){
  const d0=x-rx(y);
- for(const n of npcs){if(n.s<y||n.s-y>rng||n.st!==0||n.hz>0)continue;if(Math.abs(n.d-d0)>2.2)continue;if(MAP.stub&&h2(n.id||0,Math.floor(simT/4))<MAP.stub)continue;const P=LV[dens];const opts=Math.random()<0.6?[n.lane+1,n.lane-1]:[n.lane-1,n.lane+1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(NT[n.ti].heavy&&tl<NL-1&&NT[n.ti].k!=='minibus')continue;if(safe(n,tl,P,false)){startLC(n,tl,P,true);break}}}
+ for(const n of npcs){if(n.s<y||n.s-y>rng||n.st!==0||n.hz>0||n.gk)continue;if(Math.abs(n.d-d0)>2.2)continue;if(MAP.stub&&h2(n.id||0,Math.floor(simT/4))<MAP.stub)continue;const P=LV[dens];const opts=Math.random()<0.6?[n.lane+1,n.lane-1]:[n.lane-1,n.lane+1];for(const tl of opts){if(tl<0||tl>=NL)continue;if(NT[n.ti].heavy&&tl<NL-1&&NT[n.ti].k!=='minibus')continue;if(safe(n,tl,P,false)){startLC(n,tl,P,true);break}}}
 }
 const WIN_B=260,WIN_F=640,VIS_F=230,VIS_B=110;const nextGap={};
 // v3.81: hızlandıkça önde açılan trafik seyrelir ve aynı hizada her zaman geçecek boş şerit kalır (hızlıyken iki)
@@ -801,7 +830,7 @@ function manageTraffic(allowVis){
  const P=LV[dens],gm0=1000/P.dens,pl=allPlayers(),ps=pl.map(p=>p.y);
  npcs=npcs.filter(n=>ps.some(s=>n.s>s-WIN_B-60&&n.s<s+WIN_F+60));
  if(npcs.length>150)return;
- for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,gm=gm0*(1+0.7*smooth((kmh-90)/110)+0.9*smooth((kmh-200)/150)),win=10+v*0.32,free=kmh>170?2:1;for(let l=0;l<NL;l++){
+ for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,th=MAP.thin??1,gm=gm0*(1+th*(0.7*smooth((kmh-90)/110)+0.9*smooth((kmh-200)/150))),win=10+v*0.32,free=kmh>170&&!MAP.gate?2:1;for(let l=0;l<NL;l++){
   let front=-Infinity,rear=Infinity;
   for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-WIN_B||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
   if(front===-Infinity){front=s-WIN_B;rear=s-WIN_B}
@@ -811,8 +840,20 @@ function manageTraffic(allowVis){
   guard=0;
   while(guard++<20){const pos=rear-nextGap[kr];if(pos<s-WIN_B)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
  }}
+ if(MAP.gate)manageGates(allowVis,ps);
 }
-function spawnAt(pos,l){if(window.MMDEV&&MMDEV.pin!=null)return;const ti=pickType(l),L=NT[ti].L;for(const n of npcs){if(n.lane!==l&&n.to!==l&&n.from!==l)continue;if(Math.abs(n.s-pos)<(n.L+L)/2+22)return}for(const p of allPlayers()){if(Math.abs(p.y-pos)<30&&Math.abs(p.x-rx(pos)-lc(l))<3.5)return}const n=makeNPC(pos,l,ti);if(ti===2)n.ci=0;let ah=null,ag=1e9;for(const o of npcs){if(o.lane!==l&&o.to!==l)continue;const g=o.s-pos;if(g>0&&g<ag){ag=g;ah=o}}if(ah)n.v=safeV(ag-(ah.L+n.L)/2,ah.v,n.v);for(const p of allPlayers()){const g=p.y-pos;if(g>0&&Math.abs(p.x-rx(p.y)-lc(l))<2.6)n.v=safeV(g-(p.len+n.L)/2,Math.max(0,p.vy),n.v)}npcs.push(n)}
+// v3.85: Karadeniz: en az 190 m'de bir yolu kapatan bir sıra araç; boşluk sırayla en sağ ve en sol şeritte kalır.
+// Sıradakiler aynı hızla gider, şerit değiştirmez, kornaya yol vermez: oyuncu sağdan sola, soldan sağa makas atmak zorunda
+let gateN=0;
+function gatePos(){const m=new Map();for(const n of npcs)if(n.gk){const q=m.get(n.gk);if(q){q.s+=n.s;q.c++}else m.set(n.gk,{s:n.s,c:1,gp:n.gp})}for(const q of m.values())q.s/=q.c;return m}
+function manageGates(allowVis,ps){const G=MAP.gate,s=Math.max(...ps),gs=gatePos();let front=-Infinity;for(const q of gs.values())front=Math.max(front,q.s);
+ if(front===-Infinity)front=s+(allowVis?60:VIS_F+10)-G;
+ let guard=0;while(guard++<6){const pos=front+G*rand(0.9,1.04);if(pos>s+WIN_F)break;front=pos;if(!allowVis&&pos<s+VIS_F)continue;spawnGate(pos)}}
+function spawnGate(pos){const gp=(gateN++)%2?0:NL-1,gk=nid,gv=laneV(NL-1)*rand(0.95,1.0);
+ // sıranın yerindeki başka araçlar (görünmeyen bölgede) kaldırılır, boşluk şeridi temiz kalır
+ npcs=npcs.filter(n=>n.gk||Math.abs(n.s-pos)>(n.L/2+16));
+ for(let l=0;l<NL;l++){if(l===gp)continue;let ti=pickType(l);if(NT[ti].heavy&&l!==NL-1)ti=Math.random()<0.5?0:1;const n=makeNPC(pos+rand(-3,3),l,ti);n.gk=gk;n.gp=gp;n.gv=gv;n.v=gv;n.think=1e9;npcs.push(n)}}
+function spawnAt(pos,l){if(window.MMDEV&&MMDEV.pin!=null)return;if(MAP.gate){for(const n of npcs)if(n.gk&&n.gp===l&&Math.abs(n.s-pos)<40)return}const ti=pickType(l),L=NT[ti].L;for(const n of npcs){if(n.lane!==l&&n.to!==l&&n.from!==l)continue;if(Math.abs(n.s-pos)<(n.L+L)/2+22)return}for(const p of allPlayers()){if(Math.abs(p.y-pos)<30&&Math.abs(p.x-rx(pos)-lc(l))<3.5)return}const n=makeNPC(pos,l,ti);if(ti===2)n.ci=0;let ah=null,ag=1e9;for(const o of npcs){if(o.lane!==l&&o.to!==l)continue;const g=o.s-pos;if(g>0&&g<ag){ag=g;ah=o}}if(ah)n.v=safeV(ag-(ah.L+n.L)/2,ah.v,n.v);for(const p of allPlayers()){const g=p.y-pos;if(g>0&&Math.abs(p.x-rx(p.y)-lc(l))<2.6)n.v=safeV(g-(p.len+n.L)/2,Math.max(0,p.vy),n.v)}npcs.push(n)}
 function safeV(gap,va,v){const P=LV[dens];for(let i=0;i<40&&v>0;i++){const need=P.s0+v*P.T+Math.max(0,v-va)**2/(2*P.b);if(need<=gap)break;v-=1}return Math.max(0,v)}
 function manageOpp(dt,fy){opp.length=0;return;
  for(const o of opp)o.s-=o.v*dt;
@@ -864,7 +905,7 @@ function startRun(){
  const mp=unlocked(unlId('map',cfg.map))?cfg.map:'oto',wx=unlocked(unlId('wx',cfg.wx))?cfg.wx:'rnd';lvMul=online.on?1:[1,1.25,1.5][cfg.dens]||1;
  if(online.on)pushRm();
  if(online.on){const r=online.rm||['oto','clr'];setEnv(r[0],r[1])}else setEnv(mp,wx==='rnd'?pickWx(mp):wx);
- RUN.m=online.on||!RMODE[cfg.rmode]?'classic':cfg.rmode;{const M=RMODE[RUN.m];RUN.lim=M.lim||0;RUN.t=0;RUN.over=false;RUN.done=false;RUN.km=0;RUN.mkNC=0;RUN.dNC=0;RUN.tNC=0;RUN.dT=0}
+ RUN.m=online.on||!RMODE[cfg.rmode]?'classic':cfg.rmode;{const M=RMODE[RUN.m];RUN.lim=M.lim||0;RUN.t=0;RUN.over=false;RUN.done=false;RUN.km=0;RUN.mkNC=0;RUN.dNC=0;RUN.tNC=0;RUN.dT=0;RUN.wT=0}
  {const ci=RUN.m==='test'&&RUN.tc!=null?RUN.tc:cfg.car;car=newCar(ci);if(ci===cfg.car&&RUN.m!=='test')car.spec=modSpec(ci)}dens=Math.min(LV.length-1,cfg.dens+MAP.dd);
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});
  spawnAtPit(0);
@@ -895,33 +936,125 @@ function rideSync(dt){const r=online.on?online.rp.get(ride.peer):null;if(!r||!r.
  c.ax=lerp(c.ax,clamp((c.u-pu)/Math.max(dt,1e-3),-15,15),1-Math.exp(-dt*5));c.w=lerp(c.w,angWrap(r.a-(c.pa??r.a))/Math.max(dt,1e-3),1-Math.exp(-dt*6));c.pa=r.a;
  c.steer=lerp(c.steer,r.st||0,k);c.rpm=lerp(c.rpm,r.rpm||900,k);c.in.thr=r.thr||0;c.gear=r.gear||1;c.in.brk=r.bk?1:0;c.in.hb=c.hb=!!r.hb;c.ar=0;c.spin=0;if(r.cuts!==undefined)c.cuts=r.cuts;c.cutT=r.cut?0.05:0;sig=r.sg===2?0:r.sg;hazard=r.sg===2}
 // başarımlar: cihazda tutulur, giriş yapıldıysa hesaba da yazılır
-const ACH=[{id:'first',n:'İlk Makas',d:'İlk makasını at'},{id:'mk50',n:'Usta Sürücü',d:'Çarpmadan 50 makas',k:'mk',g:50},{id:'drift10',n:'Drift Kralı',d:'10 saniye aralıksız drift',k:'dr',g:10},
- {id:'km100',n:'Uzun Yol',d:'Kaza yapmadan 100 km',k:'km',g:100},{id:'night25',n:'Gece Sürücüsü',d:'Gece toplam 25 km sür',k:'night',g:25},{id:'coll',n:'Koleksiyoncu I',d:'4 araç al',k:'cars',g:4},{id:'coll2',n:'Koleksiyoncu II',d:'8 araç al',k:'cars',g:8},
- {id:'coll3',n:'Koleksiyoncu III',d:'12 araç al',k:'cars',g:12},{id:'coll4',n:'Koleksiyoncu IV',d:'16 araç al',k:'cars',g:16},{id:'moto',n:'Motosiklet Koleksiyoncusu',d:'Bütün motosikletleri al',k:'bikes'},
- {id:'rain50',n:'Yağmur Ustası',d:'Yağmurda toplam 50 makas',k:'rain',g:50},{id:'surv10',n:'Hayatta Kalan',d:'10 dakika kaza yapmadan sür',k:'min',g:10}];
+// v3.85: yaklaşık 500 başarım. Her biri 10.000 puan ödül verir; ödül Başarımlar ekranında iki kez dokunarak alınır (hesap gerekir).
+// Kimlikler sabittir: bir kimlik değişirse o başarımı kazanmış oyuncu onu kaybeder. Eski 12 başarımın kimlikleri aynı kaldı.
+// k = sayaç adı (achV), g = hedef. Sayaçlar AS.c'de tutulur; "en iyi" sayaçlar (mk, km, dr, min, v, cb, sc, ta, nc, whB) tek koşudaki en yüksek değerdir.
+const ACH=(()=>{const A=[],seen=new Set(),f=n=>Math.round(n).toLocaleString('tr-TR'),
+ add=(id,n,d,k,g)=>{if(seen.has(id))throw new Error('ACH dup '+id);seen.add(id);A.push({id,n,d,k,g})},
+ fam=(pre,k,gs,nm,ds)=>{for(const g of gs)add(pre+String(g).replace('.','_'),nm(g),ds(g),k,g)};
+ // eski başarımlar
+ add('first','İlk Makas','İlk makasını at','mkT',1);add('mk50','Usta Sürücü','Çarpmadan 50 makas','mk',50);add('drift10','Drift Kralı','10 saniye aralıksız drift','dr',10);
+ add('km100','Uzun Yol','Kaza yapmadan 100 km','km',100);add('night25','Gece Sürücüsü','Gece toplam 25 km sür','night',25);
+ add('coll','Koleksiyoncu I','4 araç al','cars',4);add('coll2','Koleksiyoncu II','8 araç al','cars',8);add('coll3','Koleksiyoncu III','12 araç al','cars',12);add('coll4','Koleksiyoncu IV','16 araç al','cars',16);
+ add('moto','Motosiklet Koleksiyoncusu','Bütün motosikletleri al','bikes',0);add('rain50','Yağmur Ustası','Yağmurda toplam 50 makas','rain',50);add('surv10','Hayatta Kalan','10 dakika kaza yapmadan sür','min',10);
+ // toplam makas: "5. makas", "1.000. makas"
+ fam('mt','mkT',[5,10,25,50,100,250,500,750,1000,1500,2000,2500,3000,4000,5000,6000,7500,10000,12500,15000,20000,25000,30000,40000,50000,75000,100000],g=>f(g)+'. Makas',g=>'Toplam '+f(g)+' makas at');
+ fam('ms','mk',[5,10,20,30,40,75,100,150,200,250,300,400,500,750,1000],g=>'Çarpmadan '+f(g),g=>'Bir koşuda çarpmadan art arda '+f(g)+' makas');
+ fam('kt','kmT',[1,5,10,25,50,75,100,150,200,300,400,500,750,1000,1500,2000,3000,5000,7500,10000],g=>f(g)+' km Yol',g=>'Toplam '+f(g)+' km sür');
+ fam('kn','km',[1,2,3,5,10,15,20,30,40,50,75,150,200,300],g=>'Temiz '+f(g)+' km',g=>'Bir koşuda kaza yapmadan '+f(g)+' km');
+ fam('db','dr',[2,3,4,5,7,12,15,20,25,30,45,60],g=>f(g)+' sn Drift',g=>f(g)+' saniye aralıksız drift');
+ const tx=g=>g<60?f(g)+' saniye':g<3600?f(g/60)+' dakika':f(g/3600)+' saat';fam('dt','drT',[10,30,60,120,300,600,1200,1800,3600,7200,14400,36000],g=>tx(g)+' Yan Yan',g=>'Toplam '+tx(g)+' drift');
+ const vs=[];for(let v=100;v<=360;v+=10)vs.push(v);fam('v','v',vs,g=>g+' km/sa',g=>'Saatte '+g+' km hıza çık');
+ fam('cb','cb',[2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,75,100],g=>'Kombo x'+g,g=>'Bir seferde '+g+' kombo yap');
+ fam('sc','sc',[500,1000,2500,5000,10000,25000,50000,75000,100000,150000,250000,500000,750000,1000000,2500000,5000000],g=>f(g)+' Puanlık Koşu',g=>'Tek koşuda '+f(g)+' puan kasaya koy');
+ fam('bk','bk',[1000,5000,10000,25000,50000,100000,250000,500000,1000000,2500000,5000000,10000000,25000000,50000000,100000000],g=>f(g)+' Puan Kasada',g=>'Toplam '+f(g)+' puan kazan');
+ fam('rn','run',[1,3,5,10,25,50,75,100,150,200,300,500,750,1000,2000],g=>g===1?'İlk Koşu':f(g)+' Koşu',g=>'Toplam '+f(g)+' koşu tamamla');
+ fam('tm','tm',[5,15,30,60,120,180,300,600,900,1200,1800,3000,6000],g=>g<60?f(g)+' Dakika Direksiyonda':f(g/60)+' Saat Direksiyonda',g=>'Toplam '+(g<60?f(g)+' dakika':f(g/60)+' saat')+' sür');
+ fam('sv','min',[1,2,3,5,7,15,20,30,45,60],g=>f(g)+' dk Kazasız',g=>f(g)+' dakika kaza yapmadan sür');
+ fam('nk','night',[1,5,10,50,100,250,500,1000],g=>'Gece '+f(g)+' km',g=>'Gece toplam '+f(g)+' km sür');
+ fam('rm','rain',[1,10,25,100,250,500,1000,2500,5000],g=>'Yağmurda '+f(g),g=>'Yağmurda toplam '+f(g)+' makas');
+ fam('fg','fog',[1,5,10,25,50,100,250,500],g=>'Siste '+f(g)+' km',g=>'Sisli ya da kum fırtınalı havada toplam '+f(g)+' km sür');
+ // her araba: makas ve km
+ for(const s of PS){fam('mc_'+s.id+'_','mc_'+s.id,[10,50,100,250,500,1000,2500],g=>s.name+': '+f(g)+' makas',g=>s.name+' ile toplam '+f(g)+' makas');
+  fam('kc_'+s.id+'_','kc_'+s.id,[10,50,100,250,500],g=>s.name+': '+f(g)+' km',g=>s.name+' ile toplam '+f(g)+' km')}
+ // her harita: makas ve km
+ for(const m of Object.values(MAPS)){fam('mm_'+m.id+'_','mm_'+m.id,[10,50,100,250,500,1000,2500,5000,10000],g=>m.sh+' '+f(g)+' makas',g=>m.n+' yolunda toplam '+f(g)+' makas');
+  fam('km_'+m.id+'_','kmm_'+m.id,[10,50,100,250,500,1000,2500],g=>m.sh+' '+f(g)+' km',g=>m.n+' yolunda toplam '+f(g)+' km')}
+ // oyun modları
+ for(const r of ['classic','time','nocrash'])fam('rd_'+r+'_','rm_'+r,[1,10,25,50,100,250],g=>RMODE[r].n+': '+f(g)+' koşu',g=>RMODE[r].n+' modunda '+f(g)+' koşu');
+ fam('ta','ta',[1000,5000,10000,25000,50000,100000],g=>'3 Dakikada '+f(g),g=>'Zamana karşı modunda '+f(g)+' puan');
+ fam('nc','nc',[1000,5000,10000,25000,50000,100000],g=>'Kazasız '+f(g),g=>'Kazasız modunda '+f(g)+' puan');
+ // motosiklet: tek teker
+ fam('wb','whB',[1,2,3,5,7,10,15,20,30],g=>f(g)+' sn Tek Teker',g=>'Motosikletle '+f(g)+' saniye ön teker havada');
+ fam('wt','whT',[10,30,60,300,600,1800,3600],g=>tx(g)+' Havada',g=>'Motosikletle toplam '+tx(g)+' tek teker');
+ // garaj
+ fam('md','mods',[1,3,5,10,15,20,30,40,50,60,70,84],g=>f(g)+' Modifiye',g=>'Toplam '+f(g)+' modifiye parçası al');
+ fam('ul','unl',[1,3,5],g=>g===5?'Bütün Yollar Açık':f(g)+' Kilit Açıldı',g=>g===5?'Bütün haritaları ve hava durumlarını aç':'Puanla '+f(g)+' harita ya da hava durumu aç');
+ return A})();
+const ACH_BY=new Map(ACH.map(a=>[a.id,a]));
 // koleksiyon: satın alınan araçlar (motosiklet dahil) ve motosikletler; motosiklet listesi PS'deki bike:1 araçlardan gelir
 const BIKES=()=>PS.filter(s=>s.bike).map(s=>s.id),collN=()=>{const c=(ACC.p&&ACC.p.cars)||[];return{cars:c.length,bikes:BIKES().filter(x=>c.includes(x)).length}};
-const AS={u:null,got:new Set(store.get('ach.guest',[])),c:Object.assign({mk:0,dr:0,km:0,night:0,rain:0,min:0},store.get('achC.guest',{})),sv:0};
+const AC0=()=>({mk:0,dr:0,km:0,night:0,rain:0,min:0});
+const AS={u:null,got:new Set(store.get('ach.guest',[])),c:Object.assign(AC0(),store.get('achC.guest',{})),sv:0,nw:[],nT:0,scan:0,cPush:0};
 // başarımlar hesaba göre ayrı tutulur: aynı cihazda başka hesap açılınca öncekinin başarımı ona geçmez
 const AK=()=>'ach.'+(AS.u||'guest'),CK=()=>'achC.'+(AS.u||'guest');
-function achFor(uid){uid=uid||null;if(AS.ld&&AS.u===uid)return;if(AS.ld)store.set(CK(),AS.c);AS.u=uid;AS.ld=1;
+function achFor(uid){uid=uid||null;if(AS.ld&&AS.u===uid)return;if(AS.ld)store.set(CK(),AS.c);AS.u=uid;AS.ld=1;AS.cSrv=null;
  if(uid){const L=store.get('ach',null),LC=store.get('achC',null);if(L||LC){if(L)store.set('ach.'+uid,[...new Set([...store.get('ach.'+uid,[]),...L])]);if(LC&&!store.get('achC.'+uid,null))store.set('achC.'+uid,LC);store.set('ach',null);store.set('achC',null)}}
- AS.got=new Set(store.get(AK(),[]));AS.c=Object.assign({mk:0,dr:0,km:0,night:0,rain:0,min:0},store.get(CK(),{}))}
-function achGive(id){if(AS.got.has(id))return;AS.got.add(id);store.set(AK(),[...AS.got]);const a=ACH.find(x=>x.id===id);notify('Başarım: '+a.n,'#ffd84a',5);try{AU.tick(true)}catch(e){}achPush()}
+ AS.got=new Set(store.get(AK(),[]).filter(x=>ACH_BY.has(x)));AS.c=Object.assign(AC0(),store.get(CK(),{}))}
+// sayacın şimdiki değeri; giriş yapıldıysa hesaptaki (sunucunun onayladığı) koşu, süre ve puan sayıları da sayılır
+function achV(k){const c=AS.c,p=ACC.p&&!ACC.p.ban?ACC.p:null;
+ if(k==='cars'||k==='bikes')return collN()[k];if(k==='mods')return p?(p.mods||[]).length:0;if(k==='unl')return p?(p.unl||[]).length:0;
+ if(k==='run')return Math.max(c.run||0,p?p.games||0:0);if(k==='tm')return Math.max(c.tm||0,p?(p.time||0)/60:0);
+ if(k==='bk')return Math.max(c.bk||0,p?p.earned||0:0);if(k==='sc')return Math.max(c.sc||0,p?p.best||0:0);return c[k]||0}
+const achGoal=a=>a.k==='bikes'?BIKES().length:a.g,achDone=a=>{const g=achGoal(a);return g>0&&achV(a.k)>=g};
+function achGive(id){if(AS.got.has(id)||!ACH_BY.has(id))return;AS.got.add(id);store.set(AK(),[...AS.got]);AS.nw.push(id);
+ // aynı anda açılan başarımlar tek bildirimde toplanır
+ if(!AS.nT)AS.nT=setTimeout(()=>{AS.nT=0;const n=AS.nw.splice(0);if(!n.length)return;const a=ACH_BY.get(n[0]);
+  notify(n.length===1?'Başarım: '+a.n+' · ödülünü Başarımlar ekranından al':n.length+' yeni başarım! Ödüllerini Başarımlar ekranından al','#ffd84a',5);try{AU.tick(true)}catch(e){}achPush();achBadge()},250)}
+function achScan(){for(const a of ACH)if(!AS.got.has(a.id)&&achDone(a))achGive(a.id)}
 function achPush(){if(!accOn()||!ACC.F)return;const have=ACC.p.ach||[],add=[...AS.got].filter(x=>!have.includes(x));if(!add.length)return;const{doc,updateDoc,arrayUnion,serverTimestamp}=ACC.F;
  updateDoc(doc(ACC.db,'players',ACC.user.uid),{ach:arrayUnion(...add),lastAt:serverTimestamp()}).catch(e=>console.warn('ach',e))}
-function achMk(){if(state!=='run'||RMODE[RUN.m].np)return;achGive('first');RUN.mkNC++;AS.c.mk=Math.max(AS.c.mk,RUN.mkNC);if(RUN.mkNC>=50)achGive('mk50');if(WX.id==='rain'){AS.c.rain++;if(AS.c.rain>=50)achGive('rain50')}}
-function achTick(dt,spd,beta){const d=Math.max(0,spd)*dt;RUN.km=(RUN.km||0)+d/1000;if(RMODE[RUN.m].np)return;RUN.dNC+=d;if(spd>5)RUN.tNC+=dt;if(NIGHT>0.3)AS.c.night+=d/1000;
- RUN.dT=SC.driftOn?RUN.dT+dt:0;AS.c.dr=Math.max(AS.c.dr,RUN.dT);AS.c.km=Math.max(AS.c.km,RUN.dNC/1000);AS.c.min=Math.max(AS.c.min,RUN.tNC/60);
- if(RUN.dT>=10)achGive('drift10');if(RUN.dNC>=100000)achGive('km100');if(AS.c.night>=25)achGive('night25');if(RUN.tNC>=600)achGive('surv10');
+// sayaçlar hesaba da yazılır (başka cihazda kaldığı yerden devam): her sayacın en büyüğü alınır
+function achCPull(){const s=ACC.p&&ACC.p.achC;if(!s||typeof s!=='object')return;let ch=false;for(const k in s){const v=+s[k];if(isFinite(v)&&v>(AS.c[k]||0)){AS.c[k]=v;ch=true}}if(ch)store.set(CK(),AS.c)}
+function achCPush(){if(!accOn()||!ACC.F)return;const s=ACC.p.achC||{},o={};let ch=false;for(const k in AS.c){const v=Math.round((AS.c[k]||0)*100)/100;o[k]=v;if(v>(s[k]||0))ch=true}if(!ch)return;
+ const{doc,updateDoc,serverTimestamp}=ACC.F;updateDoc(doc(ACC.db,'players',ACC.user.uid),{achC:o,lastAt:serverTimestamp()}).catch(e=>console.warn('achC',e))}
+const rew=()=>(accOn()&&ACC.p.achR)||[],achClaimable=()=>{const R=new Set(rew());return ACH.filter(a=>AS.got.has(a.id)&&!R.has(a.id))};
+function achBadge(){const b=$('openAch');if(!b)return;const n=accOn()?achClaimable().length:0;b.textContent=n?'Başarımlar · '+n+' ödül':'Başarımlar';b.classList.toggle('pri',n>0)}
+const achRun=()=>{if(RMODE[RUN.m].np)return;AS.c.run=(AS.c.run||0)+1;const k='rm_'+RUN.m;AS.c[k]=(AS.c[k]||0)+1;achScan()};
+function achMk(){if(state!=='run'||RMODE[RUN.m].np)return;const c=AS.c,id=car.spec.id;RUN.mkNC++;c.mk=Math.max(c.mk,RUN.mkNC);c.mkT=(c.mkT||0)+1;
+ c['mc_'+id]=(c['mc_'+id]||0)+1;c['mm_'+MAP.id]=(c['mm_'+MAP.id]||0)+1;if(WX.id==='rain')c.rain++;achScan()}
+function achTick(dt,spd,beta){const d=Math.max(0,spd)*dt,km=d/1000,c=AS.c;RUN.km=(RUN.km||0)+km;if(RMODE[RUN.m].np)return;RUN.dNC+=d;if(spd>5)RUN.tNC+=dt;if(NIGHT>0.3)c.night+=km;
+ const id=car.spec.id;c.kmT=(c.kmT||0)+km;c['kc_'+id]=(c['kc_'+id]||0)+km;c['kmm_'+MAP.id]=(c['kmm_'+MAP.id]||0)+km;if(WX.id==='fog'||WX.id==='dust')c.fog=(c.fog||0)+km;c.tm=(c.tm||0)+dt/60;
+ RUN.dT=SC.driftOn?RUN.dT+dt:0;if(SC.driftOn)c.drT=(c.drT||0)+dt;c.dr=Math.max(c.dr,RUN.dT);c.km=Math.max(c.km,RUN.dNC/1000);c.min=Math.max(c.min,RUN.tNC/60);
+ c.v=Math.max(c.v||0,Math.round(spd*3.6));c.cb=Math.max(c.cb||0,SC.combo);
+ if(car.spec.bike&&(car.pitch||0)>0.12){RUN.wT=(RUN.wT||0)+dt;c.whT=(c.whT||0)+dt;c.whB=Math.max(c.whB||0,RUN.wT)}else RUN.wT=0;
+ if((AS.scan+=dt)>0.5){AS.scan=0;achScan()}
  if((AS.sv+=dt)>5){AS.sv=0;store.set(CK(),AS.c)}}
-function achColl(){if(ACC.p){const n=collN(),B=BIKES().length;for(const a of ACH)if(a.k==='cars'&&n.cars>=a.g||a.k==='bikes'&&B&&n.bikes>=B)achGive(a.id)}if(ACC.p&&ACC.p.ach){let n=false;for(const x of ACC.p.ach)if(!AS.got.has(x)&&ACH.some(a=>a.id===x)){AS.got.add(x);n=true}if(n)store.set(AK(),[...AS.got]);achPush()}}
-function achOpen(){store.set(CK(),AS.c);const el=$('achList');el.innerHTML='';for(const a of ACH){const r=document.createElement('div'),got=AS.got.has(a.id);r.className=got?'got':'';
-  const v=a.k==='cars'||a.k==='bikes'?collN()[a.k]:a.k?AS.c[a.k]:0,pr=a.k&&!got?(a.k==='dr'||a.k==='min'||a.k==='km'||a.k==='night'?(Math.floor(v*10)/10).toFixed(1).replace('.',','):Math.floor(v))+' / '+(a.g||BIKES().length):'';
-  r.innerHTML='<span><b>'+esc(a.n)+'</b><small>'+esc(a.d)+'</small></span><span>'+(got?'✓':pr||'—')+'</span>';el.appendChild(r)}
- $('achSum').textContent=ACH.filter(a=>AS.got.has(a.id)).length+' / '+ACH.length+' başarım açıldı.'+(accOn()?'':' Giriş yaparsan hesabına da yazılır.');show('achP')}
-function runOver(msg){store.set(CK(),AS.c);if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
-function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
+// kasaya giren puan (tek koşudaki en yüksek ve toplam)
+function achBank(v){if(RMODE[RUN.m].np)return;const c=AS.c;c.bk=(c.bk||0)+v;c.sc=Math.max(c.sc||0,SC.total);if(RUN.m==='time')c.ta=Math.max(c.ta||0,SC.total);if(RUN.m==='nocrash')c.nc=Math.max(c.nc||0,SC.total);achScan()}
+function achColl(){if(ACC.p){achCPull();if(ACC.p.ach){let n=false;for(const x of ACC.p.ach)if(!AS.got.has(x)&&ACH_BY.has(x)){AS.got.add(x);n=true}if(n)store.set(AK(),[...AS.got])}achScan();achPush()}achBadge()}
+// Başarımlar ekranı iki parça: ödülü bekleyenler + kazanılanlar; kazanılmayı bekleyenler ayrı sayfada (sağ alttaki düğme)
+const achProg=a=>{const v=achV(a.k),g=achGoal(a),fl=['dr','min','km','night','kmT','fog','tm','drT','whB','whT'].includes(a.k)||/^k(c|mm)_/.test(a.k),fv=x=>fl&&x<100?(Math.floor(x*10)/10).toLocaleString('tr-TR'):fmt(Math.floor(x));return fv(Math.min(v,g))+' / '+fmt(g)};
+// uzun listeler parça parça çizilir (aşağı kaydırdıkça yenileri gelir), telefonda takılmaz
+function lazyList(el,items,row){el.innerHTML='';if(el._io){el._io.disconnect();el._io=null}let i=0;const sen=document.createElement('div');sen.className='lzS';
+ const more=()=>{const n=Math.min(items.length,i+40);for(;i<n;i++)el.insertBefore(row(items[i]),sen);if(i>=items.length&&el._io){el._io.disconnect();el._io=null;sen.remove()}};
+ el.appendChild(sen);more();if(i<items.length&&typeof IntersectionObserver==='function'){el._io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))more()},{root:null,rootMargin:'600px'});el._io.observe(sen)}else while(i<items.length)more()}
+function achRow(a,st){const r=document.createElement('div');r.className=st;r.dataset.id=a.id;
+ r.innerHTML='<span><b>'+esc(a.n)+'</b><small>'+esc(a.d)+'</small></span><span class="achV">'+(st==='rw'?'+'+fmt(ACH_REWARD)+'<small>iki kez dokun</small>':st==='got'?'✓':achProg(a))+'</span>';return r}
+function achOpen(){store.set(CK(),AS.c);achScan();const R=new Set(rew()),on=accOn(),got=ACH.filter(a=>AS.got.has(a.id)),cl=got.filter(a=>!R.has(a.id));
+ $('achSum').textContent=got.length+' / '+ACH.length+' başarım kazandın.'+(on?'':' Ödülleri almak için giriş yap.');
+ $('achRwH').classList.toggle('hide',!cl.length);$('achRw').classList.toggle('hide',!cl.length);
+ lazyList($('achRw'),cl,a=>achRow(a,'rw'));
+ const gl=got.filter(a=>R.has(a.id)||!on);$('achGotH').textContent=on?'Ödülünü aldıkların ('+fmt(gl.length)+')':'Kazandıkların ('+fmt(gl.length)+')';
+ $('achNone').classList.toggle('hide',gl.length>0);lazyList($('achList'),gl,a=>achRow(a,on?'got':'rw'));
+ $('achWait').textContent='Kazanılmayı bekleyen başarımlar ('+fmt(ACH.length-got.length)+') ›';achBadge();show('achP')}
+function achWaitOpen(){const L=ACH.filter(a=>!AS.got.has(a.id)).map(a=>[a,Math.min(1,achV(a.k)/Math.max(1,achGoal(a)))]);
+ // en yakın olanlar üstte
+ L.sort((x,y)=>y[1]-x[1]);$('achWSum').textContent=fmt(L.length)+' başarım seni bekliyor. Her biri '+fmt(ACH_REWARD)+' puan.';
+ lazyList($('achWL'),L,([a,q])=>{const r=achRow(a,'');r.style.setProperty('--q',(q*100).toFixed(1)+'%');r.classList.add('pg');return r});show('achW');$('achW').scrollTop=0}
+// ödül: iki kez dokun (1,5 sn içinde). Sunucu kuralı ödül sayısını oyun süresine göre sınırlar; sınıra gelinmişse ne kadar sürmesi gerektiği söylenir
+async function achTap(r){const id=r.dataset.id,a=ACH_BY.get(id);if(!a||r.classList.contains('busy'))return;
+ if(!ACC.user){openAcct('in');return}if(!accOn())return;
+ const now=Date.now();if(!(r._arm&&now-r._arm<1500)){r._arm=now;r.classList.add('arm');r.querySelector('.achV').innerHTML='+'+fmt(ACH_REWARD)+'<small>bir kez daha dokun</small>';
+  clearTimeout(r._t);r._t=setTimeout(()=>{r._arm=0;r.classList.remove('arm');r.querySelector('.achV').innerHTML='+'+fmt(ACH_REWARD)+'<small>iki kez dokun</small>'},1500);return}
+ r._arm=0;clearTimeout(r._t);r.classList.add('busy');
+ try{await acClaim(id);r.className='got';r.querySelector('.achV').textContent='✓';pop('+'+fmt(ACH_REWARD),'#ffd84a');notify(a.n+': +'+fmt(ACH_REWARD)+' puan','#19e3c8');try{AU.tick(true)}catch(e){}
+  setTimeout(()=>{if(!$('achP').classList.contains('hide'))achOpen()},700)}
+ catch(e){r.classList.remove('busy','arm');r.querySelector('.achV').innerHTML='+'+fmt(ACH_REWARD)+'<small>iki kez dokun</small>';
+  if(e&&e.code==='ach-cap'){const p=ACC.p,need=Math.max(1,Math.ceil((((p.achR||[]).length+1-20)*30-(p.time||0))/60));notify('Bu ödülü almak için '+need+' dakika daha sür. Ödüller oyun süresine göre açılır.','#ffc24a',6)}
+  else notify(fbErr(e),'#ff6b7a')}achBadge()}
+function runOver(msg){store.set(CK(),AS.c);achScan();achCPush();if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
+function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);achBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
 // hava ve gece puanı: sis (çölde kum fırtınası) x2, yağmur ya da gece x1,5 (üst üste binmez, en yükseği geçer)
 // HUD ve başlangıç yazısı için toplam çarpan: kazasız modun x1,5'i de dahil, puansız test sürüşünde 1
 const totMul=()=>RMODE[RUN.m].np?1:MAP.mul*lvMul*envMul()*(RMODE[RUN.m].mul||1);
@@ -941,7 +1074,7 @@ const PRICE={car:700000,map:700000,wx:70000,mod:{eng1:140000,eng2:280000,eng3:56
 // modifiye: her araba için ayrı; turbolu motorlar Stage'lerden daha çok güç alır
 const MODS={eng1:{n:'Motor Stage 1',p:PRICE.mod.eng1,d:'güç +%8'},eng2:{n:'Motor Stage 2',p:PRICE.mod.eng2,need:'eng1',d:'güç +%16'},eng3:{n:'Motor Stage 3',p:PRICE.mod.eng3,need:'eng2',d:'güç +%25'},
  tire1:{n:'Spor lastik',p:PRICE.mod.tire1,d:'tutuş +%5'},tire2:{n:'Yarış lastiği',p:PRICE.mod.tire2,need:'tire1',d:'tutuş +%10'},brk1:{n:'Yarış freni',p:PRICE.mod.brk1,d:'fren +%20'},wgt1:{n:'Hafifletme',p:PRICE.mod.wgt1,d:'ağırlık −%6'}},MOD_K=Object.keys(MODS);
-const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},toros:{e:1.1},r250:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},p106:{e:1.6,t:1.4,w:1.5}};
+const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},toros:{e:1.1},r250:{e:1.1,w:0.5},r25:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},p106:{e:1.6,t:1.4,w:1.5}};
 const myMods=id=>((ACC.p&&ACC.p.mods)||[]).filter(x=>x.startsWith(id+':')).map(x=>x.split(':')[1]);
 // v3.84: garajda/modifiyede görünen ağırlık (kgShow varsa o, yoksa fizik kütlesi) ile fizikte kullanılan kütle (m) ayrı. Hafifletme ikisine de aynı oranda uygulanır
 const displayMass=s=>s.kgShow??s.m,physicsMass=s=>s.m;
@@ -951,7 +1084,7 @@ function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=M
  if(m.includes('brk1'))o.bk=(s.bk||1)*1.2;if(m.includes('wgt1')){const k=1-0.06*(f.w||1);o.m=Math.round(s.m*k);o.I=o.m*o.L*o.L*0.3;if(s.kgShow!=null)o.kgShow=Math.round(s.kgShow*k)}
  o.modded=m;return o}
 // @acc-core-begin (tests/emu bu bölümü olduğu gibi çalıştırır)
-const CAR_PRICE=PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','fe1','p106'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
+const CAR_PRICE=PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:PRICE.map,n:'Konya çölü'},kar:{price:PRICE.map,n:'Karadeniz',need:'col'},w_clr:{price:PRICE.wx,n:'Açık hava'},w_rain:{price:PRICE.wx,n:'Yağmur'},w_fog:{price:PRICE.wx,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
 const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:{pts:0,t:0,g:0},
@@ -974,7 +1107,7 @@ async function acResolveFly(uid){const f=store.get(flyKey(uid),null);if(!f)retur
  return landed?'landed':'open'}
 async function runStartAt(uid,rid){try{const F=ACC.F,d=await tmo(F.getDocFromServer(F.doc(ACC.db,'players',uid,'runs',rid)),8000),s=d.data().start;return s&&s.toMillis?s.toMillis()-(ACC.skew||0):0}catch(e){return 0}}
 // sunucu saatini öğren: sadece lastAt yazılır, geri okunur
-async function acProbe(){const F=ACC.F,r=F.doc(ACC.db,'players',ACC.user.uid);await tmo(F.updateDoc(r,{lastAt:F.serverTimestamp()}),10000);const d=await tmo(F.getDocFromServer(r),10000),la=d.data().lastAt;if(la&&la.toMillis)ACC.skew=la.toMillis()-Date.now()}
+async function acProbe(){const F=ACC.F,r=F.doc(ACC.db,'players',ACC.user.uid);await tmo(F.updateDoc(r,{lastAt:F.serverTimestamp()}),10000);const d=await tmo(F.getDocFromServer(r),10000),la=d.data().lastAt;if(la&&la.toMillis)ACC.skew=la.toMillis()-Date.now();return d.data()}
 // bekleyen puan hesaba bağlı tutulur: çıkışta silinmez, aynı hesapla girince geri gelir; eski (hesapsız) kayıt ilk giren hesaba bir kez aktarılır
 function pendFor(uid){const z={pts:0,t:0,g:0};if(!uid){ACC.pendUid=null;ACC.pend=z;return}const own=Object.assign({},z,store.get('acPend_'+uid,{})),old=store.get('acPend',null);
  if(old&&(old.pts||old.t||old.g)){own.pts+=old.pts||0;own.t+=old.t||0;own.g+=old.g||0}if(old)store.set('acPend',null);ACC.pendUid=uid;ACC.pend=own;savePend()}
@@ -1036,7 +1169,9 @@ async function accLink(name,pass){const F=ACC.F,u=ACC.user,n=ACC.p;if(!u||!n)thr
   const lr=F.doc(db2,'links',O),ld=await F.getDoc(lr);if(ld.exists()){if(ld.data().to!==u.uid)throw{code:'linked-elsewhere'}}else{try{await F.setDoc(lr,{to:u.uid,at:F.serverTimestamp(),snap:o})}catch(e){if(!String(e.code||'').includes('permission'))throw e;await F.setDoc(lr,{to:u.uid,at:F.serverTimestamp()})}}
   if(!(n.merged||[]).includes(O)){const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
    const mg={name:o.name,key:o.key,points:n.points+o.points,earned:n.earned+o.earned,granted:(n.granted||0)+(o.granted||0),best:Math.max(n.best,o.best),
-    games:n.games+o.games,time:n.time+o.time,cars:uni(n.cars,o.cars),unl:uni(n.unl,o.unl),mods:uni(n.mods,o.mods),ach:uni(n.ach,o.ach),mergedFrom:O,merged:[...(n.merged||[]),O],lastAt:F.serverTimestamp()};
+    games:n.games+o.games,time:n.time+o.time,cars:uni(n.cars,o.cars),unl:uni(n.unl,o.unl),mods:uni(n.mods,o.mods),ach:uni(n.ach,o.ach),achR:uni(n.achR,o.achR),mergedFrom:O,merged:[...(n.merged||[]),O],lastAt:F.serverTimestamp()};
+   // v3.85: başarım sayaçları: her sayacın büyüğü
+   if(n.achC||o.achC){const c=Object.assign({},n.achC||{});for(const k in o.achC||{})c[k]=Math.max(c[k]||0,+o.achC[k]||0);mg.achC=c}
    // haftalık ve günlük puanlar: sadece içinde bulunulan hafta/gün toplanır, eski dönemler bu döneme eklenmez
    const mwd=t=>{const W=WKN(t),D=DKN(t),x={},wv=q=>q.wk===W?(q.wpts||0):0,dv=(q,k)=>q.dk===D?(q[k]||0):0;
     if(wv(o)){x.wk=W;x.wpts=wv(n)+wv(o)}if(dv(o,'dpts')||dv(o,'dt')||dv(o,'dg')){x.dk=D;x.dpts=dv(n,'dpts')+dv(o,'dpts');x.dt=dv(n,'dt')+dv(o,'dt');x.dg=dv(n,'dg')+dv(o,'dg')}return x};
@@ -1107,7 +1242,7 @@ async function acOpen_(newSess){if(!accOn())return;const{doc,collection,writeBat
  const u={run:rid,lastAt:serverTimestamp()};if(newSess)u.cur=0;b.update(doc(db,'players',uid),u);
  try{await b.commit();ACC.run=rid;ACC.runAt=Date.now();if(newSess)ACC.sessBest=0}catch(e){console.warn('open',e)}}
 async function acCheckpoint_(next){if(!ACC.user||!ACC.p)return 'none';try{const fr=await acResolveFly(ACC.user.uid);if(fr==='landed'&&!ACC.run)return 'ok'}catch(e){if(offErr(e))return 'offline'}if(!ACC.run)return 'none';if(ACC.p.ban){ACC.run=null;return 'none'}pendSync();
- const{doc,collection,writeBatch,serverTimestamp,increment}=ACC.F,db=ACC.db,uid=ACC.user.uid,p=ACC.p,old=ACC.run;
+ const{doc,collection,writeBatch,serverTimestamp,increment}=ACC.F,db=ACC.db,uid=ACC.user.uid,old=ACC.run;let p=ACC.p;
  // sunucu tavanının altında kal: istemci saatine göre geçen süre (biraz pay bırakarak); kalan puan sonraki koşuya kalır
  const raw=ACC.runAt?(Date.now()-ACC.runAt)/1000:1800,el=Math.max(0,raw-2),cap=Math.floor((ACC.cfg.maxRate||1000)*Math.min(el,1800)*0.95);
  const sc=Math.max(-Math.max(0,Math.floor(p.points||0)),Math.min(Math.floor(ACC.pend.pts),cap)),tm=Math.max(0,Math.min(Math.floor(ACC.pend.t),Math.floor(raw))),g=ACC.pend.g>0?1:0;
@@ -1122,7 +1257,8 @@ async function acCheckpoint_(next){if(!ACC.user||!ACC.p)return 'none';try{const 
  const fly={uid,run:old,sc,tm,g};store.set(flyKey(uid),fly);
  try{let rid,ok=false;const perm=e=>String(e.code||'').includes('permission');for(const o of[0,-900000,900000]){try{rid=await commit(true,o);ok=true;break}catch(e){if(!perm(e))throw e}}
   // v3.83: haftalık/günlük sayaç tutmadıysa sunucu saati öğrenilip tekrar denenir; toplam puan tek başına yazılmaz
-  if(!ok){await acProbe();for(const o of[0,-60000,60000]){try{rid=await commit(true,o);ok=true;break}catch(e){if(!perm(e))throw e}}}
+  // v3.85: sayaçlar yerel kopyaya göre tutmadıysa oyuncu kaydı sunucudan taze okunur, öyle yeniden denenir
+  if(!ok){const fr=await acProbe();if(fr)p=fr;for(const o of[0,-60000,60000]){try{rid=await commit(true,o);ok=true;break}catch(e){if(!perm(e))throw e}}}
   if(!ok)throw{code:'permission-denied'};
   flyDone(fly,true);ACC.run=rid;ACC.runAt=rid?Date.now():0;return 'ok'}
  catch(e){console.warn('checkpoint',e);if(offErr(e))return 'offline';
@@ -1131,11 +1267,17 @@ setInterval(()=>{if(LB.runT&&!ACC.busy&&ACC.run&&ACC.runAt&&Date.now()-ACC.runAt
 function acBank(v){if(!accOn()||RMODE[RUN.m].np)return;pendAdd(v,0,0);ACC.sessBest=Math.max(ACC.sessBest,SC.total)}
 // oyun süresi ve oyun sayısı: bir koşu 5 sn'yi geçince sayılır, süre duraklatmada durur
 function lbTick(end){if(!LB.runT)return;const now=performance.now(),dt=LB.pz?0:(now-LB.runT)/1000;LB.runT=end?0:now;
- const np=RMODE[RUN.m].np;if(dt>0&&dt<6*3600&&!np){LB.st.time+=dt;LB.rd=(LB.rd||0)+dt;if(accOn())pendAdd(0,dt,0)}if(!np&&!LB.cnt&&LB.rd>=5){LB.cnt=true;LB.st.games++;if(accOn())pendAdd(0,0,1)}store.set('lbst',LB.st)}
+ const np=RMODE[RUN.m].np;if(dt>0&&dt<6*3600&&!np){LB.st.time+=dt;LB.rd=(LB.rd||0)+dt;if(accOn())pendAdd(0,dt,0)}if(!np&&!LB.cnt&&LB.rd>=5){LB.cnt=true;LB.st.games++;if(typeof achRun==='function')achRun();if(accOn())pendAdd(0,0,1)}store.set('lbst',LB.st)}
 function lbRunStart(){LB.runT=performance.now();LB.cnt=false;LB.rd=0;LB.pz=0;acOpen(true)}
 function lbRunEnd(){if(!LB.runT)return;lbTick(true);LB.pz=0;acCheckpoint(false)}
 addEventListener('pagehide',()=>{if(LB.runT)lbTick(false)});
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&LB.runT){lbTick(false);acCheckpoint(true)}else if(!document.hidden&&LB.runT)LB.runT=performance.now()});
+// v3.85: başarım ödülü (10.000 puan). Başarım ve ödül aynı yazımda hesaba geçer; kurallar ödül sayısını oyun süresine bağlar:
+// ilk 20 ödül hemen, sonrası her 30 saniyelik oyun süresine 1 ödül (hile ile açılan başarımlar puanı bir anda şişiremez)
+const ACH_REWARD=10000,achCap=p=>20+Math.floor((p.time||0)/30);
+async function acClaim(id){const p=ACC.p;if(!ACC.user||!p)throw{code:'no-user'};if(p.ban)throw{code:'banned'};if((p.achR||[]).includes(id))return 'had';
+ if((p.achR||[]).length+1>achCap(p))throw{code:'ach-cap'};const F=ACC.F;
+ await tmo(F.updateDoc(F.doc(ACC.db,'players',ACC.user.uid),{ach:F.arrayUnion(id),achR:F.arrayUnion(id),points:F.increment(ACH_REWARD),lastAt:F.serverTimestamp()}),12000);return 'ok'}
 // @acc-core-end
 // menü kutusu
 function bestShow(){const el=$('bestTxt');if(!el)return;if(ACC.user){el.textContent='';return}el.textContent=best?'Rekorun: '+fmt(best):''}
@@ -1464,6 +1606,8 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  toros:{h:{4:1,2:0.42,8:0.6,1:0.22,6:0.25,12:0.3},lp:1.0,turbo:0,grit:1.05,lmp:1.4},
  // parallel twin at 10,000 rpm: a thin, high, buzzy note with a strong odd half-order
  r250:{h:{2:1,1:0.5,4:0.55,3:0.3,6:0.28,8:0.18,10:0.12},lp:1.6,turbo:0,grit:0.85,lmp:1.3},
+ // R25: aynı paralel twin, 14.000 devire çıkar; daha ince ve daha açık bir çığlık
+ r25:{h:{2:1,1:0.42,4:0.62,3:0.26,6:0.34,8:0.22,10:0.14},lp:1.75,turbo:0,grit:0.75,lmp:1.2},
  civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:0.4,grit:0.6,lmp:0.7,vt:5000,vh:{4:0.7,8:1,12:0.85,16:0.6,20:0.35,24:0.25,6:0.2}},
  // FE1: small single turbo, smoother and deeper than the FC5, with a clear spool and whoosh
  fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5,lmp:0.6},
@@ -2609,6 +2753,7 @@ const PDEF=[
    const hF=eyeF-0.6,top=1.22,xs=W/2-0.24;
    for(const s of[-1,1]){C.push(beam(hF,fl,hF,top,s*xs,0.035,0.035,cg));C.push(beam(hF,top,eyeF+0.35,top-0.03,s*xs,0.03,0.03,cg));C.push(beam(hF,top-0.02,hF-0.55,fl+0.15,s*xs,0.03,0.03,cg))}
    C.push(bxS(2*xs,0.035,0.035,0,top,hF,cg));C.push(beam(hF,fl+0.1,hF,top,0,0.03,0.03,cg))}},
+ {bike:1,style:'bike',acc:'#1d4fd1',plate:'50 ABH 0405',L:2.09,W:0.73,col:'#1d4fd1',col2:'#15171b',col3:'#e9edf3',col4:'#9fb6e6',wb:1.38,rf:0.30,rr:0.31,rake:25,exh:[[0.222]],exy:0.51,exz:0.78},
 ];
 // ---- motorcycles: one parametric model (RKS R250 first). A new bike only needs a PS entry with bike:1 and a PDEF entry with its
 // sizes and colours (wb wheelbase, rf/rr wheel radii, rake in degrees, col/col2 paint); the parts below scale from those numbers ----
@@ -2890,8 +3035,8 @@ function railSweep(y0,y1,step,d,prof,col,keep){
  return out}
 const WBEAM=[[0.05,0.44],[-0.01,0.45],[-0.05,0.52],[-0.02,0.6],[-0.02,0.63],[-0.05,0.71],[-0.01,0.78],[0.05,0.79]];
 const chunks=new Map();
-// EDS aralıkları sırayla tekrar eder: 1 km, 2 km, 1,5 km, 1,25 km, 1 km (pite ve köprü altına denk gelen atlanır)
-const EDS_G=[1000,2000,1500,1250,1000],EDS_CUM=EDS_G.map((g,i)=>EDS_G.slice(0,i+1).reduce((a,b)=>a+b,0)),EDS_C=EDS_CUM[EDS_CUM.length-1];
+// EDS aralıkları sırayla tekrar eder (v3.85: hepsi 200 m kısaldı): 800 m, 1,8 km, 1,3 km, 1,05 km, 800 m (pite ve köprü altına denk gelen atlanır)
+const EDS_G=[800,1800,1300,1050,800],EDS_CUM=EDS_G.map((g,i)=>EDS_G.slice(0,i+1).reduce((a,b)=>a+b,0)),EDS_C=EDS_CUM[EDS_CUM.length-1];
 function edsOk(E){const p=Math.round(E/PIT_SP)*PIT_SP;if(Math.abs(E-p)<400)return false;const kk=Math.round((E-700)/1500);if(isOver(kk)&&Math.abs(E-overY(kk))<30)return false;return true}
 function edsNext(y){for(let c=Math.max(0,Math.floor(y/EDS_C)-1);;c++)for(const o of EDS_CUM){const E=c*EDS_C+o;if(E>y&&edsOk(E))return E}}
 const edsRoadGeo=new THREE.PlaneGeometry(2.1,5.2);
@@ -3000,19 +3145,23 @@ const TM=(()=>{const N=isTouch?800:1600,V=N*4,pos=new Float32Array(V*3),born=new
   if(t-last>10.5&&!trail[0]&&!trail[1]&&!trail[2]&&!trail[3])baseY=c.y;
   mesh.position.z=originY-baseY;
   if(!live){for(let i=0;i<4;i++)trail[i]=null;return}
-  const s=c.spec,spd=Math.hypot(c.vx,c.vy),a=s.L*(1-s.fw),b=s.L*s.fw,sn=Math.sin(c.a),cs=Math.cos(c.a),tw=(s.wid||1.8)/2-0.2;
+  const s=c.spec,spd=Math.hypot(c.vx,c.vy),a=s.L*(1-s.fw),b=s.L*s.fw,sn=Math.sin(c.a),cs=Math.cos(c.a),tw=s.bike?0:(s.wid||1.8)/2-0.2,bkM=!!s.bike;// v3.85: motosiklet tek iz bırakır: ön ve arka teker aynı çizgide, üst üste
   const fwdSpin=s.drv==='F'||s.drv==='A',rwdSpin=s.drv!=='F';
   const lat=Math.abs(c.ar||0),sk=spd<2.5?0:clamp((lat-0.13)*3.2,0,1);
   const rear=clamp(sk+(rwdSpin&&c.spin>0.08?0.5+c.spin:0)+(c.hb&&spd>3?0.6:0),0,1);
   const front=clamp((fwdSpin&&c.spin>0.08&&!c.hb?0.5+c.spin:0)+(c.in&&c.in.brk>0.8&&spd>8?0.25:0)+sk*0.35,0,1);
   lo=1e9;hi=-1;
-  for(let i=0;i<4;i++){const isF=i<2,amt=isF?front:rear,sx=(i&1)?1:-1,ax=isF?a:-b;
+  for(let i=0;i<4;i++){if(bkM&&(i&1)){trail[i]=null;continue}const isF=i<2,amt=isF?front:rear,sx=(i&1)?1:-1,ax=isF?a:-b;
    const p={x:c.x+sn*ax+cs*sx*tw,y:c.y+cs*ax-sn*sx*tw,a:Math.min(0.85,amt*0.9)};
    if(amt<0.05){trail[i]=null;continue}
    const q=trail[i];if(!q){trail[i]=p;continue}
    const d=Math.hypot(p.x-q.x,p.y-q.y);if(d>4+spd*0.05){trail[i]=p;continue}if(d<Math.max(0.35,spd*0.028))continue;
-   quad(q,p,0.21,q.a,p.a,t);trail[i]=p;last=t}
+   quad(q,p,bkM?0.15:0.21,q.a,p.a,t);trail[i]=p;last=t}
   if(hi>=lo){upd(pa,3);upd(ba,1);upd(aa,1)}}}})();
+// v3.85: motosikletin ışık noktaları (motorun kendi koordinatlarında), yatış ve şahlanmadan sonra dünyaya çevrilir
+const BLV=[];for(let i=0;i<7;i++)BLV.push(new THREE.Vector3());
+function bikeLights(m,g){const ud=m.userData,q=g.wb/1.38,pc=ud.pitchC;m.updateMatrixWorld(true);let k=0;const P=(x,y,z)=>BLV[k++].set(x,y,z).applyMatrix4(pc.matrixWorld);
+ return{h:[P(-0.075,0.885,-1.05*q),P(0.075,0.885,-1.05*q)],t:P(0,0.94,1.02*q),L:[P(-0.2,0.94,-0.86*q),P(-0.17,0.62,1.06*q)],R:[P(0.2,0.94,-0.86*q),P(0.17,0.62,1.06*q)]}}
 function placeVeh(id,key,g,x,y,ang,o){
  let m=vm.get(id);if(!m||m.userData.key!==key){if(m)freeMesh(m);m=getMesh(key,g);vm.set(id,m)}
  m.userData.alive=true;const[X,Z]=W3(x,y);m.position.set(X,0,Z);m.rotation.y=-ang;
@@ -3028,10 +3177,13 @@ function placeVeh(id,key,g,x,y,ang,o){
  qAdd(shadowQ,X+0.25,Z+0.25,fx,fz,L+0.9,Wd+0.9,0.02);
  glowSm=o.hood?2:!!o.fp;
  if(NIGHT>0.05){qAdd(beamQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?46:30,o.me?13:10,0.05,0);
-  const rxx=-fz,rzz=fx,hy=0.75;for(const s of[-1,1])glow(X+fx*(L/2+0.1)+rxx*s*(Wd/2-0.32),hy,Z+fz*(L/2+0.1)+rzz*s*(Wd/2-0.32),0.9*NIGHT,0.85*NIGHT,0.7*NIGHT)}
- if(o.fl){qAdd(flashQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?80:60,o.me?17:15,0.06,0);const rx2=-fz,rz2=fx;for(const s of[-1,1])for(let i=0;i<(o.fp?1:3);i++)glow(X+fx*(L/2+0.12)+rx2*s*(Wd/2-0.32),0.75,Z+fz*(L/2+0.12)+rz2*s*(Wd/2-0.32),1,0.97,0.85)}
- const rxx=-fz,rzz=fx;const tb=o.brk?1:NIGHT*0.55;if(tb>0.05)for(const s of[-1,1])glow(X-fx*(L/2+0.1)+rxx*s*(Wd/2-0.3),0.75,Z-fz*(L/2+0.1)+rzz*s*(Wd/2-0.3),tb,0.05*tb,0.05*tb);
- if((sL||sR)&&blink)for(const s of[-1,1]){if(s<0&&!sL||s>0&&!sR)continue;for(const e of[1,-1])glow(X+fx*e*(L/2+0.1)+rxx*s*(Wd/2-0.05),0.7,Z+fz*e*(L/2+0.1)+rzz*s*(Wd/2-0.05),1,0.55,0.05)}
+  if(!ud.bike){const rxx=-fz,rzz=fx,hy=0.75;for(const s of[-1,1])glow(X+fx*(L/2+0.1)+rxx*s*(Wd/2-0.32),hy,Z+fz*(L/2+0.1)+rzz*s*(Wd/2-0.32),0.9*NIGHT,0.85*NIGHT,0.7*NIGHT)}}
+ // v3.85: motosikletin far, stop ve sinyal ışıkları motorla birlikte yatar ve şahlanır: ışık noktaları motorun kendi gövdesinden alınır
+ const BL=ud.bike?bikeLights(m,g):null;
+ if(BL&&NIGHT>0.05)for(const p of BL.h)glow(p.x,p.y,p.z,0.9*NIGHT,0.85*NIGHT,0.7*NIGHT);
+ if(o.fl){qAdd(flashQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?80:60,o.me?17:15,0.06,0);const rx2=-fz,rz2=fx;if(BL){for(const p of BL.h)for(let i=0;i<(o.fp?1:3);i++)glow(p.x,p.y,p.z,1,0.97,0.85)}else for(const s of[-1,1])for(let i=0;i<(o.fp?1:3);i++)glow(X+fx*(L/2+0.12)+rx2*s*(Wd/2-0.32),0.75,Z+fz*(L/2+0.12)+rz2*s*(Wd/2-0.32),1,0.97,0.85)}
+ const rxx=-fz,rzz=fx;const tb=o.brk?1:NIGHT*0.55;if(tb>0.05){if(BL)glow(BL.t.x,BL.t.y,BL.t.z,tb,0.05*tb,0.05*tb);else for(const s of[-1,1])glow(X-fx*(L/2+0.1)+rxx*s*(Wd/2-0.3),0.75,Z-fz*(L/2+0.1)+rzz*s*(Wd/2-0.3),tb,0.05*tb,0.05*tb)}
+ if((sL||sR)&&blink)for(const s of[-1,1]){if(s<0&&!sL||s>0&&!sR)continue;if(BL){for(const p of BL[s<0?'L':'R'])glow(p.x,p.y,p.z,1,0.55,0.05)}else for(const e of[1,-1])glow(X+fx*e*(L/2+0.1)+rxx*s*(Wd/2-0.05),0.7,Z+fz*e*(L/2+0.1)+rzz*s*(Wd/2-0.05),1,0.55,0.05)}
  glowSm=false;
  return m;
 }
@@ -3353,7 +3505,7 @@ function render(dt){
 let hudSk=0;
 
 // ================= UI =================
-const screens=['home','online','garage','settings','pause','lb','acct','adm','achP'];
+const screens=['home','online','garage','settings','pause','lb','acct','adm','achP','achW'];
 function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;if(isTouch&&T.relAll)T.relAll();$('board').classList.add('hide');if(id==='online'&&online.on&&online.creator&&typeof placeEnv==='function'){placeEnv('lobby');syncAll()}}
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false;if(isTouch&&T.relAll)T.relAll();const e=document.getElementById('mnote');if(e)e.style.opacity='0'}
 function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button')){const on=b.dataset.v===String(get());b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
@@ -3388,7 +3540,7 @@ $('tcs').addEventListener('change',e=>{cfg.tcs=e.target.checked;saveCfg()});
 $('mb').addEventListener('change',e=>{cfg.mb=e.target.checked;saveCfg()});
 $('esp').addEventListener('change',e=>{cfg.esp=e.target.checked;saveCfg();notify(cfg.esp?'ESP açık':'ESP kapalı')});
 $('vol').addEventListener('input',e=>{cfg.vol=+e.target.value;saveCfg();AU.vol()});
-$('openLb').addEventListener('click',lbOpen);$('openAch').addEventListener('click',achOpen);$('achBack').addEventListener('click',()=>show('home'));$('lbBack').addEventListener('click',()=>show('home'));$('lbRe').addEventListener('click',lbOpen);
+$('openLb').addEventListener('click',lbOpen);$('openAch').addEventListener('click',achOpen);$('achBack').addEventListener('click',()=>show('home'));$('achWait').addEventListener('click',achWaitOpen);$('achWBack').addEventListener('click',achOpen);for(const id of['achRw','achList'])$(id).addEventListener('click',e=>{const r=e.target.closest('.rw');if(r)achTap(r)});$('lbBack').addEventListener('click',()=>show('home'));$('lbRe').addEventListener('click',lbOpen);
 // a name that belongs to someone else keeps you on the menu until you change it
 const nameTaken=()=>false;
 function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;return cvs(220,90,(x,w,h)=>{const sc=w*0.88/p.L,ox=w/2,oy=h-6;const Q=(F,y)=>[ox-F*sc,oy-y*sc];

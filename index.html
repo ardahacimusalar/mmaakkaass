@@ -150,7 +150,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.85</div>
-<script>window.MAKAS_BUILD='202612201500'</script>
+<script>window.MAKAS_BUILD='202612201800'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -236,7 +236,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="achP" class="ov hide">
  <div class="card" style="max-width:560px">
   <h2 style="margin-top:0">Başarımlar</h2><p class="mut" id="achSum" style="font-size:14px"></p>
-  <h3 class="achH" id="achRwH">Ödülünü al <small>her başarım 10.000 puan · iki kez dokun</small></h3>
+  <h3 class="achH" id="achRwH">Ödülünü al <small>her başarım 10.000 puan · iki kez dokun</small><button id="achAll" class="pri hide" style="float:right;padding:6px 12px;font-size:13px">Tümünü topla</button></h3>
   <div id="achRw" class="achL"></div>
   <h3 class="achH" id="achGotH">Kazandıkların</h3><p class="mut hide" id="achNone" style="font-size:14px">Henüz ödülünü aldığın başarım yok.</p>
   <div id="achList" class="achL"></div>
@@ -318,6 +318,17 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
  </div>
 </div>
 
+<div id="crashP" class="ov hide">
+ <div class="card sm" style="text-align:center">
+  <h2 id="crT" style="margin-top:0;color:#ff3b4e;font-size:40px">PATLADIN</h2>
+  <p class="mut" id="crS" style="font-size:15px"></p>
+  <p id="crA" style="font-size:19px;margin:12px 0 4px"></p><p class="mut" id="crA2" style="font-size:13px;margin:0"></p>
+  <div style="display:grid;gap:10px;margin-top:16px">
+   <button class="pri big" id="crPit">Pitten devam et</button>
+   <button id="crMenu">Ana menü</button>
+  </div>
+ </div>
+</div>
 <div id="pause" class="ov hide">
  <div class="card sm">
   <h2 id="pauseTitle">Duraklatıldı</h2>
@@ -913,7 +924,7 @@ function startRun(){
  const mp=unlocked(unlId('map',cfg.map))?cfg.map:'oto',wx=unlocked(unlId('wx',cfg.wx))?cfg.wx:'rnd';lvMul=online.on?1:[1,1.25,1.5][cfg.dens]||1;
  if(online.on)pushRm();
  if(online.on){const r=online.rm||['oto','clr'];setEnv(r[0],r[1])}else setEnv(mp,wx==='rnd'?pickWx(mp):wx);
- RUN.m=online.on||!RMODE[cfg.rmode]?'classic':cfg.rmode;{const M=RMODE[RUN.m];RUN.lim=M.lim||0;RUN.t=0;RUN.over=false;RUN.done=false;RUN.km=0;RUN.mkNC=0;RUN.dNC=0;RUN.tNC=0;RUN.dT=0;RUN.wT=0}
+ RUN.m=online.on||!RMODE[cfg.rmode]?'classic':cfg.rmode;{const M=RMODE[RUN.m];RUN.lim=M.lim||0;RUN.t=0;RUN.over=false;RUN.done=false;RUN.km=0;RUN.achN=0;RUN.mkNC=0;RUN.dNC=0;RUN.tNC=0;RUN.dT=0;RUN.wT=0}
  {const ci=RUN.m==='test'&&RUN.tc!=null?RUN.tc:cfg.car;car=newCar(ci);if(ci===cfg.car&&RUN.m!=='test')car.spec=modSpec(ci)}dens=Math.min(LV.length-1,cfg.dens+MAP.dd);TRF=trafFor(MAP.mul*lvMul);
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});
  spawnAtPit(0);
@@ -925,6 +936,13 @@ function startRun(){
  if(cfg.gbx==='manual')notify(isTouch?'Manuel vites: ekrandaki + ve − tuşları':'Manuel vites: sağ tık yukarı, sol tık aşağı');
  hideAll();uiOpen=false;AU.init();
 }
+// v3.85: kazadan sonra otomatik pite dönmek yerine kaza ekranı: o koşuda kazanılan başarımlar + "Pitten devam et"
+function crashOpen(){achScan();const n=RUN.achN||0,bk=isBike(car.si),lost=(crashInfo&&crashInfo.lost)||0;$('crT').textContent=bk?'DÜŞTÜN':'PATLADIN';
+ $('crS').textContent=(lost>0?fmt(lost)+' puan kasaya girmeden yandı. ':'')+'Kasada '+fmt(SC.total)+' puan.';
+ $('crA').textContent=n?'Bu koşuda '+fmt(n)+' başarım kazandın':'Bu koşuda henüz başarım yok';
+ const w=accOn()?achClaimable().length:0;$('crA2').textContent=w?fmt(w)+' ödül Başarımlar ekranında seni bekliyor.':'';
+ show('crashP');setTimeout(()=>{try{$('crPit').focus()}catch(e){}},50)}
+function crashPit(){if(state!=='crash')return;hideAll();toPit('Pitten devam ediyorsun');AU.burst(0.3,800,1,0.2)}
 function toPit(reason){
  // kazasız modda kazadan sonra pite dönülemez: koşu biter (Shift+P ya da menüden pit kazayı silmesin)
  if(RUN.over){if(!RUN.done){RUN.done=true;runOver('Kaza yaptın. '+(RUN.km||0).toFixed(1).replace('.',',')+' km gittin, '+fmt(SC.total)+' puan.')}return}
@@ -1005,7 +1023,10 @@ function achV(k){const c=AS.c,p=ACC.p&&!ACC.p.ban?ACC.p:null;
  if(k==='run')return Math.max(c.run||0,p?p.games||0:0);if(k==='tm')return Math.max(c.tm||0,p?(p.time||0)/60:0);
  if(k==='bk')return Math.max(c.bk||0,p?p.earned||0:0);if(k==='sc')return Math.max(c.sc||0,p?p.best||0:0);return c[k]||0}
 const achGoal=a=>a.k==='bikes'?BIKES().length:a.g,achDone=a=>{const g=achGoal(a);return g>0&&achV(a.k)>=g};
-function achGive(id){if(AS.got.has(id)||!ACH_BY.has(id))return;AS.got.add(id);store.set(AK(),[...AS.got]);AS.nw.push(id);
+function achGive(id){if(AS.got.has(id)||!ACH_BY.has(id))return;AS.got.add(id);store.set(AK(),[...AS.got]);
+ // v3.85: sürerken bildirim yok (dikkat dağıtıyordu); koşuda kazanılanlar kaza ekranında ve koşu sonunda sayılır
+ if(state==='run'||state==='crash'||state==='ride'){RUN.achN=(RUN.achN||0)+1;clearTimeout(AS.sT);AS.sT=setTimeout(()=>{achPush();achBadge()},1500);return}
+ AS.nw.push(id);
  // aynı anda açılan başarımlar tek bildirimde toplanır
  if(!AS.nT)AS.nT=setTimeout(()=>{AS.nT=0;const n=AS.nw.splice(0);if(!n.length)return;const a=ACH_BY.get(n[0]);
   notify(n.length===1?'Başarım: '+a.n+' · ödülünü Başarımlar ekranından al':n.length+' yeni başarım! Ödüllerini Başarımlar ekranından al','#ffd84a',5);try{AU.tick(true)}catch(e){}achPush();achBadge()},250)}
@@ -1041,7 +1062,7 @@ function achRow(a,st){const r=document.createElement('div');r.className=st;r.dat
  r.innerHTML='<span><b>'+esc(a.n)+'</b><small>'+esc(a.d)+'</small></span><span class="achV">'+(st==='rw'?'+'+fmt(ACH_REWARD)+'<small>iki kez dokun</small>':st==='got'?'✓':achProg(a))+'</span>';return r}
 function achOpen(){store.set(CK(),AS.c);achScan();const R=new Set(rew()),on=accOn(),got=ACH.filter(a=>AS.got.has(a.id)),cl=got.filter(a=>!R.has(a.id));
  $('achSum').textContent=got.length+' / '+ACH.length+' başarım kazandın.'+(on?'':' Ödülleri almak için giriş yap.');
- $('achRwH').classList.toggle('hide',!cl.length);$('achRw').classList.toggle('hide',!cl.length);
+ $('achRwH').classList.toggle('hide',!cl.length);$('achRw').classList.toggle('hide',!cl.length);{const b=$('achAll');b.classList.toggle('hide',!on||cl.length<2);b.disabled=false;b.textContent='Tümünü topla ('+fmt(cl.length)+')'}
  lazyList($('achRw'),cl,a=>achRow(a,'rw'));
  const gl=got.filter(a=>R.has(a.id)||!on);$('achGotH').textContent=on?'Ödülünü aldıkların ('+fmt(gl.length)+')':'Kazandıkların ('+fmt(gl.length)+')';
  $('achNone').classList.toggle('hide',gl.length>0);lazyList($('achList'),gl,a=>achRow(a,on?'got':'rw'));
@@ -1061,7 +1082,13 @@ async function achTap(r){const id=r.dataset.id,a=ACH_BY.get(id);if(!a||r.classLi
  catch(e){r.classList.remove('busy','arm');r.querySelector('.achV').innerHTML='+'+fmt(ACH_REWARD)+'<small>iki kez dokun</small>';
   if(e&&e.code==='ach-cap'){const p=ACC.p,need=Math.max(1,Math.ceil((((p.achR||[]).length+1-20)*30-(p.time||0))/60));notify('Bu ödülü almak için '+need+' dakika daha sür. Ödüller oyun süresine göre açılır.','#ffc24a',6)}
   else notify(fbErr(e),'#ff6b7a')}achBadge()}
-function runOver(msg){store.set(CK(),AS.c);achScan();achCPush();if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
+async function achAllTap(){const b=$('achAll');if(b.disabled)return;if(!ACC.user){openAcct('in');return}if(!accOn())return;const ids=achClaimable().map(a=>a.id);if(!ids.length)return;
+ b.disabled=true;b.textContent='Toplanıyor…';
+ try{const n=await acClaimAll(ids);if(n){pop('+'+fmt(ACH_REWARD*n),'#ffd84a');notify(fmt(n)+' ödül alındı: +'+fmt(ACH_REWARD*n)+' puan'+(n<ids.length?'. Kalan '+fmt(ids.length-n)+' ödül için biraz daha sür.':''),'#19e3c8',6);try{AU.tick(true)}catch(e){}}}
+ catch(e){if(e&&e.code==='ach-cap'){const p=ACC.p,need=Math.max(1,Math.ceil((((p.achR||[]).length+1-20)*30-(p.time||0))/60));notify('Yeni ödül için '+need+' dakika daha sür. Ödüller oyun süresine göre açılır.','#ffc24a',6)}else notify(fbErr(e),'#ff6b7a')}
+ achBadge();if(!$('achP').classList.contains('hide'))setTimeout(achOpen,500)}
+const achRunTxt=()=>{const n=RUN.achN||0;return n?' Bu koşuda '+fmt(n)+' başarım kazandın'+(accOn()?', ödüllerini Başarımlar ekranından al.':'.'):''};
+function runOver(msg){store.set(CK(),AS.c);achScan();achCPush();msg+=achRunTxt();if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();notify(msg,'#19e3c8',7)}
 function bank(){if(SC.pend>0){const v=SC.pend;SC.total+=SC.pend;pop('KASAYA','#19e3c8');acBank(v);achBank(v);if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
 // hava ve gece puanı: sis (çölde kum fırtınası) x2, yağmur ya da gece x1,5 (üst üste binmez, en yükseği geçer)
 // HUD ve başlangıç yazısı için toplam çarpan: kazasız modun x1,5'i de dahil, puansız test sürüşünde 1
@@ -1284,6 +1311,10 @@ document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&LB.runT)
 // v3.85: başarım ödülü (10.000 puan). Başarım ve ödül aynı yazımda hesaba geçer; kurallar ödül sayısını oyun süresine bağlar:
 // ilk 20 ödül hemen, sonrası her 30 saniyelik oyun süresine 1 ödül (hile ile açılan başarımlar puanı bir anda şişiremez)
 const ACH_REWARD=10000,achCap=p=>20+Math.floor((p.time||0)/30);
+// v3.85: bekleyen ödüllerin hepsi tek yazmayla (oyun süresi sınırına kadar)
+async function acClaimAll(ids){const p=ACC.p;if(!ACC.user||!p)throw{code:'no-user'};if(p.ban)throw{code:'banned'};const R=new Set(p.achR||[]);ids=ids.filter(x=>!R.has(x));
+ const room=Math.max(0,achCap(p)-R.size);if(!room)throw{code:'ach-cap'};ids=ids.slice(0,room);if(!ids.length)return 0;const F=ACC.F;
+ await tmo(F.updateDoc(F.doc(ACC.db,'players',ACC.user.uid),{ach:F.arrayUnion(...ids),achR:F.arrayUnion(...ids),points:F.increment(ACH_REWARD*ids.length),lastAt:F.serverTimestamp()}),12000);return ids.length}
 async function acClaim(id){const p=ACC.p;if(!ACC.user||!p)throw{code:'no-user'};if(p.ban)throw{code:'banned'};if((p.achR||[]).includes(id))return 'had';
  if((p.achR||[]).length+1>achCap(p))throw{code:'ach-cap'};const F=ACC.F;
  await tmo(F.updateDoc(F.doc(ACC.db,'players',ACC.user.uid),{ach:F.arrayUnion(id),achR:F.arrayUnion(id),points:F.increment(ACH_REWARD),lastAt:F.serverTimestamp()}),12000);return 'ok'}
@@ -1731,6 +1762,7 @@ addEventListener('keydown',e=>{
  keys[c]=true;
  if(state==='ride'){if(c==='KeyP'&&e.shiftKey){endRide('Arabadan indin.');return}if(c==='Escape'){if(uiOpen){if(!$('settings').classList.contains('hide'))closeSettings();else resumeGame()}else openPause();return}if(c==='Enter'&&!uiOpen){openPause();setTimeout(()=>{try{$('chatIn').focus()}catch(x){}},30);return}if(uiOpen)return;if(c==='KeyV'){rideCam=rideCam===2?0:2;notify(rideCam===2?'Yolcu koltuğu':'Takip kamerası')}return}
  if(state!=='run'&&state!=='crash'){if(c==='Escape'&&!$('settings').classList.contains('hide')){closeSettings()}return}
+ if(!$('crashP').classList.contains('hide')){if(c==='Escape'||c==='Enter'||c==='Space'||c==='KeyP'){e.preventDefault();crashPit()}return}
  if(c==='Enter'&&online.on&&!uiOpen){openPause();setTimeout(()=>{try{$('chatIn').focus()}catch(x){}},30);return}
  if(c==='Escape'){if(uiOpen){if(!$('settings').classList.contains('hide'))closeSettings();else resumeGame()}else openPause();return}
  if(uiOpen)return;
@@ -3331,7 +3363,7 @@ function update(dt){
   // signals auto-cancel
   if(sig){sigT+=dt;if(sigT>8)sig=0}
   scoring(dt);edsTick(dt);
-  if(state==='crash'){crashT+=dt;if(crashT>2.8&&RUN.over){if(!RUN.done){RUN.done=true;runOver('Kaza yaptın. '+(RUN.km||0).toFixed(1).replace('.',',')+' km gittin, '+fmt(SC.total)+' puan.')}}else if(crashT>2.8){toPit('Pitten tekrar başlıyorsun');AU.burst(0.3,800,1,0.2)}}
+  if(state==='crash'){crashT+=dt;if(crashT>2.8&&RUN.over){if(!RUN.done){RUN.done=true;runOver('Kaza yaptın. '+(RUN.km||0).toFixed(1).replace('.',',')+' km gittin, '+fmt(SC.total)+' puan.')}}else if(crashT>2.8&&!uiOpen)crashOpen()}
   SC.hitCD=Math.max(0,SC.hitCD-dt);
  }
  if(state==='ride')rideSync(dt);
@@ -3449,7 +3481,7 @@ function drawHUD(){
  if(state==='crash'){
   const t=crashT,bkC=isBike(car.si);if(t<0.8&&!bkC){const r=Math.min(1,t/0.18)*Math.min(W,H)*0.42;hx.fillStyle=`rgba(245,245,240,${0.92*clamp(1-(t-0.45)/0.35,0,1)})`;hx.beginPath();hx.ellipse(W/2,H*0.55,r*1.15,r,0,0,TAU);hx.fill()}
   const bl=clamp((t-0.5)/0.6,0,1)*clamp((2.8-t)/0.3,0,1);hx.fillStyle=`rgba(0,0,0,${bl})`;hx.fillRect(0,0,W,H);
-  if(t>0.8&&t<2.7){hx.globalAlpha=clamp((t-0.8)/0.3,0,1);txt(bkC?'DÜŞTÜN':'PATLADIN',W/2,H/2,86*k,'#ff3b4e','center');stx((bkC?'Motordan düştün.':'Airbag açıldı.')+(RUN.over?' Kazasız mod bitti, kasadaki puanların yazılıyor…':' Puanların kasada, pite dönülüyor…'),W/2,H/2+48*k,20*k,'#e9f1ff','center');hx.globalAlpha=1}
+  if(t>0.8&&t<2.7){hx.globalAlpha=clamp((t-0.8)/0.3,0,1);txt(bkC?'DÜŞTÜN':'PATLADIN',W/2,H/2,86*k,'#ff3b4e','center');stx((bkC?'Motordan düştün.':'Airbag açıldı.')+(RUN.over?' Kazasız mod bitti, kasadaki puanların yazılıyor…':' Kasadaki puanların duruyor.'),W/2,H/2+48*k,20*k,'#e9f1ff','center');hx.globalAlpha=1}
  }
 }
 // online: odadaki öteki oyuncular ve aradaki mesafe (yol boyunca, öndeyse +)
@@ -3535,7 +3567,7 @@ function render(dt){
 let hudSk=0;
 
 // ================= UI =================
-const screens=['home','online','garage','settings','pause','lb','acct','adm','achP','achW'];
+const screens=['home','online','garage','settings','pause','lb','acct','adm','achP','achW','crashP'];
 function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;if(isTouch&&T.relAll)T.relAll();$('board').classList.add('hide');if(id==='online'&&online.on&&online.creator&&typeof placeEnv==='function'){placeEnv('lobby');syncAll()}}
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false;if(isTouch&&T.relAll)T.relAll();const e=document.getElementById('mnote');if(e)e.style.opacity='0'}
 function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button')){const on=b.dataset.v===String(get());b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
@@ -3570,7 +3602,7 @@ $('tcs').addEventListener('change',e=>{cfg.tcs=e.target.checked;saveCfg()});
 $('mb').addEventListener('change',e=>{cfg.mb=e.target.checked;saveCfg()});
 $('esp').addEventListener('change',e=>{cfg.esp=e.target.checked;saveCfg();notify(cfg.esp?'ESP açık':'ESP kapalı')});
 $('vol').addEventListener('input',e=>{cfg.vol=+e.target.value;saveCfg();AU.vol()});
-$('openLb').addEventListener('click',lbOpen);$('openAch').addEventListener('click',achOpen);$('achBack').addEventListener('click',()=>show('home'));$('achWait').addEventListener('click',achWaitOpen);$('achWBack').addEventListener('click',achOpen);for(const id of['achRw','achList'])$(id).addEventListener('click',e=>{const r=e.target.closest('.rw');if(r)achTap(r)});$('lbBack').addEventListener('click',()=>show('home'));$('lbRe').addEventListener('click',lbOpen);
+$('openLb').addEventListener('click',lbOpen);$('openAch').addEventListener('click',achOpen);$('achBack').addEventListener('click',()=>show('home'));$('achWait').addEventListener('click',achWaitOpen);$('achAll').addEventListener('click',achAllTap);$('achWBack').addEventListener('click',achOpen);for(const id of['achRw','achList'])$(id).addEventListener('click',e=>{const r=e.target.closest('.rw');if(r)achTap(r)});$('lbBack').addEventListener('click',()=>show('home'));$('lbRe').addEventListener('click',lbOpen);
 // a name that belongs to someone else keeps you on the menu until you change it
 const nameTaken=()=>false;
 function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;return cvs(220,90,(x,w,h)=>{const sc=w*0.88/p.L,ox=w/2,oy=h-6;const Q=(F,y)=>[ox-F*sc,oy-y*sc];
@@ -3634,7 +3666,8 @@ $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 function resumeGame(){paused=false;if(LB.pz&&LB.runT){LB.runT=performance.now();LB.pz=0}hideAll()}
 $('resume').addEventListener('click',resumeGame);
 $('pPit').addEventListener('click',()=>{resumeGame();if(state==='ride'){endRide('Arabadan indin.');return}toPit('Pite döndün')});
-$('pMenu').addEventListener('click',()=>{if(state==='ride'){ride.peer=null;sig=0;hazard=false;state='menu';if(online.on&&online.nr)online.nr.presence({st:'lobby',ps:null,npc:null}).catch(()=>{});show('home');return}if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow()});
+$('crPit').addEventListener('click',crashPit);$('crMenu').addEventListener('click',()=>{hideAll();$('pMenu').click()});
+$('pMenu').addEventListener('click',()=>{if(state==='ride'){ride.peer=null;sig=0;hazard=false;state='menu';if(online.on&&online.nr)online.nr.presence({st:'lobby',ps:null,npc:null}).catch(()=>{});show('home');return}if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');bestShow();store.set(CK(),AS.c);achScan();achCPush();if(RUN.achN){notify(achRunTxt().trim(),'#ffd84a',6);RUN.achN=0}});
 // leaderboard
 function renderBoard(){
  const rows=[];rows.push({n:(cfg.name||'Oyuncu')+' (sen)',c:car.si,sc:SC.total+SC.pend,mk:SC.mk,bc:SC.bestCombo,me:true});

@@ -37,6 +37,20 @@ r=await G.acClaim('first');p=await raw('players/'+U);ok('30 sn oyun süresiyle 2
 await waitP(()=>A.p&&(A.p.achR||[]).length===21);
 e=null;try{await G.acClaim('mt5')}catch(x){e=x.code}ok('22. ödül için yine 30 sn daha gerekir',e==='ach-cap',String(e));
 
+// 3b. v3.85 toplu ödül (Tümünü topla): tek yazma, süre sınırına kadar alır, fazlasını bırakır
+const ids2=Array.from({length:10},(_,i)=>'u'+i);
+await set({ach:[...ids2,'v1','v2'],achR:[],time:0,points:0});
+let n=await G.acClaimAll([...ids2,'v1','v2']);p=await raw('players/'+U);
+ok('acClaimAll: 12 ödül tek yazmayla (+120.000)',n===12&&p.points===120000&&p.achR.length===12,n+' '+p.points);
+await waitP(()=>A.p&&(A.p.achR||[]).length===12);
+c=await err(()=>F.updateDoc(me(),{achR:F.arrayUnion('zz1','zz2'),ach:F.arrayUnion('zz1','zz2'),points:F.increment(30000),lastAt:F.serverTimestamp()}));ok('Kurallar: toplu yazmada puan ödül sayısıyla birebir olmalı (2 ödül 30.000 olamaz)',denied(c),c);
+const ids3=Array.from({length:15},(_,i)=>'w'+i);await set({ach:[...ids2,'v1','v2',...ids3],time:0});
+n=await G.acClaimAll(ids3);p=await raw('players/'+U);
+ok('acClaimAll: süre sınırında durur (20. ödüle kadar 8 tane alır)',n===8&&p.points===200000&&p.achR.length===20,n+' '+p.points);
+await waitP(()=>A.p&&(A.p.achR||[]).length===20);
+e=null;try{await G.acClaimAll(ids3)}catch(x){e=x.code}ok('acClaimAll: sınır dolunca "ach-cap" der, yazmaz',e==='ach-cap'&&(await raw('players/'+U)).points===200000,String(e));
+c=await err(()=>F.updateDoc(me(),{achR:F.arrayUnion('w10','w11'),points:F.increment(20000),lastAt:F.serverTimestamp()}));ok('Kurallar: toplu yazmada da süre sınırı aşılamaz',denied(c),c);
+
 // 4. sayaçlar (achC)
 c=await err(()=>F.updateDoc(me(),{achC:{mkT:12,kmT:3.5,'mc_supra':4},lastAt:F.serverTimestamp()}));ok('Sayaçlar hesaba yazılır',!c,c);
 c=await err(()=>F.updateDoc(me(),{achC:'x',lastAt:F.serverTimestamp()}));ok('Sayaç alanı harita olmalı',denied(c),c);

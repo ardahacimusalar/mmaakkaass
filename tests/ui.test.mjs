@@ -39,4 +39,19 @@ const mkN=(state,uiOpen)=>{const ctx={state,uiOpen,notes:[],shown:[]};ctx.menuNo
 t('bildirim: ana menüde sadece menü şeridine gider, sonraki sürüşe kalmaz',()=>{const x=mkN('menu',true);x.notify('Oyun bitti','#fff',7);assert.equal(x.notes.length,0);assert.deepEqual(x.shown,[['Oyun bitti',7]])});
 t('bildirim: sürüşte HUD kuyruğuna gider',()=>{const x=mkN('run',false);x.notify('Başarım: İlk Makas','#ffd84a',5);assert.equal(x.notes.length,1);assert.equal(x.shown.length,0)});
 t('bildirim: yola çıkarken (state run, menü henüz kapanmamış) HUD da gösterir',()=>{const x=mkN('run',true);x.notify('Otoban');assert.equal(x.notes.length,1);assert.equal(x.shown.length,1)});
+
+// --- v3.85: sürerken başarım bildirimi yok, kaza/koşu sonunda sayılır ---
+const AG=cut('function achGive(id){','function achScan(){'),ART=line(/const achRunTxt=[^\n]*/);
+const mkA=(state,acc=true)=>{const ctx={state,RUN:{achN:0},AS:{got:new Set(),nw:[],nT:0,sT:0},ACH_BY:new Map([['a',{n:'A'}],['b',{n:'B'}]]),store:{set(){}},AK:()=>'k',notes:[],pushes:0,
+ fmt:n=>String(n),accOn:()=>acc,AU:{tick(){}},setTimeout:(f)=>{ctx._f=f;return 1},clearTimeout(){}};ctx.notify=(t)=>ctx.notes.push(t);ctx.achPush=()=>ctx.pushes++;ctx.achBadge=()=>{};
+ vm.runInNewContext(AG+';'+ART+';this.achGive=achGive;this.achRunTxt=achRunTxt',ctx);return ctx};
+t('başarım: sürüşte açılınca bildirim çıkmaz, koşu sayacı artar, hesaba yine yazılır',()=>{const x=mkA('run');x.achGive('a');x.achGive('b');x.achGive('a');
+ assert.equal(x.RUN.achN,2);assert.equal(x.AS.nw.length,0);x._f&&x._f();assert.equal(x.notes.length,0);assert.equal(x.pushes,1)});
+t('başarım: kaza ekranında da bildirim yok',()=>{const x=mkA('crash');x.achGive('a');assert.equal(x.RUN.achN,1);x._f&&x._f();assert.equal(x.notes.length,0)});
+t('başarım: menüde açılan başarım eskisi gibi bildirilir',()=>{const x=mkA('menu');x.achGive('a');x._f();assert.equal(x.notes.length,1);assert.equal(x.RUN.achN,0)});
+t('başarım: koşu sonu yazısı sayıyı verir, hesapsızken ödül cümlesi yok',()=>{const x=mkA('run');assert.equal(x.achRunTxt(),'');x.RUN.achN=3;assert.match(x.achRunTxt(),/Bu koşuda 3 başarım kazandın, ödüllerini/);
+ const y=mkA('run',false);y.RUN.achN=1;assert.equal(y.achRunTxt(),' Bu koşuda 1 başarım kazandın.')});
+t('kaza paneli: Pitten devam et ve Ana menü düğmeleri var, kaza artık kendiliğinden pite dönmüyor',()=>{assert.match(S,/id="crashP"/);assert.match(S,/id="crPit"[^>]*>Pitten devam et</);assert.match(S,/id="crMenu"/);
+ assert.match(S,/crashT>2\.8&&!uiOpen\)crashOpen\(\)/);assert.doesNotMatch(S,/crashT>2\.8[^;]*toPit\(/)});
+t('toplu toplama: düğme ve çekirdek fonksiyon var',()=>{assert.match(S,/id="achAll"/);assert.match(S,/async function acClaimAll\(ids\)/)});
 console.log(n+' test geçti');

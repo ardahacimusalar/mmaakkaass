@@ -948,8 +948,10 @@ function crashOpen(){achScan();const n=RUN.achN||0,bk=isBike(car.si),lost=(crash
  $('crS').textContent=RMODE[RUN.m]&&RMODE[RUN.m].np?'Test sürüşü: bu modda puan yazılmaz.':(lost>0?fmt(lost)+' puan kasaya girmeden yandı. ':'')+'Kasada '+fmt(SC.total)+' puan.';
  $('crA').textContent=n?'Bu koşuda '+fmt(n)+' başarım kazandın':'Bu koşuda henüz başarım yok';
  const w=accOn()?achClaimable().length:0;$('crA2').textContent=w?fmt(w)+' ödül Başarımlar ekranında seni bekliyor.':'';
- show('crashP');setTimeout(()=>{try{$('crPit').focus()}catch(e){}},50)}
-function crashPit(){if(state!=='crash')return;hideAll();toPit('Pitten devam ediyorsun');AU.burst(0.3,800,1,0.2)}
+ // BF-01: panel açıkken tek kişilikte oyun durur (pause menüsü gibi): oyun süresi sayılmaz, zamana karşı süre akmaz
+ paused=!online.on;if(paused&&LB.runT&&!LB.pz){lbTick(false);LB.pz=1}
+show('crashP');setTimeout(()=>{try{$('crPit').focus()}catch(e){}},50)}
+function crashPit(){if(state!=='crash')return;resumeGame();toPit('Pitten devam ediyorsun');AU.burst(0.3,800,1,0.2)}
 function toPit(reason){
  // kazasız modda kazadan sonra pite dönülemez: koşu biter (Shift+P ya da menüden pit kazayı silmesin)
  if(RUN.over){if(!RUN.done){RUN.done=true;runOver('Kaza yaptın. '+(RUN.km||0).toFixed(1).replace('.',',')+' km gittin, '+fmt(SC.total)+' puan.')}return}

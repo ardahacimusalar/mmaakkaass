@@ -52,12 +52,20 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 | BUG-43 | C6 el freni/debriyaj, motosiklette arka fren | P1 | FIXED | v3.84 | PASS — tests/bh1 phys.test |
 | BUG-44 | C7 çevrimdışı: eksik dosyayla hazır deme | P1 | FIXED | v3.84 | PASS — tests/sw.test.mjs |
 | BUG-45 | firestore.rules oyuncu güncelleme kuralı 1000 ifade sınırına dayanıyordu | P0 | FIXED (emülatör) / BLOCKED (canlı) | v3.83 | PASS — emülatör; canlıda yayın bekliyor |
+| BF-01 | Kaza paneli (v3.85) açıkken oyun duraklamıyordu: oyun süresi sayılıyor, zamana karşı süre akıyordu | P2 | FIXED (dal bugfix/kaza-paneli-sure) | — | PASS — tests/bh1/crashpanel.test.mjs (önce FAIL: 90 sn sayıldı, beklenen 30); tarayıcı NOT TESTED |
 
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
 
 ## Ayrıntılar
+
+### BF-01 — Kaza paneli açıkken oyun duraklamıyordu
+- Bulan: Makas Bug Finder & Fixer, 20 Ara 2026.
+- Belirti: v3.85'teki kaza paneli (PATLADIN/DÜŞTÜN) oyuncunun basmasını bekler, ama tek kişilikte oyun duraklamaz. Panelde beklenen süre (1) oyun süresine sayılıyordu (süre istatistiği ve süreye bağlı başarım ödülü sınırı achCap şişer), (2) Zamana karşı modunda RUN.t akıyordu, süre panelde bitebiliyordu.
+- Sebep: crashOpen() sadece show('crashP') yapıyordu; duraklat menüsündeki paused + LB.pz yoktu. crashPit() hideAll() ile çıkıyordu.
+- Düzeltme: crashOpen'da paused=!online.on ve lbTick(false); LB.pz=1 (openPause ile aynı). crashPit'te hideAll yerine resumeGame (paused=false, süre sayacı yeniden başlar). Online'da duraklatma yok, davranış değişmedi.
+- Test: tests/bh1/crashpanel.test.mjs — düzeltmeden önce 2 FAIL, sonra 5 PASS. bh1, unit, ui, sw, fuzz 780/780 PASS (node). Tarayıcıda NOT TESTED.
 
 ### BUG-31, BUG-32, BUG-33 — v3.83 puan güvenliği (başlıklar plan metninde)
 - Öncelik: P0 (plan A1 kapsamı)

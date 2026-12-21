@@ -166,6 +166,7 @@ button.pri:hover:not(:disabled){box-shadow:0 10px 30px rgba(25,227,200,.35),inse
 .homeLinks button{background:rgba(20,34,63,.7);font-size:15px;padding:12px 14px;border-radius:12px}
 #bestTxt{display:block;margin-top:10px;font-size:14px}#bestTxt:empty{display:none}
 .homeLinks button{justify-content:center}
+.homeLinks button.pri{background:linear-gradient(180deg,#3af0d6,#14cdb3);color:#04211d;border-color:var(--teal)}
 details.help{margin-top:18px;border:1px solid rgba(143,162,196,.16);border-radius:14px;background:rgba(6,12,26,.35)}
 details.help>summary{cursor:pointer;list-style:none;padding:13px 16px;font-weight:700;font-size:15px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;min-height:44px}
 details.help>summary::-webkit-details-marker{display:none}
@@ -193,7 +194,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.90</div>
-<script>window.MAKAS_BUILD='202612210450'</script>
+<script>window.MAKAS_BUILD='202612212045'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -848,7 +849,7 @@ function startLC(n,tl,P,quick){if(!quick&&lcBlocks(n,tl))return false;n.from=n.l
 function abortLC(n){if(n.st===1){n.st=0;n.sig=0;n.to=n.lane;n.cd=3}else if(n.st===2){const f=n.from;n.from=n.to;n.to=f;n.lp=1-n.lp;n.sig=Math.sign(n.to-n.from);n.ab=1;n.cd=4}}
 // v3.90: Civic FC5 sireni açıkken önündeki trafik orta şeridin ortasında koridor açar: soldaki iki şerit sola, sağdaki iki şerit sağa yaslanır,
 // ortada yaklaşık 1,5 araba genişliğinde boşluk kalır ve çakarlı araç o aradan geçer. Koridordaki araçlar biraz yavaşlar ve şerit değiştirmez.
-const COR={G:1.4,ahead:320,behind:45,rate:1.7};let corSrc=[];
+const COR={G:2.35,ahead:320,behind:45,rate:1.7};let corSrc=[];
 function corSources(){const a=[];if(polS&&isPol()&&state==='run')a.push(car.y);if(online.on)for(const r of online.rp.values())if(r.inGame&&r.sr&&!r.crash)a.push(r.y);return a}
 function corTgt(l,W){const C=LANE*NL/2;if(l===0)return Math.min(lc(0),Math.max(W/2+0.2,lc(0)-0.5))-lc(0);if(l===NL-1)return Math.max(lc(l),Math.min(ROADW-W/2-0.2,lc(l)+0.5))-lc(l);return(l<NL/2?C-COR.G-W/2:C+COR.G+W/2)-lc(l)}
 function inCor(n){for(const y of corSrc)if(n.s>y-COR.behind&&n.s<y+COR.ahead)return true;return false}

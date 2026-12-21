@@ -27,7 +27,7 @@ const step=(t,on)=>{const dt=1/30;for(let k=0;k<t*30;k++){G.pol=on;G.cs=G.corSou
 // 1) 4 saniye siren: ortada boşluk açılmış olmalı
 step(4,true);
 for(const n of G.npcs){if(n.s<G.car.y-G.COR.behind||n.s>G.car.y+G.COR.ahead)continue;const lo=n.d-n.W/2,hi=n.d+n.W/2;const g=n.d<C?C-hi:lo-C;if(g<minGap){minGap=g;worst=`şerit ${n.lane} d ${n.d.toFixed(2)} W ${n.W}`}if(n.lane!==lane0.get(n.id))lcs++}
-ok(minGap*2>=1.5*1.8,`ortada en az 1,5 araba genişliği boşluk (${(minGap*2).toFixed(2)} m, en yakın: ${worst})`);
+ok(minGap*2>=2.5*1.8,`ortada en az 2,5 araba genişliği boşluk (${(minGap*2).toFixed(2)} m, en yakın: ${worst})`);
 ok(lcs===0,`siren açıkken hiçbir araç şerit değiştirmedi (${lcs})`);
 const by=l=>G.npcs.filter(n=>n.lane===l&&n.s>G.car.y&&n.s<G.car.y+G.COR.ahead);
 ok(by(0).every(n=>n.d<G.lc(0)-0.3)&&by(1).every(n=>n.d<G.lc(1)-0.3),'sol şerit sola, soldan ikinci şerit onun yanına (sola) yaslandı');

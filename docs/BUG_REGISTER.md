@@ -61,6 +61,8 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 | BF-07 | Yasaklı oyuncuda "Adı değiştir" düğmesi vardı; basınca eşleştirmeye ait yanlış metin ("Bu eski hesap yasaklı, eşleştirilemez") çıkıyordu | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — tests/bh1/banrename.test.mjs (önce FAIL); tarayıcı NOT TESTED |
 | BF-08 | tests/emu npm test betiği names.test.mjs'i çalıştırmıyordu (ad testleri toplu koşuda atlanıyordu) | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | betik names + names2'yi de çalıştırır |
 | BF-13 | Ad belgeleri doldurulduktan sonra admin panelinde puan tavanı/şüpheli eşiği kaydedilince config/game baştan yazılıyordu (merge yok); unames bayrağı silinip oyun eski ad aramasına dönüyordu. Sadece feat/unames dalında | P2 | FIXED (dal bugfix/ayar-kaydi-unames) | — | PASS — tests/bh1/cfgmerge.test.mjs 4/4 (önce 3/4) |
+| BF-09 | İnternet yokken ad değiştirme 12 sn sonra "Bir şeyler ters gitti (timeout)" diyordu, ama yazma kuyrukta kalıp internet gelince ad yine de değişiyordu | P2 | FIXED (bugfix/ad-cevrimdisi-lobi, onay bekliyor) | — | PASS — tests/emu/oturum3.test.mjs (önce 0/4 FAIL); tarayıcı NOT TESTED |
+| BF-12 | Hesaptan çıkınca online lobide ve sohbette eski hesabın adı görünmeye devam ediyordu | P3 | FIXED (bugfix/ad-cevrimdisi-lobi, onay bekliyor) | — | PASS — tests/emu/oturum3.test.mjs; tarayıcı NOT TESTED |
 | BUG-46 | i20'nin 3. stop lambası arabanın önünde, havada çiziliyordu (rearF gövde üstündeki yükseklikte ön uca düşüyordu); "test edildi" denmişti | P1 | FIXED | v3.89 | PASS — tests/shots/render.mjs (eski sürümde FAIL); oyunda ekran görüntüsü |
 
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
@@ -203,3 +205,9 @@ Admin panelindeki "Kaydet" (puan tavanı, şüpheli eşiği) `config/game` belge
 "Ad belgelerini doldur" `config/game.unames=true` koyduktan sonra bu kayıt bayrağı siliyor, oyuncular eski iki sorguluk ad aramasına dönüyordu (bayrak açılınca kaldırılması gereken yavaş yol).
 Düzeltme: `setDoc(..., {merge:true})`. Kurallar değişmedi (config yazımı yalnız admin).
 Test: tests/bh1/cfgmerge.test.mjs, gerçek düğme işleyicisini sahte Firestore ile çalıştırır: 4/4 (önce 3/4). Emülatör points, account, economy, ach, names, names2, unames PASS.
+
+### BF-09 / BF-12 ayrıntı (Bug Finder oturum 3)
+- BF-09 kök neden: accRename çevrimdışıyken updateDoc'u Firestore kuyruğuna bırakıyordu; tmo 12 sn sonra 'timeout' atıyor, fbErr bunu tanımıyordu. Düzeltme: yazmadan önce `getDocFromServer` ile sunucuya ulaşılıyor mu bakılıyor (8 sn); ulaşılamazsa yazma hiç kuyruğa girmez. fbErr 'timeout' kodunu da "İnternete ulaşılamadı" mesajına bağlıyor (acClaim gibi başka tmo kullananlar da düzelir).
+- BF-12 kök neden: accUser(null) cfg.name'i sıfırlamıyordu; online varlık ve sohbet cfg.name kullanıyor. Düzeltme: çıkışta cfg.name boşaltılıyor (lobide 'Oyuncu', başlatınca 'Misafir' görünür).
+
+BF-12 inceleme notu (Mmaakkaass test görevi): çıkış satırı hiç giriş yapmamış misafirin adını da siliyordu, lobide "Misafir" yerine "Oyuncu" görünüyordu. Artık çıkışta (ya da süresi dolmuş oturumla açılışta) hesabın adı "Misafir" olur, misafirin adına dokunulmaz. Test: tests/bh1/cikisad.test.mjs 4/4 (önce 2/4), oturum3 5/5.

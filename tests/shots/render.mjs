@@ -33,6 +33,9 @@ for(const [d,i] of cars){
  const roofY=Math.max(...(d.gh||[[0,1.5]]).map(q=>q[1]))+0.15,errs=[];
  for(const [y,z] of bb(g.tail)){if(z<d.L*0.25)errs.push(`stop/arka lamba önde (z ${z.toFixed(2)})`);if(y<0.15||y>roofY)errs.push(`stop/arka lamba gövde dışında (y ${y.toFixed(2)})`)}
  for(const [y,z] of bb(g.head)){if(z>-d.L*0.25)errs.push(`far arkada (z ${z.toFixed(2)})`);if(y<0.1||y>roofY)errs.push(`far gövde dışında (y ${y.toFixed(2)})`)}
+ // fren parlaması (oyunda lambanın üstünde yanan ışık) kırmızı lambanın yüksekliğinde mi: lp.ty, o taraftaki stop camının y aralığında olmalı
+ if(g.lp){const tx=g.lp.tx??d.W/2-0.3,ys=[];const tp=T(g.tail).attributes.position.array;for(let k=0;k<tp.length;k+=3)if(tp[k]>0&&Math.abs(tp[k]-tx)<0.22)ys.push(tp[k+1]);
+  if(!ys.length)errs.push('fren parlamasının yanında stop camı yok');else{const y0=Math.min(...ys),y1=Math.max(...ys);if(Math.abs(g.lp.ty-(y0+y1)/2)>Math.max(0.03,(y1-y0)*0.3))errs.push(`fren parlaması stop camının ortasında değil (y ${g.lp.ty.toFixed(2)}, cam ${y0.toFixed(2)}-${y1.toFixed(2)})`)}}
  const uniq=[...new Set(errs)];if(uniq.length){fail++;console.log('FAIL',d.style,uniq.slice(0,4).join('; '))}else console.log('PASS',d.style,'ışıklar doğru yerde (stop/arka lambalar arkada, farlar önde)');
  for(const brk of[0,1]){
   const add=(geo,base)=>{if(geo)parts.push({geo:T(geo),base})};

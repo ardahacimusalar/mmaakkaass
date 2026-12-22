@@ -2347,10 +2347,11 @@ function smoothN(g,deg){const p=g.attributes.position.array,n=g.attributes.norma
  const out=new Float32Array(n.length);for(let i=0;i<N;i++){let sx=0,sy=0,sz=0;const ax=n[i*3],ay=n[i*3+1],az=n[i*3+2];for(const j of map.get(keys[i])){const bx2=n[j*3],by=n[j*3+1],bz=n[j*3+2];if(ax*bx2+ay*by+az*bz>=ct){sx+=bx2;sy+=by;sz+=bz}}const l=Math.hypot(sx,sy,sz)||1;out[i*3]=sx/l;out[i*3+1]=sy/l;out[i*3+2]=sz/l}
  g.setAttribute('normal',new THREE.BufferAttribute(out,3));return g}
 // body sculpt: rounded nose/tail in plan view, tumblehome above the beltline, crowned tops
-function mkShape(o,L,W,belt,roof){const hw=W/2,pf=o.pf??0.75,pr=o.pr??0.6,cf=o.cf??0.14,cr=o.cr??0.1,th=o.tumb??0.17,cw=o.crown??0.05,cl=o.cl;
+function mkShape(o,L,W,belt,roof){const hw=W/2,pf=o.pf??0.75,pr=o.pr??0.6,cf=o.cf??0.14,cr=o.cr??0.1,th=o.tumb??0.17,cw=o.crown??0.05,cl=o.cl,fl=o.flare??0,wr=o.wr??0.33;
  return(x,y,F)=>{let k=1;const ef=Math.max(0,(F-(L/2-pf))/pf),er=Math.max(0,(-F-(L/2-pr))/pr);k-=cf*ef*ef+cr*er*er;
   const t=clamp((y-belt)/(roof-belt),0,1.25);k*=1-th*t*(0.55+0.45*t);
-  const tb=clamp((cl+0.24-y)/0.24,0,1);k*=1-0.045*tb;const sd=(y-(belt-0.1))/0.07;k*=1+0.01*Math.exp(-sd*sd);// v4.00: soft shoulder line under the windows
+  const tb=clamp((cl+0.24-y)/0.24,0,1);k*=1-0.045*tb;if(fl){const bump=F0=>{const d=(F-F0)/0.6;return Math.exp(-d*d*d*d)},fy=clamp((2*wr+0.13-y)/0.13,0,1)*clamp((y-cl-0.02)/0.12,0,1);k*=1+fl*Math.max(bump(o.fa),bump(o.fa-o.wb))*fy}// mm v4.08: wheel-arch flares, the body swells over each wheel so the side isn't one flat slab
+  const sd=(y-(belt-0.1))/0.07;k*=1+0.01*Math.exp(-sd*sd);// v4.00: soft shoulder line under the windows
   const u=Math.min(1,Math.abs(x)/hw);const dy=y>cl+0.32?cw*(1-u*u)*clamp((y-cl-0.32)/0.3,0,1):0;return[x*k,y+dy]}}
 // wheels: tyre (lathe), rim per side, brake per side
 function tyreGeo(wr,ri,tw){const P=[[ri,-tw/2+0.012],[ri+0.025,-tw/2],[wr-0.04,-tw/2-0.004],[wr-0.012,-tw/2+0.028],[wr,-tw/2+0.065],[wr,tw/2-0.065],[wr-0.012,tw/2-0.028],[wr-0.04,tw/2+0.004],[ri+0.025,tw/2],[ri,tw/2-0.012]].map(([a,b])=>new THREE.Vector2(a,b));
@@ -2546,7 +2547,7 @@ function playerModel(o){let sideMir=null,tubR=null;
     const m=[(A.n[0]+B.n[0])/2,(A.n[1]+B.n[1])/2],ml=Math.hypot(m[0],m[1])||1;return[poly[i][0]+m[0]/ml*md,poly[i][1]+m[1]/ml*md]})};// a sharp corner keeps a short bevel instead of a long spike
   const outer=off(()=>-0.02),hole=off(dE);
   for(const sx of[-1,1]){const sh=new THREE.Shape(outer.map(([F,y])=>new THREE.Vector2(sx*F,y))),hp=new THREE.Path(hole.map(([F,y])=>new THREE.Vector2(sx*F,y)).reverse());sh.holes.push(hp);
-   const g=new THREE.ShapeGeometry(sh);g.rotateY(sx*Math.PI/2);g.translate(sx*(Wg/2+0.007),0,0);g.computeVertexNormals();S.push(tessCap(prim(g,0,0,0,pc),0.05))}}
+   const g=new THREE.ShapeGeometry(sh);g.rotateY(sx*Math.PI/2);g.translate(sx*(Wg/2+0.007),0,0);g.computeVertexNormals();S.push(tessCap(prim(g,0,0,0,pc),0.14))}}
  for(const sx of[-1,1]){const x=sx*(Wg/2-0.015);SA.push(beam(fb[0],fb[1],rr1[0],rr1[1],x+sx*0.01,0.07,0.06,pc));{const cw=o.cp??0.075;S.push(beam(rb[0],rb[1]+0.01,rr0[0],rr0[1]+0.01,x-sx*(cw-0.075)/2,cw,0.1,pc))}
   if(o.bp!==false){const t=o.bp??0.45,bF=lerp(rb[0],fb[0],t);M.push(beam(bF,lerp(rb[1],fb[1],t),bF+0.03,lerp(rr0[1],rr1[1],t),x+sx*0.004,0.07,0.08,'#0e0f11'))}
   // window trim along the belt and the roof rail
@@ -2779,7 +2780,7 @@ let _frk=null;function furkMat(){return _frk||(_frk=scriptSticker(['Furkan Çavu
 shinyMat.envMap=envCube;shinyMat.combine=THREE.MixOperation;shinyMat.reflectivity=0.08;
 // player cars
 const PDEF=[
- {player:1,style:'supra',det:{rep:'mirror',ant:'fin'},cp:0.3,plate:'50 ABH 0405',L:4.52,W:1.81,col:'#ff6a13',roof:'#141518',cl:0.13,wr:0.34,fa:4.52/2-0.99,wb:2.55,tk:1.52,tyw:0.245,top:[[0,0.5],[0.015,0.86],[0.07,0.95],[0.2,0.93],[0.7,0.855],[0.87,0.76],[0.97,0.64],[1,0.47]],gh:[[0.2,0.93],[0.38,1.25],[0.55,1.275],[0.7,0.855]],bp:false,doors:2,
+ {player:1,style:'supra',flare:0.05,det:{rep:'mirror',ant:'fin'},cp:0.3,plate:'50 ABH 0405',L:4.52,W:1.81,col:'#ff6a13',roof:'#141518',cl:0.13,wr:0.34,fa:4.52/2-0.99,wb:2.55,tk:1.52,tyw:0.245,top:[[0,0.5],[0.015,0.86],[0.07,0.95],[0.2,0.93],[0.7,0.855],[0.87,0.76],[0.97,0.64],[1,0.47]],gh:[[0.2,0.93],[0.38,1.25],[0.55,1.275],[0.7,0.855]],bp:false,doors:2,
   ly:0.66,hx:0.62,hw:0.42,hh:0.1,ty:0.82,tx:0.62,tw:0.5,th:0.07,ry:0.7,rpy:0.5,exh:[[-0.55],[0.55]],fuel:1,pf:0.8,cf:0.17,tumb:0.2,crown:0.06,
   rim:{n:5,dbl:true,c:'#34373c',lip:'#8a9098',cal:'#d0141c',cap:'#d0141c'},sw:{r:0.178,mark:'#d21a1a',grip:'#1e1e21',badge:'#d0141c',btn:'#cfcfcf'},
   int:{dash:'#232428',acc:'#a32222',seat:'#26272a',seat2:'#a11c1c',door:'#2a2b2f',trim:'#35373d'},shirt:'#1f2a3a',
@@ -2800,7 +2801,7 @@ const PDEF=[
    M.push(bxS(W-0.2,0.03,0.12,0,0.24,L/2-0.06,'#0e0f11',8));for(const s of[-1,1]){g.dec(1,0.16,0.07,s*0.68,0.33,'#0b0c0d',M,1);const f=cylZ(0.03,0.02,14,s*0.68,0.33,g.frontF(0.33)-0.22,'#fff');f._off=0.025;g.H.push(f)}
    for(const s of[-1,1]){M.push(bxS(0.26,0.012,0.12,s*0.28,at(T(0.87))+0.006,T(0.87),'#0b0c0d',4));M.push(bxS(0.012,0.08,0.3,s*(W/2+0.004),0.42,g.Ff-0.62,'#0b0c0d'))}
    M.push(bxS(W-0.28,0.03,0.16,0,g.cl-0.015,L/2-0.21,'#0e0f11',8));M.push(extr([[T(0),0.25],[T(0.06),0.42],[T(0.06),0.25]],W*0.7,'#111',0.01));C.push(cylY(0.012,0.06,8,0,rtop(T(0.42))+0.025,T(0.42),'#111',0.03))}},
- {player:1,style:'r34',det:{},cp:0.22,plate:'50 ABH 0405',L:4.6,W:1.79,col:'#2457d6',cl:0.14,wr:0.33,fa:4.6/2-0.83,wb:2.665,tk:1.485,tyw:0.245,top:[[0,0.62],[0.012,0.97],[0.22,1.0],[0.25,1.0],[0.66,0.95],[0.9,0.86],[0.98,0.8],[1,0.55]],gh:[[0.24,1.0],[0.36,1.36],[0.6,1.38],[0.68,0.95]],doors:2,rear:true,
+ {player:1,style:'r34',flare:0.045,det:{},cp:0.22,plate:'50 ABH 0405',L:4.6,W:1.79,col:'#2457d6',cl:0.14,wr:0.33,fa:4.6/2-0.83,wb:2.665,tk:1.485,tyw:0.245,top:[[0,0.62],[0.012,0.97],[0.22,1.0],[0.25,1.0],[0.66,0.95],[0.9,0.86],[0.98,0.8],[1,0.55]],gh:[[0.24,1.0],[0.36,1.36],[0.6,1.38],[0.68,0.95]],doors:2,rear:true,
   ly:0.74,hx:0.6,hw:0.44,hh:0.12,ty:0.84,tx:0.6,tw:0.22,th:0.22,ry:0.78,rpy:0.58,exh:[[0.55]],fuel:1,pf:0.42,cf:0.05,pr:0.4,cr:0.05,tumb:0.1,crown:0.03,
   rim:{n:6,c:'#b9bdc3',cal:'#c79a2a',w:0.05},sw:{r:0.182,badge:'#c8141c',spk:'#26272b',grip:'#1c1c1f'},
   int:{dash:'#26272b',acc:'#62666f',seat:'#2a2b2f',seat2:'#4c505a',door:'#2c2d31',trim:'#3a3c42'},shirt:'#2d2d2d',
@@ -2816,7 +2817,7 @@ const PDEF=[
    // big lower intake with the plate in it, brake ducts each side, black lip; rear diffuser
    g.dec(1,0.8,0.17,0,0.43,'#0b0c0d',M,6);for(const s of[-1,1])g.dec(1,0.2,0.12,s*0.66,0.45,'#0b0c0d',M,2);g.dec(1,W-0.24,0.05,0,0.27,'#121315',M,9);
    g.dec(-1,W-0.5,0.1,0,0.3,'#0b0c0d',M,7);g.dec(-1,0.16,0.04,0,0.84,'#c8141c',C,1,0.01)}},
- {player:1,style:'mustang',det:{rep:false,ant:'fin',us:true},cp:0.34,plate:'50 ABH 0405',L:4.79,W:1.92,col:'#30343c',cl:0.14,wr:0.35,fa:4.79/2-0.9,wb:2.72,tk:1.61,tyw:0.265,top:[[0,0.6],[0.012,0.94],[0.07,1.0],[0.2,1.0],[0.62,0.98],[0.85,0.9],[0.98,0.8],[1,0.58]],gh:[[0.2,1.0],[0.4,1.33],[0.55,1.34],[0.64,0.98]],bp:false,doors:2,rear:true,
+ {player:1,style:'mustang',flare:0.05,det:{rep:false,ant:'fin',us:true},cp:0.34,plate:'50 ABH 0405',L:4.79,W:1.92,col:'#30343c',cl:0.14,wr:0.35,fa:4.79/2-0.9,wb:2.72,tk:1.61,tyw:0.265,top:[[0,0.6],[0.012,0.94],[0.07,1.0],[0.2,1.0],[0.62,0.98],[0.85,0.9],[0.98,0.8],[1,0.58]],gh:[[0.2,1.0],[0.4,1.33],[0.55,1.34],[0.64,0.98]],bp:false,doors:2,rear:true,
   ly:0.8,hx:0.66,hw:0.36,hh:0.08,ty:0.85,tx:0.6,tw:0.36,th:0.12,ry:0.82,rpy:0.55,exh:[[-0.6],[-0.48],[0.48],[0.6]],fuel:-1,pf:0.7,cf:0.12,
   rim:{n:10,c:'#232528',lip:'#9aa0a8',cal:'#c8141c',w:0.034},sw:{r:0.186,badge:'#c9ced4',btn:'#bbbbbb',spk:'#2a2b2f'},
   int:{dash:'#222326',acc:'#b0b6be',seat:'#242426',seat2:'#6e1d1d',door:'#2a2b2d',trim:'#35373b'},shirt:'#3a2f25',
@@ -2835,7 +2836,7 @@ const PDEF=[
    g.dec(1,0.16,0.08,0,0.6,'#c9ced4',C,1,0.01);g.dec(1,1.1,0.06,0,0.27,'#0b0c0d',M,7);
    for(const s of[-1,1]){M.push(bxS(0.22,0.012,0.16,s*0.34,at(T(0.8))+0.006,T(0.8),'#0b0c0d',3));M.push(bxS(0.012,0.12,0.26,s*(W/2+0.004),0.62,g.Fr+0.62,'#0b0c0d'))}
    S.push(beam(T(0.0),0.995,T(0.05),1.065,0,W-0.4,0.03,g.col));M.push(bxS(W-0.3,0.03,0.16,0,g.cl-0.015,L/2-0.21,'#0e0f11',8))}},
- {player:1,style:'f458',det:{rep:false,seam:false},cp:0.24,plate:'50 ABH 0405',L:4.53,W:1.94,col:'#d0101c',cl:0.11,wr:0.34,fa:4.53/2-1.0,wb:2.65,tk:1.63,tyw:0.265,top:[[0,0.55],[0.012,0.84],[0.05,0.92],[0.3,0.92],[0.42,0.92],[0.62,0.85],[0.82,0.72],[0.97,0.56],[1,0.42]],gh:[[0.36,0.92],[0.43,1.17],[0.6,1.2],[0.74,0.79]],bp:false,pillar:'#d0101c',doors:2,
+ {player:1,style:'f458',flare:0.06,det:{rep:false,seam:false},cp:0.24,plate:'50 ABH 0405',L:4.53,W:1.94,col:'#d0101c',cl:0.11,wr:0.34,fa:4.53/2-1.0,wb:2.65,tk:1.63,tyw:0.265,top:[[0,0.55],[0.012,0.84],[0.05,0.92],[0.3,0.92],[0.42,0.92],[0.62,0.85],[0.82,0.72],[0.97,0.56],[1,0.42]],gh:[[0.36,0.92],[0.43,1.17],[0.6,1.2],[0.74,0.79]],bp:false,pillar:'#d0101c',doors:2,
   ly:0.66,hx:0.66,hw:0.42,hh:0.09,ty:0.78,tx:0.64,tw:0.18,th:0.18,ry:0.7,rpy:0.66,exh:[[-0.1],[0],[0.1]],eyeBack:0.72,pf:0.9,cf:0.2,tumb:0.22,crown:0.07,boot:false,hoodIn:0.3,paddles:'#141414',
   rim:{n:5,c:'#d3d6da',cal:'#f2c200',cap:'#f2c200',w:0.05},sw:{r:0.186,mark:'#f2c200',pad:'#131313',badge:'#f2c200',btn:'#d2141c',grip:'#181818',spk:'#1a1a1a'},
   int:{dash:'#202021',acc:'#3c3c3e',seat:'#262626',seat2:'#d2141c',door:'#29292a',trim:'#323234'},shirt:'#ececec',
@@ -2905,7 +2906,7 @@ const PDEF=[
    S.push(bxS(0.06,0.05,0.16,0,g.rtop(T(0.44))+0.022,T(0.44),'#111'));M.push(bxS(W-0.3,0.03,0.16,0,g.cl-0.015,L/2-0.21,'#0e0f11',8))}},
  // Honda Civic FC5 sedan (10th generation): long low fastback roof, sharp raked windscreen, thick chrome wing over the grille,
  // C-shaped tail lights wrapping onto the boot, strong rising shoulder line
- {player:1,style:'civic',beltY:0.995,det:{rep:'mirror',refl:false},cp:0.26,plate:'38 AAH 198',plateSty:'civic',noBadge:true,L:4.65,W:1.8,col:'#4b4f55',cl:0.13,wr:0.33,fa:4.65/2-0.93,wb:2.7,tk:1.54,tyw:0.215,
+ {player:1,style:'civic',flare:0.035,beltY:0.995,det:{rep:'mirror',refl:false},cp:0.26,plate:'38 AAH 198',plateSty:'civic',noBadge:true,L:4.65,W:1.8,col:'#4b4f55',cl:0.13,wr:0.33,fa:4.65/2-0.93,wb:2.7,tk:1.54,tyw:0.215,
   top:[[0,0.55],[0.004,0.7],[0.012,0.83],[0.024,0.92],[0.04,0.968],[0.06,0.985],[0.1,0.992],[0.13,0.99],[0.3,0.965],[0.5,0.94],[0.69,0.925],[0.75,0.905],[0.82,0.875],[0.88,0.84],[0.925,0.8],[0.955,0.755],[0.977,0.7],[0.991,0.63],[1,0.53]],
   gh:[[0.13,0.99],[0.36,1.38],[0.53,1.4],[0.69,0.925]],arc:0.05,wg:0.82,doors:4,rear:true,bp:0.5,cowl:0.12,
   ly:0.71,hx:0.62,hw:0.42,hh:0.07,ty:0.86,tx:0.62,tw:0.36,th:0.1,ry:0.8,rpy:0.66,fpy:0.42,exh:[[-0.52]],eyeBack:0.9,fuel:1,
@@ -3062,37 +3063,37 @@ const PDEF=[
  {bike:1,style:'bike',acc:'#d0142c',plate:'50 ABH 0405',L:2.07,W:0.78,col:'#17181c',col2:'#24262b',col3:'#d0142c',col4:'#eef0f2',wb:1.38,rf:0.30,rr:0.305,rake:25,exh:[[0.222]],exy:0.51,exz:0.78},
  // Honda Civic FE1 (11th generation sedan): long low bonnet, flat horizontal shoulder, long fastback-like rear window over a short boot,
  // slim sharp headlights joined by a black band with the H badge, wide black hexagon grille, slim tail lights wrapping onto the quarters
- {player:1,style:'fe1',det:{rep:'mirror',refl:false},cp:0.24,plate:'50 AEK 185',noBadge:true,L:4.67,W:1.8,col:'#f1f2ef',cl:0.13,wr:0.325,fa:4.67/2-0.94,wb:2.735,tk:1.54,tyw:0.215,
-  top:[[0,0.58],[0.004,0.74],[0.012,0.88],[0.022,0.975],[0.034,1.03],[0.05,1.055],[0.08,1.064],[0.13,1.066],[0.5,1.035],[0.755,0.965],[0.82,0.935],[0.88,0.9],[0.925,0.862],[0.958,0.815],[0.978,0.755],[0.991,0.675],[1,0.58]],
-  gh:[[0.13,1.066],[0.405,1.36],[0.59,1.365],[0.755,0.965]],arc:0.03,wg:0.82,doors:4,rear:true,bp:0.5,cowl:0.12,
-  ly:0.76,hx:0.6,hw:0.44,hh:0.06,ty:0.93,tx:0.6,tw:0.42,th:0.07,ry:0.86,rpy:0.72,fpy:0.42,exh:[[-0.52]],eyeBack:0.9,fuel:1,
+ {player:1,style:'fe1',flare:0.03,beltY:1.01,det:{rep:'mirror',refl:false},cp:0.24,plate:'50 AEK 185',noBadge:true,L:4.67,W:1.8,col:'#f1f2ef',cl:0.13,wr:0.325,fa:4.67/2-0.94,wb:2.735,tk:1.54,tyw:0.215,
+  top:[[0,0.56],[0.004,0.72],[0.012,0.86],[0.024,0.95],[0.04,0.99],[0.06,1.0],[0.1,1.005],[0.16,1.0],[0.3,0.975],[0.5,0.955],[0.68,0.94],[0.75,0.92],[0.82,0.895],[0.88,0.865],[0.925,0.83],[0.955,0.79],[0.977,0.74],[0.991,0.67],[1,0.58]],
+  gh:[[0.16,1.0],[0.37,1.39],[0.55,1.41],[0.68,0.94]],arc:0.045,wg:0.82,doors:4,rear:true,bp:0.5,cowl:0.12,
+  ly:0.74,hx:0.6,hw:0.44,hh:0.06,ty:0.87,tx:0.6,tw:0.42,th:0.07,ry:0.8,rpy:0.66,fpy:0.42,exh:[[-0.52]],eyeBack:0.9,fuel:1,
   pf:1.0,cf:0.25,pr:0.85,cr:0.17,tumb:0.2,crown:0.07,hoodIn:0.3,handle:'#f1f2ef',skirt:'#141518',mir:'#0d0e10',scrW:0.24,scrH:0.135,
   rim:{n:5,dbl:true,c:'#1b1d20',lip:'#c9ced4',cal:'#2a2c30',cap:'#16171a'},sw:{r:0.182,badge:'#d6dade',grip:'#151619',btn:'#9aa0a8',mark:'#3a3e44'},eyeDrop:0.08,clDrop:0.18,
   int:{dash:'#121316',acc:'#6f757d',seat:'#17181b',seat2:'#2a2c31',door:'#17181b',trim:'#1c1d21',liner:'#1b1c1f',pillar:'#1b1c1f'},shirt:'#2b3a4a',
   lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
     // slim horizontal headlight with a sharp inner tip, LED light guide along its top edge, dark lens under it
-    g.head(s*0.58,0.765,0.34,'proj1');
+    g.head(s*0.58,0.745,0.34,'proj1');
     // slim tail light: a long bar on the boot corner wrapping onto the quarter, with a C-shaped LED inside
-    g.tail(s*0.6,0.935,0.44,0.07,'bar');const Ft=g.rearF(0.935);
-    Tl.push(bxS(0.32,0.012,0.03,s*0.62,0.958,Ft,'#fff'));Tl.push(bxS(0.012,0.05,0.03,s*0.78,0.935,Ft,'#fff'));
-    C.push(bxS(0.05,0.08,0.34,s*(W/2-0.03),0.93,Ft+0.17,'#300a0c'));Tl.push(bxS(0.02,0.022,0.3,s*(W/2-0.006),0.945,Ft+0.17,'#fff'))}},
+    g.tail(s*0.6,0.875,0.44,0.07,'bar');const Ft=g.rearF(0.875);
+    Tl.push(bxS(0.32,0.012,0.03,s*0.62,0.898,Ft,'#fff'));Tl.push(bxS(0.012,0.05,0.03,s*0.78,0.875,Ft,'#fff'));
+    C.push(bxS(0.05,0.08,0.34,s*(W/2-0.03),0.87,Ft+0.17,'#300a0c'));Tl.push(bxS(0.02,0.022,0.3,s*(W/2-0.006),0.885,Ft+0.17,'#fff'))}},
   more:g=>{const{S,M,C,L,W,T,gh,Wg,H}=g;
    const hbadge=(y,F,dir,lift)=>{const P=[cylZ(0.046,0.02,24,0,y,F,'#121315')];M.push(P[0]);for(const x of[-0.016,0.016])C.push(P[P.length]=bxS(0.009,0.048,0.012,x,y,F+dir*0.012,'#e4e8ec'));C.push(P[P.length]=bxS(0.032,0.009,0.012,0,y+0.003,F+dir*0.012,'#e4e8ec'));
     if(lift)P.forEach((q,k)=>{if(k)q._off=0.006;g.RD.push(q)})};
    // black band joining the headlights with the H badge, wide hexagon-mesh grille below it
-   const Fw=g.frontF(0.76);g.dec(1,W*0.4,0.04,0,0.752,'#0b0c0e',M,6);hbadge(0.76,Fw+0.04,1);
+   const Fw=g.frontF(0.74);g.dec(1,W*0.4,0.04,0,0.732,'#0b0c0e',M,6);hbadge(0.74,Fw+0.04,1);
    const Fg=g.frontF(0.6);M.push(bxS(W*0.5,0.17,0.05,0,0.6,Fg+0.005,'#0b0c0e',8));
    for(let r=0;r<4;r++)for(let i=-6;i<=6;i++)M.push(bxS(0.044,0.024,0.012,i*0.058+(r%2?0.029:0),0.545+r*0.036,g.frontF(0.6)+0.028,'#262a2f'));
    // lower bumper: slim black intake across the bottom, angular black corner vents
    M.push(bxS(W*0.56,0.08,0.05,0,0.33,g.frontF(0.33)+0.006,'#0b0c0e',8));
    for(const s of[-1,1]){const Fq=g.frontF(0.42);M.push(bxS(0.22,0.14,0.05,s*0.66,0.42,Fq+0.006,'#0b0c0e',4));M.push(bxS(0.24,0.012,0.05,s*0.6,0.5,g.frontF(0.5)+0.006,'#0b0c0e',4))}
    // flat shoulder line from the headlight to the tail light, lower crease, black quarter divider in the rear door window
-   for(const sx of[-1,1]){S.push(beam(T(0.93),0.855,T(0.04),0.93,sx*(W/2+0.003),0.01,0.014,'#d4d7d4'));M.push(beam(0.95,0.45,-0.9,0.48,sx*(W/2+0.002),0.008,0.012,'#2f3236'));
+   for(const sx of[-1,1]){S.push(beam(T(0.93),0.83,T(0.04),0.87,sx*(W/2+0.003),0.01,0.014,'#d4d7d4'));M.push(beam(0.95,0.45,-0.9,0.48,sx*(W/2+0.002),0.008,0.012,'#2f3236'));
     M.push(beam(gh[0][0]+0.24,gh[0][1]+0.02,gh[1][0]+0.03,gh[1][1]-0.05,sx*(Wg/2-0.005),0.07,0.035,'#0e0f11'));
 }
    // rear: H badge in the middle of the boot lid, built-in lip on the boot edge, black lower bumper with slim reflectors
-   hbadge(0.89,g.rearF(0.89)+0.06,-1,1);M.push(bxS(W-0.46,0.012,0.05,0,g.at(T(0.045))+0.004,T(0.045),'#1a1b1e',10));
+   hbadge(0.83,g.rearF(0.83)+0.06,-1,1);M.push(bxS(W-0.46,0.012,0.05,0,g.at(T(0.045))+0.004,T(0.045),'#1a1b1e',10));
    g.dec(-1,W-0.3,0.09,0,0.31,'#0e0f11',M,8);
    for(const s of[-1,1]){g.dec(-1,0.1,0.04,s*0.72,0.44,'#0e0f11',M,1);g.dec(-1,0.08,0.016,s*0.72,0.44,'#8a1016',M,1,0.006)}
    // shark-fin antenna and undertray

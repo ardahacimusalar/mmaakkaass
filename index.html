@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.06</div>
-<script>window.MAKAS_BUILD='202612222354'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.07</div>
+<script>window.MAKAS_BUILD='202612230015'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -3191,6 +3191,19 @@ const bkBox=(w,h,d,x,y,z,col,rx=0,ry=0,rz=0)=>{const g=new THREE.BoxGeometry(w,h
 const bkCylX=(r,len,seg,x,y,z,col)=>{const g=new THREE.CylinderGeometry(r,r,len,seg);g.rotateZ(Math.PI/2);g.translate(x,y,z);return bkGeo(g,col)};
 const bkSph=(r,x,y,z,col,sx=1,sy=1,sz=1)=>{const g=new THREE.SphereGeometry(r,14,10);g.scale(sx,sy,sz);g.translate(x,y,z);return bkGeo(g,col)};
 const bkTube=(a,b,r,col,seg=10)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),L=d.length();const g=new THREE.CylinderGeometry(r,r,L,seg);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(...a);return bkGeo(g,col)};
+// gidonu tutan kollar: el, gidonun dönen grubuna bağlı noktayı izler; dirsek iki parçalı kol çözümüyle yerini bulur, kol boyları değişmez
+const bkAX1=new THREE.Vector3(1,0,0),bkAY1=new THREE.Vector3(0,1,0);
+function bkSteerPt(g,p,st,v){v.set(p[0]-g.top[0],p[1]-g.top[1],p[2]-g.top[2]).applyAxisAngle(bkAX1,-g.rk).applyAxisAngle(bkAY1,-st).applyAxisAngle(bkAX1,g.rk);v.y+=g.top[1];v.z+=g.top[2];v.x+=g.top[0];return v}
+function bikeArmPose(g,a,st,o){// o: {S,E,W,H} Vector3; st: gidon açısı (bikePose'daki gibi)
+ // kollar duruştakinden %12 uzun sayılır (dirsek biraz daha bükük, rahat sürüş); tam kırıkta uzak el yine yetişmezse omuz 8 cm'ye kadar öne uzanır (sürücü gövdesini o yana verir)
+ o.S.set(...a.S);bkSteerPt(g,a.W,st,o.W);bkSteerPt(g,a.H,st,o.H);const k=a.k??1.12;
+ const L1=k*Math.hypot(a.E[0]-a.S[0],a.E[1]-a.S[1],a.E[2]-a.S[2]),L2=k*Math.hypot(a.W[0]-a.E[0],a.W[1]-a.E[1],a.W[2]-a.E[2]);
+ const u=o.W.clone().sub(o.S);let d0=u.length();u.divideScalar(d0||1);const ex=Math.min(0.08,d0-(L1+L2-0.002));if(ex>0){o.S.addScaledVector(u,ex);d0-=ex}
+ const d=Math.min(L1+L2-1e-4,Math.max(d0,Math.abs(L1-L2)+1e-4));
+ const pp=new THREE.Vector3(...a.E).sub(o.S);pp.addScaledVector(u,-pp.dot(u));if(pp.lengthSq()<1e-9)pp.set(0,-1,0);pp.normalize();
+ const x=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-x*x));o.E.copy(o.S).addScaledVector(u,x).addScaledVector(pp,h);return o}
+function bikeArmGeo(g,st){const o={S:new THREE.Vector3(),E:new THREE.Vector3(),W:new THREE.Vector3(),H:new THREE.Vector3()},L=[];
+ for(const a of g.arms||[]){bikeArmPose(g,a,st,o);L.push(bkTube(o.S.toArray(),o.E.toArray(),a.r1,a.col),bkTube(o.E.toArray(),o.W.toArray(),a.r2,a.col),bkSph(a.rh,...o.H.toArray(),a.hc))}return merge(L)}
 // a side panel: outline in the (z,y) plane, given thickness, centred at x
 function bkPanel(pts,th,x,col,bev=0.01){const s=new THREE.Shape();pts.forEach(([z,y],i)=>i?s.lineTo(z,y):s.moveTo(z,y));let g=new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelSegments:2,steps:1});
  if(g.index)g=g.toNonIndexed();const p=g.attributes.position.array;
@@ -3205,7 +3218,7 @@ function bkWheel(r,tw,discs,rim,wx){const M=[];const t=new THREE.TorusGeometry(r
  return merge(M)}
 function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',blk='#141517',dk='#24262a',al='#9aa1aa',chr='#d6dade',red='#c8102e',amb='#e08a1a';
  const wb=o.wb,zf=-wb/2,zr=wb/2,rf=o.rf,rr=o.rr,rk=(o.rake||25)*Math.PI/180,q=wb/1.38;// q scales the bodywork to the wheelbase
- const S=[],M=[],G=[],H=[],T=[],Li=[],Ri=[],SP=[],SM=[],R=[],P=[];
+ const S=[],M=[],G=[],H=[],T=[],Li=[],Ri=[],SP=[],SM=[],R=[],P=[],A=[];
  // steering: the fork turns about the head tube, raked back from the front axle
  const fl=0.62*q,top=[0,rf+fl*Math.cos(rk),zf+fl*Math.sin(rk)];
  const fk=t=>[rf+t*Math.cos(rk),zf+t*Math.sin(rk)];
@@ -3282,7 +3295,7 @@ function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',b
  {const suit=o.suit||'#1a1c22',acc=o.acc||col;
   R.push(bkSph(0.135,0,1.22,-0.34*q,'#e9ecef',1,0.95,1.1));R.push(bkBox(0.2,0.07,0.05,0,1.2,-0.47*q,'#0e1116',-0.2));R.push(bkBox(0.04,0.03,0.2,0,1.33,-0.32*q,acc));
   R.push(bkBox(0.36,0.26,0.5,0,1.08,-0.04*q,suit,0.45));R.push(bkBox(0.3,0.06,0.3,0,1.18,0.05*q,acc,0.45));
-  for(const s of[-1,1]){R.push(bkTube([s*0.17,1.14,-0.18*q],[s*0.25,1.03,-0.36*q],0.045,suit));R.push(bkTube([s*0.25,1.03,-0.36*q],[s*0.3,0.97,-0.5*q],0.04,suit));R.push(bkSph(0.04,s*0.3,0.96,-0.52*q,blk));
+  for(const s of[-1,1]){A.push({S:[s*0.17,1.14,-0.18*q],E:[s*0.25,1.03,-0.36*q],W:[s*0.3,0.97,-0.5*q],H:[s*0.3,0.96,-0.52*q],r1:0.045,r2:0.04,rh:0.04,col:suit,hc:blk});// kollar gidonu tutar: her karede gidonla birlikte yeniden kurulur (bikeArms)
    R.push(bkTube([s*0.14,0.92,0.22*q],[s*0.2,0.74,-0.08*q],0.07,suit));R.push(bkTube([s*0.2,0.74,-0.08*q],[s*0.19,0.46,0.14*q],0.055,suit));R.push(bkBox(0.09,0.08,0.24,s*0.19,0.44,0.12*q,blk))}}
  // passenger, sitting up on the pillion seat (shown when a friend rides along)
  {const suit='#2b2f38';P.push(bkSph(0.13,0,1.5,0.5*q,'#c9ccd1',1,0.95,1.1));P.push(bkBox(0.18,0.06,0.04,0,1.48,0.38*q,'#0e1116'));P.push(bkBox(0.34,0.42,0.22,0,1.16,0.56*q,suit,0.15));
@@ -3291,7 +3304,7 @@ function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',b
  return{bike:true,style:'bike',acc:o.acc||'#2f7bff',plateTxt:o.plate,wb,zf,zr,rf,rr,rk,top,fl,
   paint:merge(S),matte:merge(M),glass:merge(G),head:merge(H),tail:merge(T),L:merge(Li),R:merge(Ri),
   stPaint:toSt(merge(SP)),stMatte:toSt(merge(SM)),fw:bkWheel(rf,0.12,[[-0.055,0.15],[0.055,0.15]],o.rim),rw:bkWheel(rr,0.15,[[0.075,0.12]],o.rim),lp:r25?{hx:0.13,hy:0.835,hz:-0.96,ix:0.158}:{hx:0.075,hy:0.885,hz:-1.05,ix:0.2},
-  rider:merge(R),pas:merge(P),plate:{y:0.52,z:1.1*q+0.007,rx:-0.25},mirs:[-1,1].map(s=>({s,x:s*0.355,y:1.11,z:-0.71*q+0.0306,ry:s*0.12,rz:s*0.12})),dash:{y:1.095,z:-0.6*q+0.022,rx:-0.6,w:0.21,h:0.082},
+  rider:merge(R),arms:A,pas:merge(P),plate:{y:0.52,z:1.1*q+0.007,rx:-0.25},mirs:[-1,1].map(s=>({s,x:s*0.355,y:1.11,z:-0.71*q+0.0306,ry:s*0.12,rz:s*0.12})),dash:{y:1.095,z:-0.6*q+0.022,rx:-0.6,w:0.21,h:0.082},
   eye:{x:0,y:1.3,F:0.26*q},cluster:{y:1.09,F:0.585*q},wheels:[],len:o.L,wid:o.W}}
 // ---- Yamaha MT-07 (2025): çıplak (naked) gövde, kendi modeli. Kaporta yok: öne eğik CP2 motor, önündeki radyatör ve iki yanındaki
 // boyalı hava kepçeleri, kepçelerin uzandığı 14 litrelik depo, borulu geniş gidon, gidon üstünde TFT, maşaya bağlı küçük LED far
@@ -3299,7 +3312,7 @@ function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',b
 // Ölçüler gerçek: aks arası 1395 mm, ön 120/70-17, arka 180/55-17, kafa açısı 24,2°. Sürücü dik oturur, eli genişte
 function bikeModelMT(o){const col=o.col,col2=o.col2||'#16181b',acc=o.col3||'#19b6d3',lt=o.col4||'#8a9099',blk='#141517',dk='#24262a',gm='#34373c',al='#9aa1aa',chr='#c9ccd1',amb='#e08a1a';
  const wb=o.wb,zf=-wb/2,zr=wb/2,rf=o.rf,rr=o.rr,rk=(o.rake||24)*Math.PI/180,q=wb/1.38;
- const S=[],M=[],G=[],H=[],T=[],Li=[],Ri=[],SP=[],SM=[],SG=[],R=[],P=[];const fz=([z,y])=>[z*q,y];
+ const S=[],M=[],G=[],H=[],T=[],Li=[],Ri=[],SP=[],SM=[],SG=[],R=[],P=[],A=[];const fz=([z,y])=>[z*q,y];
  const fl=0.62*q,top=[0,rf+fl*Math.cos(rk),zf+fl*Math.sin(rk)];const fk=t=>[rf+t*Math.cos(rk),zf+t*Math.sin(rk)];
  // --- direksiyon: ters (USD) maşa, koyu kalın dış borular üstte, açık iç borular altta; radyal 4 pistonlu kaliperler; borulu gidon yükselticilerde
  for(const s of[-1,1]){SM.push(bkTube([s*0.085,...fk(0.05)],[s*0.085,...fk(0.26)],0.02,chr));SM.push(bkTube([s*0.085,...fk(0.24)],[s*0.085,top[1]+0.04,top[2]],0.033,gm));
@@ -3367,7 +3380,7 @@ function bikeModelMT(o){const col=o.col,col2=o.col2||'#16181b',acc=o.col3||'#19b
  {const suit=o.suit||'#1a1c22',ac=o.acc||acc;
   R.push(bkSph(0.135,0,1.42,-0.04*q,'#e9ecef',1,0.95,1.1));R.push(bkBox(0.2,0.07,0.05,0,1.4,-0.17*q,'#0e1116',-0.1));R.push(bkBox(0.04,0.03,0.2,0,1.53,-0.03*q,ac));
   R.push(bkBox(0.36,0.42,0.26,0,1.1,0.12*q,suit,-0.25));R.push(bkBox(0.3,0.08,0.2,0,1.24,0.06*q,ac,-0.25));
-  for(const s of[-1,1]){R.push(bkTube([s*0.18,1.26,0.04*q],[s*0.27,1.08,-0.18*q],0.045,suit));R.push(bkTube([s*0.27,1.08,-0.18*q],[s*0.33,bY+0.04,bZ+0.06],0.04,suit));R.push(bkSph(0.04,s*0.34,bY+0.03,bZ+0.06,blk));
+  for(const s of[-1,1]){A.push({S:[s*0.18,1.26,0.04*q],E:[s*0.27,1.08,-0.18*q],W:[s*0.33,bY+0.04,bZ+0.06],H:[s*0.34,bY+0.03,bZ+0.06],r1:0.045,r2:0.04,rh:0.04,col:suit,hc:blk});// kollar gidonu tutar: her karede gidonla birlikte yeniden kurulur (bikeArms)
    R.push(bkTube([s*0.13,0.92,0.22*q],[s*0.19,0.8,-0.08*q],0.07,suit));R.push(bkTube([s*0.19,0.8,-0.08*q],[s*0.19,0.46,0.15*q],0.055,suit));R.push(bkBox(0.09,0.08,0.24,s*0.19,0.44,0.12*q,blk))}}
  {const suit='#2b2f38';P.push(bkSph(0.13,0,1.5,0.5*q,'#c9ccd1',1,0.95,1.1));P.push(bkBox(0.18,0.06,0.04,0,1.48,0.38*q,'#0e1116'));P.push(bkBox(0.34,0.42,0.22,0,1.16,0.56*q,suit,0.15));
   for(const s of[-1,1]){P.push(bkTube([s*0.15,1.3,0.5*q],[s*0.22,1.05,0.3*q],0.04,suit));P.push(bkTube([s*0.12,0.95,0.56*q],[s*0.2,0.82,0.3*q],0.065,suit));P.push(bkTube([s*0.2,0.82,0.3*q],[s*0.2,0.52,0.48*q],0.05,suit));P.push(bkBox(0.08,0.07,0.2,s*0.2,0.5,0.5*q,blk))}}
@@ -3376,7 +3389,7 @@ function bikeModelMT(o){const col=o.col,col2=o.col2||'#16181b',acc=o.col3||'#19b
   paint:merge(S),matte:merge(M),glass:merge(G),head:merge(H),tail:merge(T),L:merge(Li),R:merge(Ri),
   stPaint:toSt(merge(SP)),stMatte:toSt(merge(SM)),stGlass:toSt(merge(SG)),fw:bkWheel(rf,0.085,[[-0.06,0.149],[0.06,0.149]],o.rim,1.4),rw:bkWheel(rr,0.1,[[0.085,0.122]],o.rim,1.8),
   lp:{hx:0.03,hy:hY-0.01,hz:(hZ-0.03)/q,ix:0.135,iy:hY-0.05,iz:(hZ+0.04)/q,ty:0.935,tz:0.85,rx:0.125,ry:0.61,rz:0.93},
-  rider:merge(R),pas:merge(P),plate:{y:0.53,z:0.98*q+0.007,rx:-0.3},mirs:[-1,1].map(s=>({s,x:s*0.32,y:bY+0.235,z:bZ-0.015+0.0256,ry:s*0.1,rz:s*0.1,st:1})),
+  rider:merge(R),arms:A,pas:merge(P),plate:{y:0.53,z:0.98*q+0.007,rx:-0.3},mirs:[-1,1].map(s=>({s,x:s*0.32,y:bY+0.235,z:bZ-0.015+0.0256,ry:s*0.1,rz:s*0.1,st:1})),
   dash:{y:dY+0.015,z:dZ+0.013,rx:dRx,w:0.13,h:0.075}/* ekran yuvanın 2 cm önünde (yüzey normali boyunca), yoksa kutunun içinde kalıp kara görünüyordu */,eye:{x:0,y:1.38,F:0.06*q},cluster:{y:dY,F:-dZ},wheels:[],len:o.L,wid:o.W}}
 const bkPlateGeo=new THREE.PlaneGeometry(0.26,0.059);
 function makeBikeMesh(g){const grp=new THREE.Group();
@@ -3388,11 +3401,16 @@ function makeBikeMesh(g){const grp=new THREE.Group();
  const rw=new THREE.Group();rw.position.set(0,g.rr,g.zr);pitchC.add(rw);add(rw,g.rw,vcMat,1);
  const stO=new THREE.Group();stO.position.set(0,g.top[1],g.top[2]);stO.rotation.x=g.rk;pitchC.add(stO);const stI=new THREE.Group();stO.add(stI);
  add(stI,g.stPaint,paintMat,1);add(stI,g.stMatte,vcMat,1);{const sg=add(stI,g.stGlass,glassMat,0);if(sg)sg.renderOrder=1}const fw=new THREE.Group();fw.position.set(0,-g.fl,0);stI.add(fw);add(fw,g.fw,vcMat,1);
- const rider=new THREE.Group();pitchC.add(rider);add(rider,g.rider,vcMat,1);const pas=add(pitchC,g.pas,vcMat,1);pas.visible=false;
+ const rider=new THREE.Group();pitchC.add(rider);add(rider,g.rider,vcMat,1);
+ const arms=(g.arms||[]).map(a=>{const tu=r=>{const m=new THREE.Mesh(bkTube([0,0,0],[0,1,0],r,a.col),vcMat);m.castShadow=true;rider.add(m);return m};const hd=new THREE.Mesh(bkSph(a.rh,0,0,0,a.hc),vcMat);hd.castShadow=true;rider.add(hd);
+  return{a,up:tu(a.r1),fo:tu(a.r2),hd,o:{S:new THREE.Vector3(),E:new THREE.Vector3(),W:new THREE.Vector3(),H:new THREE.Vector3()}}});const pas=add(pitchC,g.pas,vcMat,1);pas.visible=false;
  const pl=new THREE.Mesh(bkPlateGeo,plateMat(g.plateTxt));pl.position.set(0,g.plate.y,g.plate.z);pl.rotation.x=g.plate.rx;pitchC.add(pl);
  const bms=(g.mirs||[]).map((q,k)=>{const pg=new THREE.PlaneGeometry(0.112,0.056);pg.rotateY(q.ry);pg.rotateZ(q.rz);pg.translate(q.x,q.y,q.z);if(q.st){pg.translate(0,-g.top[1],-g.top[2]);pg.rotateX(-g.rk)}const m=new THREE.Mesh(pg,bkMat[k]);m.userData.q=q;m.visible=false;(q.st?stI:pitchC).add(m);return m});
  const d=g.dash,clu=new THREE.Mesh(new THREE.PlaneGeometry(d.w,d.h),clusterMat);clu.position.set(0,d.y,d.z);clu.rotation.x=d.rx;pitchC.add(clu);
- grp.userData={tail,L,R,g,wheels:[],bike:true,bms,leanG,pitchG,pitchC,rw,fw,stI,rider,pas,fo:pitchC,spin:0,ln:0,side:0};scene.add(grp);return grp}
+ for(const k of arms){const P=bikeArmPose(g,k.a,0,k.o);bkLimb(k.up,P.S,P.E);bkLimb(k.fo,P.E,P.W);k.hd.position.copy(P.H)}// düz gidonla başla (garaj resmi bikePose'suz çizilir)
+ grp.userData={tail,L,R,g,wheels:[],bike:true,bms,arms,leanG,armSt:0,pitchG,pitchC,rw,fw,stI,rider,pas,fo:pitchC,spin:0,ln:0,side:0};scene.add(grp);return grp}
+const bkYU=new THREE.Vector3(0,1,0),bkDV=new THREE.Vector3();
+function bkLimb(m,a,b){bkDV.subVectors(b,a);const L=bkDV.length();m.position.copy(a);m.quaternion.setFromUnitVectors(bkYU,bkDV.divideScalar(L||1));m.scale.set(1,L,1)}
 function bikePose(ud,g,o){const spd=o.spd||0,st=o.steer||0;ud.spin-=spd*FDT/g.rr;ud.rw.rotation.x=ud.spin;ud.fw.rotation.x=ud.spin*g.rr/g.rf;ud.stI.rotation.y=-clamp(st,-0.6,0.6);
  // our own bike leans from its physics; a friend's bike leans from its speed and steering (the lean that balances the turn)
  let ln=o.lean;if(ln==null){const ay=spd*spd*Math.tan(st)/g.wb;ln=spd>1.5?clamp(Math.atan2(ay,9.81),-0.96,0.96):0;ud.ln+=(ln-ud.ln)*(1-Math.exp(-FDT*8))}else ud.ln=ln;
@@ -3401,6 +3419,8 @@ function bikePose(ud,g,o){const spd=o.spd||0,st=o.steer||0;ud.spin-=spd*FDT/g.rr
  const p=f>0?0:(o.pitch||0),zp=p>=0?g.zr:g.zf;ud.pitchG.position.set(0,0,zp);ud.pitchC.position.set(0,0,-zp);ud.pitchG.rotation.x=p;
  // in a crash the bike goes down on its side and the rider slides off ahead of it
  const rd=ud.rider;if(f>0){const t=Math.min(ct,1.1);rd.position.set(-side*0.2*f,-0.12*f,-t*2.2*f);rd.rotation.set(-f*Math.min(ct,0.6)*1.6,0,0)}else{rd.position.set(0,0,0);rd.rotation.set(0,0,0)}
+ // kollar: el gidonla döner; kazada sürücü düşerken kollar düz duruş hâlinde kalır
+ if(ud.arms){const sa=f>0?0:clamp(st,-0.6,0.6);if(ud.armSt!==sa){ud.armSt=sa;for(const k of ud.arms){const P=bikeArmPose(g,k.a,sa,k.o);bkLimb(k.up,P.S,P.E);bkLimb(k.fo,P.E,P.W);k.hd.position.copy(P.H)}}}
  rd.visible=!o.cockpit||f>0;ud.pas.visible=!!o.pass;for(const m of ud.bms)m.visible=!!o.cockpit&&f===0}
 // garage picture: the bike from its left side
 function bikeIcon(i){const d=PDEF[i],q=d.wb/1.38;return cvs(220,90,(x,w,h)=>{const sc=w*0.86/2.25,ox=w/2+6,oy=h-6,Q=(z,y)=>[ox+z*q*sc,oy-y*sc];
@@ -4116,13 +4136,11 @@ function icoRender(i){
  if(!ICO.r){const r=new THREE.WebGLRenderer({canvas:document.createElement('canvas'),antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(440,180,false);r.setClearColor(0x000000,0);
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xe4eef8,0x3b3631,1.5));const d=new THREE.DirectionalLight(0xfff2dc,2.3);d.position.set(-5,7,-4);sc.add(d);const d2=new THREE.DirectionalLight(0xa8c8ff,0.7);d2.position.set(6,3,5);sc.add(d2);
   ICO.r={r,sc,cam:new THREE.PerspectiveCamera(22,440/180,0.1,200)}}
- const{r,sc,cam}=ICO.r,G=playerGeo(i),m=makeVehMesh(G);sc.add(m);m.updateMatrixWorld(true);
- const bb=new THREE.Box3(),tb=new THREE.Box3(),tv=new THREE.Vector3();m.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry||o.material===M_HEAD||o.material===M_TAIL)return;o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);if(tb.getSize(tv).length()<7)bb.union(tb)});bb.min.y=Math.max(bb.min.y,-0.05);// fit the car itself: skip lamp glow and anything far bigger than a vehicle
- const dir=new THREE.Vector3(-0.86,0.26,-0.44).normalize(),tg=bb.getCenter(new THREE.Vector3()),C=[],p=new THREE.Vector3();for(let k=0;k<8;k++)C.push(new THREE.Vector3(k&1?bb.max.x:bb.min.x,k&2?bb.max.y:bb.min.y,k&4?bb.max.z:bb.min.z));// front-left three-quarter, a little from above (the nose points to -z)
- let dist=bb.getSize(p).length()*1.5;
- for(let it=0;it<6;it++){cam.position.copy(tg).addScaledVector(dir,dist);cam.lookAt(tg);cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(const c of C){p.copy(c).project(cam);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
-  const vh=Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*dist,hw=vh*cam.aspect;tg.addScaledVector(p.setFromMatrixColumn(cam.matrixWorld,0),(x0+x1)/2*hw).addScaledVector(p.setFromMatrixColumn(cam.matrixWorld,1),(y0+y1)/2*vh);dist*=Math.max((x1-x0)/2/0.9,(y1-y0)/2/0.86)}// centre the car and bring the camera as close as the card allows
- cam.position.copy(tg).addScaledVector(dir,dist);cam.lookAt(tg);r.render(sc,cam);sc.remove(m);
+ const{r,sc,cam}=ICO.r,m=makeVehMesh(playerGeo(i));sc.add(m);m.updateMatrixWorld(true);
+ const bb=new THREE.Box3();m.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
+ const ct=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),dir=new THREE.Vector3(-0.8,0.32,-0.58).normalize();// front-left three-quarter, a little from above (the car's nose points to -z)
+ const vh=Math.tan(THREE.MathUtils.degToRad(11)),hh=vh*cam.aspect,ext=Math.hypot(sz.x,sz.z)/2;let dist=Math.max(ext*1.02/hh,(sz.y/2+ext*0.42)/vh)+ext*0.4;
+ cam.position.copy(ct).addScaledVector(dir,dist);cam.lookAt(ct.x,ct.y-sz.y*0.04,ct.z);r.render(sc,cam);sc.remove(m);
  return cvs(440,180,x=>x.drawImage(r.domElement,0,0))}
 function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;return cvs(220,90,(x,w,h)=>{const sc=w*0.88/p.L,ox=w/2,oy=h-6;const Q=(F,y)=>[ox-F*sc,oy-y*sc];
  const poly=(pts,fill)=>{x.beginPath();let first=true;for(const q of pts){if(q.arc){const[cx,cy,r]=q.arc;for(let k=0;k<=12;k++){const t=k/12*Math.PI;const[a,b]=Q(cx+r*Math.cos(t),cy+r*Math.sin(t));x.lineTo(a,b)}continue}const[a,b]=Q(q[0],q[1]);first?x.moveTo(a,b):x.lineTo(a,b);first=false}x.closePath();x.fillStyle=fill;x.fill()};

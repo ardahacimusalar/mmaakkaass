@@ -13,10 +13,10 @@ const s0=html.findIndex(l=>l.startsWith('<script type="module">'))+1,s1=html.fin
 if(s0<1||s1<0)throw new Error('index.html betiği bulunamadı');
 const body=html.slice(s0,s1+1).join('\n').replace('THREE=await import(THREE_URL)',"THREE=await import('three')").replace(/new THREE\.WebGLRenderer\(/g,'mk()(');
 fs.mkdirSync(dir+'.build',{recursive:true});fs.mkdirSync(dir+'out',{recursive:true});
-fs.writeFileSync(dir+'.build/game.mjs',fs.readFileSync(dir+'mock.js','utf8')+body+'\nglobalThis.__SHOT={THREE,PDEF,vehGeo,PS};\n}\n');
+fs.writeFileSync(dir+'.build/game.mjs',fs.readFileSync(dir+'mock.js','utf8')+body+'\nglobalThis.__SHOT={THREE,PDEF,vehGeo,PS,bikeArmGeo,bikeArmPose};\n}\n');
 const ce=console.error;console.error=(...a)=>{if(!String(a[0]).includes('firebase'))ce(...a)};
 await import(pathToFileURL(dir+'.build/game.mjs').href);
-const {THREE,PDEF,vehGeo,PS}=globalThis.__SHOT;
+const {THREE,PDEF,vehGeo,PS,bikeArmGeo,bikeArmPose}=globalThis.__SHOT;
 if(PS.length!==PDEF.length){console.log('FAIL PS ve PDEF aynı sayıda değil',PS.length,PDEF.length);process.exit(1)}
 for(let i=0;i<PS.length;i++)if(!!PS[i].bike!==!!PDEF[i].bike){console.log('FAIL',PS[i].id,'PS ve PDEF sırası kaymış');process.exit(1)}
 const want=(process.env.CARS||process.argv[2]||'').split(',').filter(Boolean);
@@ -42,7 +42,7 @@ for(const [d,i] of cars){
 if(0&&g.lp){const tx=g.lp.tx??d.W/2-0.3,ys=[];const tp=T(g.tail).attributes.position.array;for(let k=0;k<tp.length;k+=3)if(tp[k]>0&&Math.abs(tp[k]-tx)<0.22)ys.push(tp[k+1]);
   if(!ys.length)errs.push('fren parlamasının yanında stop camı yok');else{const y0=Math.min(...ys),y1=Math.max(...ys);if(Math.abs(g.lp.ty-(y0+y1)/2)>Math.max(0.03,(y1-y0)*0.3))errs.push(`fren parlaması stop camının ortasında değil (y ${g.lp.ty.toFixed(2)}, cam ${y0.toFixed(2)}-${y1.toFixed(2)})`)}}
  // egzoz alevi: drawFlame'in kullandığı exh/exy/exz noktası susturucunun ağzında mı, alev boşlukta mı (gövdeye gömülmüyor)
- {const V=[];for(const geo of [g.paint,g.matte,g.glass,g.rider])if(geo){const a=T(geo).attributes.position.array;for(let k=0;k<a.length;k+=3)V.push([a[k],a[k+1],a[k+2]])}
+ {const V=[];for(const geo of [g.paint,g.matte,g.glass,g.rider,bikeArmGeo(g,0)])if(geo){const a=T(geo).attributes.position.array;for(let k=0;k<a.length;k+=3)V.push([a[k],a[k+1],a[k+2]])}
   const near=(x,y,z,r)=>V.filter(v=>Math.hypot(v[0]-x,v[1]-y,v[2]-z)<r).length,y0=d.exy??0.25,z0=d.exz??d.L/2+0.07;
   for(const [x0] of d.exh||[]){const md=Math.min(...V.map(v=>Math.hypot(v[0]-x0,v[1]-y0,v[2]-z0)));if(md>0.08)errs.push(`alev başlangıcı borudan ${md.toFixed(2)} m uzak`);
    let hit=0;for(let dd=0.08;dd<=0.35;dd+=0.03)hit+=near(x0,y0,z0+dd,0.03);if(hit)errs.push(`alev gövdenin içinden geçiyor (${hit} nokta)`);
@@ -54,10 +54,21 @@ if(0&&g.lp){const tx=g.lp.tx??d.W/2-0.3,ys=[];const tp=T(g.tail).attributes.posi
   if(d.kit==='mt07'&&!(g.mirs||[]).every(q=>q.st))errs.push('MT-07 aynaları gidona bağlı değil');
   for(const q of g.mirs||[])if(q.st){const sg=md(stp(g.stGlass),q),fg=md(pts(g.glass),q);if(sg>0.08)errs.push(`ayna camı direksiyon grubunda değil (${sg.toFixed(3)} m)`);if(fg<0.08)errs.push("ayna camı şaside de duruyor")}
   if((g.mirs||[]).some(q=>q.st)&&!errs.some(e=>e.includes('ayna')))console.log('PASS',d.style,'aynalar gidona bağlı, direksiyonla dönüyor')}
+ // eller gidonu tutar: her gidon açısında el gidon parçasına yakın, kol boyları aynı, düz gidonda dirsek eski yerinde
+ {const ae=[];if(!(g.arms||[]).length)ae.push('sürücünün kolları gidona bağlı değil (arms yok)');
+  const gripPts=st=>{const a=(g.stMatte.index?g.stMatte.toNonIndexed():g.stMatte).clone();a.rotateY(-st);a.rotateX(g.rk);a.translate(0,g.top[1],g.top[2]);const v=a.attributes.position.array,o=[];for(let k=0;k<v.length;k+=3)o.push(new THREE.Vector3(v[k],v[k+1],v[k+2]));return o};
+  const o={S:new THREE.Vector3(),E:new THREE.Vector3(),W:new THREE.Vector3(),H:new THREE.Vector3()};let worst=0;const dh0=new Map(),gp0=gripPts(0);
+  for(const a of g.arms||[]){bikeArmPose(g,a,0,o);dh0.set(a,Math.min(...gp0.map(p=>p.distanceTo(o.H))))}
+  for(const st of[-0.6,-0.45,-0.3,-0.15,0,0.15,0.3,0.45,0.6]){const gp=gripPts(st);for(const a of g.arms||[]){bikeArmPose(g,a,st,o);const k=a.k??1.12,L1=k*Math.hypot(...a.E.map((e,j)=>e-a.S[j])),L2=k*Math.hypot(...a.W.map((w,j)=>w-a.E[j]));
+    const dh=Math.min(...gp.map(p=>p.distanceTo(o.H)));worst=Math.max(worst,dh);if(dh>dh0.get(a)+0.01)ae.push(`el gidondan ${dh.toFixed(2)} m uzakta (açı ${st}, düzde ${dh0.get(a).toFixed(2)})`);
+    if(Math.abs(o.S.distanceTo(o.E)-L1)>0.002)ae.push(`üst kol boyu değişti (açı ${st})`);if(Math.abs(o.E.distanceTo(o.W)-L2)>0.003)ae.push(`ön kol boyu ${(o.E.distanceTo(o.W)-L2).toFixed(3)} m değişti (açı ${st})`);
+    if(o.S.distanceTo(new THREE.Vector3(...a.S))>0.081)ae.push(`omuz ${o.S.distanceTo(new THREE.Vector3(...a.S)).toFixed(2)} m kaydı (açı ${st})`);
+    if(st===0&&o.E.distanceTo(new THREE.Vector3(...a.E))>0.1)ae.push(`düz gidonda dirsek ${o.E.distanceTo(new THREE.Vector3(...a.E)).toFixed(2)} m kaydı`)}}
+  if(ae.length)errs.push(...ae);else console.log('PASS',d.style,`eller gidonla dönüyor (en uzak el-gidon ${worst.toFixed(3)} m), kol boyları aynı`)}
  const uniq=[...new Set(errs)];if(uniq.length){fail++;console.log('FAIL',d.style,uniq.slice(0,4).join('; '))}else console.log('PASS',d.style,'ışıklar doğru yerde (stop/arka lambalar arkada, farlar önde)');
  for(const brk of[0,1,2]){const stA=brk===2?0.45:0;// 2: fren yok, direksiyon 0,45 rad sola kırık (aynalar gidonla dönmeli)
   const add=(geo,base)=>{if(geo)parts.push({geo:T(geo),base})};
-  add(g.paint,new THREE.Color(d.col));add(g.matte);add(g.glass,new THREE.Color('#2a3440'));add(g.rider);
+  add(g.paint,new THREE.Color(d.col));add(g.matte);add(g.glass,new THREE.Color('#2a3440'));add(g.rider);add(bikeArmGeo(g,stA));
   {const st=geo=>{if(!geo)return null;const q=T(geo).clone();q.rotateY(-stA);q.rotateX(g.rk);q.translate(0,g.top[1],g.top[2]);return q};add(st(g.stPaint),new THREE.Color(d.col2||d.col));add(st(g.stMatte));add(st(g.stGlass),new THREE.Color('#2a3440'));
    add(st(T(g.fw).clone().translate(0,-g.fl,0)));add(T(g.rw).clone().translate(0,g.rr,g.zr))}
   if(brk===1)for(const [x0] of d.exh||[]){const fg=new THREE.CylinderGeometry(0.025,0.05,0.35,8);fg.rotateX(Math.PI/2);fg.translate(x0,d.exy??0.25,(d.exz??d.L/2+0.07)+0.19);add(fg,new THREE.Color('#ff7a1a'))}

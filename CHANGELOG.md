@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.07: motosiklette sürücünün elleri gidonla döner (2026-12-23, build 202612230015)
+- MT-07, RKS R250 ve Yamaha R25'te gidon dönerken sürücünün elleri yerinde kalıyordu; üçünde de vardı. Kollar artık ayrı parça: el her açıda elcikte, dirsek kendiliğinden bükülüyor, kol boyu değişmiyor. Tam kırıkta uzak el yetişmezse omuz en çok 8 cm öne uzanıyor (sürücü o yana yükleniyor).
+- Kollar düz gidonda eskisinden biraz daha bükük duruyor (rahat sürüş duruşu).
+- tests/shots/bike.mjs: -0.6…0.6 arası 9 açıda el-gidon mesafesi, kol boyları ve omuz kayması kontrol ediliyor; direksiyon görüntüsünde kollar da çiziliyor.
+
 ## mm v4.06: Makas v4.00 değişiklikleri + gerçekçi araç kartları, pikselsiz görüntü (2026-12-22, build 202612222354)
 - Makas v4.00'dan alındı: ECU'da sadece Hard cut (Pop corn alanlara Hard cut), Hard cut patlamalarıyla egzozdan alev, Civic/FE/106 daha keskin dönüş, gövde yanları pürüzsüz (tessCap).
 - Araç seçme kartlarında düz yan çizim yerine her aracın gerçek 3D görüntüsü (ayrı küçük çizici, önden-çapraz açı).

@@ -4,7 +4,7 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
-## mm, Yamaha MT-07 (2026-12-22, ayrı dalda: feat/mt07; build ve sürüm numarası birleştirirken)
+## mm v4.04: Yamaha MT-07 (2026-12-22, build 202612222233)
 
 - Yeni motosiklet: Yamaha MT-07 (2025). Gerçek değerlerden: 689 cc CP2 paralel iki silindir, 270° krank, 6 vites, 184 kg, aks arası 1395 mm, boy 2085, kafa açısı 24,2°, 120/70 ve 180/55 lastik.
 - Garajda Fiorino ile 106 arasında (rank 560), dükkânda 700.000 puan. `firestore.rules` `shopCars()` listesine `mt07` eklendi.

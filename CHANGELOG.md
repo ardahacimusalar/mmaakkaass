@@ -12,6 +12,10 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 - Peugeot 106 son hızı 340'tan yaklaşık 355 km/s'ye (son oran 3,05 → 2,92).
 - Ayarlar: vites, direksiyon, dokunmatik ve hassasiyetler yeni "Kontroller" alt menüsünde; "Mouse (LFS tarzı)" → "Mouse"; onay kutuları eşit boyda. Garajdaki vites/direksiyon seçimi kaldırıldı.
 - Menüde kamera her zaman üstten bakış; Başla'da oyuncunun kayıtlı kamerası gelir.
+- BF-20: admin tablosu oyuncu güncellemelerinde artık satır sırasını değiştirmiyor, kutuya yazarken/onay beklerken yeniden çizilmiyor; +1M, sıfırla, yasakla ve araba çipleri iki dokunuşla.
+- BF-21: dik ekran perdesi ya da kaybolan WebGL sırasında süre sayacı duruyor.
+- BF-22: test sitesi oda kodlarında 'mmaakkaass-' öneki kullanıyor, canlı Makas ile aynı odaya düşülmüyor (Makas'ta önek değişmedi).
+- BF-23: puansız test sürüşü modu sayfa yenilenince klasik moda döner.
 - firestore.rules: yeni parçalar modP/modNeed'de; moff ve cols alanlarına izin (istek başına 1000 işlem sınırı yüzünden ayrı denetim yok).
 
 ## v3.90 (2026-12-21)

@@ -193,8 +193,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.90</div>
-<script>window.MAKAS_BUILD='202612221029'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.94</div>
+<script>window.MAKAS_BUILD='202612221036'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -430,6 +430,8 @@ const cfg=Object.assign({map:'oto',wx:'rnd',name:'',car:0,dens:1,steer:'kb',sens
 const touchPref=store.get('touchPref','auto'),isTouch=touchPref==='on'||(touchPref!=='off'&&(matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches)));if(isTouch){document.body.classList.add('touch');if(!store.get('cfg',null))cfg.pix=1;if(cfg.steer!=='touch'&&cfg.steer!=='tilt'){cfg.dSteer=cfg.steer;cfg.steer='touch'}}else if(cfg.steer==='touch'||cfg.steer==='tilt')cfg.steer=cfg.dSteer||'kb';
 if(typeof cfg.mb!=='boolean')cfg.mb=true;if(typeof cfg.esp!=='boolean')cfg.esp=true;
 if((cfg.v|0)<2){cfg.v=2;cfg.pix=0;cfg.tcs=true;cfg.cam=0}
+// BF-23: puansız test sürüşü sayfa yenilenince kalmasın (seçili test arabası hafızada tutulmuyor)
+if(cfg.rmode==='test')cfg.rmode='classic';
 const saveCfg=()=>store.set('cfg',cfg);
 let best=store.get('best',0);
 
@@ -1666,7 +1668,14 @@ function renderAdmSum(rows){const t=nowS(),D=DKN(t),W=WKN(t),td=rows.filter(x=>x
  $('admSum').innerHTML=`<div>Bugün oynayan<b class="big">${td.length} kişi</b><span class="mut">${td.reduce((a,x)=>a+(x.dg||0),0)} oyun · ${fmtT(td.reduce((a,x)=>a+(x.dt||0),0))}</span></div>`+
   `<div>Bugün en çok puan kazanan${li(top(td,'dpts'),'dpts')}</div><div>Bu hafta ilk 5${li(top(wk,'wpts'),'wpts')}</div>`+
   `<div>Bu hafta oynayan<b class="big">${wk.filter(x=>(x.wpts||0)>0).length} kişi</b><span class="mut">Gün ve hafta İstanbul saatiyle; hafta Pazartesi başlar</span></div>`}
-function renderAdmin(){const rows=ACC.admRows||[],fl=ACC.cfg.flagRate||400,q=($('admQ').value||'').trim().toLocaleLowerCase('tr');renderAdmSum(rows);
+// BF-20: tablo oyuncu güncellemelerinde baştan çizilince satırlar parmak altında kayıyordu. Artık satır sırası sabit (ilk görülme sırası),
+// kullanıcı tabloyla uğraşırken (kutuya yazarken, onay beklerken, dokunduktan sonra 1,5 sn) yeniden çizim ertelenir.
+const admBusy=()=>{const L=$('admList'),a=document.activeElement;return (a&&a.tagName==='INPUT'&&L.contains(a))||!!L.querySelector('[data-ok="1"]')||performance.now()-(ACC.admTouch||0)<1500};
+function admFlush(){if(ACC.admDirty&&!admBusy()&&!$('adm').classList.contains('hide')){ACC.admDirty=0;renderAdmin()}}
+$('admList').addEventListener('pointerdown',()=>{ACC.admTouch=performance.now()},true);
+$('admList').addEventListener('focusout',()=>setTimeout(admFlush,300));setInterval(admFlush,1500);
+function renderAdmin(){if(admBusy()){ACC.admDirty=1;return}ACC.admDirty=0;const ord=ACC.admOrd||(ACC.admOrd=new Map());for(const x of ACC.admRows||[])if(!ord.has(x.id))ord.set(x.id,ord.size);
+ const rows=(ACC.admRows||[]).slice().sort((a,b)=>ord.get(a.id)-ord.get(b.id)),fl=ACC.cfg.flagRate||400,q=($('admQ').value||'').trim().toLocaleLowerCase('tr');renderAdmSum(rows);
  const vis=rows.filter(x=>!q||(x.name||'').toLocaleLowerCase('tr').includes(q)||(x.key||'').includes(q));
  const sus=rows.filter(x=>(x.time||0)>=60&&(x.earned||0)/(x.time||1)>fl).length;
  $('admMsg').textContent=`${rows.length} oyuncu, toplam ${fmtT(rows.reduce((a,x)=>a+(x.time||0),0))} oyun süresi.`+(sus?` ${sus} şüpheli (kırmızı: saniyede ${fmt(fl)} puandan hızlı).`:' Şüpheli yok.');
@@ -1679,7 +1688,10 @@ $('admQ').addEventListener('input',renderAdmin);
 $('admList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const tr=b.closest('tr'),uid=tr.dataset.u,x=(ACC.admRows||[]).find(r=>r.id===uid);if(!x)return;
  const{doc,updateDoc,increment,arrayUnion,arrayRemove}=ACC.F,ref=doc(ACC.db,'players',uid),a=b.dataset.a;let u=null,msg='';
  if(a==='add'||a==='addv'){let v=a==='add'?+b.dataset.v:Math.round(+tr.querySelector('.amt').value);if(!v){notify('Bir miktar yaz','#ffc24a');return}if((x.points||0)+v<0)v=-(x.points||0);u={points:increment(v),granted:increment(v)};msg=x.name+': '+(v>0?'+':'')+fmt(v)+' puan'}
- else if(a==='zero'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Emin misin?';return}u={points:0};msg=x.name+': puan sıfırlandı'}
+ // BF-20: +1M, sıfırlama, yasak ve araba çipleri iki dokunuşla (ikincisi "Emin misin?"); 4 sn içinde basılmazsa geri döner
+ if(a!=='addv'&&b.dataset.ok!=='1'){b.dataset.ok='1';b.dataset.t=b.textContent;b.textContent=a==='car'?'Emin?':'Emin misin?';setTimeout(()=>{if(b.dataset.ok==='1'){b.dataset.ok='';b.textContent=b.dataset.t;admFlush()}},4000);return}
+ if(a!=='addv'){b.dataset.ok='';b.textContent=b.dataset.t}
+ if(a==='zero'){u={points:0};msg=x.name+': puan sıfırlandı'}
  else if(a==='ban'){u={ban:!x.ban};msg=x.name+(x.ban?': yasak kalktı':': yasaklandı')}
  else if(a==='car'){const c=b.dataset.c,has=(x.cars||[]).includes(c);u={cars:has?arrayRemove(c):arrayUnion(c)};msg=x.name+': '+c+(has?' geri alındı':' verildi')}
  if(!u)return;b.disabled=true;try{await updateDoc(ref,u);notify(msg,'#19e3c8')}catch(err){notify(fbErr(err),'#ff6b7a')}b.disabled=false});
@@ -1717,6 +1729,8 @@ function allPlayers(){const a=[{x:car.x,y:car.y,a:car.a,vx:car.vx,vy:car.vy,len:
 // The player who sets up the room is the hub: everyone sends their state to the hub, and the hub passes it on
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm';
 // LN-05: online sürüm uyumluluğu. NET_PROTO mesaj/presence biçimi değişince artar (2: araç kalıcı kimlikle gider); netFmt trafik verisinin parmak izi (NT sırası/boyu, renk sayısı). Sadece MAKAS_BUILD farkı (kozmetik) bağlanmaya engel değil
+// BF-22: test sitesi (mmaakkaass) ile canlı Makas aynı oda kodunda karışmasın; Makas'ta önek eskisi gibi 'makas-'
+const NET_NS=/mmaakkaass/i.test(location.pathname)?'mmaakkaass-':'makas-';
 const NET_PROTO=2;
 function netFmt(){let h=0;const t=NT.map(o=>o.k+':'+o.L+'x'+o.W).join(',')+'|'+NCOL.length;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return(h>>>0).toString(36)}
 const netMe=()=>({np:NET_PROTO,fmt:netFmt(),b:String(window.MAKAS_BUILD||'')});
@@ -1730,7 +1744,7 @@ function peerRoom(){
  const load=async()=>{if(!PeerC){const m=await import(PEERJS_URL);PeerC=m.Peer||m.default}return PeerC};
  return{async join(name,create){
   const P=await load();
-  const hubId='makas-trafik-'+name.replace(/[^a-z0-9]/g,'');
+  const hubId=NET_NS+'trafik-'+name.replace(/[^a-z0-9]/g,'');
   const pres=new Map(),conns=new Map();let cb=null,me=null,peer=null,hubConn=null,closed=false;const nr={onClose:null};
   const emit=left=>{if(cb)cb({peers:[...pres.entries()].map(([id,pr])=>({peer:id,sameTab:id===me,isMe:id===me,kind:'viewer',presence:pr})),left:(left||[]).map(id=>({peer:id}))})};
   const lost=why=>{if(closed)return;closed=true;try{peer&&peer.destroy()}catch(e){}if(nr.onClose)nr.onClose(why)};
@@ -1774,7 +1788,7 @@ async function joinRoom(code,create,tries=0){
  if(!online.room){renderOnlineUI();return}
  if(online.joining&&!tries)return;online.joining=true;$('mkRoom').disabled=$('joinRoom').disabled=true;
  $('onStat').textContent='Odaya bağlanılıyor…';
- try{online.nr=await online.room.join('makas-'+code.toLowerCase(),create)}catch(e){
+ try{online.nr=await online.room.join(NET_NS+code.toLowerCase(),create)}catch(e){
   const t=e&&e.type;
   online.joining=false;if(create&&t==='unavailable-id'&&tries<3){joinRoom(newCode(),true,tries+1);return}renderOnlineUI();
   $('onStat').className='warn';
@@ -4003,7 +4017,10 @@ function frame(t){
  // düşük FPS'te zaman yavaşlamasın: fizik 50 ms'lik adımlarla yetişir (en çok 5 adım)
  const simSteps=n=>{const k=Math.min(5,Math.ceil(raw/0.05-1e-6));for(let i=0;i<k;i++)update(raw/k)};
  if(state==='menu'){simT+=dt;clockT+=dt*0.5;readInput(dt);corSrc=[];buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false);manageOpp(dt,car.y)}
- else if(state==='run'||state==='crash'){if(!paused&&!(T.port&&!online.on)&&!glLost)simSteps()}
+ else if(state==='run'||state==='crash'){const hold=(T.port&&!online.on)||glLost;
+  // BF-21: dik ekran perdesi ya da kaybolan WebGL oyunu durdururken süre sayacı da durur, devam edince kaldığı yerden sayar
+  if(!paused&&hold){if(LB.runT&&!LB.pz){lbTick(false);LB.pz=1;LB.hz=1}}
+  else if(!paused){if(LB.hz){LB.hz=0;if(LB.pz&&LB.runT){LB.runT=performance.now();LB.pz=0}}simSteps()}}
  else if(state==='ride')simSteps();
  netUpdate(dt,t);
  AU.update(dt);

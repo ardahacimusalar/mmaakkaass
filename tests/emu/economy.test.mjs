@@ -74,6 +74,15 @@ c=await buyMod('supra','eng2',400000);ok('Stage 2 eski fiyatla (400.000) reddedi
 let left=5000000-140000,allOk=true,bad=[];
 for(const k of ['eng2','eng3','tire1','tire2','brk0','brk1','wgt1','wgt2','wgt3','gbx1','gbx2','ecu1','ecu2']){c=await buyMod('supra',k,P.mod[k]);left-=P.mod[k];if(c||await pts()!==left){allOk=false;bad.push(k+':'+c)}}
 ok('Bütün modifiyeler yeni fiyatla takılır (Stage 2/3, lastikler, fren, hafifletme)',allOk,bad.join(' ')||String(left));
+// v3.94: oyunun Özelleştir yazmaları (sökme, renk, sökülmüş kademenin üstüne alım)
+const upd=o=>err(()=>F.updateDoc(me(),Object.assign(o,{lastAt:F.serverTimestamp()})));
+let before=await pts();c=await upd({moff:['supra:eng3','supra:eng2']});p=await raw('players/'+U);
+ok('v3.94: parça sökme (moff) yazılır, puan değişmez, parça sahiplikte kalır',!c&&p.moff.length===2&&p.mods.includes('supra:eng3')&&p.points===before,c);
+c=await upd({moff:[]});ok('v3.94: sökülen parça bedava geri takılır',!c&&(await raw('players/'+U)).moff.length===0&&await pts()===before,c);
+c=await upd({'cols.supra':'#d62b2b'});p=await raw('players/'+U);ok('v3.94: araba rengi (cols) yazılır',!c&&p.cols&&p.cols.supra==='#d62b2b',c);
+before=await pts();c=await err(()=>F.updateDoc(me(),{mods:F.arrayUnion('egea:ecu1'),lastMod:'egea:ecu1',points:F.increment(-P.mod.ecu1),moff:['supra:ecu2'],lastAt:F.serverTimestamp()}));
+ok('v3.94: alım ve diğer ECU seçeneğinin sökülmesi aynı yazmada',!c&&await pts()===before-P.mod.ecu1,c);
+c=await upd({moff:[],points:F.increment(1000)});ok('v3.94: sökme yazmasıyla puan artırılamaz',denied(c),c);
 c=await buyMod('egea','brk1',P.mod.brk1);ok('v3.94: Spor fren olmadan yarış freni olmaz',denied(c),c);
 c=await buyMod('egea','eng2',P.mod.eng2);ok('Modifiye sırası aynen: Stage 1 olmadan Stage 2 olmaz',denied(c),c);
 await setPts(100000);

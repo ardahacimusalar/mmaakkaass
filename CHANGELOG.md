@@ -6,6 +6,9 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 
 ## v3.94 (2026-12-22)
 
+- Online: araba rengi herkese görünür (presence `cl`, COL_OK ile süzülür; rengi göndermeyen eski sürüm orijinal renkte görünür, sonradan katılan oyuncu presence'tan alır).
+- Doğan'ın arkasındaki yazı "Ayşe" oldu (aynı yazı tipi, yer, boy). Fiorino'nun arka kapılarına, camların altına "Betül" yazısı eklendi.
+
 - Garaj iki adımlı: önce araba ve "Özelleştir", Devam ile oyun modu, yol, hava ve trafik, sonra Başla. Online oda da aynı adımları kullanır.
 - Özelleştir paneli seçili arabanın altında açılır: motor Stage 1/2/3, ECU hard cut / pop corn, lastik spor/yarış, şanzıman sokak/yarış (yeni), fren spor/yarış, hafifletme -50/-100/-200 kg, araba rengi (20 renk).
 - Parça sökme: kademeye ya da stoka iki tıkla inilir; sökülen parça sahiplikte kalır, geri takmak bedava, puan iadesi yok (players.moff). Renk players.cols'ta, sadece kendi ekranında görünür.

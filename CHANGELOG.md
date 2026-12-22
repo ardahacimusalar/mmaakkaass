@@ -4,6 +4,16 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## v3.94 (2026-12-22)
+
+- Garaj iki adımlı: önce araba ve "Özelleştir", Devam ile oyun modu, yol, hava ve trafik, sonra Başla. Online oda da aynı adımları kullanır.
+- Özelleştir paneli seçili arabanın altında açılır: motor Stage 1/2/3, ECU hard cut / pop corn, lastik spor/yarış, şanzıman sokak/yarış (yeni), fren spor/yarış, hafifletme -50/-100/-200 kg, araba rengi (20 renk).
+- Parça sökme: kademeye ya da stoka iki tıkla inilir; sökülen parça sahiplikte kalır, geri takmak bedava, puan iadesi yok (players.moff). Renk players.cols'ta, sadece kendi ekranında görünür.
+- Peugeot 106 son hızı 340'tan yaklaşık 355 km/s'ye (son oran 3,05 → 2,92).
+- Ayarlar: vites, direksiyon, dokunmatik ve hassasiyetler yeni "Kontroller" alt menüsünde; "Mouse (LFS tarzı)" → "Mouse"; onay kutuları eşit boyda. Garajdaki vites/direksiyon seçimi kaldırıldı.
+- Menüde kamera her zaman üstten bakış; Başla'da oyuncunun kayıtlı kamerası gelir.
+- firestore.rules: yeni parçalar modP/modNeed'de; moff ve cols alanlarına izin (istek başına 1000 işlem sınırı yüzünden ayrı denetim yok).
+
 ## v3.90 (2026-12-21)
 
 - Civic FC5 sireni açıkken öndeki trafik orta şeridin ortasında koridor açar: sol şerit sola, soldan ikinci şerit onun yanına, sağdaki iki şerit sağa yaslanır; ortada yaklaşık 1,5 araba genişliğinde boşluk kalır ve çakarlı araç oradan geçer. Koridordaki araçlar biraz yavaşlar, şerit değiştirmez; siren kapanınca şeritlerinin ortasına döner. Online'da başka oyuncunun sireni de koridor açtırır.

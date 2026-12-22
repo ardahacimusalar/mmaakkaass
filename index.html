@@ -67,7 +67,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
 .keys kbd{display:inline-block;min-width:26px;text-align:center;font:700 12px 'Silkscreen',monospace;color:var(--ink);background:#0a1326;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:3px 6px;margin-right:6px}
 .set{display:grid;gap:14px}
 .set label{display:grid;gap:6px;font-weight:500}
-.set .chk{display:flex;gap:10px;align-items:center}
+.set .chk{display:flex;gap:10px;align-items:center}.set .chk input{flex:0 0 18px;width:18px;height:18px;margin:0}.ctlBtn{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:left;gap:2px 10px;padding:12px 14px;width:100%}.ctlBtn span{grid-column:1;font-size:12px;font-weight:400}.ctlBtn i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:22px;color:var(--teal)}
 .code{font:700 40px/1 'Silkscreen',monospace;color:var(--org);letter-spacing:6px}
 .plist{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
 .plist li{background:#0a1326;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -194,7 +194,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.90</div>
-<script>window.MAKAS_BUILD='202612221001'</script>
+<script>window.MAKAS_BUILD='202612221029'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -348,24 +348,27 @@ details.help .keys{margin-top:0}
 
 <div id="settings" class="ov hide">
  <div class="card sm">
-  <h2>Ayarlar</h2>
-  <div class="set">
-   <label>Direksiyon<div class="seg" id="sSteer"><button data-v="kb" class="dOnly">Klavye</button><button data-v="mouse" class="dOnly">Mouse (LFS tarzı)</button><button data-v="touch" class="tOnly">Parmakla kaydır</button><button data-v="tilt" class="tOnly">Telefonu eğ</button></div></label>
+  <h2 id="setH">Ayarlar</h2>
+  <div class="set" id="setMain">
+   <button id="ctlOpen" class="ctlBtn"><b>Kontroller</b><span class="mut">Direksiyon, vites, dokunmatik, hassasiyet</span><i>›</i></button>
+   <label class="chk"><input type="checkbox" id="assist">Sürüş yardımı: klavyede hafif karşı direksiyon, ESP açıksa drift modu (açı çok büyüyünce gazı biraz kısar)</label>
+   <label class="chk"><input type="checkbox" id="tcs">Çekiş kontrolü (TCS): hızlanırken patinajı keser, el freniyle drifte girince kendiliğinden çekilir</label>
+   <label class="chk"><input type="checkbox" id="esp">Denge kontrolü (ESP): sadece araba belirgin savrulunca hafifçe toparlar, tuttuğun drifte karışmaz. Kapatırsan her şey sende, yanlış gazda spin atarsın</label>
+   <label class="chk"><input type="checkbox" id="mb">Hareket bulanıklığı: hızlandıkça ekranın kenarları akar, kapatırsan görüntü daha keskin olur</label>
+   <label>Grafik<div class="seg" id="sPix"><button data-v="0">Yüksek</button><button data-v="1">Orta</button><button data-v="2">Retro piksel</button></div></label>
+   <label>Ses <input type="range" id="vol" min="0" max="1" step="0.05"></label>
+   <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button id="hardReset">Hard reset</button><span style="opacity:.7;font-size:.9em">Oyunu en son sürümle yeniden yükler (Ctrl+F5 gibi). Ayarların ve rekorların silinmez.</span></div>
+  </div>
+  <div class="set hide" id="setCtl">
+   <label>Direksiyon<div class="seg" id="sSteer"><button data-v="kb" class="dOnly">Klavye</button><button data-v="mouse" class="dOnly">Mouse</button><button data-v="touch" class="tOnly">Parmakla kaydır</button><button data-v="tilt" class="tOnly">Telefonu eğ</button></div></label>
+   <label>Vites<div class="seg" id="sGbx"><button data-v="auto">Otomatik</button><button data-v="manual">Manuel</button></div></label>
    <label>Dokunmatik kontroller<div class="seg" id="sTouch"><button data-v="auto">Otomatik</button><button data-v="on">Açık</button><button data-v="off">Kapalı</button></div><span class="mut" style="font-size:12px">Dokunmatik ekranlı bilgisayarda ekrandaki tuşları açıp kapatır.</span></label>
    <div class="row tOnly"><button id="tCal">Eğimi ortala</button><span class="mut" style="font-size:12px">Telefonu düz tuttuğun açıda basınca orası merkez olur.</span></div>
    <label class="chk tOnly"><input type="checkbox" id="tinv">Eğim yönünü ters çevir (telefonu sağa eğince araba sola gidiyorsa)</label>
    <label><span class="dOnly">Mouse hassasiyeti</span><span class="tOnly">Direksiyon hassasiyeti</span> <input type="range" id="sens" min="0.3" max="2.2" step="0.05"></label>
    <label class="dOnly">Klavye (A/D) hassasiyeti <input type="range" id="ksens" min="0.6" max="1.6" step="0.05"></label>
-   <label class="chk"><input type="checkbox" id="assist">Sürüş yardımı: klavyede hafif karşı direksiyon, ESP açıksa drift modu (açı çok büyüyünce gazı biraz kısar)</label>
-   <label class="chk"><input type="checkbox" id="tcs">Çekiş kontrolü (TCS): hızlanırken patinajı keser, el freniyle drifte girince kendiliğinden çekilir</label>
-   <label class="chk"><input type="checkbox" id="esp">Denge kontrolü (ESP): sadece araba belirgin savrulunca hafifçe toparlar, tuttuğun drifte karışmaz. Kapatırsan her şey sende, yanlış gazda spin atarsın</label>
-   <label class="chk"><input type="checkbox" id="mb">Hareket bulanıklığı: hızlandıkça ekranın kenarları akar, kapatırsan görüntü daha keskin olur</label>
-   <label>Vites<div class="seg" id="sGbx"><button data-v="auto">Otomatik</button><button data-v="manual">Manuel</button></div></label>
-   <label>Grafik<div class="seg" id="sPix"><button data-v="0">Yüksek</button><button data-v="1">Orta</button><button data-v="2">Retro piksel</button></div></label>
-   <label>Ses <input type="range" id="vol" min="0" max="1" step="0.05"></label>
-   <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button id="hardReset">Hard reset</button><span style="opacity:.7;font-size:.9em">Oyunu en son sürümle yeniden yükler (Ctrl+F5 gibi). Ayarların ve rekorların silinmez.</span></div>
   </div>
-  <div class="foot"><span></span><button class="pri" id="setClose">Tamam</button></div>
+  <div class="foot"><span></span><button class="pri hide" id="ctlDone">Devam</button><button class="pri" id="setClose">Tamam</button></div>
  </div>
 </div>
 
@@ -976,7 +979,7 @@ const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false
 let polL=false,polS=false,polHn=0;const isPol=()=>!!(car&&PS[car.si]&&PS[car.si].id==='civic');
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;
-let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0,odoX=0,odoY=0;
+let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='menu'||state==='load'?4:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0,odoX=0,odoY=0;
 // menüdeyken (yol HUD'u görünmüyorken) bildirim sadece menü şeridinde çıkar; HUD kuyruğuna yığılıp sonraki sürüşün başında eskimiş halde tekrar görünmesin
 function notify(t,col,life){const L=life||3.2;if(!uiOpen||(state!=='menu'&&state!=='load'))notes.push({t,col:col||'#e9f1ff',life:L,max:L});if(uiOpen)menuNote(t,col,L)}
 // online olay akışı: giriş/çıkış, yola çıkış, kaza, pit ve sohbet. Sürerken bildirim yerine düşer, menüdeki sohbet kutusunda da birikir
@@ -3952,10 +3955,12 @@ $('garBack').addEventListener('click',()=>{if(gStep===2){garStep(1);return}show(
 $('gNext').addEventListener('click',()=>{if(carLocked(cfg.car)&&!(cfg.rmode==='test'&&RUN.tc!=null)){notify('Önce bu arabayı al ya da başka araba seç','#ffc24a');return}garStep(2)});
 $('custDone').addEventListener('click',()=>{CUST.open=false;CUST.arm=null;CUST.colOpen=false;syncAll();const b=document.querySelector('#cars .carc.sel');if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'})});
 $('go').addEventListener('click',()=>{if(nameTaken())return;if(carLocked(cfg.car)){cfg.car=0;syncAll()}if(!ACC.p)cfg.name='Misafir';saveCfg();goFull();if(cfg.steer==='tilt')reqTilt();startRun()});
-$('openSet').addEventListener('click',()=>{setReturn='home';show('settings')});
-$('pSet').addEventListener('click',()=>{setReturn='pause';show('settings')});
+$('openSet').addEventListener('click',()=>{setReturn='home';setView(0);show('settings')});
+$('pSet').addEventListener('click',()=>{setReturn='pause';setView(0);show('settings')});
 let setReturn='home';
-function closeSettings(){show(setReturn);syncAll()}
+function setView(n){$('setMain').classList.toggle('hide',n===1);$('setCtl').classList.toggle('hide',n!==1);$('ctlDone').classList.toggle('hide',n!==1);$('setClose').classList.toggle('hide',n===1);$('setH').textContent=n===1?'Kontroller':'Ayarlar'}
+$('ctlOpen').addEventListener('click',()=>setView(1));$('ctlDone').addEventListener('click',()=>setView(0));
+function closeSettings(){if(!$('setCtl').classList.contains('hide')){setView(0);return}show(setReturn);syncAll()}
 $('setClose').addEventListener('click',closeSettings);
 function openPause(){paused=!online.on;if(paused&&LB.runT){lbTick(false);LB.pz=1}const rd=state==='ride';$('pauseTitle').textContent=rd?'Menü (yolcu koltuğundasın)':online.on?'Menü (online oyun devam ediyor)':'Duraklatıldı';$('pPit').textContent=rd?'Arabadan in':'Pite dön';show('pause');renderChat();for(const k in keys)keys[k]=false}
 function renderChat(){const box=$('chatBox');if(!box)return;box.classList.toggle('hide',!online.on);const lg=$('chatLog');if(!lg||!online.on)return;

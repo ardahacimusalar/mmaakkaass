@@ -194,7 +194,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.90</div>
-<script>window.MAKAS_BUILD='202612211800'</script>
+<script>window.MAKAS_BUILD='202612220930'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -986,8 +986,8 @@ function spawnAtPit(p){
  car.x=rx(y)+d;car.y=y;car.a=Math.atan(rdx(y));resetVehiclePhysics(car);camYaw=car.a;
 }
 function pickWx(m){const r=Math.random(),w=m==='kar'?[0.3,0.45]:m==='col'?[0.72,0.05]:[0.6,0.25];return r<w[0]?'clr':r<w[0]+w[1]?'rain':'fog'}
-function setEnv(mi,wi){const nm=MAPS[mi]||MAPS.oto;if(nm!==MAP){MAP=nm;for(const[k,g]of chunks){scene.remove(g);for(const d of g.userData.disp)d.dispose()}chunks.clear();npcs=[];applyMapLook()}
- WX=wi==='fog'&&MAP.id==='col'?WXS.dust:WXS[wi]||WXS.clr;ENV.grip=MAP.grip*WX.grip;roadMat.shininess=WX.id==='rain'?80:22;roadMat.specular.setHex(WX.id==='rain'?0x6a6a6a:0x262626);rain.visible=WX.id==='rain'}
+function setEnv(mi,wi){const nm=(typeof mi==='string'&&Object.hasOwn(MAPS,mi)&&MAPS[mi])||MAPS.oto;if(nm!==MAP){MAP=nm;for(const[k,g]of chunks){scene.remove(g);for(const d of g.userData.disp)d.dispose()}chunks.clear();npcs=[];applyMapLook()}
+ WX=wi==='fog'&&MAP.id==='col'?WXS.dust:(typeof wi==='string'&&Object.hasOwn(WXS,wi)&&WXS[wi])||WXS.clr;ENV.grip=MAP.grip*WX.grip;roadMat.shininess=WX.id==='rain'?80:22;roadMat.specular.setHex(WX.id==='rain'?0x6a6a6a:0x262626);rain.visible=WX.id==='rain'}
 function startRun(){
  const mp=unlocked(unlId('map',cfg.map))?cfg.map:'oto',wx=unlocked(unlId('wx',cfg.wx))?cfg.wx:'rnd';lvMul=online.on?1:[1,1.25,1.5][cfg.dens]||1;
  if(online.on)pushRm();
@@ -1688,7 +1688,7 @@ function applyNPCs(arr){
  if(!Array.isArray(arr))return;const map=new Map(npcs.map(n=>[n.id,n]));const next=[];
  for(let i=0;i+8<arr.length;i+=9){
   const id=+arr[i],ti=clamp(arr[i+1]|0,0,NT.length-1),ci=clamp(arr[i+2]|0,0,NCOL.length-1);const s=+arr[i+3]/10,d=+arr[i+4]/100,v=+arr[i+5]/10,vd=+arr[i+6]/100;
-  if(!isFinite(s)||!isFinite(d)||!isFinite(v))continue;
+  if(!isFinite(s)||!isFinite(d)||!isFinite(v)||!isFinite(vd))continue;
   let n=map.get(id);if(!n){n=makeNPC(s,0,ti,ci);n.id=id;n.d=d}
   n.ts=s;n.td=d;n.v=v;n.vd=vd;n.sig=clamp(arr[i+7]|0,-1,2);n.brk=!!arr[i+8];n.hz=n.sig===2?1:0;next.push(n)
  }
@@ -1702,7 +1702,7 @@ function netUpdate(dt,now){
   if(p.sameTab||p.kind!=='viewer'||!p.presence||p.presence.v!==NET_PROTO)continue;
   const pr=p.presence;let r=online.rp.get(p.peer);
   let fresh=false;if(!r){r={x:0,y:0,a:0,vx:0,vy:0,tx:0,ty:0,ta:0,c:0,n:'',last:null,inGame:false,horn:0};online.rp.set(p.peer,r);fresh=true}
-  if(pr!==r.last){r.last=pr;if(!online.creator&&Array.isArray(pr.rm)&&MAPS[pr.rm[0]]&&WXS[pr.rm[1]]){const rk=pr.rm.join();if(rk!==online.rmK){online.rmK=rk;online.rm=[pr.rm[0],pr.rm[1]];feed('Oda: '+rmName(online.rm)+(state==='run'||state==='crash'?' (sonraki yolda)':''),'#8fa2c4');roomEnvText()}}const q=Array.isArray(pr.p)?pr.p:null;r.c=netCar(pr.c);r.n=String(pr.n||'Oyuncu').slice(0,16);{const wasIn=r.inGame,wasCr=r.crash;r.inGame=pr.st==='run'||pr.st==='crash';const nm=r.n;
+  if(pr!==r.last){r.last=pr;if(!online.creator&&Array.isArray(pr.rm)&&typeof pr.rm[0]==='string'&&typeof pr.rm[1]==='string'&&Object.hasOwn(MAPS,pr.rm[0])&&Object.hasOwn(WXS,pr.rm[1])){const rk=pr.rm.join();if(rk!==online.rmK){online.rmK=rk;online.rm=[pr.rm[0],pr.rm[1]];feed('Oda: '+rmName(online.rm)+(state==='run'||state==='crash'?' (sonraki yolda)':''),'#8fa2c4');roomEnvText()}}const q=Array.isArray(pr.p)?pr.p:null;r.c=netCar(pr.c);r.n=String(pr.n||'Oyuncu').slice(0,16);{const wasIn=r.inGame,wasCr=r.crash;r.inGame=pr.st==='run'||pr.st==='crash';const nm=r.n;
     if(fresh){if(performance.now()-online.joinT>2500)feed(nm+' odaya girdi','#19e3c8');r.cmSeq=Array.isArray(pr.cm)?pr.cm[0]:0;r.ptSeq=pr.pt|0}
     else{if(r.inGame&&!wasIn)feed(nm+' yola çıktı','#19e3c8');else if(!r.inGame&&wasIn&&pr.st==='lobby')feed(nm+' menüye döndü','#8fa2c4');
      if(pr.st==='crash'&&!wasCr)feed(nm+' kaza yaptı','#ff6b7a');
@@ -1714,7 +1714,7 @@ function netUpdate(dt,now){
     if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,13000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,8);r.hb=!!q[9];if(q.length>=12){r.cuts=q[10]|0;r.cut=!!q[11]}}}
    {const fl=!!pr.fl;if(fl&&!r.fl&&online.isHost&&pr.st==='run')hornAt(r.x,r.y,130);r.fl=fl}const hn=pr.hn?1:0;if(hn&&!r.horn){if(online.isHost)hornAt(r.x,r.y);r.hornOn=1}r.horn=hn;
    if(online.isHost&&Array.isArray(pr.hit)&&pr.hit.length===4){const seq=pr.hit[3]|0;if(seq!==online.seenHit.get(p.peer)){online.seenHit.set(p.peer,seq);const n=npcs.find(o=>o.id===pr.hit[0]);if(n){n.v=Math.max(0,n.v+clamp(+pr.hit[1]||0,-30,30));n.bvd+=clamp(+pr.hit[2]||0,-8,8);n.hz=8;if(n.st)abortLC(n)}}}
-   if(p.peer===online.hostPeer&&!online.isHost){if(Array.isArray(pr.npc))applyNPCs(pr.npc);if(isFinite(pr.t))clockT=+pr.t;if(isFinite(pr.dn))dens=clamp(pr.dn|0,0,LV.length-1)}
+   if(p.peer===online.hostPeer&&!online.isHost){if(Array.isArray(pr.npc))applyNPCs(pr.npc);if(typeof pr.t==='number'&&isFinite(pr.t))clockT=pr.t;if(typeof pr.dn==='number'&&isFinite(pr.dn))dens=clamp(pr.dn|0,0,LV.length-1)}
   }
   {const age=(performance.now()-(r.pt||0))/1000,ex=age<0.25?1:age<0.8?(0.8-age)/0.55:0;r.tx+=r.vx*dt*ex;r.ty+=r.vy*dt*ex;r.x+=r.vx*dt*ex;r.y+=r.vy*dt*ex;r.stale=age>0.35}const k=1-Math.exp(-dt*8);r.x=lerp(r.x,r.tx,k);r.y=lerp(r.y,r.ty,k);r.a+=angWrap(r.ta-r.a)*k;
  }

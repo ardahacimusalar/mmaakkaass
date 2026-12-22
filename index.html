@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.00</div>
-<script>window.MAKAS_BUILD='202612222057'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.01</div>
+<script>window.MAKAS_BUILD='202612222103'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -1957,7 +1957,7 @@ const AU={
  pcn(v,dl,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0);v*=0.92+Math.random()*0.16;f=clamp(f||165,45,420);// v4.00: pitched to the engine's firing note at that moment
  // one popcorn pop: same size every time, so the chain sounds even
   const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=f*(3.6+Math.random()*0.6);b.Q.value=1.1;const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.002);g.gain.exponentialRampToValueAtTime(0.001,t+0.045);s.connect(b);b.connect(g);g.connect(this.m);g.connect(this.fx());s.start(t,Math.random()*1.5);s.stop(t+0.07);
-  const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f*0.8,t);o.frequency.exponentialRampToValueAtTime(f*0.36,t+0.045);const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v*0.8,t+0.003);og.gain.exponentialRampToValueAtTime(0.001,t+0.05);o.connect(og);og.connect(this.m);o.start(t);o.stop(t+0.06)},
+  const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f*0.8,t);o.frequency.exponentialRampToValueAtTime(f*0.36,t+0.045);const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v*1.05,t+0.003);og.gain.exponentialRampToValueAtTime(0.001,t+0.055);o.connect(og);og.connect(this.m);o.start(t);o.stop(t+0.06)},
  ckl(v,dl,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0),d=0.006+Math.random()*0.01;f=clamp(f||165,45,420);// one crackle tick: tiny and quick
   const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='highpass';b.frequency.value=f*(9+Math.random()*9);const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);s.connect(b);b.connect(g);g.connect(this.m);s.start(t,Math.random()*1.5);s.stop(t+d+0.01)},
  bang(v,dl,len,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0);v*=0.85+Math.random()*0.3;f=clamp(f||165,45,420);// one loud exhaust bang: a crack, then a boom that rings for len seconds
@@ -1998,7 +1998,7 @@ const AU={
   if(thr>0.2||rpm<(pc?1000:2600)||!live)this.crk=0;
   if(this.crk>t&&pc){// v4.00: 2.6 s in all; each pop takes the engine's note at that moment, gets quieter and further apart as the revs fall
    const L=t+0.06,left=clamp((this.crk-t)/2.6,0,1),sp=clamp(Math.pow(5000/rpm,1.25),0.7,3.2);if(this.npc<t-0.2)this.npc=t;if(this.nck<t-0.2)this.nck=t;if(this.nbg<t-0.2)this.nbg=t;
-   while(this.npc<L){this.pcn(0.22+0.55*left,Math.max(0,this.npc-t),ff);this.npc+=(0.068+(Math.random()-0.5)*0.008)*sp}
+   while(this.npc<L){this.pcn(0.4+0.85*left,Math.max(0,this.npc-t),ff);this.npc+=(0.068+(Math.random()-0.5)*0.008)*sp}
    while(this.nck<L){this.ckl((0.05+0.15*Math.random())*(0.3+0.7*left),Math.max(0,this.nck-t),ff);this.nck+=(0.011+Math.random()*0.03)*sp}
    while(this.nbg<L){if(Math.random()<0.75)this.bang(0.55+0.45*left,Math.max(0,this.nbg-t),0.13+Math.random()*0.17,ff);this.nbg+=(0.32+Math.random()*0.5)*sp}}
   if(this.crk>t&&t>=this.np&&!pc){const left=(this.crk-t);{this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}}

@@ -4,13 +4,20 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.09: gövdelerde ikinci tur + hata düzeltmeleri BF-28…31 (2026-12-23, build 202612230031)
+- Yan camların altındaki siyah testere dişi çizgisi bütün arabalarda gitti (tavan bombesi cam hizasında düz).
+- Kapı çizgileri gövdeyi takip eden düz dikişler; Civic FC5 farının çamurluk üstündeki parlak çıkıntısı kaldırıldı.
+- Egea, 106, Doğan, i20 ön/arka yüzleri gerçeğe daha yakın; kopuk siyah dikiş çizgileri kaldırıldı. (mmaakkaass görevi)
+- BF-28…31 (Bug Finder görevi, aşağıdaki başlık): satın alma onayı, eski Pop corn ECU, TABLO dokunuşları, online motor yatışı.
+- Fizik değişmedi.
+
 ## mm v4.08: araç gövdeleri gerçeğine benzer (2026-12-23, build 202612230023)
 - Bütün arabalarda direkler ve tavan kenarı gövde renginde, cam yalnızca pencere boşluğunda ve koyu renkli.
 - Honda Civic FC5: bel çizgisi alçak, kaput uzun, tavan fastback gibi bagaja iniyor; büyük siyah alt ızgara, C biçimli stoplar. FE1 de aynı oranlara göre düzeltildi.
 - Tekerlek üstünde çamurluk kabarıklığı (yeni PDEF alanı flare); camın içe eğildiği bel yüksekliği ayarlanabilir (beltY), pencere altı şeridi (dB).
 - i20, 106, Egea, Toros, Fiorino, Doğan gövdeleri gerçeğine göre (tavan, dingil, far/stop yüzleri). (mmaakkaass görevi)
 - Fizik değişmedi. Toplam üçgen sayısı %3 kadar arttı.
-## mm, hata düzeltmeleri BF-28…31 (2026-12-23, build birleştirmede verilecek)
+## mm v4.09 içinde: hata düzeltmeleri BF-28…31 (2026-12-23, build 202612230031)
 - Satın alma onayı: kilitli araba ya da harita için verilen ilk dokunuş, ekran değişince, Geri'ye basınca ya da hesap değişince düşüyor; sonradan tek dokunuşla satın alma olmuyor (BF-28).
 - Eski ECU Pop corn sahipleri Özelleştir'de Hard cut sahibi görünüyor: tekrar satılmıyor, Stock'a alınıp sökülebiliyor (BF-29).
 - Telefonda TABLO açıkken direksiyon ve el freni dokunuşları tablonun altından geçiyor (BF-30).

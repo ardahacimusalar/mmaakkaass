@@ -2869,11 +2869,12 @@ const PDEF=[
     for(let i=0;i<4;i++)g.M.push(bxS(0.4,0.007,0.034,s*0.58,0.73+i*0.045,Fr-0.003,'#3a0a0c'))}
    g.C.push(bxS(0.34,0.03,0.02,0,0.86,Fr-0.006,'#c9ccd2'))},
   more:g=>{const{S,M,C,L,W,T,gh,Wg,roof}=g;for(const sx of[-1,1])M.push(bxS(0.02,0.08,L*0.78,sx*(W/2+0.005),0.66,0,'#1d1d1d',1,10));for(const e of[1,-1])C.push(bxS(W+0.04,0.12,0.12,0,0.38,e*(L/2+0.02),'#c9ccd2',8));
-   g.dec(1,0.7,0.2,0,0.75,'#1e1e1e',M,4);for(let i=0;i<4;i++)g.dec(1,0.68,0.012,0,0.685+i*0.045,'#9aa0a8',C,4,0.006);g.dec(1,0.1,0.06,0,0.75,'#c9ccd2',C,1,0.02);
+   g.dec(1,0.7,0.2,0,0.75,'#1e1e1e',M,4);for(let i=0;i<4;i++)g.dec(1,0.68,0.016,0,0.685+i*0.045,'#c9ced4',C,4,0.008);g.dec(1,0.72,0.018,0,0.856,'#d6dade',C,4,0.008);g.dec(1,0.72,0.018,0,0.644,'#d6dade',C,4,0.008);
+   for(const s of[-1,1]){g.dec(1,0.09,0.13,s*0.76,0.76,'#e88a1a',C,1,0.008);g.dec(1,0.34,0.016,s*0.55,0.666,'#d6dade',C,2,0.008)}g.dec(1,0.1,0.06,0,0.75,'#c9ccd2',C,1,0.02);
    for(const sx of[-1,1]){C.push(beam(gh[0][0],gh[0][1]+0.02,gh[1][0],gh[1][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[1][0],gh[1][1]+0.02,gh[2][0],gh[2][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[2][0],gh[2][1]+0.02,gh[3][0],gh[3][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));
     M.push(bxS(0.03,0.16,0.2,sx*(W/2-0.2),0.22,g.Fr-0.45,'#111'))}
    C.push(seg3([-0.62,g.at(T(0.86))+0.003,-T(0.86)],[-0.72,g.at(T(0.86))+0.85,-(T(0.86)-0.2)],0.005,'#222'))}},
- {player:1,style:'egea',flare:0.03,beltY:1.045,det:{refl:false},cp:0.2,plate:'50 ABH 0405',L:4.53,W:1.79,col:'#101113',cl:0.15,wr:0.32,fa:4.53/2-0.9,wb:2.64,tk:1.53,tyw:0.205,top:[[0,0.6],[0.004,0.78],[0.014,0.9],[0.032,0.97],[0.065,1.015],[0.12,1.04],[0.19,1.05],[0.24,1.045],[0.68,0.99],[0.77,0.96],[0.85,0.925],[0.91,0.885],[0.948,0.84],[0.973,0.785],[0.99,0.71],[1,0.6]],gh:[[0.225,1.045],[0.385,1.435],[0.595,1.45],[0.775,0.965]],arc:0.03,wg:0.82,doors:4,rear:true,chromeTrim:true,bp:0.5,cowl:0.12,
+ {player:1,style:'egea',flare:0.03,beltY:1.045,det:{refl:false,seam:false},cp:0.2,plate:'50 ABH 0405',L:4.53,W:1.79,col:'#101113',cl:0.15,wr:0.32,fa:4.53/2-0.9,wb:2.64,tk:1.53,tyw:0.205,top:[[0,0.6],[0.004,0.78],[0.014,0.9],[0.032,0.97],[0.065,1.015],[0.12,1.04],[0.19,1.05],[0.24,1.045],[0.68,0.99],[0.77,0.96],[0.85,0.925],[0.91,0.885],[0.948,0.84],[0.973,0.785],[0.99,0.71],[1,0.6]],gh:[[0.225,1.045],[0.385,1.435],[0.595,1.45],[0.775,0.965]],arc:0.03,wg:0.82,doors:4,rear:true,chromeTrim:true,bp:0.5,cowl:0.12,
   ly:0.76,hx:0.6,hw:0.44,hh:0.09,ty:0.88,tx:0.6,tw:0.4,th:0.14,ry:0.86,rpy:0.72,exh:[[-0.5]],eyeBack:0.85,fuel:1,pf:0.95,cf:0.2,pr:0.8,cr:0.15,tumb:0.2,crown:0.08,hoodIn:0.26,
   rim:{n:5,dbl:true,c:'#c4c9cf',lip:'#8a9098',cal:'#3a3c40',cap:'#c4c9cf'},sw:{r:0.185,badge:'#b5121b',grip:'#1e1e21',btn:'#bbbbbb'},
   int:{dash:'#1e1f22',acc:'#7a7f86',seat:'#232427',seat2:'#3a3c41',door:'#27282b',trim:'#323438'},shirt:'#2b3a4a',
@@ -3110,7 +3111,7 @@ const PDEF=[
  // Peugeot 106 (phase 2) built as a highway rat: dropped low on wide black rims, tinted glass, lip, skirts and flares, cage inside.
  // Its upgrades show on the car (modVis): Stage 1 vents the bonnet, Stage 2 bolts on a big wing, Stage 3 puts an intercooler in the
  // mouth and a second pipe out back, the tyres change the rims, the brakes paint the calipers red, lightening gives it a carbon bonnet and roof
- {player:1,style:'p106',flare:0.04,beltY:0.995,det:{ant:'mast',rwip:true},cp:0.18,plate:'BERKCAN',noBadge:true,L:3.69,W:1.68,col:'#ffe100',cl:0.1,wr:0.3,fa:3.69/2-0.7,wb:2.385,tk:1.4,tyw:0.205,
+ {player:1,style:'p106',flare:0.04,beltY:0.995,det:{ant:'mast',rwip:true,seam:false},cp:0.18,plate:'BERKCAN',noBadge:true,L:3.69,W:1.68,col:'#ffe100',cl:0.1,wr:0.3,fa:3.69/2-0.7,wb:2.385,tk:1.4,tyw:0.205,
   top:[[0,0.56],[0.004,0.78],[0.01,0.9],[0.022,0.965],[0.04,0.99],[0.06,0.995],[0.4,0.99],[0.71,0.96],[0.76,0.935],[0.84,0.89],[0.91,0.84],[0.955,0.79],[0.98,0.72],[0.994,0.64],[1,0.55]],
   gh:[[0.06,0.995],[0.135,1.31],[0.56,1.335],[0.71,0.96]],arc:0.02,wg:0.84,doors:2,rear:true,cowl:0.1,hoodIn:0.25,
   ly:0.7,hx:0.56,hw:0.34,hh:0.1,ty:0.88,tx:0.64,tw:0.2,th:0.18,ry:0.82,rpy:0.7,fpy:0.5,exh:[[0.5]],eyeBack:0.85,fuel:1,
@@ -3123,7 +3124,11 @@ const PDEF=[
    for(const s of[-1,1]){
     // twin projectors behind a smoked lens with a black eyelid over each, tail lights tall in the corners
     g.head(s*0.585,0.7,0.4,'proj2');g.dec(1,0.4,0.03,s*0.585,0.755,'#0b0b0c',M,3,0.004);
-    g.tail(s*0.64,0.86,0.2,0.18,'rect')}},
+    g.tail(s*0.64,0.86,0.2,0.18,'rect');
+    // tall 106 tail lamps in the corners: red upper half, white/amber lower half
+    g.dec(-1,0.25,0.34,s*0.63,0.79,'#1a0607',C,2,0.004);g.dec(-1,0.21,0.15,s*0.63,0.86,'#fff',Tl,2,0.012);g.dec(-1,0.21,0.06,s*0.63,0.74,'#e8e8e8',M,2,0.008);g.dec(-1,0.21,0.05,s*0.63,0.68,'#d77a12',C,2,0.008)}
+   // black panel round the plate and black rear bumper
+   g.dec(-1,0.6,0.15,0,0.7,'#141416',M,4,0.004);g.dec(-1,W-0.12,0.15,0,0.38,'#141416',M,8,0.004)},
   more:g=>{const{S,M,C,L,W,T,at,rtop,gh,Wg,Ff,Fr,col,roof,o}=g,m=o.mods||[],ra=o.wr+0.07,cb='#1c1d20';
    // nose: slim grille with the lion, big black mouth low down, splitter, red tow hook
    g.dec(1,0.5,0.05,0,0.62,'#0b0b0c',M,4);C.push(cylZ(0.034,0.02,18,0,0.62,g.frontF(0.62)+0.025,'#d3d7dc'));
@@ -3157,7 +3162,7 @@ const PDEF=[
  {bike:1,style:'bike',kit:'r25',rim:'#1d4fd1',acc:'#1d4fd1',plate:'50 ABH 0405',L:2.09,W:0.73,col:'#1d4fd1',col2:'#15171b',col3:'#e9edf3',col4:'#9fb6e6',wb:1.38,rf:0.30,rr:0.31,rake:25,exh:[[0.211]],exy:0.375,exz:0.73},
  // v3.88: Hyundai i20 (GB, 2014-2020): white five-door hatch, swept headlights with an LED strip, big black hexagon grille with the chrome H,
  // fog lamps in black pods, tail lights wrapping round the rear corners, small roof spoiler, black lower bumper; "Furkan Çavuşlu" under the rear plate
- {player:1,style:'i20',flare:0.03,beltY:1,det:{rep:'mirror',ant:'fin',rwip:true},cp:0.2,plate:'54 FRK 558',noBadge:true,L:4.04,W:1.73,col:'#f2f3f1',cl:0.14,wr:0.31,fa:4.04/2-0.82,wb:2.57,tk:1.5,tyw:0.195,
+ {player:1,style:'i20',flare:0.03,beltY:1,det:{rep:'mirror',ant:'fin',rwip:true,seam:false},cp:0.2,plate:'54 FRK 558',noBadge:true,L:4.04,W:1.73,col:'#f2f3f1',cl:0.14,wr:0.31,fa:4.04/2-0.82,wb:2.57,tk:1.5,tyw:0.195,
   top:[[0,0.55],[0.004,0.78],[0.01,0.92],[0.025,0.98],[0.05,1.0],[0.07,1.005],[0.4,0.995],[0.73,0.975],[0.78,0.95],[0.85,0.905],[0.92,0.855],[0.96,0.8],[0.985,0.72],[0.996,0.62],[1,0.53]],
   gh:[[0.05,1.0],[0.175,1.365],[0.55,1.4],[0.735,0.975]],arc:0.02,wg:0.86,doors:4,rear:true,cowl:0.1,hoodIn:0.24,
   ly:0.71,hx:0.57,hw:0.4,hh:0.1,ty:0.95,tx:0.645,tw:0.29,th:0.17,ry:0.86,rpy:0.84,fpy:0.45,exh:[[0.42]],eyeBack:0.85,fuel:1,

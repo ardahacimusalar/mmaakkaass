@@ -4,7 +4,7 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
-## mm v4.06: Makas v4.00 değişiklikleri + gerçekçi araç kartları, pikselsiz görüntü (2026-12-22, build 202612222352)
+## mm v4.06: Makas v4.00 değişiklikleri + gerçekçi araç kartları, pikselsiz görüntü (2026-12-22, build 202612222354)
 - Makas v4.00'dan alındı: ECU'da sadece Hard cut (Pop corn alanlara Hard cut), Hard cut patlamalarıyla egzozdan alev, Civic/FE/106 daha keskin dönüş, gövde yanları pürüzsüz (tessCap).
 - Araç seçme kartlarında düz yan çizim yerine her aracın gerçek 3D görüntüsü (ayrı küçük çizici, önden-çapraz açı).
 - Oyun ekranı ve kartlar artık büyütülürken piksel piksel değil yumuşak ölçekleniyor (sadece "retro piksel" ayarında pikselli). Telefonlarda da kenar yumuşatma açık.

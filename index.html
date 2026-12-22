@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.06</div>
-<script>window.MAKAS_BUILD='202612222352'</script>
+<script>window.MAKAS_BUILD='202612222354'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4116,12 +4116,13 @@ function icoRender(i){
  if(!ICO.r){const r=new THREE.WebGLRenderer({canvas:document.createElement('canvas'),antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(440,180,false);r.setClearColor(0x000000,0);
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xe4eef8,0x3b3631,1.5));const d=new THREE.DirectionalLight(0xfff2dc,2.3);d.position.set(-5,7,-4);sc.add(d);const d2=new THREE.DirectionalLight(0xa8c8ff,0.7);d2.position.set(6,3,5);sc.add(d2);
   ICO.r={r,sc,cam:new THREE.PerspectiveCamera(22,440/180,0.1,200)}}
- const{r,sc,cam}=ICO.r,m=makeVehMesh(playerGeo(i));sc.add(m);m.updateMatrixWorld(true);
- const bb=new THREE.Box3();m.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
- const ct=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),dir=new THREE.Vector3(-0.8,0.32,-0.58).normalize();// front-left three-quarter, a little from above (the car's nose points to -z)
- const vh=Math.tan(THREE.MathUtils.degToRad(11)),hh=vh*cam.aspect,up=new THREE.Vector3(0,1,0),rt=new THREE.Vector3().crossVectors(up,dir).normalize(),uu=new THREE.Vector3().crossVectors(dir,rt).normalize();let dist=0;
- for(let k=0;k<8;k++){const c=new THREE.Vector3(k&1?bb.max.x:bb.min.x,k&2?bb.max.y:bb.min.y,k&4?bb.max.z:bb.min.z).sub(ct),a=c.dot(dir);dist=Math.max(dist,a+Math.abs(c.dot(rt))/(hh*0.9),a+Math.abs(c.dot(uu))/(vh*0.86))}// closest camera that still fits every corner of the box
- cam.position.copy(ct).addScaledVector(dir,dist);cam.lookAt(ct.x,ct.y-sz.y*0.04,ct.z);r.render(sc,cam);sc.remove(m);
+ const{r,sc,cam}=ICO.r,G=playerGeo(i),m=makeVehMesh(G);sc.add(m);m.updateMatrixWorld(true);
+ const bb=new THREE.Box3(),tb=new THREE.Box3(),tv=new THREE.Vector3();m.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry||o.material===M_HEAD||o.material===M_TAIL)return;o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);if(tb.getSize(tv).length()<7)bb.union(tb)});bb.min.y=Math.max(bb.min.y,-0.05);// fit the car itself: skip lamp glow and anything far bigger than a vehicle
+ const dir=new THREE.Vector3(-0.86,0.26,-0.44).normalize(),tg=bb.getCenter(new THREE.Vector3()),C=[],p=new THREE.Vector3();for(let k=0;k<8;k++)C.push(new THREE.Vector3(k&1?bb.max.x:bb.min.x,k&2?bb.max.y:bb.min.y,k&4?bb.max.z:bb.min.z));// front-left three-quarter, a little from above (the nose points to -z)
+ let dist=bb.getSize(p).length()*1.5;
+ for(let it=0;it<6;it++){cam.position.copy(tg).addScaledVector(dir,dist);cam.lookAt(tg);cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(const c of C){p.copy(c).project(cam);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
+  const vh=Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*dist,hw=vh*cam.aspect;tg.addScaledVector(p.setFromMatrixColumn(cam.matrixWorld,0),(x0+x1)/2*hw).addScaledVector(p.setFromMatrixColumn(cam.matrixWorld,1),(y0+y1)/2*vh);dist*=Math.max((x1-x0)/2/0.9,(y1-y0)/2/0.86)}// centre the car and bring the camera as close as the card allows
+ cam.position.copy(tg).addScaledVector(dir,dist);cam.lookAt(tg);r.render(sc,cam);sc.remove(m);
  return cvs(440,180,x=>x.drawImage(r.domElement,0,0))}
 function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;return cvs(220,90,(x,w,h)=>{const sc=w*0.88/p.L,ox=w/2,oy=h-6;const Q=(F,y)=>[ox-F*sc,oy-y*sc];
  const poly=(pts,fill)=>{x.beginPath();let first=true;for(const q of pts){if(q.arc){const[cx,cy,r]=q.arc;for(let k=0;k<=12;k++){const t=k/12*Math.PI;const[a,b]=Q(cx+r*Math.cos(t),cy+r*Math.sin(t));x.lineTo(a,b)}continue}const[a,b]=Q(q[0],q[1]);first?x.moveTo(a,b):x.lineTo(a,b);first=false}x.closePath();x.fillStyle=fill;x.fill()};

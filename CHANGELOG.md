@@ -4,6 +4,14 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm, e-posta doğrulama kilidi (2026-12-22, build 202612221100; Makas'a toplu geçişte sürüm numarası alır)
+
+- E-postasını doğrulamamış hesap yeni araba alamaz; varsayılan arabalarla oynar, modifiye, harita ve hava alımı açık. Önceden alınmış arabalar kimseden geri alınmaz (Arda'nın kararı).
+- Garajda kısa not ve iki düğme: "Maili tekrar gönder" (60 saniyede bir) ve "Doğruladım" (çıkış yapmadan doğrulamayı tazeler, kilit hemen açılır).
+- Google ile giren hesap doğrulanmış sayılır. E-postasız eski tip hesaplar 22 Aralık'tan önce açıldıysa doğrulanmış sayılır, böylece eski oyuncular etkilenmez.
+- Kural da zorlar: `firestore.rules` içinde `canBuy()`; `cars` alanı yalnız doğrulanmış hesapta değişebilir (istemciyi atlayıp API'den alım kapalı).
+- Yeni test: tests/emu/verify.test.mjs (18 kontrol: doğrulanmamış, doğruladıktan sonra, eski tip, Google).
+
 ## v3.94 (2026-12-22)
 
 - Online: araba rengi herkese görünür (presence `cl`, COL_OK ile süzülür; rengi göndermeyen eski sürüm orijinal renkte görünür, sonradan katılan oyuncu presence'tan alır).

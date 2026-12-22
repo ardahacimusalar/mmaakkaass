@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.94</div>
-<script>window.MAKAS_BUILD='202612221045'</script>
+<script>window.MAKAS_BUILD='202612221100'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -267,6 +267,7 @@ details.help .keys{margin-top:0}
   <h2 id="garTitle">Araba seç</h2>
   <div class="rideOffer hide" id="rideOffer2"><b id="rideTxt2"></b><button class="pri big" id="rideGo2">Yanına otur</button></div>
   <div id="gStep1"><p class="mut gStepT">1/2 · Arabanı seç, istersen hemen altındaki Özelleştir ile modifiye ve renk ayarla.</p>
+  <div id="verBox" class="hide" style="border:1px solid var(--amber,#ffc24a);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px"><span id="verTxt">Yeni araba almak için e-postanı doğrula. Elindeki arabalar sende kalır, varsayılan arabalarla oynayabilirsin.</span> <button id="verSendB">Maili tekrar gönder</button> <button id="verChkB">Doğruladım</button></div>
   <div class="cars" id="cars"></div>
   <div id="modBox" class="cust"><button id="custT" class="custT"><b>Özelleştir</b><span class="cv">▾</span></button><div id="custP" class="hide"><div class="mods" id="mods"></div><p class="mut" id="modHint" style="font-size:14px;margin-bottom:0"></p><button class="pri" id="custDone" style="width:100%;margin-top:10px">Devam</button></div></div>
   </div>
@@ -1490,6 +1491,16 @@ async function admFillNames(write){const F=ACC.F,db=ACC.db;
  if(write){for(let i=0;i<plan.set.length;i+=400){const b=F.writeBatch(db);for(const[k,uid]of plan.set.slice(i,i+400))b.set(F.doc(db,'unames',k),{uid});await b.commit()}
   await F.setDoc(F.doc(db,'config','game'),{unames:true},{merge:true});ACC.cfg.unames=true}
  return plan}
+// 22 Aralık (Arda): e-postasını doğrulamamış hesap yeni araba alamaz, önceden aldığı arabalar kalır; kural da zorlar (canBuy).
+// Google ile giren doğrulanmış sayılır. E-postasız eski tip hesaplar (giriş adresi MAIL) 22 Aralık'tan önce açıldıysa doğrulanmış sayılır.
+const VER_CUT=Date.UTC(2026,11,22);
+function accVerified(){const u=ACC.user;if(!u)return false;if(u.emailVerified)return true;
+ if((u.providerData||[]).some(p=>p&&p.providerId==='google.com'))return true;
+ const c=ACC.p&&ACC.p.created,t=c&&c.toMillis?c.toMillis():0;return String(u.email||'').endsWith(MAIL)&&t>0&&t<VER_CUT}
+// doğrulama bağlantısına başka sekmede basılmış olabilir: kullanıcıyı ve kimlik belirtecini tazele, çıkış yapmadan alım açılır
+async function verRefresh(){const u=ACC.user;if(!u)return false;if(accVerified())return true;
+ try{await u.reload();if(ACC.user&&ACC.user.emailVerified)await ACC.user.getIdToken(true)}catch(e){}return accVerified()}
+async function verSend(){const u=ACC.user;if(!u)throw{code:'no-user'};ACC.auth.languageCode='tr';await ACC.F.sendEmailVerification(u)}
 // @acc-core-end
 // menü kutusu
 function bestShow(){const el=$('bestTxt');if(!el)return;if(ACC.user){el.textContent='';return}el.textContent=best?'Rekorun: '+fmt(best):''}
@@ -1552,12 +1563,19 @@ $('acctForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('
 // araba satın alma
 async function acBuy(i){const id=PS[i].id;if(!ACC.user){openAcct('in');return}const p=ACC.p;if(!p)return;
  if(p.ban){notify('Hesabın yasaklı','#ff6b7a');return}
+ if(!accVerified()&&!(await verRefresh())){verSync();notify('Yeni araba almak için önce e-postanı doğrula','#ffc24a');return}
  {const nd=CAR_NEED[id];if(nd&&!hasCar(nd)){notify('Önce '+PS.find(q=>q.id===nd).name+' alınmalı','#ffc24a');return}}
  const pr=carPrice(id);if(p.points<pr){notify(PS[i].name+' için '+fmt(pr-p.points)+' puan daha lazım','#ffc24a');return}
  if(ACC.buyArm!==i){ACC.buyArm=i;syncAll();return}
  ACC.buyArm=null;const{doc,updateDoc,arrayUnion,increment,serverTimestamp}=ACC.F;
  try{await updateDoc(doc(ACC.db,'players',ACC.user.uid),{cars:arrayUnion(id),points:increment(-pr),lastAt:serverTimestamp()});cfg.car=i;delete cfg.carPref;saveCfg();notify(PS[i].name+' senin!','#19e3c8')}
  catch(e){notify(fbErr(e),'#ff6b7a')}syncAll()}
+// 22 Aralık: doğrulama kutusu (araba seçme ekranı)
+function verSync(){const el=$('verBox');if(el)el.classList.toggle('hide',!ACC.user||!ACC.p||accVerified())}
+$('verSendB').addEventListener('click',async()=>{const b=$('verSendB');if(b.disabled)return;b.disabled=true;
+ try{await verSend();notify('Doğrulama maili gönderildi, gelen kutunu ve spam klasörünü kontrol et','#19e3c8')}catch(e){notify(fbErr(e),'#ff6b7a')}
+ setTimeout(()=>{b.disabled=false},60000)});
+$('verChkB').addEventListener('click',async()=>{const v=await verRefresh();verSync();notify(v?'E-postan doğrulandı, artık araba alabilirsin':'Henüz doğrulanmamış görünüyor, maildeki bağlantıya bas',v?'#19e3c8':'#ffc24a');if(v)syncAll()});
 // v3.94: özelleştirme paneli. Her grupta Stock + kademeler: sahip olunan kademeye bir dokunuş takar, daha alt kademeye inmek (sökmek) iki dokunuş,
 // alınmamış kademe iki dokunuşla satın alınıp takılır. Sökülen parça hesapta kalır (moff), geri takmak bedava; puan iadesi yok.
 const CUST={open:false,arm:null,colOpen:false,busy:false};
@@ -3969,7 +3987,7 @@ function placeEnv(where){const e=$('envBox');if(where==='lobby'){const sl=$('roo
 function roomEnvText(){const t=$('roomEnvTxt');if(!t)return;if(!online.on){t.textContent='';return}t.textContent=online.creator?'Seçtiğin yol ve hava odadaki herkese geçer'+(online.rm?'. Şu an: '+rmName(online.rm)+'.':'.'):online.rm?'Oda: '+rmName(online.rm)+'. Yolu ve havayı odayı kuran seçer.':'Oda haritası bekleniyor…'}
 let gStep=1;function garStep(n){gStep=n;$('gStep1').classList.toggle('hide',n!==1);$('gStep2').classList.toggle('hide',n!==2);$('gNext').classList.toggle('hide',n!==1);$('go').classList.toggle('hide',n!==2);
  $('garTitle').textContent=(garageMode==='online'?'Online oda '+online.code+' · ':'')+(n===1?'Araba seç':'Yola hazırlan');if(n===2){CUST.open=false;$('densHint').textContent=densTxt()}syncAll();const c=document.querySelector('#garage .card');if(c)c.scrollTop=0}
-function openGarage(){gStep=1;CUST.open=false;show('garage');placeEnv(garageMode==='online'&&!online.creator?'hide':'garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;garStep(1)}
+function openGarage(){gStep=1;verSync();CUST.open=false;show('garage');placeEnv(garageMode==='online'&&!online.creator?'hide':'garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;garStep(1)}
 $('garBack').addEventListener('click',()=>{if(gStep===2){garStep(1);return}show(garageMode==='online'?'online':'home')});
 $('gNext').addEventListener('click',()=>{if(carLocked(cfg.car)&&!(cfg.rmode==='test'&&RUN.tc!=null)){notify('Önce bu arabayı al ya da başka araba seç','#ffc24a');return}garStep(2)});
 $('custDone').addEventListener('click',()=>{CUST.open=false;CUST.arm=null;CUST.colOpen=false;syncAll();const b=document.querySelector('#cars .carc.sel');if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'})});

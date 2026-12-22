@@ -5,7 +5,7 @@
   "description": "Hesap ve puan kodunun Firebase emülatöründe testleri (gerçek index.html kodu çalıştırılır)",
   "scripts": {
     "build": "node build.mjs",
-    "test": "cp ../../firestore.rules firestore.rules && firebase emulators:exec --only auth,firestore --project demo-mm \"node build.mjs && node points.test.mjs && node account.test.mjs && node economy.test.mjs && node ach.test.mjs && node names.test.mjs && node names2.test.mjs && node unames.test.mjs && node oturum3.test.mjs\""
+    "test": "cp ../../firestore.rules firestore.rules && firebase emulators:exec --only auth,firestore --project demo-mm \"node build.mjs && node points.test.mjs && node account.test.mjs && node economy.test.mjs && node ach.test.mjs && node names.test.mjs && node names2.test.mjs && node unames.test.mjs && node oturum3.test.mjs && node verify.test.mjs\""
   },
   "dependencies": {
     "firebase": "11.10.0",

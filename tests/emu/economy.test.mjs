@@ -4,7 +4,7 @@
 // STATIC=1 ile sadece emülatörsüz kontroller (fiyat tablosu ve kural dosyası karşılaştırması) çalışır.
 import fs from 'fs';
 import * as G from './game.mjs';
-import {R,ok,pw,raw,setF,waitP,reset,done} from './common.mjs';
+import {R,ok,pw,raw,setF,waitP,reset,done,verifyMail} from './common.mjs';
 const here=new URL('.',import.meta.url).pathname;
 const html=fs.readFileSync(here+'../../index.html','utf8'),rules=fs.readFileSync(here+'../../firestore.rules','utf8');
 
@@ -45,6 +45,8 @@ const buyUnl=(id,price)=>err(()=>F.updateDoc(me(),{unl:F.arrayUnion(id),points:F
 const pts=async()=>(await raw('players/'+A.user.uid)).points;
 
 const p1=pw();await G.accSignUp('ekonomi1',p1);await waitP(()=>A.p);const U=A.user.uid;
+// 22 Aralık: araba almak için e-posta doğrulanmış olmalı (verify.test.mjs ayrıca dener)
+await verifyMail(U);await A.user.reload();await A.user.getIdToken(true);
 
 // --- 1. Araba
 await setPts(2000000);

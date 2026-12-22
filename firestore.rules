@@ -155,6 +155,15 @@ service cloud.firestore {
             || getAfter(uPath(nk(resource.data.name))).data.uid != uid);
 
       function oldD() { return resource.data; }
+      // 22 Aralık (Arda): yeni araba yalnız e-postası doğrulanmış hesapla alınır; önceden alınmış arabalar kalır (yalnız ekleme denetlenir).
+      // Google girişi doğrulanmış sayılır. E-postasız eski tip hesap (giriş adresi oyunun kendi alanında) 22 Aralık 2026'dan önce açıldıysa sayılır;
+      // sonradan bu alanla açılan hesap (oyun artık böyle hesap açmıyor) doğrulanmamış sayılır. Admin araba vermesi bundan etkilenmez.
+      function canBuy() {
+        return request.auth.token.get('email_verified', false) == true
+          || request.auth.token.firebase.sign_in_provider == 'google.com'
+          || (request.auth.token.get('email', '').matches('.*@mmaakkaass-cbbce[.]firebaseapp[.]com$')
+              && oldD().get('created', request.time) < timestamp.date(2026, 12, 22));
+      }
       function uni(n, a, b) { return n is list && n.toSet() == a.toSet().union(b.toSet()) && n.toSet().size() == n.size(); }
       function mergeOk(uid) {
         let o = request.resource.data.get('mergedFrom', '');
@@ -201,7 +210,8 @@ service cloud.firestore {
           && newD().cars.toSet().size() == newD().cars.size()
           && (!newCar('sahin') || newD().cars.hasAny(['egea']))
           && (!newCar('civic') || newD().cars.hasAny(['sahin']))
-          && (!newCar('fiorino') || newD().cars.hasAny(['sahin']));
+          && (!newCar('fiorino') || newD().cars.hasAny(['sahin']))
+          && canBuy();
       }
       function oU() { return oldD().get('unl', []); }
       function nU() { return newD().get('unl', []); }

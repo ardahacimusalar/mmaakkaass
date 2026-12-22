@@ -19,3 +19,5 @@ export async function reset(){await fetch(`http://127.0.0.1:8080/emulator/v1/pro
  await setF('config/game',{maxRate:1000,flagRate:400})}
 export const WKN=ms=>Math.floor((ms+270000000)/604800000),DKN=ms=>Math.floor((ms+10800000)/86400000);
 export function done(){console.log(R.join('\n'));const f=R.filter(x=>x.startsWith('FAIL')).length;console.log(`\n${R.length-f}/${R.length} PASS`);process.exit(f?1:0)}
+// 22 Aralık: Auth emülatöründe hesabın e-postasını doğrulanmış yap (doğrulama mailindeki bağlantıya basmak yerine)
+export async function verifyMail(uid,v=true){const r=await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${P}/accounts:update`,{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({localId:uid,emailVerified:v})});return r.ok}

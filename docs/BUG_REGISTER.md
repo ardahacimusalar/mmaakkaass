@@ -54,6 +54,13 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 | BUG-45 | firestore.rules oyuncu güncelleme kuralı 1000 ifade sınırına dayanıyordu | P0 | FIXED (emülatör) / BLOCKED (canlı) | v3.83 | PASS — emülatör; canlıda yayın bekliyor |
 | BF-01 | Kaza paneli (v3.85) açıkken oyun duraklamıyordu: oyun süresi sayılıyor, zamana karşı süre akıyordu | P2 | FIXED (main, v3.88) | — | PASS — tests/bh1/crashpanel.test.mjs (önce FAIL: 90 sn sayıldı, beklenen 30); tarayıcı NOT TESTED |
 | BF-02 | Tek kişilikte pencere odağı gidince (Alt+Tab, bildirim perdesi) oyun duraklamıyordu: araba kontrolsüz akıyor, zamana karşı süre işliyordu | P1 | FIXED (main, v3.88) | — | PASS — tests/bh1/blurpause.test.mjs (önce FAIL); tarayıcı NOT TESTED |
+| BF-03 | Adını değiştirmiş eski hesap, Hesap eşleştir'de oyunda görünen yeni adıyla eşleştirilemiyordu ("eski kullanıcı adı ya da şifre yanlış") | P2 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — tests/emu/names2.test.mjs (önce FAIL: auth/user-not-found) |
+| BF-04 | Adını değiştirmiş eski hesap "Şifremi unuttum"da yeni adını yazınca "Bu kullanıcı adıyla bir hesap yok"; istek beklerken yeni adla girişte "admin onayı bekliyor" yerine "şifre yanlış" | P2 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — names2 (önce FAIL: no-user, auth/wrong-password) |
+| BF-05 | Eşleştirilip silinmiş eski hesabın yeni adıyla girişte "e-postanla gir" yerine "şifre yanlış" çıkıyordu | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — names2 (BF-03 düzelmeden denenemiyordu) |
+| BF-06 | Şifresi admin onayıyla yenilenip taşınan oyuncu, adını değiştirdikten sonra kendi eski adına dönemiyordu (yasaklı eski kopyası adı tutuyordu) | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — names2 (önce FAIL: name-taken); başkası o adı yine alamaz PASS |
+| BF-07 | Yasaklı oyuncuda "Adı değiştir" düğmesi vardı; basınca eşleştirmeye ait yanlış metin ("Bu eski hesap yasaklı, eşleştirilemez") çıkıyordu | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | PASS — tests/bh1/banrename.test.mjs (önce FAIL); tarayıcı NOT TESTED |
+| BF-08 | tests/emu npm test betiği names.test.mjs'i çalıştırmıyordu (ad testleri toplu koşuda atlanıyordu) | P3 | FIXED (dal bugfix/ad-degistirme-giris) | — | betik names + names2'yi de çalıştırır |
+| BF-13 | Ad belgeleri doldurulduktan sonra admin panelinde puan tavanı/şüpheli eşiği kaydedilince config/game baştan yazılıyordu (merge yok); unames bayrağı silinip oyun eski ad aramasına dönüyordu. Sadece feat/unames dalında | P2 | FIXED (dal bugfix/ayar-kaydi-unames) | — | PASS — tests/bh1/cfgmerge.test.mjs 4/4 (önce 3/4) |
 | BF-09 | İnternet yokken ad değiştirme 12 sn sonra "Bir şeyler ters gitti (timeout)" diyordu, ama yazma kuyrukta kalıp internet gelince ad yine de değişiyordu | P2 | FIXED (bugfix/ad-cevrimdisi-lobi, onay bekliyor) | — | PASS — tests/emu/oturum3.test.mjs (önce 0/4 FAIL); tarayıcı NOT TESTED |
 | BF-12 | Hesaptan çıkınca online lobide ve sohbette eski hesabın adı görünmeye devam ediyordu | P3 | FIXED (bugfix/ad-cevrimdisi-lobi, onay bekliyor) | — | PASS — tests/emu/oturum3.test.mjs; tarayıcı NOT TESTED |
 | BUG-46 | i20'nin 3. stop lambası arabanın önünde, havada çiziliyordu (rearF gövde üstündeki yükseklikte ön uca düşüyordu); "test edildi" denmişti | P1 | FIXED | v3.89 | PASS — tests/shots/render.mjs (eski sürümde FAIL); oyunda ekran görüntüsü |
@@ -184,6 +191,20 @@ Canlı durum: mm'ye v3.84 olarak gönderildi; firestore.rules mm ve Makas konsol
 Sayım: 62 düzeltme (MD 13 kalem ayrı sayıldı; MD-13 küçük). Otomatik testle doğrulanan 33, sadece tarayıcıda görülebilecek 29 (NOT TESTED). IN-01 PH-03 ile aynı olduğu için sayılmadı.
 Ayrıntılı kök neden ve düzeltme açıklamaları dalların raporlarında; birleştirme commit'leri `integ384`.
 
+### BF-03…BF-08 — Adını değiştirmiş eski tip hesaplar (v3.88 ad değiştirme)
+v3.88 girişte yeni addan eski giriş adına (key) çeviriyordu, ama aynı çeviri eşleştirme ve "Şifremi unuttum"da yoktu.
+Düzeltme: çeviri `renamedKey(name,key)` yardımcısına alındı (acc-core); accSignIn, accLink ve accReset aynı yolu kullanır.
+Ad eski bir hesabı eşleştirmiş yeni hesaba aitse (merged dolu) girişte `linked-login`, istek beklerken `reset-wait` söylenir.
+nameUsed oyuncunun kendi yasaklı taşınmış kopyasını (movedTo = kendisi) onun sayar; başkası için ad yine alınmış.
+Yasaklı oyuncuda "Adı değiştir" düğmesi gösterilmez. Kurallar (firestore.rules) değişmedi.
+Testler: emülatörde names2 8/8 (önce 2/8), points 40, account 27, economy 36, ach 28, names 36 PASS.
+Düzeltilmedi, not: çevrimdışı ad değiştirmede "(timeout)" metni; ad benzersizliği sunucuda zorlanmıyor; yanlış şifreli girişte ≤600 oyuncuda bütün liste okunuyor (ücretsiz okuma kotası); çıkıştan sonra online lobide eski ad.
+
+### BF-13 — Ayar kaydı ad belgesi bayrağını siliyordu (feat/unames)
+Admin panelindeki "Kaydet" (puan tavanı, şüpheli eşiği) `config/game` belgesine `setDoc` ile merge olmadan yazıyordu.
+"Ad belgelerini doldur" `config/game.unames=true` koyduktan sonra bu kayıt bayrağı siliyor, oyuncular eski iki sorguluk ad aramasına dönüyordu (bayrak açılınca kaldırılması gereken yavaş yol).
+Düzeltme: `setDoc(..., {merge:true})`. Kurallar değişmedi (config yazımı yalnız admin).
+Test: tests/bh1/cfgmerge.test.mjs, gerçek düğme işleyicisini sahte Firestore ile çalıştırır: 4/4 (önce 3/4). Emülatör points, account, economy, ach, names, names2, unames PASS.
 
 ### BF-09 / BF-12 ayrıntı (Bug Finder oturum 3)
 - BF-09 kök neden: accRename çevrimdışıyken updateDoc'u Firestore kuyruğuna bırakıyordu; tmo 12 sn sonra 'timeout' atıyor, fbErr bunu tanımıyordu. Düzeltme: yazmadan önce `getDocFromServer` ile sunucuya ulaşılıyor mu bakılıyor (8 sn); ulaşılamazsa yazma hiç kuyruğa girmez. fbErr 'timeout' kodunu da "İnternete ulaşılamadı" mesajına bağlıyor (acClaim gibi başka tmo kullananlar da düzelir).

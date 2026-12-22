@@ -57,6 +57,34 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
 
+    // v3.89 ad tutma belgesi: unames/{nk(ad)} = {uid}. Bir ad (büyük/küçük ve Türkçe harf farkı gözetmeden) tek oyuncuda olur.
+    // nk() oyundaki accKey() ile aynı anahtarı verir. lower() büyük Türkçe harfleri (İ Ç Ğ Ö Ş Ü) küçültmeyebilir (emülatörde İ hiç küçülmedi),
+    // bu yüzden onlar ayrıca çevrilir; olur da İ, i + U+0307 birleşen noktasına küçülürse o nokta da silinir (ilk replace). ç ğ ı ö ş ü sadeleşir.
+    function uPath(k) { return /databases/$(database)/documents/unames/$(k); }
+    function nk(n) { return n.trim().lower().replace('̇', '').replace('İ', 'i').replace('ı', 'i')
+      .replace('ç', 'c').replace('Ç', 'c').replace('ğ', 'g').replace('Ğ', 'g').replace('ö', 'o').replace('Ö', 'o')
+      .replace('ş', 's').replace('Ş', 's').replace('ü', 'u').replace('Ü', 'u'); }
+    // bu yazımdan sonra adın belgesi bu oyuncunun olmalı (oyuncu kaydıyla aynı toplu yazımda oluşturulur)
+    function nameIs(uid, n) { return getAfter(uPath(nk(n))).data.uid == uid; }
+    // belgeyi isteyen oyuncu bu yazımdan sonra o adı kullanıyor
+    function usesName(k) { return signedIn() && existsAfter(pPath(request.auth.uid)) && nk(getAfter(pPath(request.auth.uid)).data.name) == k; }
+    // belge boşta: sahibinin kaydı yok, taşınmış ya da adı artık başka
+    function stale(o, k) { return !exists(pPath(o)) || get(pPath(o)).data.get('movedTo', null) != null || nk(get(pPath(o)).data.name) != k; }
+    function ownClaim() { return request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid; }
+    match /unames/{k} {
+      allow get: if true;
+      allow list: if isAdmin();
+      // yeni belge: ad boştaysa (!exists) ve isteyen o adı kullanıyorsa
+      allow create: if !exists(uPath(k)) && usesName(k) && ownClaim();
+      // devralma: belge boştaysa ya da eski sahibi bu hesaba eşleştirildiyse
+      allow update: if usesName(k) && ownClaim()
+        && (stale(resource.data.uid, k) || (exists(lPath(resource.data.uid)) && get(lPath(resource.data.uid)).data.to == request.auth.uid));
+      // silme: sahibi adını bıraktıysa (eski ad boşa çıkar) ya da belge boştaysa
+      allow delete: if signedIn() && ((resource.data.uid == request.auth.uid
+          && (!existsAfter(pPath(request.auth.uid)) || nk(getAfter(pPath(request.auth.uid)).data.name) != k)) || stale(resource.data.uid, k));
+      allow write: if isAdmin();
+    }
+
     // Hesap eşleştirme: eski hesap (kullanıcı adı + şifre) kendini bir kez yeni hesaba bağlar; bağ değiştirilemez
     function lPath(oid) { return /databases/$(database)/documents/links/$(oid); }
     match /links/{oid} {
@@ -92,7 +120,8 @@ service cloud.firestore {
         && request.resource.data.points == 0 && request.resource.data.earned == 0 && request.resource.data.granted == 0
         && request.resource.data.best == 0 && request.resource.data.cur == 0 && request.resource.data.games == 0
         && request.resource.data.time == 0 && request.resource.data.cars == [] && request.resource.data.run == null
-        && request.resource.data.ban == false && request.resource.data.created == request.time && request.resource.data.lastAt == request.time;
+        && request.resource.data.ban == false && request.resource.data.created == request.time && request.resource.data.lastAt == request.time
+        && nameIs(uid, request.resource.data.name);
 
       // Oyuncunun kendi güncellemeleri
       allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true && !exists(lPath(uid))
@@ -119,7 +148,11 @@ service cloud.firestore {
         && !request.resource.data.name.matches('^[.].*|.*[.]$|.*[.][.].*')
         && request.resource.data.name != resource.data.name
         && request.resource.data.nmAt == request.time && request.resource.data.lastAt == request.time
-        && (!('nmAt' in resource.data) || request.time > resource.data.nmAt + duration.value(1, 'h'));
+        && (!('nmAt' in resource.data) || request.time > resource.data.nmAt + duration.value(1, 'h'))
+        // v3.89: yeni adın belgesi bu oyuncunun; eski adın belgesi (bu oyuncunun idiyse) aynı yazımda silinir
+        && nameIs(uid, request.resource.data.name)
+        && (nk(resource.data.name) == nk(request.resource.data.name) || !existsAfter(uPath(nk(resource.data.name)))
+            || getAfter(uPath(nk(resource.data.name))).data.uid != uid);
 
       function oldD() { return resource.data; }
       function uni(n, a, b) { return n is list && n.toSet() == a.toSet().union(b.toSet()) && n.toSet().size() == n.size(); }

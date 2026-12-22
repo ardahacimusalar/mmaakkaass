@@ -4,6 +4,13 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.08: araç gövdeleri gerçeğine benzer (2026-12-23, build 202612230023)
+- Bütün arabalarda direkler ve tavan kenarı gövde renginde, cam yalnızca pencere boşluğunda ve koyu renkli.
+- Honda Civic FC5: bel çizgisi alçak, kaput uzun, tavan fastback gibi bagaja iniyor; büyük siyah alt ızgara, C biçimli stoplar. FE1 de aynı oranlara göre düzeltildi.
+- Tekerlek üstünde çamurluk kabarıklığı (yeni PDEF alanı flare); camın içe eğildiği bel yüksekliği ayarlanabilir (beltY), pencere altı şeridi (dB).
+- i20, 106, Egea, Toros, Fiorino, Doğan gövdeleri gerçeğine göre (tavan, dingil, far/stop yüzleri). (mmaakkaass görevi)
+- Fizik değişmedi. Toplam üçgen sayısı %3 kadar arttı.
+
 ## mm v4.07: motosiklette sürücünün elleri gidonla döner (2026-12-23, build 202612230015)
 - MT-07, RKS R250 ve Yamaha R25'te gidon dönerken sürücünün elleri yerinde kalıyordu; üçünde de vardı. Kollar artık ayrı parça: el her açıda elcikte, dirsek kendiliğinden bükülüyor, kol boyu değişmiyor. Tam kırıkta uzak el yetişmezse omuz en çok 8 cm öne uzanıyor (sürücü o yana yükleniyor).
 - Kollar düz gidonda eskisinden biraz daha bükük duruyor (rahat sürüş duruşu).

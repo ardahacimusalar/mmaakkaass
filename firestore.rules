@@ -105,7 +105,9 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid == uid && exists(lPath(uid))
         && get(pPath(get(lPath(uid)).data.to)).data.get('merged', []).hasAny([uid]);
       // eşleştirme: yeni hesap eski hesabın puanlarını, arabalarını, modifiyelerini ve başarımlarını bir kez alır
-      allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true && !exists(lPath(uid)) && mergeOk(uid);
+      // önce ucuz kontrol: mergedFrom bu yazmada değişmiyorsa eşleştirme değildir, hemen elenir (puan kaydında kural ifade sınırı 1000'e pay kalsın)
+      allow update: if request.resource.data.get('mergedFrom', '') != resource.data.get('mergedFrom', '')
+        && signedIn() && request.auth.uid == uid && resource.data.ban != true && !exists(lPath(uid)) && mergeOk(uid);
       allow create: if isAdmin();
       allow update: if isAdmin();
 

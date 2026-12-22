@@ -47,11 +47,11 @@ ok('resetVehiclePhysics: pit, araç değişimi (startRun spawnAtPit), dev araç 
  assert.ok(/function toPit\([\s\S]*?spawnAtPit\(p\)/.test(html));assert.ok(/car=newCar\(ci\)[\s\S]{0,400}spawnAtPit\(0\)/.test(html));assert.ok(html.includes('car(i){car.spec=PS[i];car.si=i;resetVehiclePhysics(car)}'))});
 
 ok('R250: garajda 180 kg, fizik 790 korunur; hafifletme ikisine oransal; diğerleri değişmez',()=>{
- const r250={id:'r250',kgShow:180,m:790,L:1.38,hp:200,mu:1.25},egea={id:'egea',m:1150,L:2.6,hp:200,mu:1.3};env.PS.push(r250,egea);Object.assign(env.MODF,{r250:{e:1.1,w:0.5},egea:{e:1.2}});
+ const r250={id:'r250',bike:1,kgShow:180,m:790,L:1.38,hp:200,mu:1.25},egea={id:'egea',m:1150,L:2.6,hp:200,mu:1.3};env.PS.push(r250,egea);Object.assign(env.MODF,{r250:{e:1.1,w:0.5},egea:{e:1.2}});
  assert.equal(api.displayMass(r250),180);assert.equal(api.physicsMass(r250),790);assert.equal(api.displayMass(egea),1150);
  env.mods=[];assert.equal(api.displayMass(api.modSpec(0)),180);assert.equal(api.modSpec(0).m,790);
- env.mods=['wgt1'];const a=api.modSpec(0),b=api.modSpec(1);assert.equal(a.m,Math.round(790*0.97));assert.equal(a.kgShow,Math.round(180*0.97));assert.equal(api.displayMass(a),175);
- assert.ok(Math.abs(a.kgShow/180-a.m/790)<0.01);assert.equal(b.m,Math.round(1150*0.94));assert.equal(api.displayMass(b),b.m);assert.ok(!('kgShow' in b));assert.equal(r250.m,790);assert.equal(r250.kgShow,180)});
+ env.mods=['wgt1'];const a=api.modSpec(0),b=api.modSpec(1);assert.equal(a.m,Math.round(790*(1-5/180)));assert.equal(a.kgShow,175);assert.equal(api.displayMass(a),175);
+ assert.ok(Math.abs(a.kgShow/180-a.m/790)<0.01);assert.equal(b.m,1100);assert.equal(api.displayMass(b),b.m);assert.ok(!('kgShow' in b));assert.equal(r250.m,790);assert.equal(r250.kgShow,180)});
 ok('stepCar: sıfırlanan araç (şahlanma/yatış/vites ortasında) taze araçla aynı sürüşü yapar (Egea, R250, Supra)',()=>{
  const a=html.indexOf('const TAU=Math.PI*2'),b=html.indexOf('function hash('),p=html.indexOf('const PS=['),i=html.indexOf('function stepCar'),j=html.indexOf('\n// collision helpers',i);
  const M=new Function(html.slice(a,b)+'\nconst ENV={grip:1};const window={};\n'+html.slice(p,j)+'\nreturn{PS,newCar,stepCar,resetVehiclePhysics};')();

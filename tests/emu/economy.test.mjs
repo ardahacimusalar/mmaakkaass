@@ -11,7 +11,7 @@ const html=fs.readFileSync(here+'../../index.html','utf8'),rules=fs.readFileSync
 // --- 0. Emülatörsüz: fiyatlar hedef değerlerde, kurallar oyunla aynı fiyatı kullanıyor
 const P=G.PRICE;
 ok('Fiyat tablosu: araba 700.000, harita 700.000, hava 70.000',P.car===700000&&P.map===700000&&P.wx===70000,JSON.stringify({car:P.car,map:P.map,wx:P.wx}));
-const want={eng1:140000,eng2:280000,eng3:560000,tire1:105000,tire2:210000,brk1:105000,wgt1:210000};
+const want={eng1:140000,eng2:280000,eng3:560000,tire1:105000,tire2:210000,brk1:105000,wgt1:210000,ecu1:70000,ecu2:70000,gbx1:140000,gbx2:280000,brk0:70000,wgt2:280000,wgt3:420000};
 ok('Fiyat tablosu: modifiyeler %30 indirimli',JSON.stringify(P.mod)===JSON.stringify(want),JSON.stringify(P.mod));
 ok('Oyun sabitleri tablodan gelir (CAR_PRICE, UNL)',G.CAR_PRICE===P.car&&G.UNL.col.price===P.map&&G.UNL.kar.price===P.map&&['w_clr','w_rain','w_fog'].every(k=>G.UNL[k].price===P.wx));
 const mp=rules.match(/function modP\(\) \{ return (\{[^}]*\}); \}/);
@@ -72,8 +72,9 @@ await setPts(5000000);
 c=await buyMod('supra','eng1',P.mod.eng1);ok('Stage 1 yeni fiyatla (140.000) takılır',!c&&await pts()===5000000-140000,c);
 c=await buyMod('supra','eng2',400000);ok('Stage 2 eski fiyatla (400.000) reddedilir',denied(c),c);
 let left=5000000-140000,allOk=true,bad=[];
-for(const k of ['eng2','eng3','tire1','tire2','brk1','wgt1']){c=await buyMod('supra',k,P.mod[k]);left-=P.mod[k];if(c||await pts()!==left){allOk=false;bad.push(k+':'+c)}}
+for(const k of ['eng2','eng3','tire1','tire2','brk0','brk1','wgt1','wgt2','wgt3','gbx1','gbx2','ecu1','ecu2']){c=await buyMod('supra',k,P.mod[k]);left-=P.mod[k];if(c||await pts()!==left){allOk=false;bad.push(k+':'+c)}}
 ok('Bütün modifiyeler yeni fiyatla takılır (Stage 2/3, lastikler, fren, hafifletme)',allOk,bad.join(' ')||String(left));
+c=await buyMod('egea','brk1',P.mod.brk1);ok('v3.94: Spor fren olmadan yarış freni olmaz',denied(c),c);
 c=await buyMod('egea','eng2',P.mod.eng2);ok('Modifiye sırası aynen: Stage 1 olmadan Stage 2 olmaz',denied(c),c);
 await setPts(100000);
 c=await buyMod('egea','tire1',P.mod.tire1);ok('Yetersiz bakiyeyle modifiye takılamaz',denied(c)&&await pts()===100000,c);

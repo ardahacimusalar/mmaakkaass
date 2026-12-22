@@ -21,8 +21,8 @@ service cloud.firestore {
     function dayNo() { return math.floor((request.time.toMillis() + 10800000) / 86400000); }
     // modifiye (araba:parça) fiyatları ve sırası; başarım kimlikleri
     function starterCars() { return ['supra', 'r34', 'mustang', 'f458']; }
-    function modP() { return {'eng1': 140000, 'eng2': 280000, 'eng3': 560000, 'tire1': 105000, 'tire2': 210000, 'brk1': 105000, 'wgt1': 210000}; }
-    function modNeed() { return {'eng2': 'eng1', 'eng3': 'eng2', 'tire2': 'tire1'}; }
+    function modP() { return {'eng1': 140000, 'eng2': 280000, 'eng3': 560000, 'tire1': 105000, 'tire2': 210000, 'brk1': 105000, 'wgt1': 210000, 'ecu1': 70000, 'ecu2': 70000, 'gbx1': 140000, 'gbx2': 280000, 'brk0': 70000, 'wgt2': 280000, 'wgt3': 420000}; }
+    function modNeed() { return {'eng2': 'eng1', 'eng3': 'eng2', 'tire2': 'tire1', 'gbx2': 'gbx1', 'brk1': 'brk0', 'wgt2': 'wgt1', 'wgt3': 'wgt2'}; }
     // v3.85: yaklaşık 500 başarım var; kimlik listesi yerine sayı sınırı. Başarım ödülü (10.000) sayısı oyun süresine bağlıdır (validAchR)
     function achReward() { return 10000; }
 
@@ -125,7 +125,7 @@ service cloud.firestore {
 
       // Oyuncunun kendi güncellemeleri
       allow update: if signedIn() && request.auth.uid == uid && resource.data.ban != true && !exists(lPath(uid))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points','earned','best','cur','games','time','cars','unl','mods','lastMod','ach','achR','achC','run','lastAt','wk','wpts','dk','dpts','dt','dg'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points','earned','best','cur','games','time','cars','unl','mods','lastMod','moff','cols','ach','achR','achC','run','lastAt','wk','wpts','dk','dpts','dt','dg'])
         && request.resource.data.lastAt == request.time
         && isInt(request.resource.data.points) && isInt(request.resource.data.earned) && isInt(request.resource.data.best)
         && isInt(request.resource.data.cur) && isInt(request.resource.data.games) && isInt(request.resource.data.time)
@@ -133,6 +133,7 @@ service cloud.firestore {
         && validCars()
         && validUnl()
         && validMods()
+        && validCust()
         && validAch()
         && validAchR()
         && (!chg('achC') || (newD().achC is map && newD().achC.size() <= 150))
@@ -221,6 +222,11 @@ service cloud.firestore {
         return (!chg('lastMod') || chg('mods')) && (!chg('mods') || (nM() is list && newD().lastMod is string
           && nM().hasAll(oM()) && nM().size() == oM().size() + 1 && nM().toSet().size() == nM().size()
           && nM().hasAny([newD().lastMod]) && !oM().hasAny([newD().lastMod]) && modOk(newD().lastMod.split(':'))));
+      }
+      // v3.94: sökülen parçalar (moff, sadece sahip olunan parçalar) ve araba renkleri (cols: araba -> renk kodu)
+      function validCust() {
+        return (!chg('moff') || (newD().moff is list && newD().moff.size() <= 300 && nM().hasAll(newD().moff)))
+          && (!chg('cols') || (newD().cols is map && newD().cols.size() <= 40));
       }
       function oA() { return oldD().get('ach', []); }
       function nA() { return newD().get('ach', []); }

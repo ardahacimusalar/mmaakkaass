@@ -47,14 +47,21 @@ if(0&&g.lp){const tx=g.lp.tx??d.W/2-0.3,ys=[];const tp=T(g.tail).attributes.posi
   for(const [x0] of d.exh||[]){const md=Math.min(...V.map(v=>Math.hypot(v[0]-x0,v[1]-y0,v[2]-z0)));if(md>0.08)errs.push(`alev başlangıcı borudan ${md.toFixed(2)} m uzak`);
    let hit=0;for(let dd=0.08;dd<=0.35;dd+=0.03)hit+=near(x0,y0,z0+dd,0.03);if(hit)errs.push(`alev gövdenin içinden geçiyor (${hit} nokta)`);
    if(!errs.some(e=>e.startsWith('alev')))console.log('PASS',d.style,`alev borunun ağzında (en yakın parça ${md.toFixed(3)} m), arkası boş`)}}
+ // gidona bağlı aynalar (mirs[].st) direksiyon grubunda olmalı: ayna camı ve ayna görüntüsü gidonla dönsün, şaside sabit kalmasın
+ {const stp=geo=>{if(!geo)return[];const a=T(geo).clone();a.rotateX(g.rk);a.translate(0,g.top[1],g.top[2]);const v=a.attributes.position.array,o=[];for(let k=0;k<v.length;k+=3)o.push([v[k],v[k+1],v[k+2]]);return o};
+  const pts=geo=>{if(!geo)return[];const v=T(geo).attributes.position.array,o=[];for(let k=0;k<v.length;k+=3)o.push([v[k],v[k+1],v[k+2]]);return o};
+  const md=(L,q)=>L.length?Math.min(...L.map(v=>Math.hypot(v[0]-q.x,v[1]-q.y,v[2]-q.z))):9;
+  if(d.kit==='mt07'&&!(g.mirs||[]).every(q=>q.st))errs.push('MT-07 aynaları gidona bağlı değil');
+  for(const q of g.mirs||[])if(q.st){const sg=md(stp(g.stGlass),q),fg=md(pts(g.glass),q);if(sg>0.08)errs.push(`ayna camı direksiyon grubunda değil (${sg.toFixed(3)} m)`);if(fg<0.08)errs.push("ayna camı şaside de duruyor")}
+  if((g.mirs||[]).some(q=>q.st)&&!errs.some(e=>e.includes('ayna')))console.log('PASS',d.style,'aynalar gidona bağlı, direksiyonla dönüyor')}
  const uniq=[...new Set(errs)];if(uniq.length){fail++;console.log('FAIL',d.style,uniq.slice(0,4).join('; '))}else console.log('PASS',d.style,'ışıklar doğru yerde (stop/arka lambalar arkada, farlar önde)');
- for(const brk of[0,1]){
+ for(const brk of[0,1,2]){const stA=brk===2?0.45:0;// 2: fren yok, direksiyon 0,45 rad sola kırık (aynalar gidonla dönmeli)
   const add=(geo,base)=>{if(geo)parts.push({geo:T(geo),base})};
   add(g.paint,new THREE.Color(d.col));add(g.matte);add(g.glass,new THREE.Color('#2a3440'));add(g.rider);
-  {const st=geo=>{if(!geo)return null;const q=T(geo).clone();q.rotateX(g.rk);q.translate(0,g.top[1],g.top[2]);return q};add(st(g.stPaint),new THREE.Color(d.col2||d.col));add(st(g.stMatte));
-   add(T(g.fw).clone().translate(0,g.rf,g.zf));add(T(g.rw).clone().translate(0,g.rr,g.zr))}
-  if(brk)for(const [x0] of d.exh||[]){const fg=new THREE.CylinderGeometry(0.025,0.05,0.35,8);fg.rotateX(Math.PI/2);fg.translate(x0,d.exy??0.25,(d.exz??d.L/2+0.07)+0.19);add(fg,new THREE.Color('#ff7a1a'))}
-  add(g.head,new THREE.Color('#fff6d8'));add(g.tail,new THREE.Color(brk?'#ff2020':'#8a1016'));
+  {const st=geo=>{if(!geo)return null;const q=T(geo).clone();q.rotateY(-stA);q.rotateX(g.rk);q.translate(0,g.top[1],g.top[2]);return q};add(st(g.stPaint),new THREE.Color(d.col2||d.col));add(st(g.stMatte));add(st(g.stGlass),new THREE.Color('#2a3440'));
+   add(st(T(g.fw).clone().translate(0,-g.fl,0)));add(T(g.rw).clone().translate(0,g.rr,g.zr))}
+  if(brk===1)for(const [x0] of d.exh||[]){const fg=new THREE.CylinderGeometry(0.025,0.05,0.35,8);fg.rotateX(Math.PI/2);fg.translate(x0,d.exy??0.25,(d.exz??d.L/2+0.07)+0.19);add(fg,new THREE.Color('#ff7a1a'))}
+  add(g.head,new THREE.Color('#fff6d8'));add(g.tail,new THREE.Color(brk===1?'#ff2020':'#8a1016'));
   for(const w of g.wheels||[])for(const [geo,c] of [[g.tyre,new THREE.Color('#151515')],[w.x>0?g.rimR:g.rimL,null]])if(geo){const q=T(geo).clone();q.translate(w.x,w.y,-w.F);parts.push({geo:q,base:c})}
   const W=640,H=360,SW=W*2,SH=H*3,sheet=Buffer.alloc(SW*SH*3,235);
   VIEWS.forEach(([vn,vd,sc0],vi)=>{const zb=new Float32Array(W*H).fill(1e9),img=Buffer.alloc(W*H*3,235);
@@ -70,9 +77,9 @@ if(0&&g.lp){const tx=g.lp.tx??d.W/2-0.3,ys=[];const tp=T(g.tail).attributes.posi
      const x0=Math.max(0,Math.floor(Math.min(...sx))),x1=Math.min(W-1,Math.ceil(Math.max(...sx))),y0=Math.max(0,Math.floor(Math.min(...sy))),y1=Math.min(H-1,Math.ceil(Math.max(...sy)));
      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const a=((sy[1]-sy[2])*(x-sx[2])+(sx[2]-sx[1])*(y-sy[2]))/den,bb2=((sy[2]-sy[0])*(x-sx[2])+(sx[0]-sx[2])*(y-sy[2]))/den,c=1-a-bb2;if(a<0||bb2<0||c<0)continue;
       const z=a*sz[0]+bb2*sz[1]+c*sz[2],o=y*W+x;if(z<zb[o]){zb[o]=z;img[o*3]=C[0];img[o*3+1]=C[1];img[o*3+2]=C[2]}}}}
-   text(img,W,8,8,(d.kit||'r250')+' '+vn+(brk?' fren':''));
+   text(img,W,8,8,(d.kit||'r250')+' '+vn+(brk===1?' fren':brk===2?' direksiyon':''));
    const ox=(vi%2)*W,oy=Math.floor(vi/2)*H;for(let y=0;y<H;y++)img.copy(sheet,((oy+y)*SW+ox)*3,y*W*3,(y+1)*W*3)});
-  const f=dir+'out/bike_'+(d.kit||'r250')+(brk?'_fren':'')+'.png';fs.writeFileSync(f,png(SW,SH,sheet));res.push(f)}
+  const f=dir+'out/bike_'+(d.kit||'r250')+(brk===1?'_fren':brk===2?'_direksiyon':'')+'.png';fs.writeFileSync(f,png(SW,SH,sheet));res.push(f)}
 }
 console.log('görüntüler:',res.map(f=>f.replace(root,'')).join(' '));
 console.log(cars.length-fail+'/'+cars.length+' PASS');process.exit(fail?1:0);

@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.05: MT-07 aynaları gidonla döner (2026-12-22, build 202612222347)
+
+- MT-07'nin ayna sapları, kutuları, camları ve iç kameradaki ayna görüntüsü artık gidona bağlı; direksiyon dönünce aynalar da döner (önceden şaside sabit kalıyordu).
+- R250 ve R25'in aynaları ön kaportada, gerçekte de sabit; onlar değişmedi.
+- tests/shots/bike.mjs: gidona bağlı aynalar direksiyon grubunda mı kontrolü ve direksiyonu kırık çizim (bike_<kit>_direksiyon.png).
+
 ## mm v4.04: Yamaha MT-07 (2026-12-22, build 202612222233, düzeltme 202612222238)
 
 - Yeni motosiklet: Yamaha MT-07 (2025). Gerçek değerlerden: 689 cc CP2 paralel iki silindir, 270° krank, 6 vites, 184 kg, aks arası 1395 mm, boy 2085, kafa açısı 24,2°, 120/70 ve 180/55 lastik.

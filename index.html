@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.04</div>
-<script>window.MAKAS_BUILD='202612222238'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.05</div>
+<script>window.MAKAS_BUILD='202612222347'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2411,7 +2411,7 @@ const infoCv=cvs(256,128,()=>{}),infoTex=tex(infoCv),infoMat=new THREE.MeshBasic
 const mirRT=new THREE.WebGLRenderTarget(384,84);const mirMat=new THREE.MeshBasicMaterial({map:mirRT.texture,toneMapped:false});mirRT.texture.wrapS=THREE.RepeatWrapping;mirRT.texture.repeat.x=-1;mirRT.texture.offset.x=1;
 const mirCam=new THREE.PerspectiveCamera(24,384/84,0.2,500);
 const sideRT=[0,1].map(()=>{const t=new THREE.WebGLRenderTarget(160,104);t.texture.wrapS=THREE.RepeatWrapping;t.texture.repeat.x=-1;t.texture.offset.x=1;return t});
-const bkRT=[0,1].map(()=>{const t=new THREE.WebGLRenderTarget(192,96);t.texture.wrapS=THREE.RepeatWrapping;t.texture.repeat.x=-1;t.texture.offset.x=1;return t}),bkMat=bkRT.map(t=>new THREE.MeshBasicMaterial({map:t.texture,toneMapped:false})),bkCam=new THREE.PerspectiveCamera(26,2,0.3,400);
+const bkRT=[0,1].map(()=>{const t=new THREE.WebGLRenderTarget(192,96);t.texture.wrapS=THREE.RepeatWrapping;t.texture.repeat.x=-1;t.texture.offset.x=1;return t}),bkMat=bkRT.map(t=>new THREE.MeshBasicMaterial({map:t.texture,toneMapped:false})),bkCam=new THREE.PerspectiveCamera(26,2,0.3,400);const bkAX=new THREE.Vector3(1,0,0);
 const sideMat=sideRT.map(t=>new THREE.MeshBasicMaterial({map:t.texture,toneMapped:false}));const sideCam=new THREE.PerspectiveCamera(30,160/104,0.3,400);
 function dial(x,cx,cy,r,a0,a1,v,vmax,nMaj,nMin,lab,red,C){
  x.fillStyle=C.face;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill();
@@ -3281,7 +3281,7 @@ function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',b
 // Ölçüler gerçek: aks arası 1395 mm, ön 120/70-17, arka 180/55-17, kafa açısı 24,2°. Sürücü dik oturur, eli genişte
 function bikeModelMT(o){const col=o.col,col2=o.col2||'#16181b',acc=o.col3||'#19b6d3',lt=o.col4||'#8a9099',blk='#141517',dk='#24262a',gm='#34373c',al='#9aa1aa',chr='#c9ccd1',amb='#e08a1a';
  const wb=o.wb,zf=-wb/2,zr=wb/2,rf=o.rf,rr=o.rr,rk=(o.rake||24)*Math.PI/180,q=wb/1.38;
- const S=[],M=[],G=[],H=[],T=[],Li=[],Ri=[],SP=[],SM=[],R=[],P=[];const fz=([z,y])=>[z*q,y];
+ const S=[],M=[],G=[],H=[],T=[],Li=[],Ri=[],SP=[],SM=[],SG=[],R=[],P=[];const fz=([z,y])=>[z*q,y];
  const fl=0.62*q,top=[0,rf+fl*Math.cos(rk),zf+fl*Math.sin(rk)];const fk=t=>[rf+t*Math.cos(rk),zf+t*Math.sin(rk)];
  // --- direksiyon: ters (USD) maşa, koyu kalın dış borular üstte, açık iç borular altta; radyal 4 pistonlu kaliperler; borulu gidon yükselticilerde
  for(const s of[-1,1]){SM.push(bkTube([s*0.085,...fk(0.05)],[s*0.085,...fk(0.26)],0.02,chr));SM.push(bkTube([s*0.085,...fk(0.24)],[s*0.085,top[1]+0.04,top[2]],0.033,gm));
@@ -3302,10 +3302,10 @@ function bikeModelMT(o){const col=o.col,col2=o.col2||'#16181b',acc=o.col3||'#19b
  M.push(bkBox(0.075,0.055,0.012,0,hY-0.01,hZ-0.02,'#0a0a0b',0.12));H.push(bkBox(0.06,0.042,0.008,0,hY-0.01,hZ-0.027,'#fff',0.12));
  for(const s of[-1,1]){H.push(bkBox(0.075,0.011,0.008,s*0.068,hY+0.03,hZ-0.012,'#fff',0.12,0,s*0.42));H.push(bkBox(0.03,0.009,0.008,s*0.105,hY+0.05,hZ-0.0,'#fff',0.12,0,s*0.9));
   M.push(bkTube([s*0.08,hY-0.04,hZ+0.05],[s*0.13,hY-0.05,hZ+0.04],0.007,blk));M.push(bkSph(0.016,s*0.135,hY-0.05,hZ+0.04,amb,1,0.7,1.7));(s<0?Li:Ri).push(bkSph(0.019,s*0.135,hY-0.05,hZ+0.04,'#ffa31a',1,0.7,1.7))}
- // --- TFT gösterge gidon kelepçesinin üstünde, sürücüye dönük; kenar aynaları gidondan uzun saplarda
+ // --- TFT gösterge gidon kelepçesinin üstünde, sürücüye dönük; kenar aynaları gidondan uzun saplarda, gidona bağlı oldukları için gidonla birlikte döner
  const dY=top[1]+0.185,dZ=top[2]+0.02,dRx=-0.85;M.push(bkBox(0.15,0.1,0.03,0,dY,dZ-0.012,'#0e0f10',dRx));M.push(bkTube([0,top[1]+0.06,top[2]+0.0],[0,dY-0.04,dZ-0.02],0.012,dk));
- for(const s of[-1,1]){M.push(bkTube([s*0.24,bY+0.03,bZ+0.02],[s*0.29,bY+0.17,bZ-0.0],0.008,blk));M.push(bkTube([s*0.29,bY+0.17,bZ-0.0],[s*0.31,bY+0.21,bZ-0.01],0.007,blk));
-  M.push(bkBox(0.12,0.065,0.04,s*0.32,bY+0.235,bZ-0.015,blk,0,s*0.1,s*0.1));G.push(bkBox(0.105,0.052,0.006,s*0.32,bY+0.235,bZ-0.015+0.022,'#b8c6d4',0,s*0.1,s*0.1))}
+ for(const s of[-1,1]){SM.push(bkTube([s*0.24,bY+0.03,bZ+0.02],[s*0.29,bY+0.17,bZ-0.0],0.008,blk));SM.push(bkTube([s*0.29,bY+0.17,bZ-0.0],[s*0.31,bY+0.21,bZ-0.01],0.007,blk));
+  SM.push(bkBox(0.12,0.065,0.04,s*0.32,bY+0.235,bZ-0.015,blk,0,s*0.1,s*0.1));SG.push(bkBox(0.105,0.052,0.006,s*0.32,bY+0.235,bZ-0.015+0.022,'#b8c6d4',0,s*0.1,s*0.1))}
  // --- çelik elmas şasi, alüminyum görünümlü salıncak, zincir, arka disk
  const pv=[0,0.44,0.12*q];
  for(const s of[-1,1]){M.push(bkTube([s*0.1,top[1]-0.03,top[2]+0.06],[s*0.14,0.72,-0.02*q],0.028,blk));M.push(bkTube([s*0.14,0.72,-0.02*q],[s*0.13,pv[1],pv[2]],0.028,blk));
@@ -3356,23 +3356,23 @@ function bikeModelMT(o){const col=o.col,col2=o.col2||'#16181b',acc=o.col3||'#19b
  const toSt=g=>{g.translate(0,-top[1],-top[2]);g.rotateX(-rk);return g};
  return{bike:true,style:'bike',acc:o.acc||acc,plateTxt:o.plate,wb,zf,zr,rf,rr,rk,top,fl,
   paint:merge(S),matte:merge(M),glass:merge(G),head:merge(H),tail:merge(T),L:merge(Li),R:merge(Ri),
-  stPaint:toSt(merge(SP)),stMatte:toSt(merge(SM)),fw:bkWheel(rf,0.085,[[-0.06,0.149],[0.06,0.149]],o.rim,1.4),rw:bkWheel(rr,0.1,[[0.085,0.122]],o.rim,1.8),
+  stPaint:toSt(merge(SP)),stMatte:toSt(merge(SM)),stGlass:toSt(merge(SG)),fw:bkWheel(rf,0.085,[[-0.06,0.149],[0.06,0.149]],o.rim,1.4),rw:bkWheel(rr,0.1,[[0.085,0.122]],o.rim,1.8),
   lp:{hx:0.03,hy:hY-0.01,hz:(hZ-0.03)/q,ix:0.135,iy:hY-0.05,iz:(hZ+0.04)/q,ty:0.935,tz:0.85,rx:0.125,ry:0.61,rz:0.93},
-  rider:merge(R),pas:merge(P),plate:{y:0.53,z:0.98*q+0.007,rx:-0.3},mirs:[-1,1].map(s=>({s,x:s*0.32,y:bY+0.235,z:bZ-0.015+0.0256,ry:s*0.1,rz:s*0.1})),
+  rider:merge(R),pas:merge(P),plate:{y:0.53,z:0.98*q+0.007,rx:-0.3},mirs:[-1,1].map(s=>({s,x:s*0.32,y:bY+0.235,z:bZ-0.015+0.0256,ry:s*0.1,rz:s*0.1,st:1})),
   dash:{y:dY+0.015,z:dZ+0.013,rx:dRx,w:0.13,h:0.075}/* ekran yuvanın 2 cm önünde (yüzey normali boyunca), yoksa kutunun içinde kalıp kara görünüyordu */,eye:{x:0,y:1.38,F:0.06*q},cluster:{y:dY,F:-dZ},wheels:[],len:o.L,wid:o.W}}
 const bkPlateGeo=new THREE.PlaneGeometry(0.26,0.059);
 function makeBikeMesh(g){const grp=new THREE.Group();
  const add=(par,geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;par.add(m);return m};
  // grp (road) > leanG (roll about the tyre contact line) > pitchG (pivot on a contact patch) > pitchC (back to bike coordinates)
  const leanG=new THREE.Group(),pitchG=new THREE.Group(),pitchC=new THREE.Group();grp.add(leanG);leanG.add(pitchG);pitchG.add(pitchC);
- add(pitchC,g.paint,makeBikeMesh.pm||(makeBikeMesh.pm=Object.assign(paintMat.clone(),{reflectivity:0.05,shininess:70,specular:new THREE.Color(0x262626)})),1);add(pitchC,g.matte,vcMat,1);const gl=add(pitchC,g.glass,glassMat,0);gl.renderOrder=1;
+ add(pitchC,g.paint,makeBikeMesh.pm||(makeBikeMesh.pm=Object.assign(paintMat.clone(),{reflectivity:0.05,shininess:70,specular:new THREE.Color(0x262626)})),1);add(pitchC,g.matte,vcMat,1);const gl=add(pitchC,g.glass,glassMat,0);if(gl)gl.renderOrder=1;
  add(pitchC,g.head,M_HEAD);const tail=add(pitchC,g.tail,M_TAIL),L=add(pitchC,g.L,M_IND),R=add(pitchC,g.R,M_IND);L.visible=R.visible=false;
  const rw=new THREE.Group();rw.position.set(0,g.rr,g.zr);pitchC.add(rw);add(rw,g.rw,vcMat,1);
  const stO=new THREE.Group();stO.position.set(0,g.top[1],g.top[2]);stO.rotation.x=g.rk;pitchC.add(stO);const stI=new THREE.Group();stO.add(stI);
- add(stI,g.stPaint,paintMat,1);add(stI,g.stMatte,vcMat,1);const fw=new THREE.Group();fw.position.set(0,-g.fl,0);stI.add(fw);add(fw,g.fw,vcMat,1);
+ add(stI,g.stPaint,paintMat,1);add(stI,g.stMatte,vcMat,1);{const sg=add(stI,g.stGlass,glassMat,0);if(sg)sg.renderOrder=1}const fw=new THREE.Group();fw.position.set(0,-g.fl,0);stI.add(fw);add(fw,g.fw,vcMat,1);
  const rider=new THREE.Group();pitchC.add(rider);add(rider,g.rider,vcMat,1);const pas=add(pitchC,g.pas,vcMat,1);pas.visible=false;
  const pl=new THREE.Mesh(bkPlateGeo,plateMat(g.plateTxt));pl.position.set(0,g.plate.y,g.plate.z);pl.rotation.x=g.plate.rx;pitchC.add(pl);
- const bms=(g.mirs||[]).map((q,k)=>{const pg=new THREE.PlaneGeometry(0.112,0.056);pg.rotateY(q.ry);pg.rotateZ(q.rz);pg.translate(q.x,q.y,q.z);const m=new THREE.Mesh(pg,bkMat[k]);m.userData.q=q;m.visible=false;pitchC.add(m);return m});
+ const bms=(g.mirs||[]).map((q,k)=>{const pg=new THREE.PlaneGeometry(0.112,0.056);pg.rotateY(q.ry);pg.rotateZ(q.rz);pg.translate(q.x,q.y,q.z);if(q.st){pg.translate(0,-g.top[1],-g.top[2]);pg.rotateX(-g.rk)}const m=new THREE.Mesh(pg,bkMat[k]);m.userData.q=q;m.visible=false;(q.st?stI:pitchC).add(m);return m});
  const d=g.dash,clu=new THREE.Mesh(new THREE.PlaneGeometry(d.w,d.h),clusterMat);clu.position.set(0,d.y,d.z);clu.rotation.x=d.rx;pitchC.add(clu);
  grp.userData={tail,L,R,g,wheels:[],bike:true,bms,leanG,pitchG,pitchC,rw,fw,stI,rider,pas,fo:pitchC,spin:0,ln:0,side:0};scene.add(grp);return grp}
 function bikePose(ud,g,o){const spd=o.spd||0,st=o.steer||0;ud.spin-=spd*FDT/g.rr;ud.rw.rotation.x=ud.spin;ud.fw.rotation.x=ud.spin*g.rr/g.rf;ud.stI.rotation.y=-clamp(st,-0.6,0.6);
@@ -4032,8 +4032,10 @@ function render(dt){
  updCamera(dt);
  if(ckOn&&pm.userData.bike&&pm.userData.bms&&pm.userData.bms.length&&cfg.pix<2&&!(isTouch&&(++mirSk&1))){const ud=pm.userData,k=(++mirF)&1,m=ud.bms[k],q=m.userData.q;pm.updateMatrixWorld(true);
   // the camera sits at the glass and looks back past the rider's shoulder; up follows the bike so the picture leans with it
-  bkCam.position.set(q.x+q.s*0.02,q.y,q.z+0.03);ud.pitchC.localToWorld(bkCam.position);tmpV3.set(q.x+q.s*1.2,q.y-0.9,q.z+12);ud.pitchC.localToWorld(tmpV3);
-  bkCam.up.set(0,1,0).transformDirection(ud.pitchC.matrixWorld);bkCam.lookAt(tmpV3);const rv=ud.rider.visible;ud.rider.visible=true;const hv=m.visible;m.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(bkRT[k]);renderer.render(scene,bkCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;m.visible=hv;ud.rider.visible=rv}
+  // a mirror on the handlebar (q.st) turns with it: take its points from bike coordinates into the steering group's, the same way its mesh was placed
+  const W=v=>{if(q.st){v.y-=ud.g.top[1];v.z-=ud.g.top[2];v.applyAxisAngle(bkAX,-ud.g.rk);return ud.stI.localToWorld(v)}return ud.pitchC.localToWorld(v)};
+  W(bkCam.position.set(q.x+q.s*0.02,q.y,q.z+0.03));W(tmpV3.set(q.x+q.s*1.2,q.y-0.9,q.z+12));
+  W(bkCam.up.set(q.x+q.s*0.02,q.y+1,q.z+0.03)).sub(bkCam.position).normalize();bkCam.lookAt(tmpV3);const rv=ud.rider.visible;ud.rider.visible=true;const hv=m.visible;m.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(bkRT[k]);renderer.render(scene,bkCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;m.visible=hv;ud.rider.visible=rv}
  if(ckOn&&pm.userData.mir&&cfg.pix<2&&!(isTouch&&(++mirSk&1))){const ud=pm.userData,ph=(++mirF)%3;pm.updateMatrixWorld(true);let cam,rt,hide;
   if(ph===0||!ud.g.sideMir){const mp=ud.g.mirror;cam=mirCam;rt=mirRT;hide=ud.mir;mirCam.position.set(mp.x,mp.y,-mp.F).applyMatrix4(pm.matrixWorld);tmpV3.set(mp.x,mp.y-0.12,-mp.F+12).applyMatrix4(pm.matrixWorld)}
   else{const sx=ph===1?-1:1,sm=ud.g.sideMir;cam=sideCam;rt=sideRT[ph-1];hide=ud.sms[ph-1];sideCam.position.set(sx*(sm.x+0.02),sm.y,-sm.F+0.05).applyMatrix4(pm.matrixWorld);tmpV3.set(sx*(sm.x+1.6),sm.y-0.35,-sm.F+12).applyMatrix4(pm.matrixWorld)}

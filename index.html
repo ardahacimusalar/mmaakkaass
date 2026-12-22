@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.02</div>
-<script>window.MAKAS_BUILD='202612222106'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.03</div>
+<script>window.MAKAS_BUILD='202612222133'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -1905,10 +1905,13 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5,lmp:0.6},
  // 106: small four with an open intake and a straight-through exhaust, raspy and high
  p106:{h:{4:1,8:0.72,2:0.3,12:0.5,16:0.32,6:0.22,10:0.14},lp:1.28,turbo:0,grit:1.05}};
+const HBG=2.2;// v4.03: Hard cut pop loudness
 const AU={
  init(){if(this.ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let ac;try{ac=this.ac=new AC()}catch(e){return}
   const m=this.m=ac.createGain();m.gain.value=cfg.vol*0.55;
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.15;m.connect(comp);comp.connect(ac.destination);
+  // v4.03: Hard cut pops get their own bus with a fast peak limiter, so the engine's compressor no longer squashes them flat
+  const hb=this.hb=ac.createGain();hb.gain.value=cfg.vol*0.55*HBG;const hl=ac.createDynamicsCompressor();hl.threshold.value=-3;hl.knee.value=0;hl.ratio.value=20;hl.attack.value=0.001;hl.release.value=0.06;hb.connect(hl);hl.connect(ac.destination);
   const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=nb;
   const osc=(t,f)=>{const o=ac.createOscillator();o.type=t;o.frequency.value=f;o.start();return o};
   const gain=v=>{const g=ac.createGain();g.gain.value=v;return g};
@@ -1948,11 +1951,11 @@ const AU={
   for(let k=1;k<=N;k++){im[k]=(p.h[k]||0)+0.05*rnd()/Math.sqrt(k)*3;re[k]=0.02*rnd()}
   const w=ac.createPeriodicWave(re,im);this.e1.setPeriodicWave(w);this.e2.setPeriodicWave(w);
   if(p.vh){const r2=new Float32Array(N+1),i2=new Float32Array(N+1);for(let k=1;k<=N;k++)i2[k]=p.vh[k]||0;this.v1.setPeriodicWave(ac.createPeriodicWave(r2,i2))}this.si=i},
- pop(v,dl){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0),nb=this.nb;v*=0.8+Math.random()*0.4;
+ pop(v,dl,out){if(!this.ac)return;out=out||this.m;const ac=this.ac,t=ac.currentTime+(dl||0),nb=this.nb;v*=0.8+Math.random()*0.4;
   const s=ac.createBufferSource();s.buffer=nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=700+Math.random()*900;b.Q.value=1.5;const g=ac.createGain();
-  const dur=0.05+Math.random()*0.07;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(this.m);s.start(t,Math.random()*1.5);s.stop(t+dur+0.03);
-  const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(95+Math.random()*50,t);o.frequency.exponentialRampToValueAtTime(40,t+0.07);const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v*0.9,t+0.004);og.gain.exponentialRampToValueAtTime(0.001,t+0.08);o.connect(og);og.connect(this.m);o.start(t);o.stop(t+0.1);
-  const s2=ac.createBufferSource();s2.buffer=nb;const b2=ac.createBiquadFilter();b2.type='highpass';b2.frequency.value=2600;const g3=ac.createGain();g3.gain.setValueAtTime(v*0.55,t);g3.gain.exponentialRampToValueAtTime(0.001,t+0.018);s2.connect(b2);b2.connect(g3);g3.connect(this.m);s2.start(t,Math.random()*1.5);s2.stop(t+0.04)},
+  const dur=0.05+Math.random()*0.07;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*1.5);s.stop(t+dur+0.03);
+  const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(95+Math.random()*50,t);o.frequency.exponentialRampToValueAtTime(40,t+0.07);const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v*0.9,t+0.004);og.gain.exponentialRampToValueAtTime(0.001,t+0.08);o.connect(og);og.connect(out);o.start(t);o.stop(t+0.1);
+  const s2=ac.createBufferSource();s2.buffer=nb;const b2=ac.createBiquadFilter();b2.type='highpass';b2.frequency.value=2600;const g3=ac.createGain();g3.gain.setValueAtTime(v*0.55,t);g3.gain.exponentialRampToValueAtTime(0.001,t+0.018);s2.connect(b2);b2.connect(g3);g3.connect(out);s2.start(t,Math.random()*1.5);s2.stop(t+0.04)},
  fx(){if(!this.ex){const ac=this.ac,d=ac.createDelay(0.5);d.delayTime.value=0.085;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;const f=ac.createGain();f.gain.value=0.3;const o=ac.createGain();o.gain.value=0.5;d.connect(lp);lp.connect(f);f.connect(d);lp.connect(o);o.connect(this.m);this.ex=d}return this.ex},// short slap echo, like the pipe ringing back
  pcn(v,dl,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0);v*=0.92+Math.random()*0.16;f=clamp(f||165,45,420);// v4.00: pitched to the engine's firing note at that moment
  // one popcorn pop: same size every time, so the chain sounds even
@@ -1964,13 +1967,13 @@ const AU={
   const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.setValueAtTime(f*9.5,t);b.frequency.exponentialRampToValueAtTime(f*1.6,t+len);b.Q.value=2;const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v*1.1,t+0.002);g.gain.exponentialRampToValueAtTime(v*0.35,t+0.03);g.gain.exponentialRampToValueAtTime(0.001,t+len);s.connect(b);b.connect(g);g.connect(this.m);g.connect(this.fx());s.start(t,Math.random()*1.5);s.stop(t+len+0.05);
   const o=ac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f*(0.65+Math.random()*0.15),t);o.frequency.exponentialRampToValueAtTime(f*0.24,t+len*0.8);const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v,t+0.004);og.gain.exponentialRampToValueAtTime(0.001,t+len*0.9);o.connect(og);og.connect(this.m);o.start(t);o.stop(t+len);
   const s2=ac.createBufferSource();s2.buffer=this.nb;const b2=ac.createBiquadFilter();b2.type='highpass';b2.frequency.value=2200;const g3=ac.createGain();g3.gain.setValueAtTime(v*0.8,t);g3.gain.exponentialRampToValueAtTime(0.001,t+0.025);s2.connect(b2);b2.connect(g3);g3.connect(this.m);s2.start(t,Math.random()*1.5);s2.stop(t+0.05)},
- burst(dur,f,q,vol,sweep){if(!this.ac)return;const ac=this.ac,t=ac.currentTime,s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.setValueAtTime(f,t);if(sweep)b.frequency.exponentialRampToValueAtTime(sweep,t+dur);b.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(this.m);s.start(t,Math.random());s.stop(t+dur+0.05)},
+ burst(dur,f,q,vol,sweep,o){if(!this.ac)return;const ac=this.ac,t=ac.currentTime,s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.setValueAtTime(f,t);if(sweep)b.frequency.exponentialRampToValueAtTime(sweep,t+dur);b.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(o||this.m);s.start(t,Math.random());s.stop(t+dur+0.05)},
  tick(on){this.burst(0.025,on?2600:1900,3,0.35)},
  dat(){if(this.ac)this.datT=this.ac.currentTime+0.16},
  crash(k){this.burst(0.5+k*0.6,400,0.7,0.9*k+0.2,120);this.burst(0.3,2500,1,0.4*k)},
  whoosh(){this.burst(0.35,600,1.2,0.5,2400)},
  shift(){},
- vol(){if(this.m)this.m.gain.value=cfg.vol*0.55},
+ vol(){if(this.m)this.m.gain.value=cfg.vol*0.55;if(this.hb)this.hb.gain.value=cfg.vol*0.55*HBG},
  update(dt){if(!this.ac)return;if(this.ac.state==='suspended'&&!uiOpen)this.ac.resume().catch(()=>{});const t=this.ac.currentTime,c=car,s=c.spec;
   if(this.si!==c.si)this.voice(c.si);const p=this.snd;
   const live=(state==='run'||state==='ride')&&!paused;const thr=c.in.thr,rpm=Math.max(c.rpm,700),rn=clamp((rpm-900)/(s.rpmMax-900),0,1);
@@ -1989,7 +1992,7 @@ const AU={
   this.gf.frequency.setTargetAtTime(ff*3,t,0.03);{const ga=p.grit*(0.05+load*0.14)*(0.4+rn);this.pmg.gain.setTargetAtTime(ga,t,0.03);this.gg.gain.setTargetAtTime(ga,t,0.03)}
   this.eg.gain.setTargetAtTime(live?(cut?0.035:(0.075+load*0.12+rn*0.05)*(1+0.12*this.jt*idl)):0,t,cut?0.006:0.03);this.gate(this.eg,live,t);
   // rev limiter cuts
-  if(live&&c.cuts!==this.cuts&&!s.dsl){const n=c.cuts-this.cuts;if(n>0&&n<4){if(s.ecu===1){this.pop(0.55+Math.random()*0.2);this.pop(0.4,0.02+Math.random()*0.02);this.burst(0.04,1800,1.2,0.25)}else{if(Math.random()<0.9)this.pop(0.32+Math.random()*0.25);if(Math.random()<0.35)this.pop(0.22,0.03+Math.random()*0.03)}}}
+  if(live&&c.cuts!==this.cuts&&!s.dsl){const n=c.cuts-this.cuts;if(n>0&&n<4){if(s.ecu===1){const o=this.hb;this.pop(0.7+Math.random()*0.25,0,o);this.pop(0.5,0.02+Math.random()*0.02,o);this.burst(0.04,1800,1.2,0.3,0,o)}else{if(Math.random()<0.9)this.pop(0.32+Math.random()*0.25);if(Math.random()<0.35)this.pop(0.22,0.03+Math.random()*0.03)}}}
   this.cuts=c.cuts;
   // lift-off crackle
   // v3.99: the throttle eases off over a few frames, so the frame before 0 never held a big value; watch the highest throttle since the last lift instead
@@ -2001,7 +2004,7 @@ const AU={
    while(this.npc<L){this.pcn(0.55+1.0*left,Math.max(0,this.npc-t),ff);this.npc+=(0.068+(Math.random()-0.5)*0.008)*sp}
    while(this.nck<L){this.ckl((0.09+0.22*Math.random())*(0.35+0.65*left),Math.max(0,this.nck-t),ff);this.nck+=(0.009+Math.random()*0.024)*sp}
    while(this.nbg<L){if(Math.random()<0.75)this.bang(0.8+0.5*left,Math.max(0,this.nbg-t),0.13+Math.random()*0.17,ff);this.nbg+=(0.32+Math.random()*0.5)*sp}}
-  if(this.crk>t&&t>=this.np&&!pc){const left=(this.crk-t);{this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}}
+  if(this.crk>t&&t>=this.np&&!pc){const left=(this.crk-t);if(s.ecu===1){this.pop((0.3+0.85*Math.min(1,left))*(0.65+0.35*Math.random()),0,this.hb)}else this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}
   // gear changes
   if(live&&c.gear!==this.lg){this.burst(0.05,220,1.5,0.18);if(c.gear>this.lg&&this.lt>0.5&&c.gear>1&&!s.dsl){if(s.ecu===2)this.bang(0.85,0,0.14,ff);else this.pop(0.35)}}
   this.lg=c.gear;this.lt=thr;

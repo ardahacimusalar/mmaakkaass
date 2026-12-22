@@ -194,7 +194,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.90</div>
-<script>window.MAKAS_BUILD='202612210940'</script>
+<script>window.MAKAS_BUILD='202612211800'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -847,10 +847,10 @@ function lcBlocks(n,tl){for(const p of allPlayers()){const v=Math.max(0,p.vy||0)
 function startLC(n,tl,P,quick){if(!quick&&lcBlocks(n,tl))return false;n.from=n.lane;n.to=tl;n.sig=Math.sign(tl-n.lane);n.sigT=quick?0.3:(Math.random()<P.noSig?0:rand(P.sig[0],P.sig[1]));if(n.sigT===0)n.sig=Math.random()<0.5?0:n.sig;n.st=1;return true}
 function abortLC(n){if(n.st===1){n.st=0;n.sig=0;n.to=n.lane;n.cd=3}else if(n.st===2){const f=n.from;n.from=n.to;n.to=f;n.lp=1-n.lp;n.sig=Math.sign(n.to-n.from);n.ab=1;n.cd=4}}
 // v3.90: Civic FC5 sireni açıkken önündeki trafik orta şeridin ortasında koridor açar: soldaki iki şerit sola, sağdaki iki şerit sağa yaslanır,
-// ortada yaklaşık 1,5 araba genişliğinde boşluk kalır ve çakarlı araç o aradan geçer. Koridordaki araçlar biraz yavaşlar ve şerit değiştirmez.
-const COR={G:2.35,ahead:320,behind:45,rate:1.7};let corSrc=[];
-function corSources(){const a=[];if(polS&&isPol()&&state==='run')a.push(car.y);if(online.on)for(const r of online.rp.values())if(r.inGame&&r.sr&&!r.crash)a.push(r.y);return a}
-function corTgt(l,W){const C=LANE*NL/2;if(l===0)return Math.min(lc(0),Math.max(W/2+0.2,lc(0)-0.5))-lc(0);if(l===NL-1)return Math.max(lc(l),Math.min(ROADW-W/2-0.2,lc(l)+0.5))-lc(l);return(l<NL/2?C-COR.G-W/2:C+COR.G+W/2)-lc(l)}
+// ortada yaklaşık 2,5 araba genişliğinde boşluk kalır (sağdan ikinci şeritteki geniş araç, en sağdaki tır/otobüse en az 0,25 m pay bırakır; HW en geniş ağır araç) ve çakarlı araç o aradan geçer. Koridordaki araçlar biraz yavaşlar ve şerit değiştirmez.
+const COR={G:2.35,ahead:320,behind:45,rate:1.7,HW:Math.max(...NT.map(t=>t.W))};let corSrc=[];
+function corSources(){const a=[];if(polS&&isPol()&&state==='run')a.push(car.y);if(online.on){const now=performance.now();for(const r of online.rp.values())if(r.inGame&&r.sr&&!r.crash&&now-(r.pt||0)<2000)a.push(r.y)}return a}
+function corTgt(l,W){const C=LANE*NL/2;if(l===0)return Math.min(lc(0),Math.max(W/2+0.2,lc(0)-0.5))-lc(0);if(l===NL-1)return Math.max(lc(l),Math.min(ROADW-W/2-0.2,lc(l)+0.5))-lc(l);if(l<NL/2)return C-COR.G-W/2-lc(l);return Math.min(C+COR.G+W/2,ROADW-0.2-COR.HW-0.25-W/2)-lc(l)}
 function inCor(n){for(const y of corSrc)if(n.s>y-COR.behind&&n.s<y+COR.ahead)return true;return false}
 function updNPC(n,dt){
  const P=LV[dens];const t=NT[n.ti];

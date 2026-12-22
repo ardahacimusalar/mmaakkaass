@@ -133,7 +133,6 @@ service cloud.firestore {
         && validCars()
         && validUnl()
         && validMods()
-        && validCust()
         && validAch()
         && validAchR()
         && (!chg('achC') || (newD().achC is map && newD().achC.size() <= 150))
@@ -214,8 +213,9 @@ service cloud.firestore {
       function oM() { return oldD().get('mods', []); }
       function nM() { return newD().get('mods', []); }
       function modOk(p) {
+        let nd = modNeed();
         return p.size() == 2 && (p[0] in starterCars() || p[0] in newD().cars) && p[1] in modP()
-          && (!(p[1] in modNeed()) || oM().hasAny([p[0] + ':' + modNeed()[p[1]]]));
+          && (!(p[1] in nd) || oM().hasAny([p[0] + ':' + nd[p[1]]]));
       }
       // bir istekte tek parça: yeni eklenen parça lastMod'a yazılır
       function validMods() {
@@ -223,11 +223,8 @@ service cloud.firestore {
           && nM().hasAll(oM()) && nM().size() == oM().size() + 1 && nM().toSet().size() == nM().size()
           && nM().hasAny([newD().lastMod]) && !oM().hasAny([newD().lastMod]) && modOk(newD().lastMod.split(':'))));
       }
-      // v3.94: sökülen parçalar (moff, sadece sahip olunan parçalar) ve araba renkleri (cols: araba -> renk kodu)
-      function validCust() {
-        return (!chg('moff') || (newD().moff is list && newD().moff.size() <= 300 && nM().hasAll(newD().moff)))
-          && (!chg('cols') || (newD().cols is map && newD().cols.size() <= 40));
-      }
+      // v3.94: sökülen parçalar (moff) ve araba renkleri (cols) sadece oyuncunun kendi görüntüsü/sürüşü içindir;
+      // Firebase'in istek başına 1000 işlem sınırı yüzünden burada ayrıca denetlenmez, oyun sahip olunmayan parçayı ve palet dışı rengi yok sayar
       function oA() { return oldD().get('ach', []); }
       function nA() { return newD().get('ach', []); }
       function validAch() {

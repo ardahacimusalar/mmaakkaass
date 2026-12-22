@@ -4,6 +4,14 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.10: gövde düzeltmeleri, üçüncü tur (2026-12-23, build 202612230039)
+- Cam altındaki testere dişinin asıl sebebi bulundu: kabin boşluğu gövdeden bütün üçgenler hâlinde kesiliyordu ve pürüzlü kesim kenarı yan camın dışında ve arka camın dibinde kalıyordu. Kesim artık camın altında kalıyor; Civic, FE1, Supra, R34, Mustang dahil hepsinde dişler gitti.
+- 2 kapılı arabalarda (Supra, R34, Mustang, 458) arka kapı çizgisi arka tekerleğin üstünden geçmiyor, çamurluğun önünde bitiyor.
+- Boyalı çerçeve varken C direği camın arkasında kalın blok olarak durmuyor (camdan soluk üçgen gibi görünüyordu); Supra ve 458'de arka yan cam üstündeki panel inceldi.
+- FE1 yüzü FC5'ten ayrıldı (ince yatay far şeridi, siyah bant, geniş petek ızgara), 458 farı tek parça, R34 iç stoplarda geri vites halkası. (mmaakkaass görevi)
+- Civic FC5 önü: tek parça ince, kenara doğru geriye kaçan far, altında LED çizgi; farların arasında üstü kromlu koyu ızgara çubuğu.
+- Fizik değişmedi.
+
 ## mm v4.09: gövdelerde ikinci tur + hata düzeltmeleri BF-28…31 (2026-12-23, build 202612230031)
 - Yan camların altındaki siyah testere dişi çizgisi bütün arabalarda gitti (tavan bombesi cam hizasında düz).
 - Kapı çizgileri gövdeyi takip eden düz dikişler; Civic FC5 farının çamurluk üstündeki parlak çıkıntısı kaldırıldı.

@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.09</div>
-<script>window.MAKAS_BUILD='202612230031'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.10</div>
+<script>window.MAKAS_BUILD='202612230039'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2550,7 +2550,7 @@ function playerModel(o){let sideMir=null,tubR=null;
   const outer=off(()=>-0.02),hole=off(dE);
   for(const sx of[-1,1]){const sh=new THREE.Shape(outer.map(([F,y])=>new THREE.Vector2(sx*F,y))),hp=new THREE.Path(hole.map(([F,y])=>new THREE.Vector2(sx*F,y)).reverse());sh.holes.push(hp);
    const g=new THREE.ShapeGeometry(sh);g.rotateY(sx*Math.PI/2);g.translate(sx*(Wg/2+0.007),0,0);g.computeVertexNormals();S.push(tessCap(prim(g,0,0,0,pc),0.14))}}
- for(const sx of[-1,1]){const x=sx*(Wg/2-0.015);SA.push(beam(fb[0],fb[1],rr1[0],rr1[1],x+sx*0.01,0.07,0.06,pc));{const cw=o.cp??0.075;S.push(beam(rb[0],rb[1]+0.01,rr0[0],rr0[1]+0.01,x-sx*(cw-0.075)/2,cw,0.1,pc))}
+ for(const sx of[-1,1]){const x=sx*(Wg/2-0.015);SA.push(beam(fb[0],fb[1],rr1[0],rr1[1],x+sx*0.01,0.07,0.06,pc));{const cw=o.dlo!==false?0.075:o.cp??0.075;S.push(beam(rb[0],rb[1]+0.01,rr0[0],rr0[1]+0.01,x-sx*(cw-0.075)/2,cw,0.1,pc))}/* mm v4.09: with the painted frame the wide C-pillar is the frame; a deep block behind the glass showed through it as a pale triangle */
   if(o.bp!==false){const t=o.bp??0.45,bF=lerp(rb[0],fb[0],t);M.push(beam(bF,lerp(rb[1],fb[1],t),bF+0.03,lerp(rr0[1],rr1[1],t),x+sx*0.004,0.07,0.08,'#0e0f11'))}
   // window trim along the belt and the roof rail
   (o.chromeTrim?C:M).push(beam(rb[0]+0.02,rb[1]+0.012+((o.beltH??0.026)-0.026)/2,fb[0]-0.02,fb[1]+0.012+((o.beltH??0.026)-0.026)/2,sx*(Wg/2+0.012),0.022,o.beltH??0.026,o.chromeTrim?'#d6dade':'#0e0f11'));
@@ -2558,7 +2558,7 @@ function playerModel(o){let sideMir=null,tubR=null;
   const mF=fb[0]-0.16,mY=fb[1]+0.07;S.push(seg3([sx*(W/2-0.06),mY-0.02,-(mF+0.02)],[sx*(W/2+0.06),mY,-(mF+0.02)],[0.04,0.035],o.mir??col,true));
   S.push(sph(0.085,sx*(W/2+0.1),mY+0.03,mF,o.mir??col,0.62,0.85));C.push(bxS(0.12,0.075,0.01,sx*(W/2+0.1),mY+0.03,mF-0.07,'#8fa4b9'));sideMir={x:W/2+0.1,y:mY+0.03,F:mF-0.09};
   // door seams, handle, skirt
-  const dF=Ff-ra-0.1,dR=o.doors===4?Fr+ra+0.08:rb[0]+0.18;
+  const dF=Ff-ra-0.1,dR=o.doors===4?Fr+ra+0.08:Math.max(rb[0]+0.18,Fr+ra+0.12);/* mm v4.09: a coupe's rear door seam stops ahead of the rear arch instead of running down over the wheel */
   for(const F of o.doors===4?[dF,dR,lerp(rb[0],fb[0],o.bp??0.45)]:[dF,dR])M.push(prim(new THREE.BoxGeometry(0.01,belt-cl-0.13,0.01,1,14,1),sx*(W/2+0.003),(belt+cl+0.1)/2,-F,'#08090a'));// mm v4.09: in 14 pieces so the seam follows the sculpted side instead of sinking into it in places
   M.push(bxS(0.006,0.008,dF-dR,sx*(W/2+0.002),cl+0.1,(dF+dR)/2,'#08090a'));
   const hF=o.doors===4?lerp(rb[0],fb[0],o.hdl??0.62):lerp(rb[0],fb[0],0.42);C.push(bxS(0.022,0.03,0.15,sx*(W/2+0.008),belt-0.1,hF,o.handle||'#c9ced4'));
@@ -2698,7 +2698,7 @@ function playerModel(o){let sideMir=null,tubR=null;
  // ---------- sculpt & finish ----------
  const fn=mkShape(o,L,W,belt,roof);
  const all=[S,SA,C,M,I,H,Tl,Sm];for(const A of all)for(const g of A)shapeGeo(g,fn);shapeGeo(glassG,fn);
- {const cut=cutCabin(Sm[0],rb[0]+0.03,fb[0]-0.02,W/2-0.13,belt-0.35);Sm[0]=cut}
+ {const cut=cutCabin(Sm[0],rb[0]-0.01,fb[0]-0.02,Math.min(W/2-0.13,Wg/2-0.03),belt-0.35);/* mm v4.09: the cut's ragged edge (whole triangles go) stays inside the glass; it used to sit between glass and body edge and showed as a sawtooth */Sm[0]=cut}
  // make sure the lamp lenses sit on the skin, not under it: push each lamp set out past the shaped body
  {const tris=g=>{const p=g.attributes.position.array,ix=g.index?g.index.array:null,n=ix?ix.length:p.length/3,o=[];for(let i=0;i<n;i+=3)o.push([0,1,2].map(k=>{const j=ix?ix[i+k]:i+k;return[p[j*3],p[j*3+1],p[j*3+2]]}));return o};
   const body=tris(Sm[0]).filter(t=>Math.min(Math.abs(t[0][2]),Math.abs(t[1][2]),Math.abs(t[2][2]))>L/2-0.9);
@@ -2917,8 +2917,8 @@ const PDEF=[
   lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
     // long, thin, sharply swept headlight running back up the wing, with an LED light-guide along its lower edge
-    g.head(s*0.6,0.71,0.46,'proj1');const Fh=g.frontF(0.71);// mm v4.09: the swept back part stays inside the wing (no bright spike over the fender)
-    C.push(beam(Fh-0.02,0.712,Fh-0.26,0.735,s*(W/2-0.12),0.12,0.05,'#14171c'));H.push(bxS(0.38,0.014,0.02,s*0.6,0.682,Fh-0.002,'#fff'));
+    // mm v4.09: one slim dark housing laid on the nose (outer end sits further back, so it reads swept), a thin LED line along its lower edge and one projector
+    g.dec(1,0.38,0.07,s*0.54,0.712,'#0e1013',C,5,0.004);g.dec(1,0.34,0.014,s*0.55,0.69,'#fff',H,5,0.012);g.dec(1,0.08,0.03,s*0.44,0.722,'#fff',H,1,0.012);g.dec(1,0.07,0.03,s*0.62,0.722,'#dfe6ee',H,1,0.012);
     // C-shaped tail light: upper arm onto the boot, outer leg down the corner, short lower arm, wrapping onto the quarter
     g.tail(s*0.55,0.865,0.48,0.09,'bar');const Ft=g.rearF(0.865),Fl=g.rearF(0.715);
     C.push(bxS(0.08,0.2,0.04,s*0.79,0.79,g.rearF(0.79)+0.015,'#300a0c'));Tl.push(bxS(0.04,0.18,0.03,s*0.79,0.79,g.rearF(0.79),'#fff'));
@@ -2929,7 +2929,7 @@ const PDEF=[
    const hbadge=(y,F,dir,lift)=>{const P=[cylZ(0.048,0.02,24,0,y,F,'#121315')];M.push(P[0]);for(const x of[-0.017,0.017])C.push(P[P.length]=bxS(0.009,0.05,0.012,x,y,F+dir*0.012,'#e4e8ec'));C.push(P[P.length]=bxS(0.034,0.009,0.012,0,y+0.003,F+dir*0.012,'#e4e8ec'));
     if(lift)P.forEach((q,k)=>{if(k)q._off=0.006;g.RD.push(q)})};// lift: start inside and get pushed out onto the boot skin
    // the chrome wing joining the headlights, H badge on it, honeycomb grille below
-   const Fw=g.frontF(0.705);g.dec(1,W*0.5,0.06,0,0.705,'#e2e6ea',C,6,0.012);C.push(bxS(W*0.4,0.014,0.06,0,0.668,g.frontF(0.668)+0.002,'#9aa1a9',8));hbadge(0.705,Fw+0.04,1);
+   const Fw=g.frontF(0.705);g.dec(1,W*0.46,0.06,0,0.705,'#16181b',C,6,0.012);g.dec(1,W*0.46,0.012,0,0.739,'#e2e6ea',C,6,0.016);/* mm v4.09: dark bar between the lamps, chrome edge on top */C.push(bxS(W*0.4,0.014,0.06,0,0.668,g.frontF(0.668)+0.002,'#9aa1a9',8));hbadge(0.705,Fw+0.04,1);
    M.push(bxS(W*0.42,0.1,0.05,0,0.605,g.frontF(0.605)+0.005,'#0b0c0e',8));
    for(let r=0;r<3;r++)for(let i=-5;i<=5;i++)M.push(bxS(0.05,0.022,0.012,i*0.064+(r%2?0.032:0),0.575+r*0.03,g.frontF(0.605)+0.028,'#2a2e33'));
    // lower bumper: wide black intake and angular corner vents with fog lamps

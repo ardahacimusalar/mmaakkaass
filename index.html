@@ -3169,7 +3169,8 @@ const PDEF=[
   lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
     // smoked headlight with twin projectors and an LED strip, all laid on the skin so nothing floats at the curved corners
-    g.dec(1,0.4,0.12,s*0.57,0.705,'#14171c',C,4,0.003);for(const o2 of[-0.085,0.065])g.dec(1,0.1,0.058,s*(0.57+o2),0.718,'#fff',H,1,0.008);g.dec(1,0.34,0.016,s*0.57,0.657,'#fff',H,3,0.008);
+    // long slim swept lamps running from the grille out into the wings
+    g.dec(1,0.5,0.1,s*0.6,0.715,'#14171c',C,4,0.003);for(const o2 of[-0.13,-0.02])g.dec(1,0.1,0.052,s*(0.6+o2),0.722,'#fff',H,1,0.008);g.dec(1,0.44,0.014,s*0.61,0.672,'#fff',H,3,0.008);
     // tail light wrapping the corner: red outer band, white reverse lamp inside
     g.tail(s*0.645,0.95,0.29,0.17,'rect')}
    // third brake light in the roof spoiler
@@ -3177,19 +3178,19 @@ const PDEF=[
   more:g=>{const{S,M,C,L,W,Ff,Fr,col,roof,gh,o}=g,ra=o.wr+0.07;
    // big black hexagon grille with a chrome frame and the slanted chrome H, lower intake and the fog lamps in black pods
    // one trapezoid (hexagon) grille widening downwards from under the logo to the bumper, plate sits on it like the real car
-   for(let i=0;i<10;i++)g.dec(1,0.6+i*0.026,0.036,0,0.626-i*0.032,'#0e0f11',M,6,0.006);g.dec(1,0.62,0.012,0,0.648,'#c9ced4',C,6,0.01);
-   for(let i=0;i<4;i++)g.dec(1,0.58+i*0.05,0.008,0,0.585-i*0.064,'#2a2c30',M,6,0.01);
+   for(let i=0;i<10;i++)g.dec(1,0.7+i*0.055,0.036,0,0.63-i*0.032,'#0e0f11',M,6,0.006);g.dec(1,0.72,0.012,0,0.652,'#c9ced4',C,6,0.01);
+   for(let i=0;i<4;i++)g.dec(1,0.68+i*0.11,0.008,0,0.59-i*0.064,'#2a2c30',M,6,0.01);
    C.push(cylZ(0.06,0.02,24,0,0.69,g.frontF(0.69)+0.012,'#c9ced4'));M.push(cylZ(0.048,0.022,24,0,0.69,g.frontF(0.69)+0.014,'#1b2a5e'));
    C.push(bxS(0.012,0.05,0.02,-0.014,0.69,g.frontF(0.69)+0.026,'#e8ecef'));C.push(bxS(0.012,0.05,0.02,0.014,0.69,g.frontF(0.69)+0.026,'#e8ecef'));C.push(bxS(0.04,0.01,0.02,0,0.69,g.frontF(0.69)+0.026,'#e8ecef'));
    // fog lamps in tall black recesses at the bumper corners, thin chrome lip under the grille
-   for(const s of[-1,1]){g.dec(1,0.13,0.17,s*0.66,0.4,'#0e0f11',M,1,0.012);g.H.push(cylZ(0.035,0.03,16,s*0.66,0.37,g.frontF(0.37)-0.004,'#fff'))}
-   g.dec(1,0.78,0.012,0,0.282,'#c9ced4',C,6,0.012);
+   for(const s of[-1,1]){g.dec(1,0.09,0.17,s*0.76,0.42,'#0e0f11',M,1,0.012);g.H.push(cylZ(0.03,0.03,16,s*0.76,0.39,g.frontF(0.39)-0.004,'#fff'))}
+   g.dec(1,1.16,0.012,0,0.3,'#c9ced4',C,6,0.012);
    // black lower bumpers and side sills
    g.dec(-1,W-0.08,0.16,0,0.36,'#1d1e21',M,8,0.004);
    for(const s of[-1,1])M.push(bxS(0.05,0.07,(Ff-Fr)-2*ra-0.06,s*(W/2+0.004),o.cl+0.05,(Ff+Fr)/2,'#1d1e21'));
    // rear: chrome strip on the tailgate above the plate with the H badge, small spoiler at the top of the rear glass
-   g.dec(-1,0.62,0.012,0,0.96,'#c9ced4',C,4,0.006);C.push(cylZ(0.05,0.02,24,0,1.0,g.rearF(1.0)-0.006,'#c9ced4'));
-   S.push(bxS((g.Wg||W-0.24)+0.02,0.04,0.18,0,roof-0.006,gh[1][0]-0.03,col,6));
+   g.dec(-1,0.78,0.016,0,0.975,'#fff',g.Tl,4,0.006);C.push(cylZ(0.05,0.02,24,0,1.0,g.rearF(1.0)-0.006,'#c9ced4'));
+   S.push(bxS((g.Wg||W-0.24)+0.02,0.04,0.13,0,roof-0.006,gh[1][0]+0.005,col,6));
    for(const[x]of o.exh)C.push(cylZ(0.04,0.14,14,x,o.cl+0.14,-L/2+0.02,'#a3a9b0'))}},
  // Yamaha MT-07, Cyan Storm rengi: koyu gri depo ve kepçeler, camgöbeği jant ve şeritler; susturucu motorun altında sağda
  {bike:1,style:'bike',kit:'mt07',rim:'#19b6d3',acc:'#19b6d3',plate:'50 ABH 0405',L:2.085,W:0.78,col:'#555b63',col2:'#16181b',col3:'#19b6d3',col4:'#9aa0a8',wb:1.395,rf:0.30,rr:0.315,rake:24.2,exh:[[0.176]],exy:0.2,exz:0.297}

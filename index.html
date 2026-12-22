@@ -1748,7 +1748,7 @@ function allPlayers(){const a=[{x:car.x,y:car.y,a:car.a,vx:car.vx,vy:car.vy,len:
 // The player who sets up the room is the hub: everyone sends their state to the hub, and the hub passes it on
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm';
 // LN-05: online sürüm uyumluluğu. NET_PROTO mesaj/presence biçimi değişince artar (2: araç kalıcı kimlikle gider); netFmt trafik verisinin parmak izi (NT sırası/boyu, renk sayısı). Sadece MAKAS_BUILD farkı (kozmetik) bağlanmaya engel değil
-// BF-22: test sitesi (mmaakkaass) ile canlı Makas aynı oda kodunda karışmasın; Makas'ta önek eskisi gibi 'makas-'
+// BF-22: test sitesi (mm) ile canlı Makas aynı oda kodunda karışmasın; Makas'ta önek eskisi gibi 'makas-'
 const NET_NS=/mmaakkaass/i.test(location.pathname)?'mmaakkaass-':'makas-';
 const NET_PROTO=2;
 function netFmt(){let h=0;const t=NT.map(o=>o.k+':'+o.L+'x'+o.W).join(',')+'|'+NCOL.length;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return(h>>>0).toString(36)}

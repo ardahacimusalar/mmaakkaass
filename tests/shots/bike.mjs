@@ -41,12 +41,19 @@ for(const [d,i] of cars){
  // fren parlaması (oyunda lambanın üstünde yanan ışık) kırmızı lambanın yüksekliğinde mi: lp.ty, o taraftaki stop camının y aralığında olmalı
 if(0&&g.lp){const tx=g.lp.tx??d.W/2-0.3,ys=[];const tp=T(g.tail).attributes.position.array;for(let k=0;k<tp.length;k+=3)if(tp[k]>0&&Math.abs(tp[k]-tx)<0.22)ys.push(tp[k+1]);
   if(!ys.length)errs.push('fren parlamasının yanında stop camı yok');else{const y0=Math.min(...ys),y1=Math.max(...ys);if(Math.abs(g.lp.ty-(y0+y1)/2)>Math.max(0.03,(y1-y0)*0.3))errs.push(`fren parlaması stop camının ortasında değil (y ${g.lp.ty.toFixed(2)}, cam ${y0.toFixed(2)}-${y1.toFixed(2)})`)}}
+ // egzoz alevi: drawFlame'in kullandığı exh/exy/exz noktası susturucunun ağzında mı, alev boşlukta mı (gövdeye gömülmüyor)
+ {const V=[];for(const geo of [g.paint,g.matte,g.glass,g.rider])if(geo){const a=T(geo).attributes.position.array;for(let k=0;k<a.length;k+=3)V.push([a[k],a[k+1],a[k+2]])}
+  const near=(x,y,z,r)=>V.filter(v=>Math.hypot(v[0]-x,v[1]-y,v[2]-z)<r).length,y0=d.exy??0.25,z0=d.exz??d.L/2+0.07;
+  for(const [x0] of d.exh||[]){const md=Math.min(...V.map(v=>Math.hypot(v[0]-x0,v[1]-y0,v[2]-z0)));if(md>0.08)errs.push(`alev başlangıcı borudan ${md.toFixed(2)} m uzak`);
+   let hit=0;for(let dd=0.08;dd<=0.35;dd+=0.03)hit+=near(x0,y0,z0+dd,0.03);if(hit)errs.push(`alev gövdenin içinden geçiyor (${hit} nokta)`);
+   if(!errs.some(e=>e.startsWith('alev')))console.log('PASS',d.style,`alev borunun ağzında (en yakın parça ${md.toFixed(3)} m), arkası boş`)}}
  const uniq=[...new Set(errs)];if(uniq.length){fail++;console.log('FAIL',d.style,uniq.slice(0,4).join('; '))}else console.log('PASS',d.style,'ışıklar doğru yerde (stop/arka lambalar arkada, farlar önde)');
  for(const brk of[0,1]){
   const add=(geo,base)=>{if(geo)parts.push({geo:T(geo),base})};
   add(g.paint,new THREE.Color(d.col));add(g.matte);add(g.glass,new THREE.Color('#2a3440'));add(g.rider);
   {const st=geo=>{if(!geo)return null;const q=T(geo).clone();q.rotateX(g.rk);q.translate(0,g.top[1],g.top[2]);return q};add(st(g.stPaint),new THREE.Color(d.col2||d.col));add(st(g.stMatte));
    add(T(g.fw).clone().translate(0,g.rf,g.zf));add(T(g.rw).clone().translate(0,g.rr,g.zr))}
+  if(brk)for(const [x0] of d.exh||[]){const fg=new THREE.CylinderGeometry(0.025,0.05,0.35,8);fg.rotateX(Math.PI/2);fg.translate(x0,d.exy??0.25,(d.exz??d.L/2+0.07)+0.19);add(fg,new THREE.Color('#ff7a1a'))}
   add(g.head,new THREE.Color('#fff6d8'));add(g.tail,new THREE.Color(brk?'#ff2020':'#8a1016'));
   for(const w of g.wheels||[])for(const [geo,c] of [[g.tyre,new THREE.Color('#151515')],[w.x>0?g.rimR:g.rimL,null]])if(geo){const q=T(geo).clone();q.translate(w.x,w.y,-w.F);parts.push({geo:q,base:c})}
   const W=640,H=360,SW=W*2,SH=H*3,sheet=Buffer.alloc(SW*SH*3,235);

@@ -2327,7 +2327,7 @@ const envCube=(()=>{const side=cvs(64,64,(x,w,h)=>{const g=x.createLinearGradien
  const t=new THREE.CubeTexture([side,side,up,dn,side,side]);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t})();
 const paintMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:120,specular:0x808080,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.2});
 const chromeMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:160,specular:0xffffff,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.5});
-const glassMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:170,specular:0xcccccc,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.42,transparent:true,opacity:0.5,depthWrite:false});
+const glassMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:170,specular:0xcccccc,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.22,transparent:true,opacity:0.86,depthWrite:false});// mm v4.08: tinted like real car glass, the cabin shows through only faintly
 const tyreMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 const rimMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:120,specular:0xbbbbbb,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.3});
 const _m4=new THREE.Matrix4(),_v0=new THREE.Vector3(),_vd=new THREE.Vector3(),_vu=new THREE.Vector3(0,1,0),_vx=new THREE.Vector3(1,0,0);
@@ -2537,6 +2537,16 @@ function playerModel(o){let sideMir=null,tubR=null;
  // roof skin
  SA.push(extr(resamp(arc?[[rr0[0]-0.05,rr0[1]-0.05],...rPts.map(([F,y])=>[F,y+0.034]),[rr1[0]+0.06,rr1[1]-0.05]]:[[rr0[0]-0.05,rr0[1]-0.05],[rr0[0],rr0[1]+0.034],[rr1[0],rr1[1]+0.034],[rr1[0]+0.06,rr1[1]-0.05]],0.1),Wg+0.03,o.roof??col,0.02,0,10));
  const pc=o.pillar??col;
+ // mm v4.08: painted side frame over the glass on each side, so the pillars and the roof rail are body colour and only the window opening shows glass
+ if(o.dlo!==false){const poly=[rb,...(arc?rPts:[rr0,rr1]),fb],np=poly.length,cw=Math.max(o.cp??0.1,0.09),dE=i=>i===0?cw:i===np-2?(o.dA??0.075):i===np-1?0.014:(o.dRoof??0.05);
+  let ar=0;for(let i=0;i<np;i++){const a=poly[i],b=poly[(i+1)%np];ar+=a[0]*b[1]-b[0]*a[1]}const sg=ar>0?1:-1;
+  const off=f=>{const L2=[];for(let i=0;i<np;i++){const a=poly[i],b=poly[(i+1)%np],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*sg,ny=dx/l*sg,d=f(i);L2.push({p:[a[0]+nx*d,a[1]+ny*d],e:[dx/l,dy/l],n:[nx,ny],d})}
+   return L2.map((B,i)=>{const A=L2[(i+np-1)%np],det=A.e[0]*B.e[1]-A.e[1]*B.e[0];if(Math.abs(det)<0.05){const m=[(A.n[0]+B.n[0])/2,(A.n[1]+B.n[1])/2],ml=Math.hypot(m[0],m[1])||1,d=(A.d+B.d)/2;return[poly[i][0]+m[0]/ml*d,poly[i][1]+m[1]/ml*d]}
+    const t=((B.p[0]-A.p[0])*B.e[1]-(B.p[1]-A.p[1])*B.e[0])/det,q=[A.p[0]+A.e[0]*t,A.p[1]+A.e[1]*t],md=Math.max(Math.abs(A.d),Math.abs(B.d))*1.6;if(Math.hypot(q[0]-poly[i][0],q[1]-poly[i][1])<=md)return q;
+    const m=[(A.n[0]+B.n[0])/2,(A.n[1]+B.n[1])/2],ml=Math.hypot(m[0],m[1])||1;return[poly[i][0]+m[0]/ml*md,poly[i][1]+m[1]/ml*md]})};// a sharp corner keeps a short bevel instead of a long spike
+  const outer=off(()=>-0.02),hole=off(dE);
+  for(const sx of[-1,1]){const sh=new THREE.Shape(outer.map(([F,y])=>new THREE.Vector2(sx*F,y))),hp=new THREE.Path(hole.map(([F,y])=>new THREE.Vector2(sx*F,y)).reverse());sh.holes.push(hp);
+   const g=new THREE.ShapeGeometry(sh);g.rotateY(sx*Math.PI/2);g.translate(sx*(Wg/2+0.007),0,0);g.computeVertexNormals();S.push(tessCap(prim(g,0,0,0,pc),0.05))}}
  for(const sx of[-1,1]){const x=sx*(Wg/2-0.015);SA.push(beam(fb[0],fb[1],rr1[0],rr1[1],x+sx*0.01,0.07,0.06,pc));{const cw=o.cp??0.075;S.push(beam(rb[0],rb[1]+0.01,rr0[0],rr0[1]+0.01,x-sx*(cw-0.075)/2,cw,0.1,pc))}
   if(o.bp!==false){const t=o.bp??0.45,bF=lerp(rb[0],fb[0],t);M.push(beam(bF,lerp(rb[1],fb[1],t),bF+0.03,lerp(rr0[1],rr1[1],t),x+sx*0.004,0.07,0.08,'#0e0f11'))}
   // window trim along the belt and the roof rail

@@ -103,6 +103,7 @@ npm test             # Java 21 + Node 22 gerekir; emülatör portları 9099 (aut
 | G7 | Sürüm tutarlılığı | `node scripts/check_build.mjs` |
 | G8 | Araç görüntü testi: ışıklar doğru yerde, 6 açı + fren görüntüsü | `node tests/shots/render.mjs` |
 | G9 | Telefon butonları: label içinde buton yok, :hover yalnız `@media(hover:hover)` içinde, dokunmatik tuşların işi ve bırakılması | `node tests/ui/buttons.test.mjs` |
+| G10 | BF-28…31: satın alma onayı sıfırlanır, eski ECU Hard cut sayılır, telefonda tablo dokunuşu geçirir, online motor yatışı gönderilir | `node tests/ui/bf28_31.test.mjs` |
 
 Diğer kapılar (lint, birim testleri, tarayıcı testleri) henüz yok; plan için `docs/QUALITY_STANDARD.md`.
 

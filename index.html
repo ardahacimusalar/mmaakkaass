@@ -135,7 +135,7 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);text-align:center;padding:24px}
 #rot b{font:700 26px/1.2 'Silkscreen',monospace;color:var(--teal)}
 @media(orientation:portrait){body.touch.ingame #rot{display:flex}}
-body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
+body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto;pointer-events:none}/* BF-30: on phones the table is only to look at: touches go through it to steering and the handbrake */
 #install{display:none}#install.show{display:inline-flex}
 @media(max-height:500px){.ov{padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}.card{padding:14px}h1{font-size:40px}.tag{font-size:15px;margin:6px 0 10px}.homeBtns{margin:10px 0;gap:10px}.homeBtns button{padding:12px}button.big{min-height:48px;padding:12px 16px;font-size:17px}.foot{margin-top:12px}.cars{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 
@@ -1221,7 +1221,9 @@ const MCAT=[{k:'eng',n:'Motor',t:['eng1','eng2','eng3'],lb:['Stage 1','Stage 2',
  {k:'wgt',n:'Hafifletme',t:['wgt1','wgt2','wgt3'],lb:['Stage 1','Stage 2','Stage 3'],d:'Aracı hafifletir, daha hızlı ivmelenir'}];
 const MCAT_OF=k=>MCAT.find(c=>c.t.includes(k));
 const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},i20:{e:1.05},toros:{e:1.1},r250:{e:1.1,w:0.5},r25:{e:1.1,w:0.5},mt07:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},p106:{e:1.6,t:1.4,w:1.5}};
-const ownMods=id=>((ACC.p&&ACC.p.mods)||[]).filter(x=>x.startsWith(id+':')).map(x=>x.split(':')[1]);
+const ownMods=id=>{const o=((ACC.p&&ACC.p.mods)||[]).filter(x=>x.startsWith(id+':')).map(x=>x.split(':')[1]);
+ // BF-29: Pop corn (ecu2) left the shop in v4.00; whoever bought it owns Hard cut (ecu1), so the panel shows it, it is never sold twice and it can be switched off
+ const i=o.indexOf('ecu2');if(i>=0){o.splice(i,1);if(!o.includes('ecu1'))o.push('ecu1')}return o};
 const modOff=()=>((ACC.p&&Array.isArray(ACC.p.moff))?ACC.p.moff:[]);
 const myMods=id=>{const off=modOff();return ownMods(id).filter(k=>!off.includes(id+':'+k))};
 // v3.84: garajda/modifiyede görünen ağırlık (kgShow varsa o, yoksa fizik kütlesi) ile fizikte kullanılan kütle (m) ayrı. Hafifletme ikisine de aynı oranda uygulanır
@@ -1300,7 +1302,7 @@ async function nameUsed(name,self){if(badNameId(name))return true;const o=await 
  // v3.82: yeni hesapların anahtarı uid olduğu için ad, büyük/küçük harf biçimleriyle de aranır (YeniTest ile yenitest aynı sayılır)
  const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,n.toLocaleUpperCase('tr'),lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1),accKey(n)])];
  const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','in',vs),F.limit(2)));return oth(b)}
-function accUser(u){if(u&&ACC.resetting)return;const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
+function accUser(u){if(u&&ACC.resetting)return;ACC.buyArm=null;const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
  // BF-12: çıkışta (ya da süresi dolmuş oturumla açılışta) hesabın adı lobide kalmasın; misafirin adı (Misafir) olduğu gibi kalır
  if(!u){if(cfg.name&&cfg.name!=='Misafir'){cfg.name='Misafir';saveCfg()}accUI();return}
  ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}ACC.needName=false;const p=s.data(),prev=ACC.p;ACC.p=p;
@@ -1881,7 +1883,7 @@ function netUpdate(dt,now){
    r.cl=typeof pr.cl==='string'&&COL_OK.has(pr.cl)?pr.cl:'';r.sc=+pr.sc||0;r.mk=+pr.mk||0;r.bc=+pr.bc||0;r.sg=clamp(pr.sg|0,-1,2);r.pl=!!pr.pl;r.sr=!!pr.sr;r.bk=!!pr.bk;r.crash=pr.st==='crash';
    {const pv=r.ride;r.ride=pr.st==='ride'&&pr.ps?String(pr.ps):null;if(state==='run'||state==='crash'){if(r.ride===online.me&&pv!==online.me)notify(r.n+' yanına oturdu','#19e3c8');else if(pv===online.me&&r.ride!==online.me)notify(r.n+' arabadan indi')}}
    if(q&&q.length>=5&&q.every(isFinite)){const jump=Math.hypot(q[0]-r.x,q[1]-r.y)>40;r.tx=q[0];r.ty=q[1];r.ta=q[2];r.vx=q[3];r.vy=q[4];r.pt=performance.now();if(jump||!r.seen){r.x=r.tx;r.y=r.ty;r.a=r.ta;r.seen=1}
-    if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,13000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,8);r.hb=!!q[9];if(q.length>=12){r.cuts=q[10]|0;r.cut=!!q[11]}}}
+    if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,13000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,8);r.hb=!!q[9];if(q.length>=12){r.cuts=q[10]|0;r.cut=!!q[11]}if(q.length>=13)r.ln=clamp(+q[12],-1,1);else delete r.ln}}
    {const fl=!!pr.fl;if(fl&&!r.fl&&online.isHost&&pr.st==='run')hornAt(r.x,r.y,130);r.fl=fl}const hn=pr.hn?1:0;if(hn&&!r.horn){if(online.isHost)hornAt(r.x,r.y);r.hornOn=1}r.horn=hn;
    if(online.isHost&&Array.isArray(pr.hit)&&pr.hit.length===4){const seq=pr.hit[3]|0;if(seq!==online.seenHit.get(p.peer)){online.seenHit.set(p.peer,seq);const n=npcs.find(o=>o.id===pr.hit[0]);if(n){n.v=Math.max(0,n.v+clamp(+pr.hit[1]||0,-30,30));n.bvd+=clamp(+pr.hit[2]||0,-8,8);n.hz=8;if(n.st)abortLC(n)}}}
    if(p.peer===online.hostPeer&&!online.isHost){if(Array.isArray(pr.npc))applyNPCs(pr.npc);if(typeof pr.t==='number'&&isFinite(pr.t))clockT=pr.t;if(typeof pr.dn==='number'&&isFinite(pr.dn))dens=clamp(pr.dn|0,0,LV.length-1)}
@@ -1891,7 +1893,7 @@ function netUpdate(dt,now){
  for(const[k]of online.rp)if(!online.peers.some(p=>p.peer===k))online.rp.delete(k);
  if(now-online.lastSend>66){
   online.lastSend=now;
-  const pr={v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,cl:carCol(state==='run'||state==='crash'||state==='ride'?car.si:cfg.car),st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0],sg:hazard?2:sig,pl:polL&&isPol()&&state!=='ride'?1:0,sr:polS&&isPol()&&state==='run'?1:0,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
+  const pr={v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,cl:carCol(state==='run'||state==='crash'||state==='ride'?car.si:cfg.car),st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0,isBike(car.si)?r3(car.lean||0):0],sg:hazard?2:sig,pl:polL&&isPol()&&state!=='ride'?1:0,sr:polS&&isPol()&&state==='run'?1:0,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
   if(online.isHost&&(state==='run'||state==='crash')){pr.npc=encodeNPCs();pr.t=r1(clockT);pr.dn=dens}else{pr.npc=null;pr.t=null;pr.dn=null}
   online.nr.presence(pr).catch(()=>{});
  }
@@ -4075,7 +4077,7 @@ function render(dt){
  for(const n of npcs){const g=npcGeo(n.ti,n.ci),x=rx(n.s)+n.d+n.bd,vx=rdx(n.s)*n.v+n.vd+n.bvd,ang=n.v>1?Math.atan2(vx,n.v):Math.atan(rdx(n.s));if(Math.abs(n.s-car.y)>700)continue;placeVeh('n'+n.id,'n'+n.ti+'_'+n.ci,g,x,n.s,ang,{brk:n.brk,sig:n.hz>0?2:n.sig})}
  for(const o of opp){const g=npcGeo(o.ti,o.ci),x=rx(o.s)+o.d,ang=Math.PI+Math.atan(rdx(o.s));placeVeh('o'+o.id,'n'+o.ti+'_'+o.ci,g,x,o.s,ang,{brk:false,sig:0})}
  // remote
- if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c+(r.cl||''),r.cl?remGeo(r.c,r.cl):playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,pol:r.pl,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl});r._fs=r._fs||{};const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT);if(fk)drawFlame(rm,PDEF[r.c],fk)}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
+ if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c+(r.cl||''),r.cl?remGeo(r.c,r.cl):playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,pol:r.pl,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl,lean:r.ln!=null&&isBike(r.c)?(r.lnS=(r.lnS??r.ln)+(r.ln-(r.lnS??r.ln))*(1-Math.exp(-FDT*12))):undefined});/* BF-31: a friend's bike leans as much as its rider's own bike does (sent lean, smoothed between updates) */r._fs=r._fs||{};const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT);if(fk)drawFlame(rm,PDEF[r.c],fk)}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
  for(const[peer,lb]of labels){const r=online.rp.get(peer);if(!r||!r.inGame||!online.on||(riding&&peer===ride.peer)){lb.visible=false}}
  for(const[id,m]of vm)if(!m.userData.alive){freeMesh(m);vm.delete(id)}
  // lamp glows
@@ -4100,7 +4102,8 @@ let hudSk=0;
 
 // ================= UI =================
 const screens=['home','online','garage','settings','pause','lb','acct','adm','achP','achW','crashP'];
-function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;if(isTouch&&T.relAll)T.relAll();$('board').classList.add('hide');if(id==='online'&&online.on&&online.creator&&typeof placeEnv==='function'){placeEnv('lobby');syncAll()}}
+function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);if(typeof ACC!=='undefined'&&ACC)ACC.buyArm=null;// BF-28: leaving a screen drops a half-made purchase, so a later single tap never buys
+ uiOpen=true;if(isTouch&&T.relAll)T.relAll();$('board').classList.add('hide');if(id==='online'&&online.on&&online.creator&&typeof placeEnv==='function'){placeEnv('lobby');syncAll()}}
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false;if(isTouch&&T.relAll)T.relAll();const e=document.getElementById('mnote');if(e)e.style.opacity='0'}
 function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button')){const on=b.dataset.v===String(get());b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
 const syncs=[];
@@ -4196,9 +4199,9 @@ for(const sf of['','2'])$('rideGo'+sf).addEventListener('click',()=>{const pr=$(
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button.ride');if(b&&online.on){goFull();startRide(b.dataset.peer)}});
 function placeEnv(where){const e=$('envBox');if(where==='lobby'){const sl=$('roomEnvSlot');if(e.parentNode!==sl){sl.appendChild(e);syncAll()}e.className='';e.style.display=''}else{if(e.parentNode!==envHome.p)envHome.p.insertBefore(e,envHome.n);e.className='grid2';e.style.display=where==='hide'?'none':''}}
 function roomEnvText(){const t=$('roomEnvTxt');if(!t)return;if(!online.on){t.textContent='';return}t.textContent=online.creator?'Seçtiğin yol ve hava odadaki herkese geçer'+(online.rm?'. Şu an: '+rmName(online.rm)+'.':'.'):online.rm?'Oda: '+rmName(online.rm)+'. Yolu ve havayı odayı kuran seçer.':'Oda haritası bekleniyor…'}
-let gStep=1;function garStep(n){gStep=n;$('gStep1').classList.toggle('hide',n!==1);$('gStep2').classList.toggle('hide',n!==2);$('gNext').classList.toggle('hide',n!==1);$('go').classList.toggle('hide',n!==2);
+let gStep=1;function garStep(n){ACC.buyArm=null;gStep=n;$('gStep1').classList.toggle('hide',n!==1);$('gStep2').classList.toggle('hide',n!==2);$('gNext').classList.toggle('hide',n!==1);$('go').classList.toggle('hide',n!==2);
  $('garTitle').textContent=(garageMode==='online'?'Online oda '+online.code+' · ':'')+(n===1?'Araba seç':'Yola hazırlan');if(n===2){CUST.open=false;$('densHint').textContent=densTxt()}syncAll();const c=document.querySelector('#garage .card');if(c)c.scrollTop=0}
-function openGarage(){gStep=1;verSync();CUST.open=false;show('garage');placeEnv(garageMode==='online'&&!online.creator?'hide':'garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;garStep(1)}
+function openGarage(){gStep=1;ACC.buyArm=null;verSync();CUST.open=false;show('garage');placeEnv(garageMode==='online'&&!online.creator?'hide':'garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;garStep(1)}
 $('garBack').addEventListener('click',()=>{if(gStep===2){garStep(1);return}show(garageMode==='online'?'online':'home')});
 $('gNext').addEventListener('click',()=>{if(carLocked(cfg.car)&&!(cfg.rmode==='test'&&RUN.tc!=null)){notify('Önce bu arabayı al ya da başka araba seç','#ffc24a');return}garStep(2)});
 $('custDone').addEventListener('click',()=>{CUST.open=false;CUST.arm=null;CUST.colOpen=false;syncAll();const b=document.querySelector('#cars .carc.sel');if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'})});

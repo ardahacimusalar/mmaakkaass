@@ -4,6 +4,13 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm, hata düzeltmeleri BF-28…31 (2026-12-23, build birleştirmede verilecek)
+- Satın alma onayı: kilitli araba ya da harita için verilen ilk dokunuş, ekran değişince, Geri'ye basınca ya da hesap değişince düşüyor; sonradan tek dokunuşla satın alma olmuyor (BF-28).
+- Eski ECU Pop corn sahipleri Özelleştir'de Hard cut sahibi görünüyor: tekrar satılmıyor, Stock'a alınıp sökülebiliyor (BF-29).
+- Telefonda TABLO açıkken direksiyon ve el freni dokunuşları tablonun altından geçiyor (BF-30).
+- Online'da arkadaşın motoru kendi ekranındaki kadar yatıyor: yatış artık gönderiliyor, eski sürümle karşılaşınca eski tahmine dönüyor (BF-31). Duran motorun ayak yere duruşu da aynı.
+- Yeni test: tests/ui/bf28_31.test.mjs (G10).
+
 ## mm v4.07: motosiklette sürücünün elleri gidonla döner (2026-12-23, build 202612230015)
 - MT-07, RKS R250 ve Yamaha R25'te gidon dönerken sürücünün elleri yerinde kalıyordu; üçünde de vardı. Kollar artık ayrı parça: el her açıda elcikte, dirsek kendiliğinden bükülüyor, kol boyu değişmiyor. Tam kırıkta uzak el yetişmezse omuz en çok 8 cm öne uzanıyor (sürücü o yana yükleniyor).
 - Kollar düz gidonda eskisinden biraz daha bükük duruyor (rahat sürüş duruşu).

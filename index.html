@@ -2350,9 +2350,9 @@ function smoothN(g,deg){const p=g.attributes.position.array,n=g.attributes.norma
 function mkShape(o,L,W,belt,roof){const hw=W/2,pf=o.pf??0.75,pr=o.pr??0.6,cf=o.cf??0.14,cr=o.cr??0.1,th=o.tumb??0.17,cw=o.crown??0.05,cl=o.cl,fl=o.flare??0,wr=o.wr??0.33;
  return(x,y,F)=>{let k=1;const ef=Math.max(0,(F-(L/2-pf))/pf),er=Math.max(0,(-F-(L/2-pr))/pr);k-=cf*ef*ef+cr*er*er;
   const t=clamp((y-belt)/(roof-belt),0,1.25);k*=1-th*t*(0.55+0.45*t);
-  const tb=clamp((cl+0.24-y)/0.24,0,1);k*=1-0.045*tb;if(fl){const bump=F0=>{const d=(F-F0)/0.6;return Math.exp(-d*d*d*d)},fy=clamp((2*wr+0.13-y)/0.13,0,1)*clamp((y-cl-0.02)/0.12,0,1);k*=1+fl*Math.max(bump(o.fa),bump(o.fa-o.wb))*fy}// mm v4.08: wheel-arch flares, the body swells over each wheel so the side isn't one flat slab
+  const tb=clamp((cl+0.24-y)/0.24,0,1);k*=1-0.045*tb;if(fl){const bump=F0=>{const d=(F-F0)/0.6;return Math.exp(-d*d*d*d)},fy=clamp((2*wr+0.13-y)/0.13,0,1)*clamp((y-cl-0.02)/0.12,0,1);k*=1+fl*Math.max(bump(o.fa),bump(o.fa-o.wb))*fy}// mm v4.09: crown is flat (and level) at the window line, so the top under the side glass can't poke through it in a sawtooth; mm v4.08: wheel-arch flares, the body swells over each wheel so the side isn't one flat slab
   const sd=(y-(belt-0.1))/0.07;k*=1+0.01*Math.exp(-sd*sd);// v4.00: soft shoulder line under the windows
-  const u=Math.min(1,Math.abs(x)/hw);const dy=y>cl+0.32?cw*(1-u*u)*clamp((y-cl-0.32)/0.3,0,1):0;return[x*k,y+dy]}}
+  const u=Math.min(1,Math.abs(x)/hw/(o.wg??0.8)),q=1-u*u;const dy=y>cl+0.32?cw*q*q*clamp((y-cl-0.32)/0.3,0,1):0;return[x*k,y+dy]}}
 // wheels: tyre (lathe), rim per side, brake per side
 function tyreGeo(wr,ri,tw){const P=[[ri,-tw/2+0.012],[ri+0.025,-tw/2],[wr-0.04,-tw/2-0.004],[wr-0.012,-tw/2+0.028],[wr,-tw/2+0.065],[wr,tw/2-0.065],[wr-0.012,tw/2-0.028],[wr-0.04,tw/2+0.004],[ri+0.025,tw/2],[ri,tw/2-0.012]].map(([a,b])=>new THREE.Vector2(a,b));
  let g=new THREE.LatheGeometry(P,48);g.rotateZ(Math.PI/2);const P2=[prim(g,0,0,0,'#151515')];
@@ -2557,7 +2557,7 @@ function playerModel(o){let sideMir=null,tubR=null;
   S.push(sph(0.085,sx*(W/2+0.1),mY+0.03,mF,o.mir??col,0.62,0.85));C.push(bxS(0.12,0.075,0.01,sx*(W/2+0.1),mY+0.03,mF-0.07,'#8fa4b9'));sideMir={x:W/2+0.1,y:mY+0.03,F:mF-0.09};
   // door seams, handle, skirt
   const dF=Ff-ra-0.1,dR=o.doors===4?Fr+ra+0.08:rb[0]+0.18;
-  for(const F of o.doors===4?[dF,dR,lerp(rb[0],fb[0],o.bp??0.45)]:[dF,dR])M.push(bxS(0.006,belt-cl-0.13,0.008,sx*(W/2+0.002),(belt+cl+0.1)/2,F,'#08090a'));
+  for(const F of o.doors===4?[dF,dR,lerp(rb[0],fb[0],o.bp??0.45)]:[dF,dR])M.push(prim(new THREE.BoxGeometry(0.01,belt-cl-0.13,0.01,1,14,1),sx*(W/2+0.003),(belt+cl+0.1)/2,-F,'#08090a'));// mm v4.09: in 14 pieces so the seam follows the sculpted side instead of sinking into it in places
   M.push(bxS(0.006,0.008,dF-dR,sx*(W/2+0.002),cl+0.1,(dF+dR)/2,'#08090a'));
   const hF=o.doors===4?lerp(rb[0],fb[0],o.hdl??0.62):lerp(rb[0],fb[0],0.42);C.push(bxS(0.022,0.03,0.15,sx*(W/2+0.008),belt-0.1,hF,o.handle||'#c9ced4'));
   if(o.doors===4)C.push(bxS(0.022,0.03,0.15,sx*(W/2+0.008),belt-0.1,dR+0.2,o.handle||'#c9ced4'));
@@ -2914,9 +2914,8 @@ const PDEF=[
   lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
     // long, thin, sharply swept headlight running back up the wing, with an LED light-guide along its lower edge
-    g.head(s*0.62,0.71,0.42,'proj1');const Fh=g.frontF(0.71);
-    C.push(beam(Fh-0.02,0.715,Fh-0.42,0.755,s*(W/2-0.07),0.11,0.06,'#14171c'));
-    H.push(beam(Fh-0.01,0.682,Fh-0.38,0.73,s*(W/2-0.06),0.06,0.012,'#fff'));H.push(bxS(0.34,0.012,0.02,s*0.6,0.682,Fh-0.002,'#fff'));
+    g.head(s*0.6,0.71,0.46,'proj1');const Fh=g.frontF(0.71);// mm v4.09: the swept back part stays inside the wing (no bright spike over the fender)
+    C.push(beam(Fh-0.02,0.712,Fh-0.26,0.735,s*(W/2-0.12),0.12,0.05,'#14171c'));H.push(bxS(0.38,0.014,0.02,s*0.6,0.682,Fh-0.002,'#fff'));
     // C-shaped tail light: upper arm onto the boot, outer leg down the corner, short lower arm, wrapping onto the quarter
     g.tail(s*0.55,0.865,0.48,0.09,'bar');const Ft=g.rearF(0.865),Fl=g.rearF(0.715);
     C.push(bxS(0.08,0.2,0.04,s*0.79,0.79,g.rearF(0.79)+0.015,'#300a0c'));Tl.push(bxS(0.04,0.18,0.03,s*0.79,0.79,g.rearF(0.79),'#fff'));

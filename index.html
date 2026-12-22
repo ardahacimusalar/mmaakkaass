@@ -511,7 +511,16 @@ const PS=[
  {id:'i20',name:'Hyundai i20',rank:500,hp:500,m:1100,L:2.57,fw:0.62,mu:1.44,cda:0.6,drv:'F',gears:[3.62,2.1,1.45,1.12,0.9,0.75],fd:2.9,dfk:1.6,gx:0.5,
   rpmMax:6500,rpmUp:6250,rpmDn:3000,pkR:6000,len:4.04,wid:1.73,col:'#f2f3f1',cyl:4,
   tc:[[900,0.62],[2000,0.8],[3200,0.94],[4200,1.02],[5000,1.05],[6000,1],[6500,0.92]],eng:'1.4 MPi Kappa 4 silindir',
-  note:'İzmit’te yapılan i20: 500 beygir, 1100 kilo, 6 vites, önden çekiş; Doğan kadar güçlü, Fiorino’dan çevik'}
+  note:'İzmit’te yapılan i20: 500 beygir, 1100 kilo, 6 vites, önden çekiş; Doğan kadar güçlü, Fiorino’dan çevik'},
+ // Yamaha MT-07 (2025): 689 cc CP2 paralel twin, 270° krank (V2 gibi düzensiz ateşleme), gerçekte 73,4 PS 8750 devirde, 68 Nm 6500 devirde,
+ // 6 vites (2.846/2.125/1.632/1.300/1.091/0.964), 184 kg, aks arası 1395 mm. Oyunda gerçek R25'in iki katı güçle 440 beygir;
+ // garajda Fiorino ile 106 arasında. Tork alttan dolu: 1. ve 2. viteste gazla ön kolay kalkar, 6. viteste kesici 360 km/sa
+ {id:'mt07',name:'Yamaha MT-07',bike:1,kgShow:184,rank:560,hp:440,m:800,L:1.395,fw:0.49,mu:1.24,cda:0.62,drv:'R',tq:1.4,hc:0.62,len:2.085,wid:0.78,col:'#555b63',cyl:2,
+  gears:[2.846,2.125,1.632,1.3,1.091,0.964],fd:3.585,rpmMax:10000,rpmUp:9750,rpmDn:5200,pkR:8750,lnR:5000,shT:0.065,
+  tc:[[1200,0.6],[2500,0.76],[4000,0.9],[5500,0.98],[6500,1.0],[7500,0.97],[8750,0.9],[9500,0.8],[10000,0.72]],
+  whE:[15,170,190,26,0.09,0.32,0.03],
+  lnMax:0.84,whG:0.58,whMax:0.26,whGr:3,stG:0.98,stMax:0.13,eng:'689 cc CP2 paralel twin, 270° krank',
+  note:'689 cc CP2 iki silindir, 270° krank, 6 vites, 184 kg. Alttan dolu tork: 15-170 arası gazda ön kalkar. 340’a kadar çeker, +100 HP ile 360'}
 ];
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;s.vDial=vt<=330?320:vt<=410?400:560}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};const isBike=i=>!!(PS[i]&&PS[i].bike);
@@ -523,7 +532,7 @@ function newCar(i){return{spec:PS[i],si:i,x:0,y:0,a:0,vx:0,vy:0,w:0,steer:0,gear
 // v3.84: konumdan bağımsız fizik sıfırlama (pit, yeniden başlama, araç değişimi). Konum/yön ayrı ayarlanır (spawnAtPit).
 // Sıfırlananlar: hız/ivme, yaw, direksiyon (filtre ve integratör dahil), motor/devir/vites ve kesici sayaçları, debriyaj ve el freni mandalları,
 // drift mandalı, ESP/TCS/ABS/şahlanma uyarı süreleri, motosiklet yatışı, ön teker kalkışı ve hızı, şahlanma butonunun yumuşatılmış ivmesi (wa), sürücü girişleri
-const VPHYS0={lr:0,vx:0,vy:0,w:0,u:0,wl:0,ax:0,ay:0,steer:0,sd:0,swv:0,yi:0,rT:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,lc0:0,limN:0,ck:0,kick:0,bst:0,dl:0,dk:0,dpw:0,rec:0,phb:false,hbC:0,hbP:false,hb:false,fyf:0,fyr:0,spin:0,ar:0,pab:0,gm:1,espT:0,tcsT:0,absT:0,wcT:0,lean:0,lnv:0,pitch:0,we:0,bl:0,pv:0,pg:0,wa:0,wd:0};
+const VPHYS0={lr:0,vx:0,vy:0,w:0,u:0,wl:0,ax:0,ay:0,steer:0,sd:0,swv:0,yi:0,rT:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,lc0:0,limN:0,ck:0,kick:0,bst:0,dl:0,dk:0,dpw:0,rec:0,phb:false,hbC:0,hbP:false,hb:false,fyf:0,fyr:0,spin:0,ar:0,pab:0,gm:1,espT:0,tcsT:0,absT:0,wcT:0,lean:0,lnv:0,pitch:0,we:0,bl:0,pv:0,pg:0,wa:0,wd:0,wgf:1};
 function resetVehiclePhysics(c){Object.assign(c,VPHYS0);delete c.pa;const I=c.in;if(I){I.thr=0;I.brk=0;I.kb=0;I.kbH=0;I.steerN=0;I.hb=false;I.clutch=false;I.boost=false;I.wly=false}return c}
 
 // tyre force for one axle from slip ratio k and slip angle tangent sy, combined (similarity method)
@@ -765,6 +774,8 @@ function stepCar(c,h){
   const wHold=smooth(clamp((c.wd-0.34)/0.26,0,1));pt*=wHold;
   // ÖN KALDIR (sürücü ağırlığını geri atar): biraz daha az ivmeyle kalkar, yine de ivme yoksa tutamaz
   if(I.wly&&spd>1){const wh=s.whMax*1.55*smooth(clamp((Math.min(pgs,c.wd)-0.28)/0.3,0,1));pt=Math.max(pt,wh)}
+  // MT-07: güçlü motor 4-6. viteste de 0,34 g'yi geçer; whGr'den yüksek viteste ön teker yavaşça iner, kalkmaz (gerçekte de 3. vitesten sonra kalkmaz)
+  if(s.whGr){const g0=c.wgf??1;c.wgf=g0+((c.gear>s.whGr?0:1)-g0)*Math.min(1,h*2.5);pt*=c.wgf}
   const up=pt>(c.pitch||0);c.pv=(c.pv||0)+((pt-(c.pitch||0))*(up?34:14)-(c.pv||0)*(up?12:8.5))*h;
   c.pitch=clamp((c.pitch||0)+c.pv*h,0,Math.max(wM*1.25,I.wly?s.whMax*1.9:(c.pitch||0)));if(c.pitch<=0&&c.pv<0)c.pv=0;
   if(c.wcT>0)c.wcT-=h}
@@ -1209,7 +1220,7 @@ const MCAT=[{k:'eng',n:'Motor',t:['eng1','eng2','eng3'],lb:['Stage 1','Stage 2',
  {k:'brk',n:'Fren',t:['brk0','brk1'],lb:['Spor','Yarış'],d:'Frenlemeyi artırır'},
  {k:'wgt',n:'Hafifletme',t:['wgt1','wgt2','wgt3'],lb:['Stage 1','Stage 2','Stage 3'],d:'Aracı hafifletir, daha hızlı ivmelenir'}];
 const MCAT_OF=k=>MCAT.find(c=>c.t.includes(k));
-const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},i20:{e:1.05},toros:{e:1.1},r250:{e:1.1,w:0.5},r25:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},p106:{e:1.6,t:1.4,w:1.5}};
+const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},i20:{e:1.05},toros:{e:1.1},r250:{e:1.1,w:0.5},r25:{e:1.1,w:0.5},mt07:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},p106:{e:1.6,t:1.4,w:1.5}};
 const ownMods=id=>((ACC.p&&ACC.p.mods)||[]).filter(x=>x.startsWith(id+':')).map(x=>x.split(':')[1]);
 const modOff=()=>((ACC.p&&Array.isArray(ACC.p.moff))?ACC.p.moff:[]);
 const myMods=id=>{const off=modOff();return ownMods(id).filter(k=>!off.includes(id+':'+k))};
@@ -1224,7 +1235,7 @@ function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=M
  o.ecu=m.includes('ecu2')?2:m.includes('ecu1')?1:0;
  o.modded=m;return o}
 // @acc-core-begin (tests/emu bu bölümü olduğu gibi çalıştırır)
-const CAR_PRICE=PRICE.car,carPrice=id=>(PRICE.carX&&PRICE.carX[id])||PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106','i20'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
+const CAR_PRICE=PRICE.car,carPrice=id=>(PRICE.carX&&PRICE.carX[id])||PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106','i20','mt07'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:PRICE.map,n:'Konya çölü'},kar:{price:PRICE.map,n:'Karadeniz',need:'col'},w_clr:{price:PRICE.wx,n:'Açık hava'},w_rain:{price:PRICE.wx,n:'Yağmur'},w_fog:{price:PRICE.wx,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
 const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:{pts:0,t:0,g:0},
@@ -1900,6 +1911,9 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  r250:{h:{2:1,1:0.5,4:0.55,3:0.3,6:0.28,8:0.18,10:0.12},lp:1.6,turbo:0,grit:0.85,lmp:1.3},
  // R25: aynı paralel twin, 14.000 devire çıkar; daha ince ve daha açık bir çığlık
  r25:{h:{2:1,1:0.42,4:0.62,3:0.26,6:0.34,8:0.22,10:0.14},lp:1.75,turbo:0,grit:0.75,lmp:1.2},
+ // MT-07: CP2 270° krank, 270° ve 450° aralıkla ateşler. İki ateşlemenin çevrim içindeki dizisi 4. sırayı söndürür, 1. ve 3.'yü
+ // güçlendirir: R25'in düzgün vızıltısı yerine V2 gibi kalın, tok ve düzensiz bir gümbürtü; rölantide belirgin titrer
+ mt07:{h:{1:0.85,2:1,3:0.8,5:0.45,6:0.3,7:0.12,8:0.3},lp:1.12,turbo:0,grit:0.95,lmp:1.7},
  civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:0.4,grit:0.6,lmp:0.7,vt:5000,vh:{4:0.7,8:1,12:0.85,16:0.6,20:0.35,24:0.25,6:0.2}},
  // FE1: small single turbo, smoother and deeper than the FC5, with a clear spool and whoosh
  fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5,lmp:0.6},
@@ -3148,7 +3162,9 @@ const PDEF=[
    // rear: chrome strip on the tailgate above the plate with the H badge, small spoiler at the top of the rear glass
    g.dec(-1,0.62,0.012,0,0.96,'#c9ced4',C,4,0.006);C.push(cylZ(0.05,0.02,24,0,1.0,g.rearF(1.0)-0.006,'#c9ced4'));
    S.push(bxS((g.Wg||W-0.24)+0.02,0.04,0.18,0,roof-0.006,gh[1][0]-0.03,col,6));
-   for(const[x]of o.exh)C.push(cylZ(0.04,0.14,14,x,o.cl+0.14,-L/2+0.02,'#a3a9b0'))}}
+   for(const[x]of o.exh)C.push(cylZ(0.04,0.14,14,x,o.cl+0.14,-L/2+0.02,'#a3a9b0'))}},
+ // Yamaha MT-07, Cyan Storm rengi: koyu gri depo ve kepçeler, camgöbeği jant ve şeritler; susturucu motorun altında sağda
+ {bike:1,style:'bike',kit:'mt07',rim:'#19b6d3',acc:'#19b6d3',plate:'50 ABH 0405',L:2.085,W:0.78,col:'#555b63',col2:'#16181b',col3:'#19b6d3',col4:'#9aa0a8',wb:1.395,rf:0.30,rr:0.315,rake:24.2,exh:[[0.176]],exy:0.2,exz:0.297}
 ];
 // ---- motorcycles: one parametric model (RKS R250 first). A new bike only needs a PS entry with bike:1 and a PDEF entry with its
 // sizes and colours (wb wheelbase, rf/rr wheel radii, rake in degrees, col/col2 paint); the parts below scale from those numbers ----
@@ -3164,8 +3180,9 @@ function bkPanel(pts,th,x,col,bev=0.01){const s=new THREE.Shape();pts.forEach(([
  // swapping two axes mirrors the mesh, so turn every triangle round to keep its outside facing out
  for(let i=0;i<p.length;i+=9)for(let k=0;k<3;k++){const t=p[i+3+k];p[i+3+k]=p[i+6+k];p[i+6+k]=t}
  g.deleteAttribute('normal');if(g.attributes.uv)g.deleteAttribute('uv');g.computeVertexNormals();return colorize(g,col)}
-function bkWheel(r,tw,discs,rim){const M=[];const t=new THREE.TorusGeometry(r-tw/2,tw/2,10,28);t.rotateY(Math.PI/2);M.push(bkGeo(t,'#121212'));const rc=rim||'#2b2d31';
- M.push(bkCylX(r-tw*0.95,0.03,24,0,0,0,rc));if(rim){for(let i=0;i<5;i++)for(const da of[-0.13,0.13])M.push(bkBox(0.018,(r-tw)*1.8,0.026,0,0,0,rc,i/5*Math.PI+da))}else for(let i=0;i<5;i++)M.push(bkBox(0.02,(r-tw)*1.8,0.03,0,0,0,rc,i/5*Math.PI));
+// wx: lastik yanağından geniş (MT-07 180/55: tw yanak yüksekliği, wx ile genişler)
+function bkWheel(r,tw,discs,rim,wx){const M=[];const t=new THREE.TorusGeometry(r-tw/2,tw/2,10,28);t.rotateY(Math.PI/2);if(wx)t.scale(wx,1,1);M.push(bkGeo(t,'#121212'));const rc=rim||'#2b2d31';
+ if(wx){const h=new THREE.TorusGeometry(r-tw-0.012,0.016,6,32);h.rotateY(Math.PI/2);M.push(bkGeo(h,rc));M.push(bkCylX(0.075,0.07,14,0,0,0,'#1c1d20'));const sl=r-tw-0.07;for(let i=0;i<10;i++){const b=new THREE.BoxGeometry(0.016,sl,0.022);b.translate(0,0.07+sl/2,0);b.rotateX(i/10*TAU+0.12);M.push(bkGeo(b,rc))}}else M.push(bkCylX(r-tw*0.95,0.03,24,0,0,0,rc));if(rim&&!wx){for(let i=0;i<5;i++)for(const da of[-0.13,0.13])M.push(bkBox(0.018,(r-tw)*1.8,0.026,0,0,0,rc,i/5*Math.PI+da))}else for(let i=0;i<5;i++)M.push(bkBox(0.02,(r-tw)*1.8,0.03,0,0,0,rc,i/5*Math.PI));
  M.push(bkCylX(0.045,0.1,12,0,0,0,'#9aa1aa'));for(const[dx,dr]of discs){M.push(bkCylX(dr,0.006,28,dx,0,0,'#b8bec6'));for(let i=0;i<6;i++){const a=i/6*TAU;M.push(bkCylX(0.008,0.008,6,dx,Math.cos(a)*dr*0.7,Math.sin(a)*dr*0.7,'#6a7078'))}}
  return merge(M)}
 function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',blk='#141517',dk='#24262a',al='#9aa1aa',chr='#d6dade',red='#c8102e',amb='#e08a1a';
@@ -3258,6 +3275,91 @@ function bikeModel(o){const r25=o.kit==='r25',col=o.col,col2=o.col2||'#f2f4f6',b
   stPaint:toSt(merge(SP)),stMatte:toSt(merge(SM)),fw:bkWheel(rf,0.12,[[-0.055,0.15],[0.055,0.15]],o.rim),rw:bkWheel(rr,0.15,[[0.075,0.12]],o.rim),lp:r25?{hx:0.13,hy:0.835,hz:-0.96,ix:0.158}:{hx:0.075,hy:0.885,hz:-1.05,ix:0.2},
   rider:merge(R),pas:merge(P),plate:{y:0.52,z:1.1*q+0.007,rx:-0.25},mirs:[-1,1].map(s=>({s,x:s*0.355,y:1.11,z:-0.71*q+0.0306,ry:s*0.12,rz:s*0.12})),dash:{y:1.095,z:-0.6*q+0.022,rx:-0.6,w:0.21,h:0.082},
   eye:{x:0,y:1.3,F:0.26*q},cluster:{y:1.09,F:0.585*q},wheels:[],len:o.L,wid:o.W}}
+// ---- Yamaha MT-07 (2025): çıplak (naked) gövde, kendi modeli. Kaporta yok: öne eğik CP2 motor, önündeki radyatör ve iki yanındaki
+// boyalı hava kepçeleri, kepçelerin uzandığı 14 litrelik depo, borulu geniş gidon, gidon üstünde TFT, maşaya bağlı küçük LED far
+// (ortada projektör, iki yanda yukarı kalkan ince gündüz ışıkları), motorun altında kısa susturucu, kısa yukarı kalkık kuyruk.
+// Ölçüler gerçek: aks arası 1395 mm, ön 120/70-17, arka 180/55-17, kafa açısı 24,2°. Sürücü dik oturur, eli genişte
+function bikeModelMT(o){const col=o.col,col2=o.col2||'#16181b',acc=o.col3||'#19b6d3',lt=o.col4||'#8a9099',blk='#141517',dk='#24262a',gm='#34373c',al='#9aa1aa',chr='#c9ccd1',amb='#e08a1a';
+ const wb=o.wb,zf=-wb/2,zr=wb/2,rf=o.rf,rr=o.rr,rk=(o.rake||24)*Math.PI/180,q=wb/1.38;
+ const S=[],M=[],G=[],H=[],T=[],Li=[],Ri=[],SP=[],SM=[],R=[],P=[];const fz=([z,y])=>[z*q,y];
+ const fl=0.62*q,top=[0,rf+fl*Math.cos(rk),zf+fl*Math.sin(rk)];const fk=t=>[rf+t*Math.cos(rk),zf+t*Math.sin(rk)];
+ // --- direksiyon: ters (USD) maşa, koyu kalın dış borular üstte, açık iç borular altta; radyal 4 pistonlu kaliperler; borulu gidon yükselticilerde
+ for(const s of[-1,1]){SM.push(bkTube([s*0.085,...fk(0.05)],[s*0.085,...fk(0.26)],0.02,chr));SM.push(bkTube([s*0.085,...fk(0.24)],[s*0.085,top[1]+0.04,top[2]],0.033,gm));
+  SM.push(bkTube([s*0.085,...fk(0.235)],[s*0.085,...fk(0.255)],0.036,blk));SM.push(bkBox(0.045,0.1,0.07,s*0.085,rf+0.02,zf,blk));
+  SM.push(bkBox(0.032,0.1,0.06,s*0.068,rf+0.1,zf+0.08,'#3a3d42'));SM.push(bkBox(0.034,0.02,0.03,s*0.068,rf+0.13,zf+0.1,acc))}
+ SM.push(bkBox(0.23,0.026,0.09,0,top[1]+0.045,top[2]-0.01,al));SM.push(bkBox(0.2,0.03,0.07,0,top[1]-0.17,top[2]-0.07,dk));
+ const bY=top[1]+0.15,bZ=top[2]+0.075;
+ for(const s of[-1,1]){SM.push(bkTube([s*0.045,top[1]+0.05,top[2]+0.01],[s*0.045,bY-0.01,bZ-0.01],0.016,dk));// yükselticiler
+  SM.push(bkTube([s*0.04,bY,bZ],[s*0.22,bY+0.012,bZ+0.02],0.0145,blk));SM.push(bkTube([s*0.22,bY+0.012,bZ+0.02],[s*0.3,bY+0.02,bZ+0.05],0.012,blk));// konik gidon, uçta geriye
+  SM.push(bkTube([s*0.29,bY+0.019,bZ+0.045],[s*0.37,bY+0.024,bZ+0.075],0.019,'#1b1c1f'));SM.push(bkCylX(0.02,0.03,10,s*0.38,bY+0.025,bZ+0.08,al));// elcik, gidon sonu ağırlığı
+  SM.push(bkBox(0.06,0.04,0.05,s*0.25,bY+0.02,bZ+0.03,'#1e2023'));// düğme takımı
+  SM.push(bkTube([s*0.27,bY+0.01,bZ+0.0],[s*0.36,bY-0.005,bZ-0.07],0.006,al))}// fren ve debriyaj kolu
+ SM.push(bkBox(0.04,0.032,0.034,0.17,bY+0.05,bZ+0.0,'#1e2023'));SM.push(bkBox(0.042,0.008,0.036,0.17,bY+0.07,bZ+0.0,al));// ön fren hidrolik kabı
+ SP.push(bkPanel([[-0.22,0.0],[0.1,0.0],[0.16,-0.035],[-0.18,-0.035]],0.12,0,col2).translate(0,rf+0.3,zf));// ön çamurluk
+ // --- far: maşaya bağlı küçük siyah maske, ortada LED projektör, iki yanda yukarı ve dışa kalkan ince gündüz ışıkları, altında sinyaller
+ const hY=0.8,hZ=-0.6*q;
+ M.push(bkBox(0.19,0.12,0.08,0,hY,hZ+0.02,'#0c0d0e',0.12));M.push(bkBox(0.15,0.04,0.06,0,hY+0.075,hZ+0.03,'#1a1c1f',0.35));
+ M.push(bkBox(0.075,0.055,0.012,0,hY-0.01,hZ-0.02,'#0a0a0b',0.12));H.push(bkBox(0.06,0.042,0.008,0,hY-0.01,hZ-0.027,'#fff',0.12));
+ for(const s of[-1,1]){H.push(bkBox(0.075,0.011,0.008,s*0.068,hY+0.03,hZ-0.012,'#fff',0.12,0,s*0.42));H.push(bkBox(0.03,0.009,0.008,s*0.105,hY+0.05,hZ-0.0,'#fff',0.12,0,s*0.9));
+  M.push(bkTube([s*0.08,hY-0.04,hZ+0.05],[s*0.13,hY-0.05,hZ+0.04],0.007,blk));M.push(bkSph(0.016,s*0.135,hY-0.05,hZ+0.04,amb,1,0.7,1.7));(s<0?Li:Ri).push(bkSph(0.019,s*0.135,hY-0.05,hZ+0.04,'#ffa31a',1,0.7,1.7))}
+ // --- TFT gösterge gidon kelepçesinin üstünde, sürücüye dönük; kenar aynaları gidondan uzun saplarda
+ const dY=top[1]+0.185,dZ=top[2]+0.02,dRx=-0.85;M.push(bkBox(0.15,0.1,0.03,0,dY,dZ-0.012,'#0e0f10',dRx));M.push(bkTube([0,top[1]+0.06,top[2]+0.0],[0,dY-0.04,dZ-0.02],0.012,dk));
+ for(const s of[-1,1]){M.push(bkTube([s*0.24,bY+0.03,bZ+0.02],[s*0.29,bY+0.17,bZ-0.0],0.008,blk));M.push(bkTube([s*0.29,bY+0.17,bZ-0.0],[s*0.31,bY+0.21,bZ-0.01],0.007,blk));
+  M.push(bkBox(0.12,0.065,0.04,s*0.32,bY+0.235,bZ-0.015,blk,0,s*0.1,s*0.1));G.push(bkBox(0.105,0.052,0.006,s*0.32,bY+0.235,bZ-0.015+0.022,'#b8c6d4',0,s*0.1,s*0.1))}
+ // --- çelik elmas şasi, alüminyum görünümlü salıncak, zincir, arka disk
+ const pv=[0,0.44,0.12*q];
+ for(const s of[-1,1]){M.push(bkTube([s*0.1,top[1]-0.03,top[2]+0.06],[s*0.14,0.72,-0.02*q],0.028,blk));M.push(bkTube([s*0.14,0.72,-0.02*q],[s*0.13,pv[1],pv[2]],0.028,blk));
+  M.push(bkTube([s*0.13,0.72,-0.0*q],[s*0.09,0.86,0.66*q],0.016,blk));M.push(bkTube([s*0.13,0.5,0.14*q],[s*0.09,0.82,0.6*q],0.014,blk));// arka alt şasi
+  M.push(bkPanel([[0.08,0.44],[0.68,rr+0.03],[0.69,rr-0.03],[0.1,0.39]].map(fz),0.03,s*0.12,'#5d6168',0.006))}// salıncak kolu
+ M.push(bkCylX(0.03,0.3,12,0,pv[1],pv[2],'#2a2c30'));
+ // zincir solda, arka disk ve kaliper sağda
+ M.push(bkTube([-0.155,rr+0.06,0.03],[-0.155,rr+0.06,zr],0.008,'#555'));M.push(bkTube([-0.155,0.36,0.03],[-0.155,rr-0.06,zr],0.006,'#555'));M.push(bkCylX(0.055,0.02,16,-0.155,0.36,0.03,'#2a2b2e'));M.push(bkCylX(0.1,0.012,20,-0.15,rr,zr,'#3a3c40'));
+ M.push(bkBox(0.03,0.06,0.05,0.095,rr+0.07,zr-0.09,'#3a3d42'));
+ // --- CP2 motor: geniş karter, öne ~40° eğik silindir bloğu ve kanatları, kam kapağı, sağda debriyaj, solda alternatör kapağı
+ M.push(bkBox(0.32,0.24,0.34,0,0.36,-0.06*q,'#1c1d20'));M.push(bkBox(0.3,0.1,0.26,0,0.22,-0.04*q,'#17181a'));
+ for(const s of[-1,1])M.push(bkCylX(0.11,0.03,20,s*0.175,0.37,0.0,s>0?'#2e3135':'#26282c')),M.push(bkCylX(0.06,0.012,16,s*0.192,0.37,0.0,al));
+ {const cy=0.6,cz=-0.24*q,tilt=0.7;M.push(bkBox(0.3,0.26,0.2,0,cy,cz,'#202226',tilt));for(let i=0;i<5;i++)M.push(bkBox(0.315,0.01,0.22,0,cy-0.08+i*0.04,cz+0.06-i*0.035,'#2c2e32',tilt));
+  M.push(bkBox(0.28,0.08,0.18,0,cy+0.13,cz-0.11,'#3b3e43',tilt));M.push(bkBox(0.1,0.03,0.12,0,cy+0.17,cz-0.14,'#121315',tilt))}
+ // radyatör silindirlerin önünde, iki yanında boyalı kepçeler
+ M.push(bkBox(0.36,0.3,0.05,0,0.6,-0.43*q,'#0c0d0e',-0.3));for(let i=0;i<6;i++)M.push(bkBox(0.365,0.008,0.055,0,0.48+i*0.045,-0.43*q-0.015-i*0.0045,'#1d1f22',-0.3));
+ // egzoz: silindir kafasının önünden iki manifold öne ve aşağı kıvrılır, motorun altında birleşir, kısa susturucu sağ altta
+ for(const s of[-1,1]){M.push(bkTube([s*0.07,0.58,-0.33*q],[s*0.08,0.4,-0.37*q],0.021,'#7b8088'));M.push(bkTube([s*0.08,0.4,-0.37*q],[s*0.06,0.2,-0.28*q],0.021,'#7b8088'));M.push(bkTube([s*0.06,0.2,-0.28*q],[0.04,0.14,-0.06*q],0.022,'#6a6e74'))}
+ M.push(bkBox(0.2,0.12,0.3,0.08,0.17,0.08*q,'#1b1c1f',0,0.08));M.push(bkBox(0.205,0.02,0.3,0.08,0.24,0.08*q,'#2c2e32',0,0.08));
+ M.push(bkTube([0.14,0.19,0.2*q],[0.17,0.2,0.27*q],0.034,'#2e3034',14));M.push(bkTube([0.17,0.2,0.27*q],[0.175,0.2,0.29*q],0.028,'#c9ced6',14));M.push(bkTube([0.174,0.2,0.288*q],[0.176,0.2,0.296*q],0.02,'#0a0a0a',12));
+ // --- depo ve hava kepçeleri: depo boyalı, iki yanında öne ve aşağı uzanan kepçeler; kepçenin önünde koyu ızgara ve ince renkli şerit
+ S.push(bkPanel([[-0.4,0.84],[-0.32,0.96],[-0.08,1.0],[0.1,0.95],[0.14,0.84],[-0.1,0.8]].map(fz),0.34,0,col,0.03));
+ M.push(bkCylX(0.035,0.12,14,0,0.995,-0.16*q,'#2a2c30'));
+ for(const s of[-1,1]){S.push(bkPanel([[-0.56,0.92],[-0.44,0.97],[-0.24,0.95],[-0.1,0.86],[-0.12,0.74],[-0.3,0.66],[-0.5,0.68],[-0.6,0.78]].map(fz),0.03,s*0.185,col,0.012));
+  M.push(bkPanel([[-0.58,0.86],[-0.5,0.9],[-0.46,0.76],[-0.56,0.72]].map(fz),0.012,s*0.214,'#0b0c0d',0.003));
+  for(let i=0;i<3;i++)M.push(bkPanel([[-0.57,0.85-i*0.045],[-0.5,0.87-i*0.045],[-0.5,0.85-i*0.045],[-0.57,0.835-i*0.045]].map(fz),0.006,s*0.221,'#2a2d31',0.002));
+  M.push(bkPanel([[-0.44,0.94],[-0.24,0.925],[-0.12,0.85],[-0.13,0.83],[-0.25,0.905],[-0.44,0.925]].map(fz),0.008,s*0.216,acc,0.003));
+  M.push(bkPanel([[-0.28,0.74],[-0.14,0.76],[-0.12,0.7],[-0.26,0.69]].map(fz),0.008,s*0.216,lt,0.003));
+  M.push(bkPanel([[-0.08,0.82],[0.1,0.83],[0.12,0.74],[-0.06,0.72]].map(fz),0.01,s*0.165,'#1a1b1e',0.004))}// depo altı yan kapak
+ // --- sele, kısa kuyruk, ince LED stop, plaka askısı ve arka sinyaller
+ M.push(bkPanel([[0.08,0.86],[0.38,0.85],[0.42,0.82],[0.1,0.8]].map(fz),0.27,0,blk,0.02));
+ M.push(bkPanel([[0.42,0.9],[0.62,0.93],[0.64,0.89],[0.42,0.85]].map(fz),0.19,0,blk,0.015));
+ S.push(bkPanel([[0.36,0.82],[0.6,0.88],[0.8,0.96],[0.84,0.94],[0.66,0.82],[0.4,0.74]].map(fz),0.2,0,col,0.015));
+ for(const s of[-1,1])M.push(bkPanel([[0.42,0.83],[0.62,0.885],[0.8,0.95],[0.81,0.94],[0.62,0.87],[0.42,0.815]].map(fz),0.005,s*0.103,acc,0.002));
+ M.push(bkPanel([[0.4,0.74],[0.66,0.82],[0.78,0.86],[0.74,0.8],[0.5,0.7]].map(fz),0.16,0,'#151618',0.01));
+ T.push(bkBox(0.1,0.022,0.03,0,0.935,0.835*q,'#fff',-0.35));M.push(bkBox(0.12,0.035,0.035,0,0.93,0.83*q,'#120a0a',-0.35));
+ M.push(bkTube([0,0.8,0.74*q],[0,0.56,0.96*q],0.013,blk));M.push(bkBox(0.27,0.08,0.012,0,0.53,0.98*q,'#202226',-0.3));
+ for(const s of[-1,1]){M.push(bkTube([s*0.05,0.61,0.92*q],[s*0.12,0.61,0.93*q],0.007,blk));M.push(bkSph(0.016,s*0.125,0.61,0.93*q,amb,1,0.8,1.6));(s<0?Li:Ri).push(bkSph(0.019,s*0.125,0.61,0.93*q,'#ffa31a',1,0.8,1.6))}
+ for(const s of[-1,1]){M.push(bkTube([s*0.11,0.42,0.16*q],[s*0.2,0.42,0.16*q],0.012,al));M.push(bkTube([s*0.11,0.5,0.46*q],[s*0.19,0.5,0.48*q],0.01,al))}// basamaklar
+ // --- sürücü dik oturur: kask önde yukarıda, gövde hafif öne, kollar geniş gidona, dizler depoya, ayaklar basamakta
+ {const suit=o.suit||'#1a1c22',ac=o.acc||acc;
+  R.push(bkSph(0.135,0,1.42,-0.04*q,'#e9ecef',1,0.95,1.1));R.push(bkBox(0.2,0.07,0.05,0,1.4,-0.17*q,'#0e1116',-0.1));R.push(bkBox(0.04,0.03,0.2,0,1.53,-0.03*q,ac));
+  R.push(bkBox(0.36,0.42,0.26,0,1.1,0.12*q,suit,-0.25));R.push(bkBox(0.3,0.08,0.2,0,1.24,0.06*q,ac,-0.25));
+  for(const s of[-1,1]){R.push(bkTube([s*0.18,1.26,0.04*q],[s*0.27,1.08,-0.18*q],0.045,suit));R.push(bkTube([s*0.27,1.08,-0.18*q],[s*0.33,bY+0.04,bZ+0.06],0.04,suit));R.push(bkSph(0.04,s*0.34,bY+0.03,bZ+0.06,blk));
+   R.push(bkTube([s*0.13,0.92,0.22*q],[s*0.19,0.8,-0.08*q],0.07,suit));R.push(bkTube([s*0.19,0.8,-0.08*q],[s*0.19,0.46,0.15*q],0.055,suit));R.push(bkBox(0.09,0.08,0.24,s*0.19,0.44,0.12*q,blk))}}
+ {const suit='#2b2f38';P.push(bkSph(0.13,0,1.5,0.5*q,'#c9ccd1',1,0.95,1.1));P.push(bkBox(0.18,0.06,0.04,0,1.48,0.38*q,'#0e1116'));P.push(bkBox(0.34,0.42,0.22,0,1.16,0.56*q,suit,0.15));
+  for(const s of[-1,1]){P.push(bkTube([s*0.15,1.3,0.5*q],[s*0.22,1.05,0.3*q],0.04,suit));P.push(bkTube([s*0.12,0.95,0.56*q],[s*0.2,0.82,0.3*q],0.065,suit));P.push(bkTube([s*0.2,0.82,0.3*q],[s*0.2,0.52,0.48*q],0.05,suit));P.push(bkBox(0.08,0.07,0.2,s*0.2,0.5,0.5*q,blk))}}
+ const toSt=g=>{g.translate(0,-top[1],-top[2]);g.rotateX(-rk);return g};
+ return{bike:true,style:'bike',acc:o.acc||acc,plateTxt:o.plate,wb,zf,zr,rf,rr,rk,top,fl,
+  paint:merge(S),matte:merge(M),glass:merge(G),head:merge(H),tail:merge(T),L:merge(Li),R:merge(Ri),
+  stPaint:toSt(merge(SP)),stMatte:toSt(merge(SM)),fw:bkWheel(rf,0.085,[[-0.06,0.149],[0.06,0.149]],o.rim,1.4),rw:bkWheel(rr,0.1,[[0.085,0.122]],o.rim,1.8),
+  lp:{hx:0.03,hy:hY-0.01,hz:(hZ-0.03)/q,ix:0.135,iy:hY-0.05,iz:(hZ+0.04)/q,ty:0.935,tz:0.85,rx:0.125,ry:0.61,rz:0.93},
+  rider:merge(R),pas:merge(P),plate:{y:0.53,z:0.98*q+0.007,rx:-0.3},mirs:[-1,1].map(s=>({s,x:s*0.32,y:bY+0.235,z:bZ-0.015+0.0256,ry:s*0.1,rz:s*0.1})),
+  dash:{y:dY,z:dZ+0.004,rx:dRx,w:0.13,h:0.075},eye:{x:0,y:1.38,F:0.06*q},cluster:{y:dY,F:-dZ},wheels:[],len:o.L,wid:o.W}}
 const bkPlateGeo=new THREE.PlaneGeometry(0.26,0.059);
 function makeBikeMesh(g){const grp=new THREE.Group();
  const add=(par,geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;par.add(m);return m};
@@ -3287,6 +3389,19 @@ function bikeIcon(i){const d=PDEF[i],q=d.wb/1.38;return cvs(220,90,(x,w,h)=>{con
  const poly=(pts,fill)=>{x.beginPath();pts.forEach(([z,y],k)=>{const[a,b]=Q(z,y);k?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.fillStyle=fill;x.fill()};
  const wh=(z,r)=>{const[a,b]=Q(z,r);x.fillStyle='#0d0d0d';x.beginPath();x.arc(a,b,r*sc,0,TAU);x.fill();x.fillStyle='#3a3e44';x.beginPath();x.arc(a,b,r*sc*0.68,0,TAU);x.fill();x.fillStyle='#b8bec6';x.beginPath();x.arc(a,b,r*sc*0.42,0,TAU);x.fill()};
  wh(-0.69,d.rf);wh(0.69,d.rr);if(d.rim)for(const z of[-0.69,0.69]){const[a,b]=Q(z,z<0?d.rf:d.rr);x.strokeStyle=d.rim;x.lineWidth=3;x.beginPath();x.arc(a,b,(z<0?d.rf:d.rr)*sc*0.66,0,TAU);x.stroke()}
+ if(d.kit==='mt07'){// MT-07: çıplak yan görünüş: koyu USD maşa, şasi, öne eğik motor, radyatör ve kepçe, depo, kısa kuyruk, borulu gidon ve far
+  const ln=(z1,y1,z2,y2,c,w)=>{const[a,b]=Q(z1,y1),[e,f]=Q(z2,y2);x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(e,f);x.stroke()};
+  ln(-0.69,d.rf,-0.44,0.88,'#34373c',5);ln(0.12,0.44,0.69,d.rr,'#5d6168',5);ln(-0.42,0.85,0.14,0.72,'#141517',3);ln(0.14,0.72,0.66,0.86,'#141517',2);
+  poly([[-0.24,0.24],[0.12,0.24],[0.12,0.48],[-0.24,0.48]],'#1c1d20');poly([[-0.36,0.5],[-0.12,0.5],[-0.02,0.7],[-0.26,0.76]],'#25272b');
+  poly([[-0.48,0.46],[-0.42,0.46],[-0.36,0.75],[-0.42,0.76]],'#0c0d0e');ln(-0.36,0.56,-0.5,0.36,'#7b8088',3);ln(-0.5,0.36,-0.06,0.14,'#7b8088',3);
+  poly([[-0.04,0.12],[0.26,0.14],[0.3,0.24],[-0.02,0.23]],'#1b1c1f');
+  poly([[-0.4,0.84],[-0.32,0.96],[-0.08,1.0],[0.1,0.95],[0.14,0.84],[-0.1,0.8]],d.col);
+  poly([[-0.56,0.92],[-0.44,0.97],[-0.24,0.95],[-0.1,0.86],[-0.12,0.74],[-0.3,0.66],[-0.5,0.68],[-0.6,0.78]],d.col);
+  poly([[-0.44,0.94],[-0.24,0.925],[-0.12,0.85],[-0.13,0.83],[-0.25,0.905],[-0.44,0.925]],d.col3);poly([[-0.58,0.86],[-0.5,0.9],[-0.46,0.76],[-0.56,0.72]],'#0b0c0d');
+  poly([[0.08,0.86],[0.38,0.85],[0.42,0.8],[0.1,0.8]],'#141517');poly([[0.42,0.9],[0.62,0.93],[0.64,0.88],[0.42,0.85]],'#141517');
+  poly([[0.36,0.82],[0.6,0.88],[0.8,0.96],[0.84,0.94],[0.66,0.82],[0.4,0.74]],d.col);poly([[0.42,0.83],[0.8,0.95],[0.81,0.94],[0.42,0.815]],d.col3);
+  ln(-0.4,0.92,-0.36,1.03,'#141517',3);ln(-0.36,1.03,-0.33,1.04,'#141517',3);poly([[-0.65,0.74],[-0.58,0.74],[-0.57,0.86],[-0.64,0.87]],'#0c0d0e');
+  {const[a,b]=Q(-0.665,0.79);x.fillStyle='rgba(255,244,214,.95)';x.fillRect(a-1,b-2,5,4)}return}
  x.strokeStyle='#c9a227';x.lineWidth=4;{const[a,b]=Q(-0.69,d.rf),[c,e]=Q(-0.43,0.86);x.beginPath();x.moveTo(a,b);x.lineTo(c,e);x.stroke()}
  x.strokeStyle='#3a3d42';x.lineWidth=5;{const[a,b]=Q(0.12,0.46),[c,e]=Q(0.69,d.rr);x.beginPath();x.moveTo(a,b);x.lineTo(c,e);x.stroke()}
  poly([[-0.3,0.2],[0.08,0.2],[0.1,0.56],[-0.3,0.6]],'#1c1d20');if(d.kit==='r25'){poly([[0.17,0.22],[0.2,0.31],[0.68,0.41],[0.66,0.31]],'#1b1c1f');poly([[0.66,0.31],[0.68,0.41],[0.73,0.42],[0.72,0.33]],'#c9ced6')}else poly([[0.2,0.36],[0.22,0.5],[0.76,0.56],[0.74,0.42]],'#2a2c30');
@@ -3303,7 +3418,7 @@ function bikeIcon(i){const d=PDEF[i],q=d.wb/1.38;return cvs(220,90,(x,w,h)=>{con
  {const[a,b]=Q(-1.035,0.9);x.fillStyle='rgba(255,244,214,.95)';x.fillRect(a-1,b-2,5,3)}})}
 const geoCache=new Map();
 function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;
- if(def.bike)g=bikeModel(def);
+ if(def.bike)g=def.kit==='mt07'?bikeModelMT(def):bikeModel(def);
  else if(def.player){g=playerModel(def);g.len=def.L;g.wid=def.W;g.player=true;g.lp={hy:def.ly??0.72,hx:def.hx,ty:g.tg?g.tg.y:def.ty??0.82,tx:g.tg?g.tg.x:def.tx,hF:g.lf&&g.lf.h,tF:g.lf&&g.lf.t}}
  else if(def.axles){const body=merge(boxVeh(def));const lo={L:def.L,W:def.W,ly:1.0};g={body,head:lightParts(lo,'head'),tail:lightParts(lo,'tail'),L:lightParts(lo,'L'),R:lightParts(lo,'R'),len:def.L,wid:def.W}}
  else{const m=carModel(def);const lo={L:def.L,W:def.W,ly:def.ly??0.72,hx:def.hx,hw:def.hw,hh:def.hh,ty:def.ty,tx:def.tx,tw:def.tw,th:def.th,ry:def.ry};
@@ -3580,7 +3695,9 @@ const TM=(()=>{const N=isTouch?800:1600,V=N*4,pos=new Float32Array(V*3),born=new
 const BLV=[];for(let i=0;i<7;i++)BLV.push(new THREE.Vector3());
 function bikeLights(m,g){const ud=m.userData,q=g.wb/1.38,pc=ud.pitchC;m.updateMatrixWorld(true);let k=0;const P=(x,y,z)=>BLV[k++].set(x,y,z).applyMatrix4(pc.matrixWorld);
  const lp=g.lp||{hx:0.075,hy:0.885,hz:-1.05,ix:0.2};
- return{h:[P(-lp.hx,lp.hy,lp.hz*q),P(lp.hx,lp.hy,lp.hz*q)],t:P(0,0.94,1.02*q),L:[P(-lp.ix,0.94,-0.86*q),P(-0.17,0.62,1.06*q)],R:[P(lp.ix,0.94,-0.86*q),P(0.17,0.62,1.06*q)]}}
+ // MT-07: far, sinyal ve stop başka yerde; lp'de yoksa R250/R25 yerleri
+ const iy=lp.iy??0.94,iz=(lp.iz??-0.86)*q,ty=lp.ty??0.94,tz=(lp.tz??1.02)*q,rx=lp.rx??0.17,ry=lp.ry??0.62,rz=(lp.rz??1.06)*q;
+ return{h:[P(-lp.hx,lp.hy,lp.hz*q),P(lp.hx,lp.hy,lp.hz*q)],t:P(0,ty,tz),L:[P(-lp.ix,iy,iz),P(-rx,ry,rz)],R:[P(lp.ix,iy,iz),P(rx,ry,rz)]}}
 function placeVeh(id,key,g,x,y,ang,o){
  let m=vm.get(id);if(!m||m.userData.key!==key){if(m)freeMesh(m);m=getMesh(key,g);vm.set(id,m)}
  m.userData.alive=true;const[X,Z]=W3(x,y);m.position.set(X,0,Z);m.rotation.y=-ang;

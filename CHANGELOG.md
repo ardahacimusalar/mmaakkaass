@@ -4,6 +4,16 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm, Yamaha MT-07 (2026-12-22, ayrı dalda: feat/mt07; build ve sürüm numarası birleştirirken)
+
+- Yeni motosiklet: Yamaha MT-07 (2025). Gerçek değerlerden: 689 cc CP2 paralel iki silindir, 270° krank, 6 vites, 184 kg, aks arası 1395 mm, boy 2085, kafa açısı 24,2°, 120/70 ve 180/55 lastik.
+- Garajda Fiorino ile 106 arasında (rank 560), dükkânda 700.000 puan. `firestore.rules` `shopCars()` listesine `mt07` eklendi.
+- Sürüş: alttan dolu tork, 0-100 yaklaşık 2,6 sn (106'dan az yavaş), son hız 340, +100 HP ile 360. 1-3. viteste ön kalkar, 4-6. viteste kalkmaz (yeni alan `whGr`, yalnız MT-07'de).
+- Ses: 270° krankın düzensiz ateşlemesi (2 ve 6. harmonik güçlü, 4. sönük), alçak ve dolgun.
+- Model: çıplak gövde, ters (USD) çatal, ince LED far maskesi ve iki DRL çizgisi, TFT gösterge, boru gidon ve ayna sapları, çelik boru şasi, gri salıncak, CP2 motor ve radyatör, göbek altı egzoz, depo kulakları, kısa kuyruk, LED stop. Renk Cyan Storm (gri gövde, camgöbeği jantlar ve çizgiler), plaka 50 ABH 0405.
+- `bkWheel` yeni isteğe bağlı `wx` (geniş lastik, 10 kollu jant); R250 ve R25 eskisi gibi. `bikeLights` lamba yerlerini modelden okuyabiliyor (R250/R25 değişmedi).
+- Yeni testler: tests/unit/mt07.test.mjs (13 kontrol), tests/shots/bike.mjs (motosiklet çizimi, ışık yerleri, PS/PDEF sırası).
+
 ## mm, telefon butonları (2026-12-22, build 202612221515; Makas'a toplu geçişte sürüm numarası alır)
 
 - Ayarlar'daki Grafik, Direksiyon, Vites ve Dokunmatik kontroller seçicileri `<label>` içindeydi. Telefonda başlığa ya da iki buton arasındaki boşluğa dokununca tarayıcı ilk butona tıklıyordu: direksiyon gizli "Klavye"ye geçip parmakla direksiyon çalışmıyor, vites "Otomatik"e, grafik "Yüksek"e dönüyordu. Seçiciler artık etiket değil.

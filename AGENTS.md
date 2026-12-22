@@ -102,6 +102,7 @@ npm test             # Java 21 + Node 22 gerekir; emülatör portları 9099 (aut
 | G3/G4 | Hesap ve puan çekirdeği, kurallar (emülatör) | `cd tests/emu && npm test` |
 | G7 | Sürüm tutarlılığı | `node scripts/check_build.mjs` |
 | G8 | Araç görüntü testi: ışıklar doğru yerde, 6 açı + fren görüntüsü | `node tests/shots/render.mjs` |
+| G9 | Telefon butonları: label içinde buton yok, :hover yalnız `@media(hover:hover)` içinde, dokunmatik tuşların işi ve bırakılması | `node tests/ui/buttons.test.mjs` |
 
 Diğer kapılar (lint, birim testleri, tarayıcı testleri) henüz yok; plan için `docs/QUALITY_STANDARD.md`.
 

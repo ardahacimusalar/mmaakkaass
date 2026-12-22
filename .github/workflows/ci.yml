@@ -29,6 +29,8 @@ jobs:
         run: node scripts/check_syntax.mjs
       - name: G7 sürüm tutarlılığı (index.html MAKAS_BUILD = sw.js = ver.json)
         run: node scripts/check_build.mjs
+      - name: G9 telefon butonları (etiket içinde buton yok, hover yalnız farede, dokunmatik tuşlar)
+        run: node tests/ui/buttons.test.mjs
 
   shots:
     name: G8 araç görüntü testi (ışık yerleri + görüntüler)

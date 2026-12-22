@@ -4,6 +4,13 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm, telefon butonları (2026-12-22, build 202612221515; Makas'a toplu geçişte sürüm numarası alır)
+
+- Ayarlar'daki Grafik, Direksiyon, Vites ve Dokunmatik kontroller seçicileri `<label>` içindeydi. Telefonda başlığa ya da iki buton arasındaki boşluğa dokununca tarayıcı ilk butona tıklıyordu: direksiyon gizli "Klavye"ye geçip parmakla direksiyon çalışmıyor, vites "Otomatik"e, grafik "Yüksek"e dönüyordu. Seçiciler artık etiket değil.
+- Direksiyon seçici cihaza uymayan seçimi kaydetmez (telefonda klavye/mouse, bilgisayarda parmak/eğim).
+- Butonların üzerine gelince yanan çerçeve, seçici vurgusu ve kartın yukarı kalkması yalnız fareli cihazda; telefonda dokunduktan sonra takılı kalıp seçili gibi görünmüyor.
+- Yeni test: tests/ui/buttons.test.mjs (9 kontrol), CI'da G9.
+
 ## mm, e-posta doğrulama kilidi (2026-12-22, build 202612221100; Makas'a toplu geçişte sürüm numarası alır)
 
 - E-postasını doğrulamamış hesap yeni araba alamaz; varsayılan arabalarla oynar, modifiye, harita ve hava alımı açık. Önceden alınmış arabalar kimseden geri alınmaz (Arda'nın kararı).

@@ -33,7 +33,7 @@ h3{font:700 16px/1.2 'Space Grotesk';margin:18px 0 8px;color:var(--mut)}
 p{margin:8px 0}
 .tag{color:var(--mut);font-size:18px;margin:10px 0 22px;max-width:60ch}
 button{font:700 16px/1 'Space Grotesk';color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer}
-button:hover{border-color:var(--teal)}
+@media(hover:hover){button:hover{border-color:var(--teal)}}
 button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.pri{background:var(--teal);color:#04211d;border-color:var(--teal)}
@@ -54,7 +54,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
 .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .carc{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;padding:12px;background:#0b1529}
 .carc.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset}
-.cust{margin-top:14px;border:1px solid rgba(143,162,196,.18);border-radius:14px;background:rgba(6,12,26,.35);overflow:hidden}.custT{width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;border-radius:0;padding:13px 16px;font-size:15px}.custT .cv{color:var(--teal);transition:transform .2s}.custT.on .cv{transform:rotate(180deg)}#custP{padding:4px 14px 14px}.cRow{padding:10px 0;border-top:1px solid rgba(143,162,196,.12)}.cRow:first-child{border-top:0}.cHd{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.cHd small{color:#8fa2c4;font-size:12px}.cSeg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.cSeg button{font-size:13px;padding:8px 6px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px}.cSeg button small{font-size:11px;color:#8fa2c4;font-weight:500;margin-top:2px}.cSeg button.on{background:linear-gradient(180deg,#3af0d6,#14cdb3);color:#04211d;border-color:var(--teal)}.cSeg button.own{border-color:rgba(25,227,200,.55)}.cSeg button.lock{opacity:.8}.cSeg button.arm{color:#ffc24a;border-color:#ffc24a}.colBtn{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;font-size:14px;padding:9px 12px}.colBtn .cv{margin-left:auto;color:var(--teal)}.sw{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.25);box-shadow:inset 0 -3px 6px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.3);font-size:12px;color:#fff;flex:none}.colGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:10px;padding:10px;border-radius:12px;background:rgba(4,9,20,.55);border:1px solid rgba(143,162,196,.14)}.colSw{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;background:transparent;border:1px solid transparent;border-radius:10px}.colSw .sw{width:30px;height:30px}.colSw small{font-size:11px;color:#c6d2ea;text-align:center;line-height:1.1}.colSw.on{border-color:var(--teal);background:rgba(25,227,200,.1)}.colSw:hover{background:rgba(143,162,196,.1)}.mods{display:flex;flex-direction:column;gap:0}.gStepT{font-size:14px;margin:-4px 0 12px}#cars .cust{grid-column:1/-1;margin-top:0}.mods button{font-size:14px;padding:8px 11px}.mods button.on{background:var(--teal);color:#04211d;border-color:var(--teal)}.mods button.arm{color:#ffc24a;border-color:#ffc24a}
+.cust{margin-top:14px;border:1px solid rgba(143,162,196,.18);border-radius:14px;background:rgba(6,12,26,.35);overflow:hidden}.custT{width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;border-radius:0;padding:13px 16px;font-size:15px}.custT .cv{color:var(--teal);transition:transform .2s}.custT.on .cv{transform:rotate(180deg)}#custP{padding:4px 14px 14px}.cRow{padding:10px 0;border-top:1px solid rgba(143,162,196,.12)}.cRow:first-child{border-top:0}.cHd{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.cHd small{color:#8fa2c4;font-size:12px}.cSeg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.cSeg button{font-size:13px;padding:8px 6px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px}.cSeg button small{font-size:11px;color:#8fa2c4;font-weight:500;margin-top:2px}.cSeg button.on{background:linear-gradient(180deg,#3af0d6,#14cdb3);color:#04211d;border-color:var(--teal)}.cSeg button.own{border-color:rgba(25,227,200,.55)}.cSeg button.lock{opacity:.8}.cSeg button.arm{color:#ffc24a;border-color:#ffc24a}.colBtn{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;font-size:14px;padding:9px 12px}.colBtn .cv{margin-left:auto;color:var(--teal)}.sw{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.25);box-shadow:inset 0 -3px 6px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.3);font-size:12px;color:#fff;flex:none}.colGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:10px;padding:10px;border-radius:12px;background:rgba(4,9,20,.55);border:1px solid rgba(143,162,196,.14)}.colSw{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;background:transparent;border:1px solid transparent;border-radius:10px}.colSw .sw{width:30px;height:30px}.colSw small{font-size:11px;color:#c6d2ea;text-align:center;line-height:1.1}.colSw.on{border-color:var(--teal);background:rgba(25,227,200,.1)}@media(hover:hover){.colSw:hover{background:rgba(143,162,196,.1)}}.mods{display:flex;flex-direction:column;gap:0}.gStepT{font-size:14px;margin:-4px 0 12px}#cars .cust{grid-column:1/-1;margin-top:0}.mods button{font-size:14px;padding:8px 11px}.mods button.on{background:var(--teal);color:#04211d;border-color:var(--teal)}.mods button.arm{color:#ffc24a;border-color:#ffc24a}
 .achL>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid #1d2a44;border-radius:10px;margin:6px 0;opacity:.75}.achL>div.got{border-color:var(--teal);opacity:1}.achL b{display:block}.achL small{color:#8fa2c4}
 .achL>div.rw{border-color:#ffd84a;opacity:1;cursor:pointer;background:rgba(255,216,74,.07);user-select:none;-webkit-user-select:none;touch-action:manipulation}.achL>div.rw.arm{background:rgba(255,216,74,.22)}.achL>div.busy{opacity:.5;pointer-events:none}
 .achL>div.pg{background:linear-gradient(90deg,rgba(25,227,200,.12) var(--q),transparent var(--q))}.achV{text-align:right;white-space:nowrap;font-weight:700}.achV small{display:block;font-weight:400;font-size:11px}
@@ -66,7 +66,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mut)}
 .keys kbd{display:inline-block;min-width:26px;text-align:center;font:700 12px 'Silkscreen',monospace;color:var(--ink);background:#0a1326;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:3px 6px;margin-right:6px}
 .set{display:grid;gap:14px}
-.set label{display:grid;gap:6px;font-weight:500}
+.set label,.set .fld{display:grid;gap:6px;font-weight:500}
 .set .chk{display:flex;gap:10px;align-items:center}.set .chk input{flex:0 0 18px;width:18px;height:18px;margin:0}.ctlBtn{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:left;gap:2px 10px;padding:12px 14px;width:100%}.ctlBtn span{grid-column:1;font-size:12px;font-weight:400}.ctlBtn i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:22px;color:var(--teal)}
 .code{font:700 40px/1 'Silkscreen',monospace;color:var(--org);letter-spacing:6px}
 .plist{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
@@ -154,10 +154,10 @@ h1{text-shadow:0 5px 0 #08544c,0 0 34px rgba(25,227,200,.28)}
 h2{font-size:22px;letter-spacing:.2px}
 h3{font:700 12px/1.2 'Space Grotesk';text-transform:uppercase;letter-spacing:1.4px;color:#7f93b8;margin:20px 0 9px}
 button{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .1s}
-button:hover:not(:disabled){border-color:var(--teal);box-shadow:0 0 0 1px rgba(25,227,200,.25),0 6px 18px rgba(0,0,0,.25)}
+@media(hover:hover){button:hover:not(:disabled){border-color:var(--teal);box-shadow:0 0 0 1px rgba(25,227,200,.25),0 6px 18px rgba(0,0,0,.25)}}
 button:active:not(:disabled){transform:translateY(1px) scale(.99)}
 button.pri{background:linear-gradient(180deg,#3af0d6,#14cdb3);box-shadow:0 8px 24px rgba(25,227,200,.22),inset 0 1px 0 rgba(255,255,255,.35)}
-button.pri:hover:not(:disabled){box-shadow:0 10px 30px rgba(25,227,200,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+@media(hover:hover){button.pri:hover:not(:disabled){box-shadow:0 10px 30px rgba(25,227,200,.35),inset 0 1px 0 rgba(255,255,255,.35)}}
 .homeBtns button{position:relative;overflow:hidden;padding:22px 22px 20px;border-radius:16px;min-height:112px;justify-content:flex-end}
 .homeBtns button::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),transparent 70%);pointer-events:none}
 .homeBtns button:not(.pri){background:linear-gradient(180deg,#18284a,#111d38)}
@@ -173,16 +173,16 @@ details.help>summary{cursor:pointer;list-style:none;padding:13px 16px;font-weigh
 details.help>summary::-webkit-details-marker{display:none}
 details.help>summary::after{content:'+';font:700 18px/1 'Silkscreen',monospace;color:var(--teal)}
 details.help[open]>summary::after{content:'−'}
-details.help>summary:hover{color:var(--ink)}
+@media(hover:hover){details.help>summary:hover{color:var(--ink)}}
 details.help>summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:14px}
 details.help>div{padding:0 16px 14px}
 details.help .keys{margin-top:0}
 .seg{gap:4px;padding:4px;background:rgba(6,12,26,.55);border:1px solid rgba(143,162,196,.14);border-radius:13px}
 .seg button{background:transparent;border-color:transparent;border-radius:10px;min-height:40px;color:#b9c7e2}
-.seg button:hover:not(:disabled){background:rgba(25,227,200,.08);box-shadow:none}
+@media(hover:hover){.seg button:hover:not(:disabled){background:rgba(25,227,200,.08);box-shadow:none}}
 .seg button.on{box-shadow:0 4px 14px rgba(25,227,200,.25)}
 .carc{border-radius:14px;background:linear-gradient(180deg,#0f1c36,#0a1427)}
-.carc:hover:not(:disabled){transform:translateY(-2px)}
+@media(hover:hover){.carc:hover:not(:disabled){transform:translateY(-2px)}}
 .carc.on{box-shadow:0 0 0 2px var(--teal) inset,0 10px 28px rgba(25,227,200,.18)}
 .accBox{border-radius:14px;background:rgba(6,12,26,.45)}
 @media(max-height:500px){.homeBtns button{min-height:0;padding:12px 14px}.homeBtns .ico{display:none}details.help{margin-top:10px}}
@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.2 · v3.94</div>
-<script>window.MAKAS_BUILD='202612221100'</script>
+<script>window.MAKAS_BUILD='202612221515'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -357,14 +357,14 @@ details.help .keys{margin-top:0}
    <label class="chk"><input type="checkbox" id="tcs">Çekiş kontrolü (TCS): hızlanırken patinajı keser, el freniyle drifte girince kendiliğinden çekilir</label>
    <label class="chk"><input type="checkbox" id="esp">Denge kontrolü (ESP): sadece araba belirgin savrulunca hafifçe toparlar, tuttuğun drifte karışmaz. Kapatırsan her şey sende, yanlış gazda spin atarsın</label>
    <label class="chk"><input type="checkbox" id="mb">Hareket bulanıklığı: hızlandıkça ekranın kenarları akar, kapatırsan görüntü daha keskin olur</label>
-   <label>Grafik<div class="seg" id="sPix"><button data-v="0">Yüksek</button><button data-v="1">Orta</button><button data-v="2">Retro piksel</button></div></label>
+   <div class="fld">Grafik<div class="seg" id="sPix"><button data-v="0">Yüksek</button><button data-v="1">Orta</button><button data-v="2">Retro piksel</button></div></div>
    <label>Ses <input type="range" id="vol" min="0" max="1" step="0.05"></label>
    <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button id="hardReset">Hard reset</button><span style="opacity:.7;font-size:.9em">Oyunu en son sürümle yeniden yükler (Ctrl+F5 gibi). Ayarların ve rekorların silinmez.</span></div>
   </div>
   <div class="set hide" id="setCtl">
-   <label>Direksiyon<div class="seg" id="sSteer"><button data-v="kb" class="dOnly">Klavye</button><button data-v="mouse" class="dOnly">Mouse</button><button data-v="touch" class="tOnly">Parmakla kaydır</button><button data-v="tilt" class="tOnly">Telefonu eğ</button></div></label>
-   <label>Vites<div class="seg" id="sGbx"><button data-v="auto">Otomatik</button><button data-v="manual">Manuel</button></div></label>
-   <label>Dokunmatik kontroller<div class="seg" id="sTouch"><button data-v="auto">Otomatik</button><button data-v="on">Açık</button><button data-v="off">Kapalı</button></div><span class="mut" style="font-size:12px">Dokunmatik ekranlı bilgisayarda ekrandaki tuşları açıp kapatır.</span></label>
+   <div class="fld">Direksiyon<div class="seg" id="sSteer"><button data-v="kb" class="dOnly">Klavye</button><button data-v="mouse" class="dOnly">Mouse</button><button data-v="touch" class="tOnly">Parmakla kaydır</button><button data-v="tilt" class="tOnly">Telefonu eğ</button></div></div>
+   <div class="fld">Vites<div class="seg" id="sGbx"><button data-v="auto">Otomatik</button><button data-v="manual">Manuel</button></div></div>
+   <div class="fld">Dokunmatik kontroller<div class="seg" id="sTouch"><button data-v="auto">Otomatik</button><button data-v="on">Açık</button><button data-v="off">Kapalı</button></div><span class="mut" style="font-size:12px">Dokunmatik ekranlı bilgisayarda ekrandaki tuşları açıp kapatır.</span></div>
    <div class="row tOnly"><button id="tCal">Eğimi ortala</button><span class="mut" style="font-size:12px">Telefonu düz tuttuğun açıda basınca orası merkez olur.</span></div>
    <label class="chk tOnly"><input type="checkbox" id="tinv">Eğim yönünü ters çevir (telefonu sağa eğince araba sola gidiyorsa)</label>
    <label><span class="dOnly">Mouse hassasiyeti</span><span class="tOnly">Direksiyon hassasiyeti</span> <input type="range" id="sens" min="0.3" max="2.2" step="0.05"></label>
@@ -3923,7 +3923,7 @@ function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlo
 addEventListener('resize',()=>placeCust());
 $('custT').addEventListener('click',()=>{CUST.open=!CUST.open;CUST.arm=null;CUST.colOpen=false;syncAll()});
 syncs.push(renderMods,segWire('rmode',()=>RMODE[cfg.rmode]?cfg.rmode:'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode]||RMODE.classic;$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
-syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
+syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('sSteer',()=>cfg.steer,v=>{if(isTouch!==(v==='touch'||v==='tilt'))return;cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});
 // hard reset: drop the offline copy (service worker + caches) and reload from the network; saved settings and records stay
 $('hardReset').addEventListener('click',async()=>{const b=$('hardReset');b.disabled=true;b.textContent='Yenileniyor…';

@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.04</div>
-<script>window.MAKAS_BUILD='202612222233'</script>
+<script>window.MAKAS_BUILD='202612222238'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -3359,7 +3359,7 @@ function bikeModelMT(o){const col=o.col,col2=o.col2||'#16181b',acc=o.col3||'#19b
   stPaint:toSt(merge(SP)),stMatte:toSt(merge(SM)),fw:bkWheel(rf,0.085,[[-0.06,0.149],[0.06,0.149]],o.rim,1.4),rw:bkWheel(rr,0.1,[[0.085,0.122]],o.rim,1.8),
   lp:{hx:0.03,hy:hY-0.01,hz:(hZ-0.03)/q,ix:0.135,iy:hY-0.05,iz:(hZ+0.04)/q,ty:0.935,tz:0.85,rx:0.125,ry:0.61,rz:0.93},
   rider:merge(R),pas:merge(P),plate:{y:0.53,z:0.98*q+0.007,rx:-0.3},mirs:[-1,1].map(s=>({s,x:s*0.32,y:bY+0.235,z:bZ-0.015+0.0256,ry:s*0.1,rz:s*0.1})),
-  dash:{y:dY,z:dZ+0.004,rx:dRx,w:0.13,h:0.075},eye:{x:0,y:1.38,F:0.06*q},cluster:{y:dY,F:-dZ},wheels:[],len:o.L,wid:o.W}}
+  dash:{y:dY+0.015,z:dZ+0.013,rx:dRx,w:0.13,h:0.075}/* ekran yuvanın 2 cm önünde (yüzey normali boyunca), yoksa kutunun içinde kalıp kara görünüyordu */,eye:{x:0,y:1.38,F:0.06*q},cluster:{y:dY,F:-dZ},wheels:[],len:o.L,wid:o.W}}
 const bkPlateGeo=new THREE.PlaneGeometry(0.26,0.059);
 function makeBikeMesh(g){const grp=new THREE.Group();
  const add=(par,geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;par.add(m);return m};

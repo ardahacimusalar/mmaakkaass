@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.17: Fiesta dizel, 5000 devir kesici, 2000 devire kadar pop bang, 2013 kasa
+- Ford Fiesta artık 1.6 TDCi dört silindir turbo dizel: kesici 5000 devirde (gösterge kırmızısı da 5000), vites atma 4750, düşük devirde dolgun tork. Son dişli 2.8'den 2.15'e indi, son hız düşmesin diye: 0-100 3,05 sn, 0-200 7,3 sn, son hız 396 km/s (öncesi 3,15 / 7,9 / 394). Ses dizele göre (4 silindir, daha kalın ve pürüzlü).
+- Yalnız Fiesta: gaz bırakınca pop bang (crackle, popcorn ve sert patlamalar) sabit 3,5 saniye değil, devir 2000'e inene kadar sürüyor; ECU'suz da çalışıyor ve egzozdan alev atıyor (uzaktaki oyunculara da). Diğer dizeller (Egea) ECU'suz eskisi gibi sessiz, diğer araçlar değişmedi.
+- Kasa 2013 Fiesta'ya yaklaştı: arkası kısa ve dik hatchback, büyük arka cam, cam yanlarında yükselen uzun stoplar (kırmızı, altta beyaz geri vites bölümü, yana sarılan parça), bagaj kapağı derzleri, plakanın üstünde Ford logolu krom şerit, sağ altta Fiesta yazısı, gövde renginde spoyler ve üçüncü stop, koyu alt tampon ve köşelerde kırmızı reflektörler. Önde farlar uzun ve kanada doğru yükselen tek parça gibi, ızgara yamuk ve krom çerçeveli, sis farları yuvarlak.
+- Testler: tests/unit/fiestapop.test.mjs (pop bang 2000 devire kadar, altında sessiz, Egea sessiz), fiesta.test.mjs dizel değerleri, bf32_41 uzak/yerel alev kuralına pop bang'li dizel eklendi.
+
 ## mm v4.16: Ford Fiesta (lacivert, 55 BR 744)
 - Arda'nın isteği ve fotoğrafları: makyajlı Mk7 Fiesta, 5 kapı hatchback, lacivert, plaka 55 BR 744. Garajda 106'nın hemen altında (FE1 ile 106 arası, rank 610).
 - Model: geniş yamuk ızgara (krom yatay çubuklar ve çerçeve), Ford oval, yatık farlar, yuvarlak sis farları, dik yüksek stoplar, tavan rüzgârlığı, plakanın üstünde krom şerit, arkada krom "Fiesta" yazısı, cam altında krom şerit, gümüş 5 kollu jant, tavan anteni.

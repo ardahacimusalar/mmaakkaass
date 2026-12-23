@@ -17,14 +17,15 @@ t('BF-32: motorun ön kalkışı (pitch) 14. alanda gider, alıcı okur, uzak mo
 
 // flameUpd'yi gerçek koddan alıp uzak araç kod parçasını çalıştırır
 const flame=fnBody('function flameUpd(st,gear,thr,rpm,max,cuts,dt,pc,hc)');
-const remote=blockAt('if(!(PS[r.c].dsl&&!r.ec))');
+const remote=blockAt('if(!(PS[r.c].dsl&&!r.ec&&!PS[r.c].pb))');
 const runRemote=(spec,ec,frames)=>{const ctx={PS:[spec],PDEF:[{}],FDT:1/60,rm:{},draws:0,Math};vm.createContext(ctx);
  vm.runInContext('var HCF=0;'+flame+';function drawFlame(){draws++};var r={c:0,ec:'+ec+',gear:3,thr:1,rpm:'+(spec.rpmMax-10)+',cuts:0,_fs:{}};',ctx);
  let restored=true;for(let f=0;f<frames;f++){vm.runInContext('if('+f+'%5===0)r.cuts++;HCF=0.123;'+remote+';if(HCF!==0.123)throw new Error("HCF bozuldu")',ctx)}return ctx.draws};
 t('BF-41: ECU\'suz dizel (yerel ve uzak) alev atmaz, Hard cut takılı dizel atar',()=>{
- assert.match(S,/const fk=live&&!\(car\.spec\.dsl&&!car\.spec\.ecu\)\?flameUpd\(/);
+ assert.match(S,/const fk=live&&!\(car\.spec\.dsl&&!car\.spec\.ecu&&!car\.spec\.pb\)\?flameUpd\(/);
  assert.equal(runRemote({dsl:1,rpmMax:5000},0,600),0,'ECU\'suz dizel uzakta alev atmamalı');
- assert.ok(runRemote({dsl:1,rpmMax:5000},1,600)>0,'Hard cut dizel alev atmalı')});
+ assert.ok(runRemote({dsl:1,rpmMax:5000},1,600)>0,'Hard cut dizel alev atmalı');
+ assert.ok(runRemote({dsl:1,pb:2000,rpmMax:5000},0,600)>0,'v4.17: pop bang\'li dizel (Fiesta) ECU\'suz da alev atmalı')});
 t('BF-33: uzak aracın alevi ECU\'ya göre: Hard cut her kesişte, yerel HCF bozulmaz',()=>{
  assert.match(S,/r\.ec=pr\.ec===1\?1:0/);assert.match(S,/\],ec:car\.spec\.ecu\?1:0,/);
  const hc=runRemote({rpmMax:7000},1,600),st=runRemote({rpmMax:7000},0,600);

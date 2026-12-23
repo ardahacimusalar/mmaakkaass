@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.15</div>
-<script>window.MAKAS_BUILD='202612232305'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.16</div>
+<script>window.MAKAS_BUILD='202612232344'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -520,7 +520,13 @@ const PS=[
   tc:[[1200,0.6],[2500,0.76],[4000,0.9],[5500,0.98],[6500,1.0],[7500,0.97],[8750,0.9],[9500,0.8],[10000,0.72]],
   whE:[15,170,190,26,0.09,0.32,0.03],
   lnMax:0.84,whG:0.58,whMax:0.26,whGr:3,stG:0.98,stMax:0.13,eng:'689 cc CP2 paralel twin, 270° krank',
-  note:'689 cc CP2 iki silindir, 270° krank, 6 vites, 184 kg. Alttan dolu tork: 15-170 arası gazda ön kalkar. 340’a kadar çeker, +100 HP ile 360'}
+  note:'689 cc CP2 iki silindir, 270° krank, 6 vites, 184 kg. Alttan dolu tork: 15-170 arası gazda ön kalkar. 340’a kadar çeker, +100 HP ile 360'},
+ // v4.16: Ford Fiesta (Mk7 makyajlı, 5 kapı hatchback), lacivert, 55 BR 744: garajda FE1 ile 106 arasında (Arda: 106'nın bir altı).
+ // 1.0 EcoBoost üç silindir turbo, oyunda 650 beygir, 1050 kilo, 6 vites, önden çekiş: FE1'den çevik ve hızlı, 106 kadar sert kalkmaz
+ {id:'fiesta',name:'Ford Fiesta',rank:610,hp:650,m:1050,stA:1.2,L:2.49,fw:0.62,mu:1.66,cda:0.24,gears:[3.4,2.15,1.55,1.18,0.95,0.74],hc:0.4,lx:1.32,lr:1.25,drv:'F',fd:2.8,dfk:1.9,gx:0.55,
+  rpmMax:6500,rpmUp:6250,rpmDn:3200,pkR:5800,tbo:0.14,spR:1400,spW:900,lag:0.15,len:3.97,wid:1.72,col:'#1b2645',cyl:3,
+  tc:[[900,0.55],[1500,0.9],[2200,1.12],[3500,1.16],[4500,1.08],[5500,1.0],[6000,0.94],[6500,0.86]],eng:'1.0 EcoBoost üç silindir turbo',
+  note:'Lacivert Fiesta, 55 BR 744: 1.0 EcoBoost turbo, 650 beygir, 1050 kilo, 6 vites, önden çekiş, 390 km/s. FE1’den çevik, 106’nın hemen altında'}
 ];
 // v4.12: the speedo's scale comes from the top-gear limiter speed; a gearbox upgrade recomputes it so the needle never runs off the dial (FC5 reaches 600)
 function vDialOf(s){const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;return vt<=330?320:vt<=410?400:vt<=550?560:640}
@@ -555,7 +561,9 @@ function tyXY(Fm,sy,dem){
 const STA=[[0,.85],[40,.88],[80,.98],[120,1.15],[160,1.4],[200,1.6],[250,1.8],[320,1.95]];
 const STG=[[30,60,100,150,200,250,300],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.05,1.13,1.25,1.40,1.56,1.74,1.95],[1.06,1.20,1.29,1.45,1.58,1.72,1.91],[1.07,1.21,1.35,1.46,1.43,1.34,1.30],[1.08,1.19,1.19,1.28,1.36,1.38,1.44],[1.3,1.6,1.48,1.70,1.86,2.02,2.26],[1.02,1.09,1.10,1.14,1.27,1.33,1.40],
  // BF-39: rows for fiorino, toros, r250, fe1, p106, r25, i20, mt07 (they used the Supra row). Each starts from the Supra row; only the speeds where it turned less than asked were raised (sim, half input, no trim), so nothing turns softer than before
- [1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.06,1.21,1.32,1.49,1.61,2.1,2.5],[1.16,1.46,2.14,1.93,1.61,1.73,1.89],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.17,1.51,2.34,2.46,1.89,1.73,1.89],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.31,2.36,3.69,3.31,2.41,1.97,1.89]].map((r,i,A)=>i?A[0].map((k,j)=>[k,r[j]]):null).slice(1);
+ [1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.06,1.21,1.32,1.49,1.61,2.1,2.5],[1.16,1.46,2.14,1.93,1.61,1.73,1.89],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.17,1.51,2.34,2.46,1.89,1.73,1.89],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.31,2.36,3.69,3.31,2.41,1.97,1.89],
+ // v4.16: Ford Fiesta starts from the Supra row like the others
+ [1.06,1.21,1.32,1.49,1.61,1.73,1.89]].map((r,i,A)=>i?A[0].map((k,j)=>[k,r[j]]):null).slice(1);
 const STC=[[0,1.0],[60,1.05],[100,1.3],[150,1.75],[200,2.1],[250,2.6],[320,3]];
 // keyboard and mouse on a computer get an arcade target: a clearly tighter turn at every speed
 const STAD=[[0,2.0],[40,2.0],[80,2.15],[120,2.35],[160,2.6],[200,2.85],[250,3.05],[320,3.2]],STCD=[[0,3],[100,4.2],[150,5.5],[200,6.2],[250,6.6],[320,7]];
@@ -1231,7 +1239,7 @@ const MCAT=[{k:'eng',n:'Motor',t:['eng1','eng2','eng3'],lb:['Stage 1','Stage 2',
  {k:'brk',n:'Fren',t:['brk0','brk1'],lb:['Spor','Yarış'],d:'Frenlemeyi artırır'},
  {k:'wgt',n:'Hafifletme',t:['wgt1','wgt2','wgt3'],lb:['Stage 1','Stage 2','Stage 3'],d:'Aracı hafifletir, daha hızlı ivmelenir'}];
 const MCAT_OF=k=>MCAT.find(c=>c.t.includes(k));
-const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},i20:{e:1.05},toros:{e:1.1},r250:{e:1.1,w:0.5},r25:{e:1.1,w:0.5},mt07:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},p106:{e:1.6,t:1.4,w:1.5}};
+const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},i20:{e:1.05},toros:{e:1.1},r250:{e:1.1,w:0.5},r25:{e:1.1,w:0.5},mt07:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},fiesta:{e:1,t:0.8},p106:{e:1.6,t:1.4,w:1.5}};
 const ownMods=id=>{const o=((ACC.p&&ACC.p.mods)||[]).filter(x=>x.startsWith(id+':')).map(x=>x.split(':')[1]);
  // BF-29: Pop corn (ecu2) left the shop in v4.00; whoever bought it owns Hard cut (ecu1), so the panel shows it, it is never sold twice and it can be switched off
  const i=o.indexOf('ecu2');if(i>=0){o.splice(i,1);if(!o.includes('ecu1'))o.push('ecu1')}return o};
@@ -1248,7 +1256,7 @@ function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=M
  o.ecu=m.includes('ecu1')||m.includes('ecu2')?1:0;// v4.00: Pop corn is gone from the shop; anyone who bought it keeps it and gets Hard cut
  o.modded=m;return o}
 // @acc-core-begin (tests/emu bu bölümü olduğu gibi çalıştırır)
-const CAR_PRICE=PRICE.car,carPrice=id=>(PRICE.carX&&PRICE.carX[id])||PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106','i20','mt07'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
+const CAR_PRICE=PRICE.car,carPrice=id=>(PRICE.carX&&PRICE.carX[id])||PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106','i20','mt07','fiesta'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:PRICE.map,n:'Konya çölü'},kar:{price:PRICE.map,n:'Karadeniz',need:'col'},w_clr:{price:PRICE.wx,n:'Açık hava'},w_rain:{price:PRICE.wx,n:'Yağmur'},w_fog:{price:PRICE.wx,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
 const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:{pts:0,t:0,g:0},
@@ -1930,6 +1938,8 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:0.4,grit:0.6,lmp:0.7,vt:5000,vh:{4:0.7,8:1,12:0.85,16:0.6,20:0.35,24:0.25,6:0.2}},
  // FE1: small single turbo, smoother and deeper than the FC5, with a clear spool and whoosh
  fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5,lmp:0.6},
+ // Fiesta 1.0 EcoBoost: three cylinders fire 3 times per cycle, an off-beat thrum with a clear turbo whistle
+ fiesta:{h:{3:1,6:0.62,1:0.3,2:0.22,9:0.3,12:0.14,4:0.12},lp:1.08,turbo:0.85,grit:0.65,lmp:0.75},
  // 106: small four with an open intake and a straight-through exhaust, raspy and high
  p106:{h:{4:1,8:0.72,2:0.3,12:0.5,16:0.32,6:0.22,10:0.14},lp:1.28,turbo:0,grit:1.05}};
 let HCF=0;// v4.00: strength of the last Hard cut pop, read by the exhaust flame
@@ -2763,6 +2773,9 @@ function fitPlates(g){if(g._pf)return;g._pf=1;const ms=[g.paint,g.apil,g.chrome,
  if(g.style==='civic'){// chrome CIVIC lettering on the boot lid, right of the plate
   o.set(0.5,0.73,8);d.set(0,0,-1);rc.set(o,d);const h=rc.intersectObjects(ms,false)[0];
   if(h){const n=h.face?h.face.normal:{y:0.2,z:0.98};g.stick={x:0.5,y:0.73,z:h.point.z+0.006,rx:-Math.atan2(n.y,n.z),kind:'civic'}}}
+ if(g.style==='fiesta'){// v4.16: chrome "Fiesta" script at the lower right of the tailgate, beside the plate
+  o.set(0.47,0.6,8);d.set(0,0,-1);rc.set(o,d);const h=rc.intersectObjects(ms,false)[0];
+  if(h){const n=h.face?h.face.normal:{y:0.1,z:0.99};g.stick={x:0.47,y:0.6,z:h.point.z+0.006,rx:-Math.atan2(n.y,n.z),kind:'fiesta'}}}
  if(g.style==='i20'){// v3.88: "Furkan Çavuşlu" on the tailgate, under the rear plate
   {const a=furkMat().asp,w=Math.min(0.56,0.075*a);placeStick(g,surf,0.84-0.11/2-0.012-w/a/2,w,w/a,'furkan')}}
  if(g.style==='egea'){// "İrem ♥ Mert" on the boot lid, between the chrome strip and the plate
@@ -2786,6 +2799,10 @@ function scriptSticker(parts,px,b=0){// v4.12: b>0 thickens the letters (a dark 
 let _stk=null;function stickMat(){return _stk||(_stk=scriptSticker(['Betül'],120,0.07))}
 let _ays=null;function ayseMat(){return _ays||(_ays=scriptSticker(['Ayşe'],120))}
 const civGeo=new THREE.PlaneGeometry(0.3,0.05);let _civ=null;
+const fiesGeo=new THREE.PlaneGeometry(0.2,0.06);let _fis=null;
+function fiesMat(){if(_fis)return _fis;const c=cvs(300,90,(x,w,h)=>{x.clearRect(0,0,w,h);x.font='italic 700 62px "Brush Script MT","Segoe Script",cursive';x.textAlign='center';x.textBaseline='middle';
+ x.lineWidth=5;x.strokeStyle='rgba(20,22,26,.85)';x.strokeText('Fiesta',w/2,h/2+2);const g=x.createLinearGradient(0,10,0,h-10);g.addColorStop(0,'#ffffff');g.addColorStop(0.5,'#9aa1a9');g.addColorStop(0.55,'#e8ecef');g.addColorStop(1,'#b8bec5');x.fillStyle=g;x.fillText('Fiesta',w/2,h/2+2)});
+ _fis=new THREE.MeshPhongMaterial({map:tex(c),transparent:true,alphaTest:0.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,shininess:90,specular:0x888888});return _fis}
 function civMat(){if(_civ)return _civ;const c=cvs(360,60,(x,w,h)=>{x.clearRect(0,0,w,h);x.font='800 46px "Eurostile","Arial Black",sans-serif';x.textAlign='center';x.textBaseline='middle';
  const t='C I V I C';x.lineWidth=6;x.strokeStyle='rgba(20,22,26,.85)';x.strokeText(t,w/2,h/2+2);const g=x.createLinearGradient(0,6,0,h-6);g.addColorStop(0,'#ffffff');g.addColorStop(0.5,'#9aa1a9');g.addColorStop(0.55,'#e8ecef');g.addColorStop(1,'#b8bec5');x.fillStyle=g;x.fillText(t,w/2,h/2+2)});
  _civ=new THREE.MeshPhongMaterial({map:tex(c),transparent:true,alphaTest:0.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,shininess:90,specular:0x888888});return _civ}
@@ -3212,7 +3229,45 @@ const PDEF=[
    S.push(bxS((g.Wg||W-0.24)+0.02,0.04,0.13,0,roof-0.006,gh[1][0]+0.005,col,6));
    for(const[x]of o.exh)C.push(cylZ(0.04,0.14,14,x,o.cl+0.14,-L/2+0.02,'#a3a9b0'))}},
  // Yamaha MT-07, Cyan Storm rengi: koyu gri depo ve kepçeler, camgöbeği jant ve şeritler; susturucu motorun altında sağda
- {bike:1,style:'bike',kit:'mt07',rim:'#19b6d3',acc:'#19b6d3',plate:'50 ABH 0405',L:2.085,W:0.78,col:'#555b63',col2:'#16181b',col3:'#19b6d3',col4:'#9aa0a8',wb:1.395,rf:0.30,rr:0.315,rake:24.2,exh:[[0.176]],exy:0.2,exz:0.297}
+ {bike:1,style:'bike',kit:'mt07',rim:'#19b6d3',acc:'#19b6d3',plate:'50 ABH 0405',L:2.085,W:0.78,col:'#555b63',col2:'#16181b',col3:'#19b6d3',col4:'#9aa0a8',wb:1.395,rf:0.30,rr:0.315,rake:24.2,exh:[[0.176]],exy:0.2,exz:0.297},
+ // v4.16: Ford Fiesta Mk7 makyajlı (2013-2017), lacivert beş kapı: geniş yamuk ızgara (yatay krom çubuklar, krom çerçeve), üstünde Ford
+ // oval, ızgaradan çamurluğa uzanan yatık farlar, yuvarlak sis farları; arkada dik ve yüksek stoplar, tavan rüzgârlığı, plakanın
+ // üstünde krom şerit, sağ altta "Fiesta" yazısı; camların altında krom şerit, gümüş 5 kollu jant, kısa tavan anteni, koyu arka camlar
+ {player:1,style:'fiesta',flare:0.03,beltY:1,chromeTrim:true,beltH:0.022,det:{rep:'mirror',ant:'mast',rwip:true,seam:false},cp:0.2,plate:'55 BR 744',noBadge:true,L:3.97,W:1.72,col:'#1b2645',cl:0.13,wr:0.31,fa:3.97/2-0.79,wb:2.49,tk:1.47,tyw:0.195,
+  top:[[0,0.54],[0.004,0.76],[0.012,0.9],[0.03,0.97],[0.06,0.995],[0.1,1.0],[0.4,0.99],[0.72,0.975],[0.78,0.955],[0.85,0.915],[0.92,0.87],[0.96,0.82],[0.985,0.74],[0.996,0.63],[1,0.54]],
+  gh:[[0.06,1.0],[0.2,1.355],[0.57,1.385],[0.745,0.975]],arc:0.025,wg:0.85,doors:4,rear:true,cowl:0.1,hoodIn:0.26,
+  ly:0.72,hx:0.58,hw:0.4,hh:0.1,ty:0.86,tx:0.65,tw:0.17,th:0.25,ry:0.86,rpy:0.66,fpy:0.44,exh:[[0.42]],eyeBack:0.85,fuel:1,
+  pf:0.8,cf:0.15,pr:0.55,cr:0.11,tumb:0.15,crown:0.035,rimR:0.7,handle:'#1b2645',skirt:'#1b2645',mir:'#1b2645',glass:'#0b0f15',
+  rim:{n:5,dbl:false,c:'#c3c8ce',lip:'#c3c8ce',cal:'#6f747b',cap:'#1b3a8c'},sw:{n:3,r:0.18,badge:'#1b3a8c',grip:'#1e1f22',btn:'#c3c8ce'},
+  int:{dash:'#1a1b1e',acc:'#6b7078',seat:'#26282d',seat2:'#3a3d44',door:'#222428',trim:'#2a2c31',liner:'#bdbdb8'},shirt:'#3a2f2a',
+  lamps:g=>{const{H,Tl,C,M,W}=g;
+   for(const s of[-1,1]){
+    // long swept headlight: starts low at the grille's top corner and climbs out and back into the wing, dark housing, projector and LED strip
+    for(let i=0;i<4;i++)g.dec(1,0.1,0.13-i*0.014,s*(0.44+i*0.088),0.7+i*0.022,'#151a22',C,1,0.003);
+    g.dec(1,0.075,0.05,s*0.6,0.712,'#fff',H,1,0.008);g.dec(1,0.06,0.04,s*0.7,0.73,'#fff',H,1,0.008);
+    for(let i=0;i<4;i++)g.dec(1,0.09,0.01,s*(0.45+i*0.088),0.668+i*0.02,'#fff',H,1,0.008);
+    // round fog lamp in a black pocket at the bumper corner
+    g.dec(1,0.15,0.11,s*0.68,0.38,'#0e0f11',M,1,0.012);H.push(cylZ(0.04,0.03,18,s*0.68,0.38,g.frontF(0.38)-0.004,'#fff'));
+    // tall tail light high on the rear corner, beside the rear glass, wrapping a little onto the side
+    const yt=0.86,Ft=g.rearF(yt);C.push(bxS(0.17,0.25,0.06,s*0.65,yt,Ft+0.02,'#300a0c'));
+    Tl.push(bxS(0.14,0.1,0.03,s*0.655,yt+0.06,Ft,'#fff'));Tl.push(bxS(0.12,0.05,0.03,s*0.65,yt-0.085,Ft,'#fff'));M.push(bxS(0.11,0.045,0.032,s*0.65,yt-0.02,Ft-0.001,'#e8e8e8'));
+    C.push(bxS(0.04,0.22,0.1,s*(W/2-0.035),yt,Ft+0.05,'#300a0c'))}
+   // third brake light in the roof spoiler
+   Tl.push(bxS(0.3,0.028,0.012,0,g.gh[1][1]+0.03,g.gh[1][0]-0.13,'#fff'))},
+  more:g=>{const{S,M,C,L,W,roof,gh,o,col}=g;
+   // wide trapezoid grille, narrower at the bottom: black mesh, chrome horizontal bars and a chrome frame round the top and sides
+   for(let i=0;i<8;i++){const w=0.9-i*0.035,y=0.62-i*0.03;g.dec(1,w,0.032,0,y,'#0d0e10',M,6,0.006);if(i%2===0&&i<7)g.dec(1,w-0.04,0.009,0,y+0.004,'#c9ced4',C,6,0.01);
+    for(const s of[-1,1])g.dec(1,0.016,0.034,s*(w/2+0.004),y,'#c9ced4',C,1,0.011)}
+   g.dec(1,0.93,0.016,0,0.643,'#d4d8dc',C,6,0.011);g.dec(1,0.64,0.014,0,0.392,'#c9ced4',C,4,0.011);
+   // blue Ford oval with a chrome rim above the grille
+   {const Fo=g.frontF(0.675);C.push(bxS(0.16,0.068,0.02,0,0.675,Fo+0.01,'#d4d8dc',6));M.push(bxS(0.14,0.052,0.022,0,0.675,Fo+0.013,'#1b3a8c',6));C.push(bxS(0.09,0.012,0.024,0,0.676,Fo+0.015,'#e8ecef'))}
+   // slim black intake along the bottom of the bumper
+   g.dec(1,0.9,0.07,0,0.3,'#0e0f11',M,6,0.006);
+   // rear: chrome strip over the plate with the Ford oval, black diffuser band low on the bumper, roof spoiler over the rear glass
+   g.dec(-1,0.62,0.018,0,0.77,'#d4d8dc',C,4,0.007);{const Fr=g.rearF(0.77);C.push(bxS(0.12,0.05,0.02,0,0.77,Fr-0.012,'#d4d8dc',6));M.push(bxS(0.105,0.04,0.02,0,0.77,Fr-0.016,'#1b3a8c',6))}
+   g.dec(-1,W-0.24,0.1,0,0.36,'#141518',M,8,0.004);
+   S.push(bxS((g.Wg||W-0.24)+0.02,0.045,0.16,0,roof-0.006,gh[1][0]+0.005,col,6));
+   for(const[x]of o.exh)C.push(cylZ(0.035,0.12,14,x,o.cl+0.13,-L/2+0.02,'#a3a9b0'))}}
 ];
 // ---- motorcycles: one parametric model (RKS R250 first). A new bike only needs a PS entry with bike:1 and a PDEF entry with its
 // sizes and colours (wb wheelbase, rf/rr wheel radii, rake in degrees, col/col2 paint); the parts below scale from those numbers ----
@@ -3526,7 +3581,7 @@ function makePlayerMesh(g){const grp=new THREE.Group();
  let lever=null,hbl=null;if(!g.noLever){lever=new THREE.Mesh(leverGeo,intMat);lever.position.set(g.lever.x,g.lever.y,-g.lever.F);inner.add(lever);hbl=new THREE.Mesh(hbGeo,intMat);hbl.position.set(g.hbr.x,g.hbr.y,-g.hbr.F);inner.add(hbl)}
  fitPlates(g);
  for(const p of g.plates){const m=new THREE.Mesh(g.plateSty==='civic'?civPlateGeo:plateGeo,plateMat(g.plateTxt,g.plateSty));m.position.set(0,p.y,-p.F);m.rotation.y=p.r;grp.add(m)}
- if(g.stick){const k=g.stick.kind,m=k==='civic'?new THREE.Mesh(civGeo,civMat()):new THREE.Mesh(new THREE.PlaneGeometry(g.stick.w,g.stick.h),(k==='irem'?iremMat():k==='furkan'?furkMat():k==='ayse'?ayseMat():stickMat()).mat);m.position.set(g.stick.x,g.stick.y,g.stick.z);m.rotation.x=g.stick.rx||0;grp.add(m)}
+ if(g.stick){const k=g.stick.kind,m=k==='civic'?new THREE.Mesh(civGeo,civMat()):k==='fiesta'?new THREE.Mesh(fiesGeo,fiesMat()):new THREE.Mesh(new THREE.PlaneGeometry(g.stick.w,g.stick.h),(k==='irem'?iremMat():k==='furkan'?furkMat():k==='ayse'?ayseMat():stickMat()).mat);m.position.set(g.stick.x,g.stick.y,g.stick.z);m.rotation.x=g.stick.rx||0;grp.add(m)}
  if(g.heart){const m=new THREE.Mesh(heartGeo,heartMat());m.position.set(g.heart.x,g.heart.y,g.heart.z);grp.add(m)}
  grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,spin:0,player:true};scene.add(grp);return grp}
 function makeVehMesh(g){if(g.bike)return makeBikeMesh(g);if(g.player)return makePlayerMesh(g);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?shinyMat:vcMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);

@@ -4,6 +4,13 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.16: Ford Fiesta (lacivert, 55 BR 744)
+- Arda'nın isteği ve fotoğrafları: makyajlı Mk7 Fiesta, 5 kapı hatchback, lacivert, plaka 55 BR 744. Garajda 106'nın hemen altında (FE1 ile 106 arası, rank 610).
+- Model: geniş yamuk ızgara (krom yatay çubuklar ve çerçeve), Ford oval, yatık farlar, yuvarlak sis farları, dik yüksek stoplar, tavan rüzgârlığı, plakanın üstünde krom şerit, arkada krom "Fiesta" yazısı, cam altında krom şerit, gümüş 5 kollu jant, tavan anteni.
+- Değerler (Arda vermedi, değiştirilebilir): 1.0 EcoBoost 3 silindir turbo, 650 beygir, 1050 kilo, 6 vites, önden çekiş; 0-100 3,2 sn, 0-200 7,9 sn, son hız 394 km/sa. Fiyat diğer arabalar gibi 700.000.
+- Kurallar: shopCars listesine 'fiesta' eklendi (canlıda yayın gerekli).
+- Testler: tests/unit/fiesta.test.mjs (7), görüntü testi tests/shots fiesta, emülatör 252/252.
+
 ## mm v4.15: Karadeniz Agresif'te önde 20 araç, sıranın boşluğu hep açık
 - Arda'nın isteği: 300 km/s'te önündeki 200 m'de ortalama 20 araç, sol-sağ düzen aynı, koşu boyunca sürekli. Araç aralığı 0,5x, 4 şerit penceresi 14 m, aynı şeritte doğma payı 22 yerine 10 m (yalnız Karadeniz Agresif).
 - Görünmeyen bölgede bir sıranın boşluk şeridine (sıranın 60 m gerisinden önüne kadar) giren araç kaldırılır: sıra her zaman geçilebilir.

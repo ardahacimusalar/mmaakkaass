@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.11</div>
-<script>window.MAKAS_BUILD='202612230945'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.12</div>
+<script>window.MAKAS_BUILD='202612230959'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -475,7 +475,7 @@ const PS=[
   note:'4.5 V8: tam güç 9000 devirde, 7 ileri çift kavrama vitesi anında geçer. Orta motor, keskin ve çevik'},
  {id:'sahin',name:'Tofaş Doğan',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,gx:0.45,drv:'R',len:4.26,wid:1.66,col:'#1c2b4d',cyl:4,note:'Civic’ten sonra en iyisi: 500 beygir, 1 ton, yola yapışır'},
  {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.61,mu:1.3,cda:0.64,drv:'F',dsl:1,rpmMax:5000,rpmUp:4600,rpmDn:2000,pkR:3900,fd:2.45,tq:1.9,len:4.53,wid:1.79,col:'#101113',cyl:4,note:'1.6 Multijet dizel, 400 beygir, 5000 devir'},
- {id:'civic',name:'Honda Civic FC5',hp:650,m:1100,stA:1.3,L:2.7,fw:0.64,mu:1.62,cda:0.18,gears:[3.35,2.2,1.62,1.27,1.03,0.85,0.62],hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 650 beygir, 7. viteste 550 km/s, en çok yol tutan, en iyi fren'},
+ {id:'civic',name:'Honda Civic FC5',hp:750,hp7:200,m:1100,stA:1.3,L:2.7,fw:0.64,mu:1.62,cda:0.18,gears:[3.35,2.2,1.62,1.27,1.03,0.85,0.6361],hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 750 beygir, 7. viteste +200 beygir daha, 540 km/s (bütün yükseltmelerle 600), en çok yol tutan, en iyi fren'},
  {id:'fiorino',name:'Fiat Fiorino',rank:501,hp:500,m:1150,L:2.51,fw:0.6,mu:1.42,cda:0.6,drv:'F',fd:2.06,rpmMax:5000,rpmUp:4750,rpmDn:2500,pkR:4300,dfk:1.5,gx:0.45,len:3.86,wid:1.72,col:'#f4f5f2',cyl:4,note:'Bursa’da yapılan ticari: 500 beygir, 5000 devirde keser, 350 km/s, önden çekiş'},
  {id:'toros',name:'Renault Toros',hp:300,m:1400,L:2.44,fw:0.62,mu:1.3,cda:0.68,drv:'F',len:4.41,wid:1.62,col:'#8b1e1e',cyl:4,
   gears:[3.82,2.24,1.48,1.03,0.86],fd:3.0,rpmMax:6500,rpmUp:6200,rpmDn:2800,pkR:5200,
@@ -492,10 +492,10 @@ const PS=[
   whE:[20,150,170,24,0.085,0.3,0.025],
   lnMax:0.84,whG:0.62,whMax:0.24,stG:0.95,stMax:0.13,eng:'248 cc sıvı soğutmalı paralel twin',
   note:'248 cc iki silindir, 6 vites, zincirli. 260’a kadar düzgün çeker, +100 HP ile 280; 20-150 arası gazda ön kalkar, virajda yatar'},
- {id:'fe1',name:'Honda Civic FE1',rank:640,hp:600,m:1150,stA:1.2,L:2.735,fw:0.62,mu:1.56,cda:0.2,gears:[3.3,2.05,1.45,1.08,0.84,0.66],hc:0.4,lx:1.3,lr:1.22,drv:'F',fd:2.7,dfk:1.9,gx:0.55,
+ {id:'fe1',name:'Honda Civic FE1',rank:600,hp:600,m:1150,stA:1.2,L:2.735,fw:0.62,mu:1.56,cda:0.2,gears:[3.3,2.05,1.45,1.08,0.95,0.832],fdG:[1,0.94,0.884],hc:0.4,lx:1.3,lr:1.22,drv:'F',fd:2.7,dfk:1.9,gx:0.55,
   rpmMax:6800,rpmUp:6500,rpmDn:3200,pkR:6000,tbo:0.12,spR:1500,spW:900,lag:0.16,len:4.67,wid:1.8,col:'#f1f2ef',cyl:4,
   tc:[[900,0.55],[1700,0.92],[2500,1.12],[3500,1.15],[4500,1.08],[5500,1.0],[6000,0.96],[6800,0.86]],eng:'1.5 VTEC Turbo 4 silindir',
-  note:'11. nesil Civic sedan: 1.5 VTEC Turbo, 600 beygir, 6 vites. FC5’in hemen altında, turbo ile alttan çeker'},
+  note:'11. nesil Civic sedan: 1.5 VTEC Turbo, 600 beygir, 6 vites, 380 km/s (bütün yükseltmelerle 430). Turbo ile alttan çeker'},
  {id:'p106',name:'Peugeot 106',rank:620,hp:700,m:820,stA:1.25,L:2.385,fw:0.66,mu:1.8,lx:1.4,lr:1.34,bk:1.45,tq:1.2,cda:0.36,gears:[3.42,2.16,1.52,1.16,0.92],hc:0.4,drv:'F',fd:2.92,dfk:1.9,gx:0.6,
   rpmMax:7600,rpmUp:7350,rpmDn:4200,pkR:6900,len:3.69,wid:1.68,col:'#ffe100',cyl:4,
   tc:[[1000,0.55],[3000,0.7],[4500,0.84],[6000,0.97],[6900,1.02],[7600,0.94]],eng:'1.6 16V, açık emme, yüksek devir',
@@ -522,7 +522,9 @@ const PS=[
   lnMax:0.84,whG:0.58,whMax:0.26,whGr:3,stG:0.98,stMax:0.13,eng:'689 cc CP2 paralel twin, 270° krank',
   note:'689 cc CP2 iki silindir, 270° krank, 6 vites, 184 kg. Alttan dolu tork: 15-170 arası gazda ön kalkar. 340’a kadar çeker, +100 HP ile 360'}
 ];
-for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;s.vDial=vt<=330?320:vt<=410?400:560}
+// v4.12: the speedo's scale comes from the top-gear limiter speed; a gearbox upgrade recomputes it so the needle never runs off the dial (FC5 reaches 600)
+function vDialOf(s){const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;return vt<=330?320:vt<=410?400:vt<=550?560:640}
+for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;s.vDial=vDialOf(s)}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};const isBike=i=>!!(PS[i]&&PS[i].bike);
 
 function torqueF(r,s){if(s.tc)return tabL(s.tc,r);if(s.vt){const lo=0.5+0.22*smooth((r-1200)/3200),hi=1.18-0.2*smooth((r-7700)/800);return lo+(hi-lo)*smooth((r-s.vt+120)/240)}if(s.dsl)return r<3000?0.6+0.4*smooth((r-1100)/900):1-0.55*(r-3000)/(s.rpmMax-3000);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
@@ -634,7 +636,7 @@ function stepCar(c,h){
  else if(c.ck){c.ck=0;const diff=c.eng-wRpm;if(diff>1200&&c.gear>0)c.kick=Math.min(1,diff/3500)}
  if(c.shT>0)c.shT-=h;
  const clutchIn=I.clutch||c.shT>0;
- const hpNow=s.hp+(I.boost?100:0);
+ const hpNow=s.hp+(I.boost?100:0)+(s.hp7&&c.gear===7?s.hp7:0);// v4.12: FC5 gets 200 HP more in 7th gear only
  // turbo cars: boost builds with revs and time (spool), so off boost the engine pulls like a smaller one
  let tbf=1;if(s.tbo){const bt=thr>0.45&&!clutchIn?smooth((c.eng-s.spR)/s.spW):thr>0.45?(c.bst||0):0;c.bst=approach(c.bst||0,bt,h*(bt>(c.bst||0)?1/s.lag:2.5));tbf=1-s.tbo*(1-c.bst)}
  const Tpk=hpNow*745.7*0.88/((s.pkR||6200)*TAU/60)*(s.tq||1)*tbf;
@@ -1231,7 +1233,7 @@ const displayMass=s=>s.kgShow??s.m,physicsMass=s=>s.m;
 function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=MODF[s.id]||{},o=Object.assign({},s),lv=(a)=>{for(let j=a.length-1;j>=0;j--)if(m.includes(a[j]))return j+1;return 0};
  const st=lv(['eng1','eng2','eng3']),gb=lv(['gbx1','gbx2']);o.hp=Math.round(s.hp*(1+[0,0.12,0.25,0.4][st]*(f.e||1))*[1,1.03,1.06][gb]);
  const tr=lv(['tire1','tire2']);o.mu=s.mu*(1+[0,0.08,0.16][tr]*(f.t||1));
- if(gb){o.shT=(s.shT||0.12)*[1,0.6,0.35][gb];o.fd=s.fd*[1,0.95,0.9][gb]}
+ if(gb){o.shT=(s.shT||0.12)*[1,0.6,0.35][gb];o.fd=s.fd*(s.fdG||[1,0.95,0.9])[gb];o.vDial=vDialOf(o)}
  const bk=lv(['brk0','brk1']);if(bk)o.bkX=[1,1.15,1.35][bk];
  const wg=lv(['wgt1','wgt2','wgt3']);if(wg){const dm=s.kgShow??s.m,kg=[0,50,100,200][wg]*(s.bike?0.1:1),k=Math.max(0.6,1-kg/dm);o.m=Math.round(s.m*k);o.I=o.m*o.L*o.L*0.3;if(s.kgShow!=null)o.kgShow=Math.round(s.kgShow*k)}
  o.ecu=m.includes('ecu1')||m.includes('ecu2')?1:0;// v4.00: Pop corn is gone from the shop; anyone who bought it keeps it and gets Hard cut
@@ -2747,8 +2749,8 @@ function fitPlates(g){if(g._pf)return;g._pf=1;const ms=[g.paint,g.apil,g.chrome,
   {const H=0.15,a=ayseMat().asp;placeStick(g,surf,0.7,Math.min(H,0.5/a)*a,Math.min(H,0.5/a),'ayse')}
   // red heart between the right tail light and the exhaust
   o.set(0.52,0.58,8);rc.set(o,d);const h2=rc.intersectObjects(ms,false)[0];if(h2)g.heart={x:0.52,y:0.58,z:h2.point.z+0.006}}
- if(g.style==='fiorino'){// v3.94: "Betül" on the barn doors, just under the rear windows, above the handle (plate 0.62-0.74, handle 1.00-1.04, windows from 1.22), same script as the Doğan's
-  {const H=0.16,a=stickMat().asp;placeStick(g,surf,1.13,Math.min(H,0.62/a)*a,Math.min(H,0.62/a),'betul')}}
+ if(g.style==='fiorino'){// v4.12: "Betül" bigger and bolder, now in the wider band under the handle and above the plate (was v3.94: under the windows, above the handle) (plate 0.62-0.74, handle 1.00-1.04, windows from 1.22), same script as the Doğan's
+  {const H=0.27,a=stickMat().asp;placeStick(g,surf,0.87,Math.min(H,1.0/a)*a,Math.min(H,1.0/a),'betul')}}
  if(g.style==='civic'){// chrome CIVIC lettering on the boot lid, right of the plate
   o.set(0.5,0.73,8);d.set(0,0,-1);rc.set(o,d);const h=rc.intersectObjects(ms,false)[0];
   if(h){const n=h.face?h.face.normal:{y:0.2,z:0.98};g.stick={x:0.5,y:0.73,z:h.point.z+0.006,rx:-Math.atan2(n.y,n.z),kind:'civic'}}}
@@ -2765,13 +2767,14 @@ function heartMat(){if(_hrt)return _hrt;const c=cvs(128,118,(x,w,h)=>{x.clearRec
  _hrt=new THREE.MeshLambertMaterial({map:tex(c),transparent:true,alphaTest:0.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});return _hrt}
 const SCRIPT=px=>`700 ${px}px "Segoe Script","Noteworthy","Marker Felt","Brush Script MT",cursive`;
 // sticker text: dark letters with a white rim read on both the cream Şahin and the silver Egea; the canvas is cut to the text so the whole plane is letters
-function scriptSticker(parts,px){const m=cvs(8,8,()=>{}).getContext('2d');m.font=SCRIPT(px);const hw=px*0.82;let tot=0;for(const p of parts)tot+=p==='♥'?hw:m.measureText(p).width;
- const pad=px*0.22,W=Math.ceil(tot+2*pad),H=Math.ceil(px*1.42);
+function scriptSticker(parts,px,b=0){// v4.12: b>0 thickens the letters (a dark stroke over the fill) and widens the white rim to match
+ const m=cvs(8,8,()=>{}).getContext('2d');m.font=SCRIPT(px);const hw=px*0.82;let tot=0;for(const p of parts)tot+=p==='♥'?hw:m.measureText(p).width;
+ const pad=px*(0.22+b/2),W=Math.ceil(tot+2*pad),H=Math.ceil(px*1.42);
  const c=cvs(W,H,(x,w,h)=>{x.clearRect(0,0,w,h);x.font=SCRIPT(px);x.textBaseline='middle';x.lineJoin='round';let xx=pad;const y=h/2+px*0.04;
   for(const p of parts){if(p==='♥'){const s=hw/128*0.9;x.save();x.translate(xx+hw/2-64*s,y-60*s);x.scale(s,s);x.beginPath();x.moveTo(64,108);x.bezierCurveTo(10,72,4,40,18,22);x.bezierCurveTo(32,4,58,8,64,30);x.bezierCurveTo(70,8,96,4,110,22);x.bezierCurveTo(124,40,118,72,64,108);x.closePath();x.lineWidth=22;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#e0101e';x.fill();x.restore();xx+=hw}
-   else{x.lineWidth=px*0.2;x.strokeStyle='rgba(255,255,255,.95)';x.strokeText(p,xx,y);x.fillStyle='#111216';x.fillText(p,xx,y);xx+=x.measureText(p).width}}});
+   else{x.lineWidth=px*(0.2+b);x.strokeStyle='rgba(255,255,255,.95)';x.strokeText(p,xx,y);x.fillStyle='#111216';x.fillText(p,xx,y);if(b){x.lineWidth=px*b;x.strokeStyle='#111216';x.strokeText(p,xx,y)}xx+=x.measureText(p).width}}});
  return{mat:new THREE.MeshLambertMaterial({map:tex(c),transparent:true,alphaTest:0.08,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),asp:W/H}}
-let _stk=null;function stickMat(){return _stk||(_stk=scriptSticker(['Betül'],120))}
+let _stk=null;function stickMat(){return _stk||(_stk=scriptSticker(['Betül'],120,0.07))}
 let _ays=null;function ayseMat(){return _ays||(_ays=scriptSticker(['Ayşe'],120))}
 const civGeo=new THREE.PlaneGeometry(0.3,0.05);let _civ=null;
 function civMat(){if(_civ)return _civ;const c=cvs(360,60,(x,w,h)=>{x.clearRect(0,0,w,h);x.font='800 46px "Eurostile","Arial Black",sans-serif';x.textAlign='center';x.textBaseline='middle';

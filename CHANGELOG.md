@@ -4,6 +4,13 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.12: Civic FE1 ve FC5, Betül yazısı
+- Honda Civic FE1 garajda MT-07 ile Peugeot 106 arasına alındı (yalnız sıra; fiyat, sahiplik, kilit değişmedi). 600 HP, 6 vites; son hız stok 380, bütün yükseltmelerle 430 km/s.
+- Honda Civic FC5: 750 HP, 7. viteste +200 HP; son hız stok 540, bütün yükseltmelerle 600 km/s.
+- Vites kutusu yükseltmesi alan araçlarda göstergenin ölçeği son hıza göre yeniden hesaplanır (yalnız gösterge; fizik aynı).
+- Fiorino'da "Betül" yazısı büyüdü, kalınlaştı; kapı koluyla plaka arasına taşındı.
+- Öteki araçların fiziği ve eski Hard cut davranışı değişmedi.
+
 ## mm v4.11: Egea'da Hard cut, Doğan'da Ayşe yazısı (2026-12-23, build 202612230945)
 - Egea (dizel) Hard cut takılıyken devir kesicide patlıyor, gaz bırakınca patlama ve egzozdan alev veriyor, viteste pop atıyor. Önceden ses kodu dizel arabada bütün patlamaları atlıyordu, alev de patlamaya bağlı olduğu için hiç çıkmıyordu. Stok Egea eskisi gibi sessiz.
 - Doğan'ın arkasındaki "Ayşe" yazısı stopların arasındaki siyah şeritten ve krom çubuğun altından indi; stoplarla plakanın arasındaki düz alanda, okunur hâlde.

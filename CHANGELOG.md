@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.11: Egea'da Hard cut, Doğan'da Ayşe yazısı (2026-12-23, build 202612230942)
+- Egea (dizel) Hard cut takılıyken devir kesicide patlıyor, gaz bırakınca patlama ve egzozdan alev veriyor, viteste pop atıyor. Önceden ses kodu dizel arabada bütün patlamaları atlıyordu, alev de patlamaya bağlı olduğu için hiç çıkmıyordu. Stok Egea eskisi gibi sessiz.
+- Doğan'ın arkasındaki "Ayşe" yazısı stopların arasındaki siyah şeritten ve krom çubuğun altından indi; stoplarla plakanın arasındaki düz alanda, okunur hâlde.
+- Fizik değişmedi.
+
 ## mm v4.10: gövde düzeltmeleri, üçüncü tur (2026-12-23, build 202612230039)
 - Cam altındaki testere dişinin asıl sebebi bulundu: kabin boşluğu gövdeden bütün üçgenler hâlinde kesiliyordu ve pürüzlü kesim kenarı yan camın dışında ve arka camın dibinde kalıyordu. Kesim artık camın altında kalıyor; Civic, FE1, Supra, R34, Mustang dahil hepsinde dişler gitti.
 - 2 kapılı arabalarda (Supra, R34, Mustang, 458) arka kapı çizgisi arka tekerleğin üstünden geçmiyor, çamurluğun önünde bitiyor.

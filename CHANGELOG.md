@@ -8,7 +8,8 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 - Honda Civic FE1 garajda MT-07 ile Peugeot 106 arasına alındı (yalnız sıra; fiyat, sahiplik, kilit değişmedi). 600 HP, 6 vites; son hız stok 380, bütün yükseltmelerle 430 km/s.
 - Honda Civic FC5: 750 HP, 7. viteste +200 HP; son hız stok 540, bütün yükseltmelerle 600 km/s.
 - Vites kutusu yükseltmesi alan araçlarda göstergenin ölçeği son hıza göre yeniden hesaplanır (yalnız gösterge; fizik aynı).
-- Hyundai i20 biraz yavaşladı: 500 yerine 440 HP. Son hız stok 332 → 313, bütün yükseltmelerle 386 → 366 km/s; garajdaki yeri ve fiyatı aynı.
+- Hyundai i20 çok az yavaşladı: 500 yerine 470 HP. Son hız stok 332 → 323, bütün yükseltmelerle 386 → 377 km/s.
+- Fiat Fiorino hızlandı: 530 HP, son oran 2.02. Son hız stok 351 → 358, bütün yükseltmelerle 393 → 400 km/s. İkisinin de garajdaki yeri ve fiyatı aynı.
 - Fiorino'da "Betül" yazısı büyüdü, kalınlaştı; kapı koluyla plaka arasına taşındı.
 - Öteki araçların fiziği ve eski Hard cut davranışı değişmedi.
 

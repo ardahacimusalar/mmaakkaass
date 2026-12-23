@@ -10,10 +10,10 @@ const s0=html.findIndex(l=>l.startsWith('<script type="module">'))+1,s1=html.fin
 if(s0<1||s1<0)throw new Error('index.html betiği bulunamadı');
 const body=html.slice(s0,s1+1).join('\n').replace('THREE=await import(THREE_URL)',"THREE=await import('three')").replace(/new THREE\.WebGLRenderer\(/g,'mk()(');
 fs.mkdirSync(dir+'.build',{recursive:true});fs.mkdirSync(dir+'out',{recursive:true});
-fs.writeFileSync(dir+'.build/game.mjs',fs.readFileSync(dir+'mock.js','utf8')+body+'\nglobalThis.__SHOT={THREE,PDEF,vehGeo};\n}\n');
+fs.writeFileSync(dir+'.build/game.mjs',fs.readFileSync(dir+'mock.js','utf8')+body+'\nglobalThis.__SHOT={THREE,PDEF,vehGeo,fitPlates};\n}\n');
 const ce=console.error;console.error=(...a)=>{if(!String(a[0]).includes('firebase'))ce(...a)};
 await import(pathToFileURL(dir+'.build/game.mjs').href);
-const {THREE,PDEF,vehGeo}=globalThis.__SHOT;
+const {THREE,PDEF,vehGeo,fitPlates}=globalThis.__SHOT;
 const want=(process.env.CARS||process.argv[2]||'').split(',').filter(Boolean);
 const cars=PDEF.map((d,i)=>[d,i]).filter(([d])=>d.player&&!d.bike&&(!want.length||want.includes(d.style)));
 const png=(W,H,rgb)=>{const raw=Buffer.alloc((W*3+1)*H);for(let y=0;y<H;y++){raw[y*(W*3+1)]=0;rgb.copy(raw,y*(W*3+1)+1,y*W*3,(y+1)*W*3)}
@@ -41,11 +41,13 @@ for(const [d,i] of cars){
   const add=(geo,base)=>{if(geo)parts.push({geo:T(geo),base})};
   add(g.paint,new THREE.Color(d.col));add(g.apil,new THREE.Color(d.col));add(g.chrome);add(g.matte);add(g.glass,new THREE.Color('#2a3440'));
   add(g.head,new THREE.Color('#fff6d8'));add(g.tail,new THREE.Color(brk?'#ff2020':'#8a1016'));
+  if(g.plates&&!process.env.NOPLATE){try{fitPlates(g)}catch(e){}}
+  for(const pp of process.env.NOPLATE?[]:g.plates||[]){const z=-pp.F+(pp.r?-0.004:0.004);for(const[w,h,x,c]of[[0.52,0.112,0,'#f4f4f2'],[0.05,0.112,(pp.r?1:-1)*0.235,'#1f4fb5'],[0.4,0.05,0.02,'#1a1a1a']]){const q=new THREE.BoxGeometry(w,h,0.006);q.translate(pp.r?-x:x,pp.y,z+(w===0.4?(pp.r?-0.004:0.004):0));parts.push({geo:T(q),base:new THREE.Color(c)})}}
   for(const w of g.wheels||[])for(const [geo,c] of [[g.tyre,new THREE.Color('#151515')],[w.x>0?g.rimR:g.rimL,null]])if(geo){const q=T(geo).clone();q.translate(w.x,w.y,-w.F);parts.push({geo:q,base:c})}
-  const W=640,H=360,SW=W*2,SH=H*3,sheet=Buffer.alloc(SW*SH*3,235);
+  const RS=+(process.env.RS||1),W=640*RS,H=360*RS,SW=W*2,SH=H*3,sheet=Buffer.alloc(SW*SH*3,235);
   VIEWS.forEach(([vn,vd,sc0],vi)=>{const zb=new Float32Array(W*H).fill(1e9),img=Buffer.alloc(W*H*3,235);
    const dirv=new THREE.Vector3(...vd).normalize(),up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(up,dirv).normalize(),u2=new THREE.Vector3().crossVectors(dirv,right);
-   const sc=sc0*4.2/Math.max(4.2,d.L),cx=W/2,cy=H*0.72,Lt=new THREE.Vector3(0.4,0.8,0.3).normalize(),P=[0,1,2].map(()=>new THREE.Vector3());
+   const sc=sc0*RS*4.2/Math.max(4.2,d.L),cx=W/2,cy=H*0.72,Lt=new THREE.Vector3(0.4,0.8,0.3).normalize(),P=[0,1,2].map(()=>new THREE.Vector3());
    for(const p of parts){const pos=p.geo.attributes.position.array,cc=p.geo.attributes.color?.array;
     for(let k=0;k<pos.length;k+=9){for(let j=0;j<3;j++)P[j].set(pos[k+j*3],pos[k+j*3+1],pos[k+j*3+2]);
      const n=new THREE.Vector3().subVectors(P[1],P[0]).cross(new THREE.Vector3().subVectors(P[2],P[0]));if(n.lengthSq()<1e-12)continue;n.normalize();

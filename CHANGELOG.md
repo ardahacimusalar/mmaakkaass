@@ -4,6 +4,14 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.18: Fiesta kasası ikinci tur (fotoğraflara göre)
+
+- Arka: tek parça uzun sivri stoplar (içte altta beyaz geri vites), arka cam alt kenarı düz, plaka görünür, camın üstüne taşan spoyler ve içinde fren lambası, gövde renginde tampon ve altında koyu bölüm, köşe başına bir reflektör, "Fiesta" yazısı.
+- Yan: kemerli tavan, 4 kapı ve 2 kulp, küçük arka üçgen cam, cam altında krom çıta, ayna camı koyu.
+- Ön: büyük açık renk uzun farlar, en geniş yeri ortada olan altıgen ızgara (krom çerçeve, 5 krom çubuk), koyu oyuk içinde yuvarlak sis farları, ön alt dudak.
+- tests/shots/render.mjs: RS ile yüksek çözünürlük, plakalar render'da çiziliyor.
+- Fizik ve ses değişmedi.
+
 ## mm v4.17: Fiesta dizel, 5000 devir kesici, 2000 devire kadar pop bang, 2013 kasa
 - Ford Fiesta artık 1.6 TDCi dört silindir turbo dizel: kesici 5000 devirde (gösterge kırmızısı da 5000), vites atma 4750, düşük devirde dolgun tork. Son dişli 2.8'den 2.15'e indi, son hız düşmesin diye: 0-100 3,05 sn, 0-200 7,3 sn, son hız 396 km/s (öncesi 3,15 / 7,9 / 394). Ses dizele göre (4 silindir, daha kalın ve pürüzlü).
 - Yalnız Fiesta: gaz bırakınca pop bang (crackle, popcorn ve sert patlamalar) sabit 3,5 saniye değil, devir 2000'e inene kadar sürüyor; ECU'suz da çalışıyor ve egzozdan alev atıyor (uzaktaki oyunculara da). Diğer dizeller (Egea) ECU'suz eskisi gibi sessiz, diğer araçlar değişmedi.

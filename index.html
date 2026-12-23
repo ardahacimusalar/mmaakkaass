@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.12</div>
-<script>window.MAKAS_BUILD='202612230959'</script>
+<script>window.MAKAS_BUILD='202612231002'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -508,10 +508,10 @@ const PS=[
   lnMax:0.86,whG:0.62,whMax:0.24,stG:0.95,stMax:0.13,eng:'249 cc sıvı soğutmalı paralel twin, 12.500 devir',
   note:'249 cc iki silindir, 12.500 devir, 6 vites. R250’den %10 güçlü: 300’e kadar çeker, +100 HP ile 320; 20-150 arası gazda ön kalkar'},
  // v3.88: Hyundai i20 (2. nesil, 1.4 MPi): garajda Doğan ile Fiorino arasında; 500 beygir, 1100 kilo, önden çekiş, 6 vites
- {id:'i20',name:'Hyundai i20',rank:500,hp:500,m:1100,L:2.57,fw:0.62,mu:1.44,cda:0.6,drv:'F',gears:[3.62,2.1,1.45,1.12,0.9,0.75],fd:2.9,dfk:1.6,gx:0.5,
+ {id:'i20',name:'Hyundai i20',rank:500,hp:440,m:1100,L:2.57,fw:0.62,mu:1.44,cda:0.6,drv:'F',gears:[3.62,2.1,1.45,1.12,0.9,0.75],fd:2.9,dfk:1.6,gx:0.5,
   rpmMax:6500,rpmUp:6250,rpmDn:3000,pkR:6000,len:4.04,wid:1.73,col:'#f2f3f1',cyl:4,
   tc:[[900,0.62],[2000,0.8],[3200,0.94],[4200,1.02],[5000,1.05],[6000,1],[6500,0.92]],eng:'1.4 MPi Kappa 4 silindir',
-  note:'İzmit’te yapılan i20: 500 beygir, 1100 kilo, 6 vites, önden çekiş; Doğan kadar güçlü, Fiorino’dan çevik'},
+  note:'İzmit’te yapılan i20: 440 beygir, 1100 kilo, 6 vites, önden çekiş; Doğan’dan biraz yavaş, Fiorino’dan çevik'},
  // Yamaha MT-07 (2025): 689 cc CP2 paralel twin, 270° krank (V2 gibi düzensiz ateşleme), gerçekte 73,4 PS 8750 devirde, 68 Nm 6500 devirde,
  // 6 vites (2.846/2.125/1.632/1.300/1.091/0.964), 184 kg, aks arası 1395 mm. Oyunda gerçek R25'in iki katı güçle 440 beygir;
  // garajda Fiorino ile 106 arasında. Tork alttan dolu: 1. ve 2. viteste gazla ön kolay kalkar, 6. viteste kesici 360 km/sa

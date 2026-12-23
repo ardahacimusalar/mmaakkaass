@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.15: Karadeniz Agresif'te önde 20 araç, sıranın boşluğu hep açık
+- Arda'nın isteği: 300 km/s'te önündeki 200 m'de ortalama 20 araç, sol-sağ düzen aynı, koşu boyunca sürekli. Araç aralığı 0,5x, 4 şerit penceresi 14 m, aynı şeritte doğma payı 22 yerine 10 m (yalnız Karadeniz Agresif).
+- Görünmeyen bölgede bir sıranın boşluk şeridine (sıranın 60 m gerisinden önüne kadar) giren araç kaldırılır: sıra her zaman geçilebilir.
+- Simülasyon (300 km/s): önde kapı dışı araç v4.05'te 14,3 → 20,8 (1,5-4 km 20,8, 7-10 km 20,6); 1 sn'den uzun 4 şerit dolu kesit 0,31 → 0,00; boşluk şeridi 1 sn'den uzun kapalı sıra %5 → %0. Ekrandaki araç sayısı ortalama ~90 → ~124 (sınır 170 aynı).
+- Diğer haritalar ve Karadeniz Kolay/Orta birebir aynı.
+
 ## mm v4.14: hata düzeltmeleri BF-32…41
 - Online'da arkadaşının motoru ön kalkınca (wheelie) senin ekranında da kalkıyor (BF-32). Duran motorun ayak yere duruşu BF-31 ile zaten gidiyordu.
 - Online'da arkadaşının egzoz alevi onun ECU'suna göre: Hard cut takılıysa her devir kesişte alev (BF-33).

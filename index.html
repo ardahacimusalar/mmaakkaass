@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.14</div>
-<script>window.MAKAS_BUILD='202612232138'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.15</div>
+<script>window.MAKAS_BUILD='202612232305'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -943,12 +943,13 @@ function trafFor(m){const T=TRF_D;let d=T[T.length-1][1];if(m<=T[0][0])d=T[0][1]
 function densTxt(){const on=garageMode==='online',mp=MAPS[cfg.map]||MAPS.oto,m=mp.mul*(on?1:[1,1.25,1.5][cfg.dens]||1),f=trafFor(m);
  return(on?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. ':'')+LV[cfg.dens].hint+' '+mp.sh.charAt(0)+mp.sh.slice(1).toLocaleLowerCase('tr')+' ile x'+String(m).replace('.',',')+': şerit başına km\'de yaklaşık '+Math.round(f.d)+' araç.'}
 // v4.13: Karadeniz Agresif (dens en üstte): araç aralığı ve duvar penceresi hızla büyümez, başlangıçtaki yoğun sol-sağ düzen koşu boyunca sürer.
-// Pencere 22 m: 4 şeridi aynı anda kapatan dizilim bugünkü kadar seyrek kalır (simülasyon: tests/bh1/karadeniz_density.test.mjs)
+// v4.15: Arda 300 km/s'te önde 20 araç istedi: aralık 0,5x, duvar penceresi 14 m, aynı şeritte doğma payı 22 yerine 10 m (spawnAt).
+// Sıraların boşluk şeridi görünmeyen bölgede temizlenir, 4 şeridi kapatan dizilim kalmaz (simülasyon: tests/bh1/karadeniz_density.test.mjs)
 function manageTraffic(allowVis){
  const P=LV[dens],gm0=1000/TRF.d,pl=allPlayers(),ps=pl.map(p=>p.y),keep=MAP.gate&&dens===LV.length-1;
  npcs=npcs.filter(n=>ps.some(s=>n.s>s-WIN_B-60&&n.s<s+WIN_F+60));
  if(npcs.length>170)return;
- for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,tk=keep?0:kmh,th=TRF.th,gm=gm0*(1+th*(0.7*smooth((tk-90)/110)+0.9*smooth((tk-200)/150))),win=keep?22:10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
+ for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,tk=keep?0:kmh,th=TRF.th,gm=(keep?gm0*0.5:gm0)*(1+th*(0.7*smooth((tk-90)/110)+0.9*smooth((tk-200)/150))),win=keep?14:10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
   let front=-Infinity,rear=Infinity;
   for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-WIN_B||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
   if(front===-Infinity){front=s-WIN_B;rear=s-WIN_B}
@@ -959,6 +960,8 @@ function manageTraffic(allowVis){
   while(guard++<20){const pos=rear-nextGap[kr];if(pos<s-WIN_B)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
  }}
  if(MAP.gate)manageGates(allowVis,ps);
+ // v4.15: Karadeniz Agresif: görünmeyen bölgede bir sıranın boşluk şeridine, sıranın 60 m gerisinden önüne kadar giren araç kalkar; boşluk açık kalır
+ if(keep){const gs=gatePos();if(gs.size){const far=y=>ps.every(s=>y>s+VIS_F||y<s-VIS_B);npcs=npcs.filter(n=>{if(n.gk||!far(n.s))return true;const a=n.st===2?n.from:n.lane,b=n.st===2?n.to:n.lane;for(const q of gs.values())if((a===q.gp||b===q.gp)&&n.s>q.s-60&&n.s<q.s+n.L/2+6)return false;return true})}}
 }
 // v3.85: Karadeniz: en az 190 m'de bir yolu kapatan bir sıra araç; boşluk sırayla en sağ ve en sol şeritte kalır.
 // Sıradakiler aynı hızla gider, şerit değiştirmez, kornaya yol vermez: oyuncu sağdan sola, soldan sağa makas atmak zorunda
@@ -971,7 +974,7 @@ function spawnGate(pos){const gp=(gateN++)%2?0:NL-1,gk=nid,gv=laneV(NL-1)*rand(0
  // sıranın yerindeki başka araçlar (görünmeyen bölgede) kaldırılır, boşluk şeridi temiz kalır
  npcs=npcs.filter(n=>n.gk||Math.abs(n.s-pos)>(n.L/2+16));
  for(let l=0;l<NL;l++){if(l===gp)continue;let ti=pickType(l);if(NT[ti].heavy&&l!==NL-1)ti=Math.random()<0.5?0:1;const n=makeNPC(pos+rand(-3,3),l,ti);n.gk=gk;n.gp=gp;n.gv=gv;n.v=gv;n.think=1e9;npcs.push(n)}}
-function spawnAt(pos,l){if(window.MMDEV&&MMDEV.pin!=null)return;if(MAP.gate){for(const n of npcs)if(n.gk&&n.gp===l&&Math.abs(n.s-pos)<40)return}const ti=pickType(l),L=NT[ti].L;for(const n of npcs){if(n.lane!==l&&n.to!==l&&n.from!==l)continue;if(Math.abs(n.s-pos)<(n.L+L)/2+22)return}for(const p of allPlayers()){if(Math.abs(p.y-pos)<30&&Math.abs(p.x-rx(pos)-lc(l))<3.5)return}const n=makeNPC(pos,l,ti);if(ti===2)n.ci=0;let ah=null,ag=1e9;for(const o of npcs){if(o.lane!==l&&o.to!==l)continue;const g=o.s-pos;if(g>0&&g<ag){ag=g;ah=o}}if(ah)n.v=safeV(ag-(ah.L+n.L)/2,ah.v,n.v);for(const p of allPlayers()){const g=p.y-pos;if(g>0&&Math.abs(p.x-rx(p.y)-lc(l))<2.6)n.v=safeV(g-(p.len+n.L)/2,Math.max(0,p.vy),n.v)}npcs.push(n)}
+function spawnAt(pos,l){if(window.MMDEV&&MMDEV.pin!=null)return;if(MAP.gate){for(const n of npcs)if(n.gk&&n.gp===l&&Math.abs(n.s-pos)<40)return}const ti=pickType(l),L=NT[ti].L;for(const n of npcs){if(n.lane!==l&&n.to!==l&&n.from!==l)continue;if(Math.abs(n.s-pos)<(n.L+L)/2+(MAP.gate&&dens===LV.length-1?10:22))return}for(const p of allPlayers()){if(Math.abs(p.y-pos)<30&&Math.abs(p.x-rx(pos)-lc(l))<3.5)return}const n=makeNPC(pos,l,ti);if(ti===2)n.ci=0;let ah=null,ag=1e9;for(const o of npcs){if(o.lane!==l&&o.to!==l)continue;const g=o.s-pos;if(g>0&&g<ag){ag=g;ah=o}}if(ah)n.v=safeV(ag-(ah.L+n.L)/2,ah.v,n.v);for(const p of allPlayers()){const g=p.y-pos;if(g>0&&Math.abs(p.x-rx(p.y)-lc(l))<2.6)n.v=safeV(g-(p.len+n.L)/2,Math.max(0,p.vy),n.v)}npcs.push(n)}
 function safeV(gap,va,v){const P=LV[dens];for(let i=0;i<40&&v>0;i++){const need=P.s0+v*P.T+Math.max(0,v-va)**2/(2*P.b);if(need<=gap)break;v-=1}return Math.max(0,v)}
 function manageOpp(dt,fy){opp.length=0;return;
  for(const o of opp)o.s-=o.v*dt;

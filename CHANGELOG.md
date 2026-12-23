@@ -4,6 +4,20 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.14: hata düzeltmeleri BF-32…41
+- Online'da arkadaşının motoru ön kalkınca (wheelie) senin ekranında da kalkıyor (BF-32). Duran motorun ayak yere duruşu BF-31 ile zaten gidiyordu.
+- Online'da arkadaşının egzoz alevi onun ECU'suna göre: Hard cut takılıysa her devir kesişte alev (BF-33).
+- ECU'suz dizel Egea artık sessizken alev de atmıyor; Hard cut takılınca alev ve patlama aynı (BF-41).
+- Çarpışma panelinde "Ana menü" seçiliyken Enter artık ana menüye gidiyor, pite değil (BF-34).
+- Odadayken koşudan "Ana menü" ile çıkınca odanın lobisine dönülüyor, Ana sayfada odaya bağlı kalınmıyor (BF-35).
+- Test sürüşüne seçilen kilitli arabanın altında başka arabanın Özelleştir paneli görünmüyor; test sürüşü zaten stok (BF-36).
+- Garajda Özelleştir'den "Devam" seçili arabaya kaydırıyor (BF-37).
+- Manuel viteste motoru sınırın üstüne çıkaracak alt vites reddediliyor (ör. FC5'te 1. vites 104 km/s'in altında) (BF-38).
+- Fiorino, Toros, FE1, 106, i20 ve üç motorun kendi direksiyon satırı var (BF-39). Yalnız istenenden az döndükleri hızlar artırıldı: motorlar tam direksiyonda 60–150 km/s'te istenen dönüşe yaklaşıyor (MT-07 100 km/s'te %58 → %81), Toros 250+ km/s'te biraz daha keskin. Araçlarda yarım direksiyon sabit dönüşü değişmedi, hiçbiri yumuşamadı.
+- Yolcuyken puan tablosunda sürücünün arabasıyla sahte "(sen)" satırı yok (BF-40).
+- Online konum paketine 14. alan (motor ön kalkışı) ve ECU bilgisi eklendi; eski sürümler bunları yok sayar.
+- Test: G11 `node tests/ui/bf32_41.test.mjs` (10 kontrol, eski kodda düşüyor).
+
 ## mm v4.13: Karadeniz Agresif trafiği koşu boyunca yoğun
 - Karadeniz yolunda Agresif seçiliyken trafik ilk kilometredeki gibi yoğun kalır: hız arttıkça araç aralığı açılmaz, doğma penceresi 22 m'de sabit. Sebep: eskiden hızla birlikte aralık %34'e kadar açılıyor, 4 şerit kontrolünün penceresi 300 km/s'te 37 m'ye çıkıyor ve bu sırada doğacak araçların çoğu atlanıyordu.
 - Simülasyon (300 km/s, 2,5-8 km): önündeki 200 m'de kapı dışı araç 10,6 → 14,3, sol-sağ makas anı 1,7 → 3,3; 1 saniyeden uzun süren 4 şerit dolu kesit 0,21 → 0,31 (başlangıç bölgesindeki kadar). Kapıların sol-sağ boşluk düzeni aynı.

@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.12</div>
-<script>window.MAKAS_BUILD='202612231003'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.13</div>
+<script>window.MAKAS_BUILD='202612232132'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -940,11 +940,13 @@ function trafFor(m){const T=TRF_D;let d=T[T.length-1][1];if(m<=T[0][0])d=T[0][1]
  return{m,d,th:clamp(1.15-0.15*m,0.25,1),free:m>=3?1:2}}
 function densTxt(){const on=garageMode==='online',mp=MAPS[cfg.map]||MAPS.oto,m=mp.mul*(on?1:[1,1.25,1.5][cfg.dens]||1),f=trafFor(m);
  return(on?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. ':'')+LV[cfg.dens].hint+' '+mp.sh.charAt(0)+mp.sh.slice(1).toLocaleLowerCase('tr')+' ile x'+String(m).replace('.',',')+': şerit başına km\'de yaklaşık '+Math.round(f.d)+' araç.'}
+// v4.13: Karadeniz Agresif (dens en üstte): araç aralığı ve duvar penceresi hızla büyümez, başlangıçtaki yoğun sol-sağ düzen koşu boyunca sürer.
+// Pencere 22 m: 4 şeridi aynı anda kapatan dizilim bugünkü kadar seyrek kalır (simülasyon: tests/bh1/karadeniz_density.test.mjs)
 function manageTraffic(allowVis){
- const P=LV[dens],gm0=1000/TRF.d,pl=allPlayers(),ps=pl.map(p=>p.y);
+ const P=LV[dens],gm0=1000/TRF.d,pl=allPlayers(),ps=pl.map(p=>p.y),keep=MAP.gate&&dens===LV.length-1;
  npcs=npcs.filter(n=>ps.some(s=>n.s>s-WIN_B-60&&n.s<s+WIN_F+60));
  if(npcs.length>170)return;
- for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,th=TRF.th,gm=gm0*(1+th*(0.7*smooth((kmh-90)/110)+0.9*smooth((kmh-200)/150))),win=10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
+ for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,tk=keep?0:kmh,th=TRF.th,gm=gm0*(1+th*(0.7*smooth((tk-90)/110)+0.9*smooth((tk-200)/150))),win=keep?22:10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
   let front=-Infinity,rear=Infinity;
   for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-WIN_B||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
   if(front===-Infinity){front=s-WIN_B;rear=s-WIN_B}

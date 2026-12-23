@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.13: Karadeniz Agresif trafiği koşu boyunca yoğun
+- Karadeniz yolunda Agresif seçiliyken trafik ilk kilometredeki gibi yoğun kalır: hız arttıkça araç aralığı açılmaz, doğma penceresi 22 m'de sabit. Sebep: eskiden hızla birlikte aralık %34'e kadar açılıyor, 4 şerit kontrolünün penceresi 300 km/s'te 37 m'ye çıkıyor ve bu sırada doğacak araçların çoğu atlanıyordu.
+- Simülasyon (300 km/s, 2,5-8 km): önündeki 200 m'de kapı dışı araç 10,6 → 14,3, sol-sağ makas anı 1,7 → 3,3; 1 saniyeden uzun süren 4 şerit dolu kesit 0,21 → 0,31 (başlangıç bölgesindeki kadar). Kapıların sol-sağ boşluk düzeni aynı.
+- Diğer haritalar ve Karadeniz'in Kolay ve Orta modları birebir aynı (tests/bh1/karadeniz_density.test.mjs).
+
 ## mm v4.12: Civic FE1 ve FC5, Betül yazısı
 - Honda Civic FE1 garajda MT-07 ile Peugeot 106 arasına alındı (yalnız sıra; fiyat, sahiplik, kilit değişmedi). 600 HP, 6 vites; son hız stok 380, bütün yükseltmelerle 430 km/s.
 - Honda Civic FC5: 750 HP, 7. viteste +200 HP; son hız stok 540, bütün yükseltmelerle 600 km/s.

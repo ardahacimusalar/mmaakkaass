@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.20: Fiesta stopları tek temiz parça, farlar kalınlaştı
+
+- Stopların arka yüzü de tek pürüzsüz yüzey: üst kısımdaki lacivert çizgiler ve kopuk uç gitti; gövdenin üst kenarının üstünde gövde renginde bir zemin üzerinde duruyor.
+- Farların alt kenarı indi, çamurluktaki kısmı da kalınlaştı.
+- Sürücü koltuğu görüşü render ile kontrol edildi: yol, aynalar ve gösterge görünüyor, alçalan cam hattı görüşü kapatmıyor.
+
 ## mm v4.19: Fiesta kasası üçüncü tur (oranlar, farlar, ızgara)
 
 - Oranlar: cam hattı alçaldı ve arkaya doğru yükseliyor, yan camlar büyüdü, tavan alçaldı, kaput kısa ve öne doğru belirgin eğimli, yanlar tavana doğru daha çok içe kıvrılıyor.

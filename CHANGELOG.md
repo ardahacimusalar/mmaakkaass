@@ -4,6 +4,15 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.19: Fiesta kasası üçüncü tur (oranlar, farlar, ızgara)
+
+- Oranlar: cam hattı alçaldı ve arkaya doğru yükseliyor, yan camlar büyüdü, tavan alçaldı, kaput kısa ve öne doğru belirgin eğimli, yanlar tavana doğru daha çok içe kıvrılıyor.
+- Farlar: kademeli dilimler yerine tek pürüzsüz yüzey; ızgaranın yanından başlıyor, köşeyi dönüp çamurluk boyunca tekerlek üstüne doğru uzanıyor; koyu iç lens, alt kenarda LED.
+- Yüzey: kaputta iki çizgi, kapı kulplarından geçen omuz çizgisi, çamurluk dudakları, daha koyu lacivert.
+- Stoplar: yana sarkan ince kırmızı çizgiler yerine köşeyi dönen tek parça.
+- Izgara: pürüzsüz altıgen tek parça; ön plaka ızgaranın altına, tampona indi; Ford arması burunda görünür.
+- Lamba katmanları aynı miktarda öne alınıyor (_grp), sıralama bozulmuyor. Diğer araçlar ve fizik değişmedi.
+
 ## mm v4.18: Fiesta kasası ikinci tur (fotoğraflara göre)
 
 - Arka: tek parça uzun sivri stoplar (içte altta beyaz geri vites), arka cam alt kenarı düz, plaka görünür, camın üstüne taşan spoyler ve içinde fren lambası, gövde renginde tampon ve altında koyu bölüm, köşe başına bir reflektör, "Fiesta" yazısı.

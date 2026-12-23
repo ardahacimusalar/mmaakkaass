@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.11</div>
-<script>window.MAKAS_BUILD='202612230942'</script>
+<script>window.MAKAS_BUILD='202612230945'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2744,7 +2744,7 @@ function fitPlates(g){if(g._pf)return;g._pf=1;const ms=[g.paint,g.apil,g.chrome,
  const surf=(x,y,dir)=>{o.set(x,y,8*dir);d.set(0,0,-dir);rc.set(o,d);const h=rc.intersectObjects(ms,false);return h.length?(8-h[0].distance)*dir:null};
  for(const p of g.plates){const dir=p.F>0?-1:1;let z=-p.F;for(const[x,y]of g.plateSty==='civic'?[[0,0],[-0.27,0.07],[0.27,0.07],[-0.27,-0.07],[0.27,-0.07],[0,0.07],[0,-0.07]]:[[0,0],[-0.24,0.05],[0.24,0.05],[-0.24,-0.05],[0.24,-0.05]]){const h=surf(x,p.y+y,dir);if(h!==null&&h*dir>z*dir)z=h}p.F=-(z+dir*0.006)}
  if(g.style==='sahin'){// v4.11: "Ayşe" sits on the plain panel under the tail lights and above the plate (it used to sit on the black strip between the lights, under the chrome bar, and could not be read)
-  {const H=0.12,a=ayseMat().asp;placeStick(g,surf,0.69,Math.min(H,0.5/a)*a,Math.min(H,0.5/a),'ayse')}
+  {const H=0.15,a=ayseMat().asp;placeStick(g,surf,0.7,Math.min(H,0.5/a)*a,Math.min(H,0.5/a),'ayse')}
   // red heart between the right tail light and the exhaust
   o.set(0.52,0.58,8);rc.set(o,d);const h2=rc.intersectObjects(ms,false)[0];if(h2)g.heart={x:0.52,y:0.58,z:h2.point.z+0.006}}
  if(g.style==='fiorino'){// v3.94: "Betül" on the barn doors, just under the rear windows, above the handle (plate 0.62-0.74, handle 1.00-1.04, windows from 1.22), same script as the Doğan's

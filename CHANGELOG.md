@@ -4,7 +4,7 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
-## mm v4.11: Egea'da Hard cut, Doğan'da Ayşe yazısı (2026-12-23, build 202612230942)
+## mm v4.11: Egea'da Hard cut, Doğan'da Ayşe yazısı (2026-12-23, build 202612230945)
 - Egea (dizel) Hard cut takılıyken devir kesicide patlıyor, gaz bırakınca patlama ve egzozdan alev veriyor, viteste pop atıyor. Önceden ses kodu dizel arabada bütün patlamaları atlıyordu, alev de patlamaya bağlı olduğu için hiç çıkmıyordu. Stok Egea eskisi gibi sessiz.
 - Doğan'ın arkasındaki "Ayşe" yazısı stopların arasındaki siyah şeritten ve krom çubuğun altından indi; stoplarla plakanın arasındaki düz alanda, okunur hâlde.
 - Fizik değişmedi.

@@ -4,6 +4,20 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm, hata düzeltmeleri BF-32…41 (2026-12-23, build birleştirmede verilecek)
+- Online'da arkadaşının motoru ön kalkınca (wheelie) senin ekranında da kalkıyor (BF-32). Duran motorun ayak yere duruşu BF-31 ile zaten gidiyordu.
+- Online'da arkadaşının egzoz alevi onun ECU'suna göre: Hard cut takılıysa her devir kesişte alev (BF-33).
+- ECU'suz dizel Egea artık sessizken alev de atmıyor; Hard cut takılınca alev ve patlama aynı (BF-41).
+- Çarpışma panelinde "Ana menü" seçiliyken Enter artık ana menüye gidiyor, pite değil (BF-34).
+- Odadayken koşudan "Ana menü" ile çıkınca odanın lobisine dönülüyor, Ana sayfada odaya bağlı kalınmıyor (BF-35).
+- Test sürüşüne seçilen kilitli arabanın altında başka arabanın Özelleştir paneli görünmüyor; test sürüşü zaten stok (BF-36).
+- Garajda Özelleştir'den "Devam" seçili arabaya kaydırıyor (BF-37).
+- Manuel viteste motoru sınırın üstüne çıkaracak alt vites reddediliyor (ör. FC5'te 1. vites 104 km/s'in altında) (BF-38).
+- Fiorino, Toros, FE1, 106, i20 ve üç motorun kendi direksiyon satırı var (BF-39). Yalnız istenenden az döndükleri hızlar artırıldı: motorlar tam direksiyonda 60–150 km/s'te istenen dönüşe yaklaşıyor (MT-07 100 km/s'te %58 → %81), Toros 250+ km/s'te biraz daha keskin. Araçlarda yarım direksiyon sabit dönüşü değişmedi, hiçbiri yumuşamadı.
+- Yolcuyken puan tablosunda sürücünün arabasıyla sahte "(sen)" satırı yok (BF-40).
+- Online konum paketine 14. alan (motor ön kalkışı) ve ECU bilgisi eklendi; eski sürümler bunları yok sayar.
+- Test: G11 `node tests/ui/bf32_41.test.mjs` (10 kontrol, eski kodda düşüyor).
+
 ## mm v4.12: Civic FE1 ve FC5, Betül yazısı
 - Honda Civic FE1 garajda MT-07 ile Peugeot 106 arasına alındı (yalnız sıra; fiyat, sahiplik, kilit değişmedi). 600 HP, 6 vites; son hız stok 380, bütün yükseltmelerle 430 km/s.
 - Honda Civic FC5: 750 HP, 7. viteste +200 HP; son hız stok 540, bütün yükseltmelerle 600 km/s.

@@ -31,7 +31,7 @@ t('BF-30: dokunmatikte #board pointer-events:none',()=>{
 
 // BF-31: online motor yatışı gönderilir ve kullanılır
 t('BF-31: presence 13. alan yatış, alıcı okuyor, uzak motor onu kullanıyor',()=>{
- assert.match(S,/car\.cuts\|0,car\.cutT>0\|\|car\.shT>0\?1:0,isBike\(car\.si\)\?r3\(car\.lean\|\|0\):0\]/);
+ assert.match(S,/car\.cuts\|0,car\.cutT>0\|\|car\.shT>0\?1:0,isBike\(car\.si\)\?r3\(car\.lean\|\|0\):0[,\]]/);
  assert.match(S,/if\(q\.length>=13\)r\.ln=clamp\(\+q\[12\],-1,1\);else delete r\.ln/);
  assert.match(S,/lean:r\.ln!=null&&isBike\(r\.c\)\?/)});
 t('BF-31: bikePose gönderilen yatışı aynen kullanır (yoksa eski tahmine döner)',()=>{

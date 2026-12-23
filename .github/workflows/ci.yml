@@ -33,6 +33,8 @@ jobs:
         run: node tests/ui/buttons.test.mjs
       - name: G10 BF-28…31
         run: node tests/ui/bf28_31.test.mjs
+      - name: G11 BF-32…41
+        run: node tests/ui/bf32_41.test.mjs
 
   shots:
     name: G8 araç görüntü testi (ışık yerleri + görüntüler)

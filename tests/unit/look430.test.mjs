@@ -33,7 +33,7 @@ const tO=srgb(liner.map((v,i)=>v*gnd[i])),tN=srgb(liner.map(v=>v*Y)),hue=c=>c[1]
 assert.ok(hue(tO)>0.03&&Math.abs(hue(tN))<0.01,`tavan gri kalmalı: eski ${tO.map(v=>v*255|0)}, yeni ${tN.map(v=>v*255|0)}`);
 // 3) kaput
 const hb=s.match(/\{const ud=pm\.userData;if\(cmv===3&&ud\.player&&ud\.body&&!riding\)\{[\s\S]*?hoodM=null\}\}/);assert.ok(hb,'kaput kamerası gövde boyası bloğu');
-assert.match(hb[0],/new THREE\.Mesh\(ud\.body\.geometry,ud\.body\.material\)/,'kaput görüntüsü yalnız gövde boyasından');
+assert.match(hb[0],/new THREE\.Mesh\(ud\.body\.geometry,(hoodMatOf\()?ud\.body\.material\)/,'kaput görüntüsü yalnız gövde boyasından');
 assert.ok(!/head|tail|glass|M_HEAD|M_TAIL|glow\(/.test(hb[0]),'kaput görüntüsüne far, stop, cam ya da ışık parlaması girmemeli');
 assert.match(s,/pm\.visible=cmv!==3;/,'arabanın kendisi (ışıklarıyla) kaput kamerasında gizli kalmalı');
 assert.match(s,/glowSm=o\.hood\?2:/,'kaput kamerasında kendi ışık parlamaları çizilmemeli (v4.14)');

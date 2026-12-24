@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.28
+- Fiesta motor freni (Arda: "diferansiyel yavaşlamasını arttır, araba yavaşlamıyor resmen"): gaz bırakınca vitese ve devire göre ek motor freni (spec.ebk). 3. viteste 4750→2000 devir 42.5 sn'den 8.8 sn'ye; 1. vites 2.9 sn, 6. vites 21.6 sn; 300'den 6. viteste 3 sn'de 14 yerine 32 km/sa kayıp. Fren 0.25 sn'de yumuşakça gelir, gazla 0.08 sn'de bırakır. Son hız, ivme, frenler, öteki arabalar değişmedi (yalnız gaz kapalıyken çalışır).
+- Fiesta patlaması daha kalın (Arda: "daha kalın"): gövde ~%22 aşağıda, küçük hoparlörde kaybolmasın diye kısa alçak-orta bant (330-450 Hz) ve seviye dengesi; zamanlama ve sayı aynı.
+- Fiesta modeli: yuvarlak çamurluk kemerleri, biraz büyük tekerler, sivri biten arka yan cam, açık renk kapı kolları, marşpiyel üstünde çizgi; far tek açık renk cam olarak köşeyi dönüyor (çamurluktaki iki şerit gitti); stopun dış kenarındaki basamak yumuşadı.
+
 ## mm v4.27
 - Fiesta sesi (Arda: "fiorinonun egzoz patlatma dinamiklerini kopyala fiestaya geçir ... 4000 devirin altında yapmıyor onu 3'e çekmek lazım", "fiestaya özgü bi ses tonu ekle"): v4.23 pop & bang üreteci Fiesta'dan çıktı (pb kalktı; üreteç yalnız ECU'lu 106'da). Fiesta `fpop:3000` ile Hard cut'lı Fiorino'nun patlatma yolunu aynen kullanıyor (kesici, gaz bırakma ve vites pop'ları, Hard cut kanalı, alev); gaz bırakınca 4200 yerine 3000 devirden, bitiş 2600 yerine 1860 (aynı oran). Kendi tonu `SND.fiesta.pt` (gövde x0.8, süzgeç x0.78, kuyruk x1.25, tiz x0.8); Fiorino tonsuz, değişmedi. Yeni test tests/unit/fiorpop.test.mjs.
 - Fiesta stopları ~%15 küçük (Arda: "stopları da beğendim ama biraz daha küçült"): alt kenar 0.6→0.685, iç kenar dışa, yana dönüş kısa; cam yanına çıkması aynı.

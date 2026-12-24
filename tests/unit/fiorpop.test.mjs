@@ -20,7 +20,7 @@ const run=(spec,steps,snd={})=>{
 const coast=(r0,r1,sec,gear=3)=>{const s=[];for(let i=0;i<120;i++)s.push({thr:1,c:{rpm:r0,gear,cutT:0}});const N=Math.round(sec*60);for(let i=0;i<N;i++)s.push({thr:0,c:{rpm:r0-(r0-r1)*i/N,gear}});return s};
 
 const fo={id:'fiorino',rpmMax:5000,cyl:4,ecu:1},fs0={id:'fiorino',rpmMax:5000,cyl:4,ecu:0},fi={id:'fiesta',dsl:1,fpop:3000,rpmMax:5000,cyl:4,ecu:0},fiH={...fi,ecu:1};
-const PT=(()=>{const m=html.match(/pt:\{lp:([\d.]+),f:([\d.]+),d:([\d.]+),hi:([\d.]+)\}/);return{lp:+m[1],f:+m[2],d:+m[3],hi:+m[4]}})();
+const PT=new Function('return '+html.match(/ pt:(\{lp:[^}]*\})/)[1])();
 let fail=0,n=0;const ok=(c,m)=>{n++;console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};const T0=2;
 const pops=r=>r.ev.filter(e=>e.k==='pop'&&e.t>=T0);
 const sum=(rs)=>{let c=0,v=0,sp=[],hb=0;for(const r of rs){const p=pops(r);c+=p.length;for(const e of p){v+=e.v;hb+=e.hb?1:0}for(let k=1;k<p.length;k++)sp.push(p[k].t-p[k-1].t)}sp.sort((a,b)=>a-b);return{c:c/rs.length,v:v/Math.max(1,c),sp:sp[sp.length>>1]||0,hb:hb/Math.max(1,c)}};
@@ -37,5 +37,6 @@ ok(A.hb===1&&B.hb===1,'ikisi de Hard cut kanalında (yüksek sesli, sınırlayı
 {const r=run(fs0,coast(4800,2300,2.5),{}),p=pops(r);ok(p.length>0&&p.every(e=>!e.hb&&e.v<=0.42*1.0+1e-9),`stok Fiorino eskisi gibi küçük patlamalar (${p.length})`)}
 {const r=run(fiH,coast(4800,2300,2.5),{pt:PT});ok(pops(r).length>0,'Hard cut takılı Fiesta da aynı patlatma')}
 {const r=run(fi,coast(4800,2300,2.5),{pt:PT});ok(r.fl.every(Boolean),'her patlamada alev (HCF)')}
-ok(PT.f<1&&PT.lp<1&&PT.d>1&&PT.hi<1&&PT.f>=0.7&&PT.lp>=0.65&&PT.d<=1.4,`ton ölçülü: gövde x${PT.f}, süzgeç x${PT.lp}, kuyruk x${PT.d}, tiz x${PT.hi}`);
+// v4.28 (Arda: "daha kalın"): gövde ~%22 daha aşağı, küçük hoparlör için alçak-orta bant (mid) ve seviye (g) dengelemesi
+ok(PT.f<0.7&&PT.lp<0.7&&PT.d>1&&PT.f>=0.55&&PT.lp>=0.55&&PT.d<=1.4&&PT.mid>0&&PT.g>=1&&PT.g<=1.4,`ton ölçülü: gövde x${PT.f}, süzgeç x${PT.lp}, kuyruk x${PT.d}, tiz x${PT.hi}, orta x${PT.mid}, seviye x${PT.g}`);
 if(fail){console.log(fail+' FAIL');process.exit(1)}console.log(n+' test geçti');

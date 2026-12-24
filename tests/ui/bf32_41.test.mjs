@@ -18,8 +18,9 @@ t('BF-32: motorun ön kalkışı (pitch) 14. alanda gider, alıcı okur, uzak mo
 // flameUpd'yi gerçek koddan alıp uzak araç kod parçasını çalıştırır
 const flame=fnBody('function flameUpd(st,gear,thr,rpm,max,cuts,dt,pc,hc)');
 const remote=blockAt('if(!(PS[r.c].dsl&&!r.ec&&!PS[r.c].pb))');
-const runRemote=(spec,ec,frames)=>{const ctx={PS:[spec],PDEF:[{}],FDT:1/60,rm:{},draws:0,Math};vm.createContext(ctx);
- vm.runInContext('var HCF=0;'+flame+';function drawFlame(){draws++};var r={c:0,ec:'+ec+',gear:3,thr:1,rpm:'+(spec.rpmMax-10)+',cuts:0,_fs:{}};',ctx);
+const pbSrc=S.slice(S.indexOf('const PBK='),S.indexOf('let HCF='));
+const runRemote=(spec,ec,frames)=>{const ctx={PS:[spec],PDEF:[{}],FDT:1/60,rm:{},draws:0,Math,SND:{},clamp01:x=>Math.max(0,Math.min(1,x))};vm.createContext(ctx);
+ vm.runInContext('var HCF=0;'+pbSrc+';'+flame+';function drawFlame(){draws++};var r={c:0,ec:'+ec+',gear:3,thr:1,rpm:'+(spec.rpmMax-10)+',cuts:0,_fs:{}};',ctx);
  let restored=true;for(let f=0;f<frames;f++){vm.runInContext('if('+f+'%5===0)r.cuts++;HCF=0.123;'+remote+';if(HCF!==0.123)throw new Error("HCF bozuldu")',ctx)}return ctx.draws};
 t('BF-41: ECU\'suz dizel (yerel ve uzak) alev atmaz, Hard cut takılı dizel atar',()=>{
  assert.match(S,/const fk=live&&!\(car\.spec\.dsl&&!car\.spec\.ecu&&!car\.spec\.pb\)\?flameUpd\(/);

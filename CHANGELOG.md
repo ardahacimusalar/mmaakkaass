@@ -4,6 +4,13 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.23: Fiesta ve 106'da gerçek pop & bang, Fiesta'ya dizel tıkırtısı
+- Fiesta'nın eski üç katmanlı (popcorn + crackle + bang) sürekli patlaması kaldırıldı; anti-lag gibi duyuluyordu (7 sn'de 409 olay).
+- Yeni pop & bang üreteci (pbStep): egzoz sıcaklığı modeli, ilk pop büyük bang, sıcaklık söndükçe seyrekleşen, düzensiz aralıklı ve kümeli pop'lar. Fiesta dizel karakteri (seyrek, alçak, kalın), ECU'lu (Hard cut) 106 benzinli karakteri (sık, ince, çatırtılı).
+- Fiesta'ya rölanti ve düşük devirde dizel tıkırtısı.
+- BF-45/46/47: alev yalnızca pop olunca çıkar (yerel ve online rakip aynı üreteçle). Devir kesici sesi değişmedi; diğer arabalar aynı.
+- Testler: fiestapop yeniden yazıldı, bf32_41 uzak alev testi yeni üreteci içeriyor.
+
 ## mm v4.22: yükseltmeli Fiesta 106'yı geçmiyor
 - Fiesta'nın son oranı 2.15'ten 2.19'a uzadı ve şanzıman yükseltmesi artık oranı kısaltmıyor (fdG 1,1,1). Motor gücü, beygir artışları ve öteki yükseltmeler aynı kaldı.
 - Son hız: stok 395.7 → 388.5 km/sa; her şey takılı + 100 HP 439.7 → 388.6 km/sa. 106'nın en yükseği 394.5 km/sa.

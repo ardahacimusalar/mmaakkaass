@@ -30,5 +30,5 @@ ok(one.ah>=19.5,`tek oyuncu değişmedi: önde ~20 araç (${f(one.ah)})`);
 ok(two.ah>=0.8*one.ah,`2 oyuncu 1 km arayla: öndekinin önü dolu (${f(two.ah)})`);
 ok(four.ah>=0.8*one.ah,`4 oyuncu 1 km arayla: öndekinin önü dolu (${f(four.ah)}, v4.20'de ~0)`);
 ok(fourN.ah>=0.8*one.ah,`4 oyuncu 400 m arayla: öndekinin önü dolu (${f(fourN.ah)})`);
-ok(four.mx<=540&&fourN.mx<=540,`toplam trafik sınırlı (en çok ${Math.max(four.mx,fourN.mx)})`);
+ok(four.mx<=450&&fourN.mx<=450,`toplam trafik sınırlı (en çok ${Math.max(four.mx,fourN.mx)}, v4.29 (BF-49) 531)`);
 if(fail){console.log(fail+' FAIL');process.exit(1)}console.log('5 test geçti');

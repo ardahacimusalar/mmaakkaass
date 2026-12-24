@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.29</div>
-<script>window.MAKAS_BUILD='202612242126'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.30</div>
+<script>window.MAKAS_BUILD='202612242343'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -533,6 +533,8 @@ const PS=[
 // v4.12: the speedo's scale comes from the top-gear limiter speed; a gearbox upgrade recomputes it so the needle never runs off the dial (FC5 reaches 600)
 function vDialOf(s){const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;return vt<=330?320:vt<=410?400:vt<=550?560:640}
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;s.vDial=vDialOf(s)}
+// v4.30: Arda: öteki arabalar da gaz bırakınca belirgin yavaşlasın; her araç kendi motor freni değeriyle (dizel daha güçlü, yüksek devirli Honda'lar daha hafif). Gaz verince hiçbir şey değişmez: son hız ve hızlanma aynı
+const EBK={supra:2.4,r34:2.4,mustang:2.8,f458:2.2,sahin:3,egea:4,civic:2.6,fiorino:3.2,toros:3,fe1:2.6,p106:2.6,i20:3};for(const p of PS)if(EBK[p.id]&&!p.bike&&p.ebk==null)p.ebk=EBK[p.id];
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};const isBike=i=>!!(PS[i]&&PS[i].bike);
 
 function torqueF(r,s){if(s.tc)return tabL(s.tc,r);if(s.vt){const lo=0.5+0.22*smooth((r-1200)/3200),hi=1.18-0.2*smooth((r-7700)/800);return lo+(hi-lo)*smooth((r-s.vt+120)/240)}if(s.dsl)return r<3000?0.6+0.4*smooth((r-1100)/900):1-0.55*(r-3000)/(s.rpmMax-3000);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
@@ -962,18 +964,20 @@ function densTxt(){const on=garageMode==='online',mp=MAPS[cfg.map]||MAPS.oto,m=m
 // Sıraların boşluk şeridi görünmeyen bölgede temizlenir, 4 şeridi kapatan dizilim kalmaz (simülasyon: tests/bh1/karadeniz_density.test.mjs)
 function manageTraffic(allowVis){
  const P=LV[dens],gm0=1000/TRF.d,pl=allPlayers(),ps=pl.map(p=>p.y),keep=MAP.gate&&dens===LV.length-1;
- npcs=npcs.filter(n=>ps.some(s=>n.s>s-WIN_B-60&&n.s<s+WIN_F+60));
+ // v4.30 (BF-49): hızlı giden oyuncunun arkasındaki görünmeyen bölge kısalır (300 km/sa'te 150 m); o araçlara hiç yetişilmez, sadece sayıyı şişirirdi
+ const wbOf=p=>WIN_B-110*smooth((Math.max(0,p.vy||0)*3.6-150)/100),wbs=pl.map(wbOf);
+ npcs=npcs.filter(n=>ps.some((s,i)=>n.s>s-wbs[i]-60&&n.s<s+WIN_F+60));
  // v4.21 (BF-42): sınır oyuncu başına; uzaklaşan oyuncular birbirinin trafiğini kesmez, kapı ve boşluk temizliği her zaman çalışır
- const capT=170+120*(pl.length-1),loc=s=>{let k=0;for(const n of npcs)if(n.s>s-WIN_B&&n.s<s+WIN_F)k++;return k};
- for(const pp of [...pl].sort((p,q)=>loc(p.y)-loc(q.y))){if(npcs.length>capT)break;if(pl.length>1&&loc(pp.y)>150)continue;const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,tk=keep?0:kmh,th=TRF.th,gm=(keep?gm0*0.5:gm0)*(1+th*(0.7*smooth((tk-90)/110)+0.9*smooth((tk-200)/150))),win=keep?14:10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
+ const capT=170+90*(pl.length-1),loc=s=>{let k=0;for(const n of npcs)if(n.s>s-WIN_B&&n.s<s+WIN_F)k++;return k};
+ for(const pp of [...pl].sort((p,q)=>loc(p.y)-loc(q.y))){if(npcs.length>capT)break;if(pl.length>1&&loc(pp.y)>150)continue;const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,wb=wbOf(pp),capL=110+60*smooth((kmh-40)/100),n0=npcs.length-loc(s),tk=keep?0:kmh,th=TRF.th,gm=(keep?gm0*0.5:gm0)*(1+th*(0.7*smooth((tk-90)/110)+0.9*smooth((tk-200)/150))),win=keep?14:10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
   let front=-Infinity,rear=Infinity;
-  for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-WIN_B||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
-  if(front===-Infinity){front=s-WIN_B;rear=s-WIN_B}
+  for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-wb||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
+  if(front===-Infinity){front=s-wb;rear=s-wb}
   let guard=0;const kf='f'+l,kr='r'+l;
   if(!nextGap[kf])nextGap[kf]=gm*rand(0.35,1.65);if(!nextGap[kr])nextGap[kr]=gm*rand(0.35,1.65);
-  while(guard++<40&&npcs.length<=capT){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;if(pos>s&&laneWall(pos,l,win)>=NL-free)continue;spawnAt(pos,l)}
+  while(guard++<40&&npcs.length<=capT&&npcs.length-n0<capL){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;if(pos>s&&laneWall(pos,l,win)>=NL-free)continue;spawnAt(pos,l)}
   guard=0;
-  while(guard++<20&&npcs.length<=capT){const pos=rear-nextGap[kr];if(pos<s-WIN_B)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
+  while(guard++<20&&npcs.length<=capT&&npcs.length-n0<capL){const pos=rear-nextGap[kr];if(pos<s-wb)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
  }}
  if(MAP.gate)manageGates(allowVis,ps);
  // v4.15: Karadeniz Agresif: görünmeyen bölgede bir sıranın boşluk şeridine, sıranın 60 m gerisinden önüne kadar giren araç kalkar; boşluk açık kalır
@@ -1022,7 +1026,7 @@ const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false
 let polL=false,polS=false,polHn=0;const isPol=()=>!!(car&&PS[car.si]&&PS[car.si].id==='civic');
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;
-let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='menu'||state==='load'?4:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0,odoX=0,odoY=0;
+let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='menu'||state==='load'?4:state==='ride'?rideCam:camMode;let hoodM=null,ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0,odoX=0,odoY=0;
 // menüdeyken (yol HUD'u görünmüyorken) bildirim sadece menü şeridinde çıkar; HUD kuyruğuna yığılıp sonraki sürüşün başında eskimiş halde tekrar görünmesin
 function notify(t,col,life){const L=life||3.2;if(!uiOpen||(state!=='menu'&&state!=='load'))notes.push({t,col:col||'#e9f1ff',life:L,max:L});if(uiOpen)menuNote(t,col,L)}
 // online olay akışı: giriş/çıkış, yola çıkış, kaza, pit ve sohbet. Sürerken bildirim yerine düşer, menüdeki sohbet kutusunda da birikir
@@ -2310,6 +2314,10 @@ const vcBasic=new THREE.MeshBasicMaterial({vertexColors:true});
 // ---- vehicle models (forward = -Z, right = +X) ----
 const shinyMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x5a5a5a});
 const intMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+// v4.30: iç kamerada açık gri tavan döşemesi gündüz zeytin yeşili görünüyordu: aşağı bakan yüzeyleri yerden gelen yeşil ışık (hemi.groundColor) aydınlatıyordu.
+// Kabin içinde o ışık yalnız parlaklık olarak alınır, rengi gri kalır (yerin rengi camdan tavana vurmaz)
+intMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_pars_begin>','#include <lights_pars_begin>\nvec3 intHemi(const in HemisphereLight h,const in vec3 n){float w=0.5*dot(n,h.direction)+0.5;vec3 g=vec3(dot(h.groundColor,vec3(0.299,0.587,0.114)));return mix(g,h.skyColor,w);}')
+ .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/getHemisphereLightIrradiance\(\s*hemisphereLights\[\s*i\s*\]/g,'intHemi( hemisphereLights[ i ]'));intMat.userData.hemiOk=/intHemi\( hemisphereLights/.test(sh.fragmentShader)};
 // shape coordinates: F = forward (front of the car at +L/2), y = height; extruded across the width
 function extr(pts,w,col,bev,x0,steps){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const p=pts[i];if(p.arc)sh.absarc(p.arc[0],p.arc[1],p.arc[2],0,Math.PI,false);else sh.lineTo(p[0],p[1])}sh.closePath();const b=bev??0.05;let g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(0.02,w-2*b),bevelEnabled:b>0,bevelThickness:b,bevelSize:b*0.8,bevelSegments:3,curveSegments:16,steps:steps||1});g.rotateY(Math.PI/2);g.translate(-(w-2*b)/2+(x0||0),0,0);return prim(g,0,0,0,col)}
 function beam(F1,y1,F2,y2,x,tx,ty,col){const dz=-(F2-F1),dy=y2-y1,len=Math.hypot(dz,dy);let g=new THREE.BoxGeometry(tx,ty,len);g.rotateX(Math.atan2(-dy,dz));g.translate(x,(y1+y2)/2,-(F1+F2)/2);return prim(g,0,0,0,col)}
@@ -2396,6 +2404,8 @@ const envCube=(()=>{const side=cvs(64,64,(x,w,h)=>{const g=x.createLinearGradien
  const up=cvs(64,64,(x,w,h)=>{x.fillStyle='#7aaee3';x.fillRect(0,0,w,h);x.fillStyle='#ffffff';x.fillRect(22,18,20,12)});const dn=cvs(64,64,(x,w,h)=>{x.fillStyle='#1f2022';x.fillRect(0,0,w,h)});
  const t=new THREE.CubeTexture([side,side,up,dn,side,side]);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t})();
 const paintMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:120,specular:0x808080,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.2});
+// v4.30: Fiesta lacivert gündüz gri-gümüş görünüyordu (gökyüzü yansıması %26, Arda'nın Chrome'unda görüldü); koyu boya için ayrı, az yansıtan malzeme
+const darkPaintMat=Object.assign(paintMat.clone(),{specular:new THREE.Color(0x4a4c56),reflectivity:0.06});
 const chromeMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:160,specular:0xffffff,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.5});
 const glassMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:170,specular:0xcccccc,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.22,transparent:true,opacity:0.86,depthWrite:false});// mm v4.08: tinted like real car glass, the cabin shows through only faintly
 const tyreMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
@@ -3676,7 +3686,7 @@ function deckless(geo,R){const src=geo.index?geo.toNonIndexed():geo,P=src.attrib
  const g=new THREE.BufferGeometry();for(const k in src.attributes){const a=src.attributes[k],n=a.itemSize,arr=new a.array.constructor(keep.length*n);keep.forEach((j,q)=>{for(let c=0;c<n;c++)arr[q*n+c]=a.array[j*n+c]});g.setAttribute(k,new THREE.BufferAttribute(arr,n,a.normalized))}return g}
 function makePlayerMesh(g){const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
- const body=add(g.paint,paintMat,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),paintMat,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,paintMat,1);add(g.chrome,chromeMat,1);const ext=g.ext?add(g.ext,chromeMat,1):null;add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
+ const pm=g.style==='fiesta'?darkPaintMat:paintMat;const body=add(g.paint,pm,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),pm,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,pm,1);add(g.chrome,chromeMat,1);const ext=g.ext?add(g.ext,chromeMat,1):null;add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
  const head=add(g.head,M_HEAD),tail=add(g.tail,M_TAIL),L=add(g.L,M_IND),R=add(g.R,M_IND);L.visible=R.visible=false;
  const wheels=[],brakes=[];for(const w of g.wheels){const wg=new THREE.Group();wg.position.set(w.x,w.y,-w.F);wg.rotation.order='YXZ';const t=new THREE.Mesh(g.tyre,tyreMat);t.castShadow=true;wg.add(t);wg.add(new THREE.Mesh(w.x>0?g.rimR:g.rimL,rimMat));wg.userData.front=w.front;grp.add(wg);wheels.push(wg);
   const b=new THREE.Mesh(w.x>0?g.brR:g.brL,rimMat);b.position.copy(wg.position);b.userData.front=w.front;grp.add(b);brakes.push(b)}
@@ -3985,7 +3995,7 @@ function applyLight(){
  lampMat.color.setRGB(lerp(0.85,1,n),lerp(0.85,0.82,n),lerp(0.85,0.55,n));
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
- paintMat.reflectivity=lerp(0.26,0.05,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
+ paintMat.reflectivity=lerp(0.26,0.05,n);darkPaintMat.reflectivity=lerp(0.06,0.02,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
  const wf=WX.fog;if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6}
  else if(MAP.id==='col'){tmpC.lerp(tmpC2.setHex(0xe8d2a8),0.25*(1-n));scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC)}
 }
@@ -4249,6 +4259,8 @@ function render(dt){
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
   const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;FLS.pb=car.spec.pb||0;const fk=live&&!(car.spec.dsl&&!car.spec.ecu&&!car.spec.pb&&!car.spec.fpop)?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT,car.spec.ecu===2||!!car.spec.pb,car.spec.ecu===1||!!car.spec.pb||!!car.spec.fpop):0;/* BF-41: a stock diesel stays quiet and throws no flame either; with Hard cut it flames like the others */if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+ // v4.30: kaput kamerasında kaput görünsün (Arda'nın Chrome'unda boş görünüyordu). Yalnız gövde boyası çizilir: farlar, stoplar, camlar ve ışık parlamaları yok (v4.14'teki gibi)
+ {const ud=pm.userData;if(cmv===3&&ud.player&&ud.body&&!riding){if(!ud.hoodM){ud.hoodM=new THREE.Mesh(ud.body.geometry,ud.body.material);ud.hoodM.receiveShadow=true;ud.hoodM.userData.hoodView=true;scene.add(ud.hoodM)}const h=ud.hoodM;h.position.copy(pm.position);h.quaternion.copy(pm.quaternion);h.scale.copy(pm.scale);h.visible=true;if(hoodM&&hoodM!==h)hoodM.visible=false;hoodM=h}else if(hoodM){hoodM.visible=false;hoodM=null}}
  {const dd=Math.hypot(car.x-odoX,car.y-odoY);odoX=car.x;odoY=car.y;if(dd<60)odo+=dd/1000}// v3.84: gerçekten gidilen yol (duraklatmada/menüde artmaz, düşük FPS'te eksik saymaz, pit ışınlanması sayılmaz)
  const ckOn=cmv===2&&(pm.userData.player||pm.userData.bike)&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{acc:pm.userData.g.acc,lean:car.lean||0,wc:(car.wcT||0)>0,red:car.spec.rpmUp,rpm:car.rpm,max:car.spec.rpmMax,vmax:car.spec.vDial,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:false,bst:car.bst||0,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}

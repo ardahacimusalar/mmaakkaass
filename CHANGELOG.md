@@ -4,6 +4,16 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.30
+Arda'nın Chrome'unda bulunan altı konu ("Hepsini düzelt"):
+- Trafik (BF-49): durunca araç sayısı 153'e çıkıp kare hızı düşüyordu. Oyuncunun arkasındaki görünmeyen bölge hızlı giderken kısalır, yeni araç doğması sınırlıdır: dururken en çok ~122 araç, öndeki trafik aynı (Karadeniz Agresif uzun koşuda açılmaz). Çevrim içi 4 oyuncuda 531 → 442.
+- Motor freni: öteki 12 araba da gaz bırakınca belirgin yavaşlar (200 km/sa'ten 3 sn'de 20–35 km/sa), her biri kendi değeriyle; son hız ve hızlanma aynı. Fiesta ve motosikletler değişmedi.
+- Fiesta lacivert gündüz gri görünüyordu: Fiesta'ya az yansıtan koyu boya (öteki arabaların boyası aynı).
+- İç kamerada açık gri tavan zeytin yeşili görünüyordu: kabinde yerden gelen ışık rengini değil yalnız parlaklığını verir.
+- Kaput kamerasında kaput görünür (yalnız gövde boyası; farlar, stoplar ve kendi ışık parlamaları yine yok).
+- MM-5: sahte başarım adıyla 10.000 puanlık ödül alınamaz (kurallar yeni ödül adlarını gerçek başarım listesiyle denetler).
+Kalıcı testler: tests/bh1/bf49, tests/unit/ebkall, tests/unit/look430, tests/emu/ach (sahte adlar).
+
 ## mm v4.29
 - BF-48: Hard cut'lı 106'nın patlama üreteci 60 Hz dışındaki ekranlarda (75, 120, 144, 240) klavyeyle gaz bırakınca hiç patlamıyordu: gaz tek bir karede 0,12–0,2 arasına düşünce tetik siliniyordu. Artık tetik yalnız gaz 0,12'nin altına inince sıfırlanıyor. Yeni kalıcı test (tests/unit/fpsfix): 106, Fiorino ve Fiesta 30/60/75/120/144/240 Hz'de 30/30 patlıyor, Fiesta'nın motor freni kare hızından bağımsız (3 sn'de 36,4–36,7 km/sa).
 - GitHub CI (G1+G7 işi) v4.27 ve v4.28'de kırmızıydı: tests/ui/bf32_41 alev satırını eski haliyle arıyordu (v4.27'de Fiesta için `&&!car.spec.fpop` eklenmişti). Test güncellendi; oyun etkilenmemişti.

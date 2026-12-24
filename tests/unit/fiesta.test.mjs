@@ -8,7 +8,7 @@ let n=0;const ok=(name,f)=>{f();n++;console.log('PASS',name)};
 const rank=id=>{const p=PS.find(p=>p.id===id);return p.rank??p.hp};
 const fi=PS.find(p=>p.id==='fiesta');
 ok('Fiesta PS içinde, son sırada (PDEF ile aynı yerde)',()=>{assert.ok(fi);assert.equal(PS.indexOf(fi),PS.length-1);assert.equal(fi.drv,'F');assert.equal(fi.cyl,4)});
-ok('dizel: 5000 devirde kesici, gösterge kırmızısı 5000, 2000 devire kadar pop bang',()=>{assert.equal(fi.dsl,1);assert.equal(fi.rpmMax,5000);assert.ok(fi.rpmUp<5000);assert.equal(fi.pb,2000);assert.ok(PS.filter(p=>p.pb).length===1,'pb yalnız Fiesta');assert.match(html,/rpm<\(pb\|\|\(pc\?1000:2600\)\)/)});
+ok('dizel: 5000 devirde kesici, gösterge kırmızısı 5000, v4.27: 3000 devirden Fiorino patlatması (fpop)',()=>{assert.equal(fi.dsl,1);assert.equal(fi.rpmMax,5000);assert.ok(fi.rpmUp<5000);assert.equal(fi.fpop,3000);assert.ok(!fi.pb,'Fiesta artık pb üretecini kullanmıyor');assert.ok(PS.filter(p=>p.fpop).length===1,'fpop yalnız Fiesta')});
 ok('garajda 106\'nın hemen altında (FE1 ile 106 arasında, arada başka araç yok)',()=>{const r=rank('fiesta');assert.ok(rank('fe1')<r&&r<rank('p106'));assert.ok(!PS.some(p=>p.id!=='fiesta'&&rank(p.id)>r&&rank(p.id)<rank('p106')))});
 ok('dükkânda ve kurallarda satılık',()=>{assert.match(html,/SHOP=\[[^\]]*'fiesta'/);assert.match(rules,/shopCars\(\)[^\n]*'fiesta'/)});
 ok('model: lacivert, plaka 55 BR 744, son oyuncu modeli',()=>{const l=html.split('\n').filter(l=>/style:'fiesta'/.test(l)&&/player:1/.test(l));assert.equal(l.length,1);assert.match(l[0],/plate:'55 BR 744'/);assert.match(l[0],/col:'#141c36'/)});

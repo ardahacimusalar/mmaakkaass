@@ -4,6 +4,10 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.27
+- Fiesta sesi (Arda: "fiorinonun egzoz patlatma dinamiklerini kopyala fiestaya geçir ... 4000 devirin altında yapmıyor onu 3'e çekmek lazım", "fiestaya özgü bi ses tonu ekle"): v4.23 pop & bang üreteci Fiesta'dan çıktı (pb kalktı; üreteç yalnız ECU'lu 106'da). Fiesta `fpop:3000` ile Hard cut'lı Fiorino'nun patlatma yolunu aynen kullanıyor (kesici, gaz bırakma ve vites pop'ları, Hard cut kanalı, alev); gaz bırakınca 4200 yerine 3000 devirden, bitiş 2600 yerine 1860 (aynı oran). Kendi tonu `SND.fiesta.pt` (gövde x0.8, süzgeç x0.78, kuyruk x1.25, tiz x0.8); Fiorino tonsuz, değişmedi. Yeni test tests/unit/fiorpop.test.mjs.
+- Fiesta stopları ~%15 küçük (Arda: "stopları da beğendim ama biraz daha küçült"): alt kenar 0.6→0.685, iç kenar dışa, yana dönüş kısa; cam yanına çıkması aynı.
+
 ## mm v4.26: Fiesta fotoğraflara daha yakın (stop, kabin, ızgara, far)
 - Stop lambası köşeyi dönen tek yüzey: plaka hizasında en geniş, sivri ucu arka camın yanında camın yarısına kadar çıkar; içinde küçük açık renk bölüm. Arka, köşe ve yan parçaların arasındaki koyu çizgiler ve pürüzlü üst uçlar yok.
 - Kabin omuzlardan dar (wg 0.9, tumb 0.3), kaput kubbeli (crown 0.05): önden ve arkadan minibüs gibi durmuyor.

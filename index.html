@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.26</div>
-<script>window.MAKAS_BUILD='202612242044'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.27</div>
+<script>window.MAKAS_BUILD='202612242057'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -522,12 +522,13 @@ const PS=[
   lnMax:0.84,whG:0.58,whMax:0.26,whGr:3,stG:0.98,stMax:0.13,eng:'689 cc CP2 paralel twin, 270° krank',
   note:'689 cc CP2 iki silindir, 270° krank, 6 vites, 184 kg. Alttan dolu tork: 15-170 arası gazda ön kalkar. 340’a kadar çeker, +100 HP ile 360'},
  // v4.16: Ford Fiesta (Mk7 makyajlı, 5 kapı hatchback), lacivert, 55 BR 744: garajda FE1 ile 106 arasında (Arda: 106'nın bir altı).
- // 1.6 TDCi dört silindir turbo dizel, oyunda 650 beygir, 1050 kilo, 6 vites, önden çekiş, 5000 devirde kesici; gaz bırakınca devir 2000'e inene kadar pop bang (pb)
+ // 1.6 TDCi dört silindir turbo dizel, oyunda 650 beygir, 1050 kilo, 6 vites, önden çekiş, 5000 devirde kesici; gaz bırakınca Fiorino'nun egzoz patlatması, 3000 devirden itibaren (fpop)
  {id:'fiesta',name:'Ford Fiesta',rank:610,hp:650,m:1050,stA:1.2,L:2.49,fw:0.62,mu:1.66,cda:0.24,gears:[3.4,2.15,1.55,1.18,0.95,0.74],hc:0.4,lx:1.32,lr:1.25,drv:'F',fd:2.43,fdG:[1,0.95,0.9],// v4.24: Arda: stok Fiesta stok 106'dan yavaş (devir sınırında ~350, 106 ~355); şanzıman yükseltmeleri ~369 ve ~389, yükseltmeli 106'yı (~395) yine geçmez
- dfk:1.9,gx:0.55,dsl:1,pb:2000,
+ dfk:1.9,gx:0.55,dsl:1,fpop:3000,// v4.27: Arda: Fiorino'nun egzoz patlatması, ama 3000 devirden; kendi tonuyla (SND.fiesta.pt)
+
   rpmMax:5000,rpmUp:4750,rpmDn:2400,pkR:4000,tbo:0.14,spR:1300,spW:800,lag:0.15,len:3.97,wid:1.72,col:'#141c36',cyl:4,
   tc:[[900,0.6],[1400,0.95],[1900,1.22],[2700,1.26],[3400,1.18],[4000,1.08],[4500,0.96],[5000,0.84]],eng:'1.6 TDCi dört silindir turbo dizel',
-  note:'Lacivert 2013 Fiesta, 55 BR 744: 1.6 TDCi dizel, 650 beygir, 5000 devirde kesici, gaz bırakınca 2000 devire kadar pop bang, 6 vites, önden çekiş, 390 km/s. FE1’den çevik, 106’nın hemen altında'}
+  note:'Lacivert 2013 Fiesta, 55 BR 744: 1.6 TDCi dizel, 650 beygir, 5000 devirde kesici, 3000 devirden itibaren gaz bırakınca egzoz patlatma, 6 vites, önden çekiş, 390 km/s. FE1’den çevik, 106’nın hemen altında'}
 ];
 // v4.12: the speedo's scale comes from the top-gear limiter speed; a gearbox upgrade recomputes it so the needle never runs off the dial (FC5 reaches 600)
 function vDialOf(s){const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;return vt<=330?320:vt<=410?400:vt<=550?560:640}
@@ -1943,7 +1944,9 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  // FE1: small single turbo, smoother and deeper than the FC5, with a clear spool and whoosh
  fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5,lmp:0.6},
  // v4.23 (BF-47): Fiesta 1.6 TDCi dört silindir turbo dizel: koyu ve pürüzlü egzoz, güçlü ateşleme notası, rölantide ve düşük devirde dizel tıkırtısı (clat), turbo ıslığı
- fiesta:{h:{4:1,2:0.3,8:0.55,12:0.4,16:0.22,6:0.15,1:0.1},lp:0.75,turbo:1,grit:1.0,lmp:1.4,clat:1},
+ fiesta:{h:{4:1,2:0.3,8:0.55,12:0.4,16:0.22,6:0.15,1:0.1},lp:0.75,turbo:1,grit:1.0,lmp:1.4,clat:1,
+  // v4.27: patlama tonu. Zamanlama ve güç Fiorino'nunki; sadece renk: gövde ~%25 pes, kuyruk ~%30 uzun, tiz çıtırtı biraz az (dizel, tok)
+  pt:{lp:0.78,f:0.8,d:1.25,hi:0.8}},
  // 106: small four with an open intake and a straight-through exhaust, raspy and high
  p106:{h:{4:1,8:0.72,2:0.3,12:0.5,16:0.32,6:0.22,10:0.14},lp:1.28,turbo:0,grit:1.05,pbg:1}};
 // v4.23: pop & bang üreteci (Fiesta ve Hard cut'lı 106). Gerçek haritalardaki gibi: gaz bırakınca ilk anda sert bir patlama, sonra egzoz soğudukça seyrekleşen,
@@ -2008,11 +2011,11 @@ const AU={
   for(let k=1;k<=N;k++){im[k]=(p.h[k]||0)+0.05*rnd()/Math.sqrt(k)*3;re[k]=0.02*rnd()}
   const w=ac.createPeriodicWave(re,im);this.e1.setPeriodicWave(w);this.e2.setPeriodicWave(w);
   if(p.vh){const r2=new Float32Array(N+1),i2=new Float32Array(N+1);for(let k=1;k<=N;k++)i2[k]=p.vh[k]||0;this.v1.setPeriodicWave(ac.createPeriodicWave(r2,i2))}this.si=i},
- pop(v,dl,out){if(!this.ac)return;out=out||this.m;const ac=this.ac,t=ac.currentTime+(dl||0),nb=this.nb;v*=0.8+Math.random()*0.4;
-  const s=ac.createBufferSource();s.buffer=nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=700+Math.random()*900;b.Q.value=1.5;const g=ac.createGain();
-  const dur=0.05+Math.random()*0.07;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*1.5);s.stop(t+dur+0.03);
-  const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(95+Math.random()*50,t);o.frequency.exponentialRampToValueAtTime(40,t+0.07);const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v*0.9,t+0.004);og.gain.exponentialRampToValueAtTime(0.001,t+0.08);o.connect(og);og.connect(out);o.start(t);o.stop(t+0.1);
-  const s2=ac.createBufferSource();s2.buffer=nb;const b2=ac.createBiquadFilter();b2.type='highpass';b2.frequency.value=2600;const g3=ac.createGain();g3.gain.setValueAtTime(v*0.55,t);g3.gain.exponentialRampToValueAtTime(0.001,t+0.018);s2.connect(b2);b2.connect(g3);g3.connect(out);s2.start(t,Math.random()*1.5);s2.stop(t+0.04)},
+ pop(v,dl,out,tn){if(!this.ac)return;out=out||this.m;const ac=this.ac,t=ac.currentTime+(dl||0),nb=this.nb;v*=0.8+Math.random()*0.4;const T=tn||{};// tn (v4.27): a car's own pop colour, timing untouched
+  const s=ac.createBufferSource();s.buffer=nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=(700+Math.random()*900)*(T.lp||1);b.Q.value=1.5;const g=ac.createGain();
+  const dur=(0.05+Math.random()*0.07)*(T.d||1);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*1.5);s.stop(t+dur+0.03);
+  const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime((95+Math.random()*50)*(T.f||1),t);o.frequency.exponentialRampToValueAtTime(40*(T.f||1),t+0.07*(T.d||1));const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v*0.9,t+0.004);og.gain.exponentialRampToValueAtTime(0.001,t+0.08*(T.d||1));o.connect(og);og.connect(out);o.start(t);o.stop(t+0.1*(T.d||1)+0.02);
+  const s2=ac.createBufferSource();s2.buffer=nb;const b2=ac.createBiquadFilter();b2.type='highpass';b2.frequency.value=2600;const g3=ac.createGain();g3.gain.setValueAtTime(v*0.55*(T.hi??1),t);g3.gain.exponentialRampToValueAtTime(0.001,t+0.018);s2.connect(b2);b2.connect(g3);g3.connect(out);s2.start(t,Math.random()*1.5);s2.stop(t+0.04)},
  fx(){if(!this.ex){const ac=this.ac,d=ac.createDelay(0.5);d.delayTime.value=0.085;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;const f=ac.createGain();f.gain.value=0.3;const o=ac.createGain();o.gain.value=0.5;d.connect(lp);lp.connect(f);f.connect(d);lp.connect(o);o.connect(this.m);this.ex=d}return this.ex},// short slap echo, like the pipe ringing back
  pcn(v,dl,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0);v*=0.92+Math.random()*0.16;f=clamp(f||165,45,420);// v4.00: pitched to the engine's firing note at that moment
  // one popcorn pop: same size every time, so the chain sounds even
@@ -2061,7 +2064,8 @@ const AU={
   this.eg.gain.setTargetAtTime(live?(cut?0.035:(0.075+load*0.12+rn*0.05)*(1+0.12*this.jt*idl)):0,t,cut?0.006:0.03);this.gate(this.eg,live,t);
   // rev limiter cuts
   // v4.11: a stock diesel stays quiet, but once Hard cut is fitted (Egea) it pops and flames like the petrol cars
-  if(live&&c.cuts!==this.cuts&&(!s.dsl||s.ecu||s.pb)){const n=c.cuts-this.cuts;if(n>0&&n<4){if(s.ecu===1){const o=this.hb;HCF=Math.max(HCF,1.05+Math.random()*0.25);this.pop(0.7+Math.random()*0.25,0,o);this.pop(0.5,0.02+Math.random()*0.02,o);this.burst(0.04,1800,1.2,0.3,0,o)}else{if(Math.random()<0.9)this.pop(0.32+Math.random()*0.25);if(Math.random()<0.35)this.pop(0.22,0.03+Math.random()*0.03)}}}
+  const fp=s.fpop||0,ptn=fp?p.pt:undefined;// v4.27: Fiesta: Fiorino'nun Hard cut patlatması aynen (fp: devir eşiği), tonu p.pt
+  if(live&&c.cuts!==this.cuts&&(!s.dsl||s.ecu||s.pb||fp)){const n=c.cuts-this.cuts;if(n>0&&n<4){if(s.ecu===1||fp){const o=this.hb;HCF=Math.max(HCF,1.05+Math.random()*0.25);this.pop(0.7+Math.random()*0.25,0,o,ptn);this.pop(0.5,0.02+Math.random()*0.02,o,ptn);this.burst(0.04,1800,1.2,0.3,0,o)}else{if(Math.random()<0.9)this.pop(0.32+Math.random()*0.25);if(Math.random()<0.35)this.pop(0.22,0.03+Math.random()*0.03)}}}
   this.cuts=c.cuts;
   // lift-off crackle
   // v3.99: the throttle eases off over a few frames, so the frame before 0 never held a big value; watch the highest throttle since the last lift instead
@@ -2069,18 +2073,18 @@ const AU={
   if(pg){// v4.23: pop & bang üreteci; her patlama kendi alevini yakar (HCF)
    if(live){const ev=pbStep(this.pbs||(this.pbs={}),dt,thr,rpm,s);for(const[dl,v,big]of ev){if(s.dsl)this.dpop(v,dl,ff,big);else this.ppop(v,dl,ff,big);HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v)}}
    if(live&&lift&&tpk>0.35&&p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
-  if(!pg&&live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(pb?pb+500:pc?3000:s.dsl?3000:4200)&&c.gear>0&&(!s.dsl||s.ecu||pb)){this.crk=t+(pc?1.6+rn*1.6:0.45+rn*0.9);this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
+  if(!pg&&live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(fp||(pb?pb+500:pc?3000:s.dsl?3000:4200))&&c.gear>0&&(!s.dsl||s.ecu||pb||fp)){this.crk=t+(pc?1.6+rn*1.6:0.45+rn*0.9);this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
    this.crk=t+(pb?600:3.5);// v4.21: pb arabada süre yok, devir pb'nin altına inince ya da gaza basınca biter
    this.bang(1.3,0.005,0.14,ff);this.bang(1.2,0.13+rn*0.04,0.32,ff*0.97);this.npc=t+0.4;this.nck=t+0.03;this.nbg=t+0.85+Math.random()*0.45}if(p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
-  if(thr>0.2||rpm<(pb||(pc?1000:2600))||!live)this.crk=0;
+  if(thr>0.2||rpm<(fp?Math.round(fp*2600/4200):pb||(pc?1000:2600))||!live)this.crk=0;// fp: Fiorino'nun 4200 kurma / 2600 bitiş oranı
   if(this.crk>t&&pc){// v4.02: 3.5 s in all, louder; each pop takes the engine's note at that moment, gets quieter and further apart as the revs fall
    const L=t+0.06,left=pb?clamp((rpm-pb)/(s.rpmMax-pb)*1.4+0.25,0.25,1):clamp((this.crk-t)/3.5,0,1),sp=clamp(Math.pow(5000/rpm,1.25),0.7,3.2);if(this.npc<t-0.2)this.npc=t;if(this.nck<t-0.2)this.nck=t;if(this.nbg<t-0.2)this.nbg=t;
    while(this.npc<L){this.pcn(0.55+1.0*left,Math.max(0,this.npc-t),ff);this.npc+=(0.068+(Math.random()-0.5)*0.008)*sp}
    while(this.nck<L){this.ckl((0.09+0.22*Math.random())*(0.35+0.65*left),Math.max(0,this.nck-t),ff);this.nck+=(0.009+Math.random()*0.024)*sp}
    while(this.nbg<L){if(Math.random()<0.75)this.bang(0.8+0.5*left,Math.max(0,this.nbg-t),0.13+Math.random()*0.17,ff);this.nbg+=(0.32+Math.random()*0.5)*sp}}
-  if(this.crk>t&&t>=this.np&&!pc){const left=(this.crk-t);if(s.ecu===1){const v=(0.3+0.85*Math.min(1,left))*(0.65+0.35*Math.random());HCF=Math.max(HCF,0.45+0.75*v);this.pop(v,0,this.hb)}else this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}
+  if(this.crk>t&&t>=this.np&&!pc){const left=(this.crk-t);if(s.ecu===1||fp){const v=(0.3+0.85*Math.min(1,left))*(0.65+0.35*Math.random());HCF=Math.max(HCF,0.45+0.75*v);this.pop(v,0,this.hb,ptn)}else this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}
   // gear changes
-  if(live&&c.gear!==this.lg){this.burst(0.05,220,1.5,0.18);if(c.gear>this.lg&&this.lt>0.5&&c.gear>1&&(!s.dsl||s.ecu||s.pb)){if(s.ecu===2)this.bang(0.85,0,0.14,ff);else this.pop(0.35)}}
+  if(live&&c.gear!==this.lg){this.burst(0.05,220,1.5,0.18);if(c.gear>this.lg&&this.lt>0.5&&c.gear>1&&(!s.dsl||s.ecu||s.pb||fp)){if(s.ecu===2)this.bang(0.85,0,0.14,ff);else this.pop(0.35,0,undefined,ptn)}}
   this.lg=c.gear;this.lt=thr;
   const spd=Math.hypot(c.vx,c.vy);
   this.boost+=((p.turbo?load*(c.spec.tbo?(c.bst||0):rn):0)-this.boost)*Math.min(1,dt*(load>this.boost?2.5:6));
@@ -3310,10 +3314,11 @@ const PDEF=[
     // ragged tops). It is built in the body's unsculpted space (the sculpt narrows it with the body): along the tail, round the
     // rounded corner, then along the wing. A teardrop: widest at plate height, its point climbing beside the rear glass to about half
     // the glass height, where it sits on the cabin's rear corner. Dark rim, red lens, and a small clear area inside the red.
-    const yA=0.6,yB=1.16,bt0=0.9,bt1=0.975,rc=0.075,FcA=g.T(0.045),FcK=(g.T(0.16)-g.T(0.045))/(1.37-0.95),
+    const yA=0.685,yB=1.16,bt0=0.9,bt1=0.975,rc=0.075,// v4.27: Arda: stoplar biraz daha küçük (~%15): alt kenar yukarı, iç kenar dışa, yana dönüş kısa
+ FcA=g.T(0.045),FcK=(g.T(0.16)-g.T(0.045))/(1.37-0.95),
      bl=y=>clamp((y-bt0)/(bt1-bt0),0,1),Fr=y=>lerp(g.rearF(Math.min(y,0.93))+0.04,FcA+(y-0.95)*FcK,bl(y)),hwA=y=>lerp(W/2,g.Wg/2,bl(y)),
-     xin=v=>v<0.3?lerp(0.6,0.53,Math.sin(v/0.3*Math.PI/2)):lerp(0.53,hwA(yB)-rc-0.01,Math.pow((v-0.3)/0.7,1.35)),
-     dS=v=>lerp(0.12,-0.03,Math.pow(v,0.7)),tg='tl'+s,
+     xin=v=>v<0.3?lerp(0.635,0.57,Math.sin(v/0.3*Math.PI/2)):lerp(0.57,hwA(yB)-rc-0.01,Math.pow((v-0.3)/0.7,1.35)),
+     dS=v=>lerp(0.1,-0.03,Math.pow(v,0.7)),tg='tl'+s,
      LP=(e,dv,u0,u1,v0,v1)=>(u,r)=>{const v=lerp(v0,v1,r),y=lerp(yA-dv,yB+dv*0.6,v),vv=clamp(v,0,1),hx=hwA(y),F0=Fr(y)-0.025*bl(y),
       a=xin(vv)-dv,flat=Math.max(0,hx-rc-a),arc=(rc+e)*Math.PI/2,side=Math.max(0,dS(vv)+dv),tot=flat+arc+side,d=lerp(u0,u1,u)*tot;
       if(d<=flat)return[s*(a+d),y,F0-e];if(d<=flat+arc){const A=(d-flat)/(rc+e);return[s*(hx-rc+(rc+e)*Math.sin(A)),y,F0+rc-(rc+e)*Math.cos(A)]}
@@ -4228,7 +4233,7 @@ function render(dt){
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
-  const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;FLS.pb=car.spec.pb||0;const fk=live&&!(car.spec.dsl&&!car.spec.ecu&&!car.spec.pb)?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT,car.spec.ecu===2||!!car.spec.pb,car.spec.ecu===1||!!car.spec.pb):0;/* BF-41: a stock diesel stays quiet and throws no flame either; with Hard cut it flames like the others */if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+  const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;FLS.pb=car.spec.pb||0;const fk=live&&!(car.spec.dsl&&!car.spec.ecu&&!car.spec.pb&&!car.spec.fpop)?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT,car.spec.ecu===2||!!car.spec.pb,car.spec.ecu===1||!!car.spec.pb||!!car.spec.fpop):0;/* BF-41: a stock diesel stays quiet and throws no flame either; with Hard cut it flames like the others */if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
  {const dd=Math.hypot(car.x-odoX,car.y-odoY);odoX=car.x;odoY=car.y;if(dd<60)odo+=dd/1000}// v3.84: gerçekten gidilen yol (duraklatmada/menüde artmaz, düşük FPS'te eksik saymaz, pit ışınlanması sayılmaz)
  const ckOn=cmv===2&&(pm.userData.player||pm.userData.bike)&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{acc:pm.userData.g.acc,lean:car.lean||0,wc:(car.wcT||0)>0,red:car.spec.rpmUp,rpm:car.rpm,max:car.spec.rpmMax,vmax:car.spec.vDial,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:false,bst:car.bst||0,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
@@ -4237,7 +4242,7 @@ function render(dt){
  for(const n of npcs){const g=npcGeo(n.ti,n.ci),x=rx(n.s)+n.d+n.bd,vx=rdx(n.s)*n.v+n.vd+n.bvd,ang=n.v>1?Math.atan2(vx,n.v):Math.atan(rdx(n.s));if(Math.abs(n.s-car.y)>700)continue;placeVeh('n'+n.id,'n'+n.ti+'_'+n.ci,g,x,n.s,ang,{brk:n.brk,sig:n.hz>0?2:n.sig})}
  for(const o of opp){const g=npcGeo(o.ti,o.ci),x=rx(o.s)+o.d,ang=Math.PI+Math.atan(rdx(o.s));placeVeh('o'+o.id,'n'+o.ti+'_'+o.ci,g,x,o.s,ang,{brk:false,sig:0})}
  // remote
- if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c+(r.cl||''),r.cl?remGeo(r.c,r.cl):playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,pol:r.pl,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl,lean:r.ln!=null&&isBike(r.c)?(r.lnS=(r.lnS??r.ln)+(r.ln-(r.lnS??r.ln))*(1-Math.exp(-FDT*12))):undefined,pitch:r.pi!=null&&isBike(r.c)?(r.piS=(r.piS??r.pi)+(r.pi-(r.piS??r.pi))*(1-Math.exp(-FDT*12))):0});/* BF-31: a friend's bike leans as much as its rider's own bike does (sent lean, smoothed between updates). BF-32: its wheelie (front lift) is sent and shown the same way */r._fs=r._fs||{};/* BF-33: a friend's flames follow their ECU: with Hard cut every limiter bounce flames, as on your own car (HCF is borrowed for this one call, then put back). BF-41: a stock diesel throws no flame */if(!(PS[r.c].dsl&&!r.ec&&!PS[r.c].pb)){const pS=PS[r.c],pg=!!pS.pb||(r.ec===1&&!!(SND[pS.id]||{}).pbg),hc=r.ec===1||!!pS.pb,sv=HCF;HCF=hc&&r.cuts!=null&&r._fs.cuts!=null&&r.cuts>r._fs.cuts?1.05+Math.random()*0.25:0;/* v4.23 (BF-46): arkadaşın Fiesta'sı ya da Hard cut'lı 106'sı aynı pop & bang üreteciyle alev atar */if(pg)for(const[,v,big]of pbStep(r._pb||(r._pb={}),FDT,r.thr||0,r.rpm||0,{...pS,ecu:r.ec||0}))HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v);const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT,false,hc);HCF=sv;if(fk)drawFlame(rm,PDEF[r.c],fk)}}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
+ if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c+(r.cl||''),r.cl?remGeo(r.c,r.cl):playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,pol:r.pl,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl,lean:r.ln!=null&&isBike(r.c)?(r.lnS=(r.lnS??r.ln)+(r.ln-(r.lnS??r.ln))*(1-Math.exp(-FDT*12))):undefined,pitch:r.pi!=null&&isBike(r.c)?(r.piS=(r.piS??r.pi)+(r.pi-(r.piS??r.pi))*(1-Math.exp(-FDT*12))):0});/* BF-31: a friend's bike leans as much as its rider's own bike does (sent lean, smoothed between updates). BF-32: its wheelie (front lift) is sent and shown the same way */r._fs=r._fs||{};/* BF-33: a friend's flames follow their ECU: with Hard cut every limiter bounce flames, as on your own car (HCF is borrowed for this one call, then put back). BF-41: a stock diesel throws no flame */if(!(PS[r.c].dsl&&!r.ec&&!PS[r.c].pb)){const pS=PS[r.c],pg=!!pS.pb||(r.ec===1&&!!(SND[pS.id]||{}).pbg),hc=r.ec===1||!!pS.pb||!!pS.fpop,sv=HCF;HCF=hc&&r.cuts!=null&&r._fs.cuts!=null&&r.cuts>r._fs.cuts?1.05+Math.random()*0.25:0;/* v4.23 (BF-46): arkadaşın Fiesta'sı ya da Hard cut'lı 106'sı aynı pop & bang üreteciyle alev atar */if(pg)for(const[,v,big]of pbStep(r._pb||(r._pb={}),FDT,r.thr||0,r.rpm||0,{...pS,ecu:r.ec||0}))HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v);const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT,false,hc);HCF=sv;if(fk)drawFlame(rm,PDEF[r.c],fk)}}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
  for(const[peer,lb]of labels){const r=online.rp.get(peer);if(!r||!r.inGame||!online.on||(riding&&peer===ride.peer)){lb.visible=false}}
  for(const[id,m]of vm)if(!m.userData.alive){freeMesh(m);vm.delete(id)}
  // lamp glows

@@ -1,4 +1,4 @@
-// v4.23: Fiesta (dizel, pb:2000) ve Hard cut'lı 106 gaz bırakınca gerçek pop & bang yapar: ilk anda sert, sonra seyrekleşen, düzensiz aralıklı patlamalar.
+// v4.23: pop & bang üreteci (pbStep; v4.27'den beri yalnız Hard cut'lı 106 kullanıyor, Fiesta Fiorino'nun patlatmasına geçti, bkz. fiorpop.test.mjs). Dizel kolu (pb:2000) sentetik araçla denenir. Hard cut'lı 106 gaz bırakınca gerçek pop & bang yapar: ilk anda sert, sonra seyrekleşen, düzensiz aralıklı patlamalar.
 // Anti-lag gibi eşit aralıklı makineli tüfek değil; 2000 devirin altında susar; her patlama alevi yakar; stok dizel Egea ve stok 106 eskisi gibi.
 // AU.update ve pbStep index.html'den olduğu gibi alınır.
 import fs from 'node:fs';
@@ -19,14 +19,14 @@ const run=(spec,steps,snd={})=>{
  for(const st of steps){Object.assign(car,st.c||{});cur=car.rpm;car.in.thr=st.thr??car.in.thr;const n0=ev.length;setH(0);H.update.call(H,1/60);if(ev.length>n0)fl.push(hcf()>0);now+=1/60;AU.ac.currentTime=now}
  return {ev,fl}};
 const coast=(r0,r1,sec,gear=3)=>{const s=[];for(let i=0;i<120;i++)s.push({thr:1,c:{rpm:r0,gear,cutT:0}});const N=Math.round(sec*60);for(let i=0;i<N;i++)s.push({thr:0,c:{rpm:r0-(r0-r1)*i/N,gear}});return s};
-const fi={id:'fiesta',dsl:1,pb:2000,rpmMax:5000,cyl:4,ecu:0},eg={id:'egea',dsl:1,rpmMax:5000,cyl:4,ecu:0},p6={id:'p106',rpmMax:7600,cyl:4,ecu:1},p6s={id:'p106',rpmMax:7600,cyl:4,ecu:0};
+const fi={id:'gen',dsl:1,pb:2000,rpmMax:5000,cyl:4,ecu:0},eg={id:'egea',dsl:1,rpmMax:5000,cyl:4,ecu:0},p6={id:'p106',rpmMax:7600,cyl:4,ecu:1},p6s={id:'p106',rpmMax:7600,cyl:4,ecu:0};
 let fail=0,n=0;const ok=(c,m)=>{n++;console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 const T0=2;// gazın bırakıldığı an (120 kare)
 const stat=ev=>{const t=ev.map(e=>e.t).sort((a,b)=>a-b),iv=t.slice(1).map((x,k)=>x-t[k]),m=iv.reduce((a,b)=>a+b,0)/(iv.length||1),sd=Math.sqrt(iv.reduce((a,b)=>a+(b-m)**2,0)/(iv.length||1));let mx=0;for(const x of t)mx=Math.max(mx,t.filter(y=>y>=x&&y<x+1).length);return{cv:sd/(m||1),mx,n:t.length}};
 let A=[],cvs=[],mxs=[];for(let k=0;k<8;k++){const r=run(fi,coast(4800,2300,6));A.push(r);const st=stat(r.ev.filter(e=>e.k==='dpop'));cvs.push(st.cv);mxs.push(st.mx)}
 const cnt=A.map(r=>r.ev.filter(e=>e.k==='dpop').length),others=A.reduce((s,r)=>s+r.ev.filter(e=>e.k!=='dpop').length,0);
-ok(Math.min(...cnt)>=6,`Fiesta gaz bırakınca pop bang yapıyor (6 sn'de ${cnt.join(', ')} patlama)`);
-ok(others===0,`Fiesta'da eski üç katman (metronom popcorn, crackle, bang) yok (${others})`);
+ok(Math.min(...cnt)>=6,`üreteç dizel kolu gaz bırakınca pop bang yapıyor (6 sn'de ${cnt.join(', ')} patlama)`);
+ok(others===0,`üreteçte eski üç katman (metronom popcorn, crackle, bang) yok (${others})`);
 ok(Math.min(...cvs)>0.5,`patlama aralıkları düzensiz: değişkenlik katsayısı ${cvs.map(x=>x.toFixed(2)).join(', ')} (eşit aralık 0'a yakın olur)`);
 ok(Math.max(...mxs)<=12,`makineli tüfek yok: 1 sn'de en çok ${Math.max(...mxs)} patlama (eski sürüm 50'yi aşıyordu)`);
 const early=A.reduce((s,r)=>s+r.ev.filter(e=>e.k==='dpop'&&e.t<T0+1.5).length,0),late=A.reduce((s,r)=>s+r.ev.filter(e=>e.k==='dpop'&&e.t>=T0+4.5).length,0);

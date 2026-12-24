@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.22: yükseltmeli Fiesta 106'yı geçmiyor
+- Fiesta'nın son oranı 2.15'ten 2.19'a uzadı ve şanzıman yükseltmesi artık oranı kısaltmıyor (fdG 1,1,1). Motor gücü, beygir artışları ve öteki yükseltmeler aynı kaldı.
+- Son hız: stok 395.7 → 388.5 km/sa; her şey takılı + 100 HP 439.7 → 388.6 km/sa. 106'nın en yükseği 394.5 km/sa.
+- tests/phys/vmax_mods.mjs: her yükseltme bileşiminde (288 bileşim × +100 HP'li/siz) son hız. tests/unit/fiestacap.test.mjs: Fiesta hiçbir bileşimde 106'nın en yükseğine 2 km/sa'ten fazla yaklaşmaz.
+- tests/audio/render.mjs: motor sesini fizikle sürülen senaryoda çevrimdışı işleyip WAV yazan ve patlamaları ölçen geliştirme aracı (test takımında değil).
+
 ## mm v4.21: Fiesta oyunda denendi, gece hata listesi düzeltildi
 
 - Fiesta iç kamerası: dış krom cam çıtası iç kamerada gizli (kapının üstünde beyaz şeritler görünüyordu).

@@ -23,7 +23,7 @@ const runRemote=(spec,ec,frames)=>{const ctx={PS:[spec],PDEF:[{}],FDT:1/60,rm:{}
  vm.runInContext('var HCF=0;'+pbSrc+';'+flame+';function drawFlame(){draws++};var r={c:0,ec:'+ec+',gear:3,thr:1,rpm:'+(spec.rpmMax-10)+',cuts:0,_fs:{}};',ctx);
  let restored=true;for(let f=0;f<frames;f++){vm.runInContext('if('+f+'%5===0)r.cuts++;HCF=0.123;'+remote+';if(HCF!==0.123)throw new Error("HCF bozuldu")',ctx)}return ctx.draws};
 t('BF-41: ECU\'suz dizel (yerel ve uzak) alev atmaz, Hard cut takılı dizel atar',()=>{
- assert.match(S,/const fk=live&&!\(car\.spec\.dsl&&!car\.spec\.ecu&&!car\.spec\.pb\)\?flameUpd\(/);
+ assert.match(S,/const fk=live&&!\(car\.spec\.dsl&&!car\.spec\.ecu&&!car\.spec\.pb(&&!car\.spec\.fpop)?\)\?flameUpd\(/);// v4.27: Fiesta (fpop) of dizel ama Fiorino patlatmasıyla alev atar
  assert.equal(runRemote({dsl:1,rpmMax:5000},0,600),0,'ECU\'suz dizel uzakta alev atmamalı');
  assert.ok(runRemote({dsl:1,rpmMax:5000},1,600)>0,'Hard cut dizel alev atmalı');
  assert.ok(runRemote({dsl:1,pb:2000,rpmMax:5000},0,600)>0,'v4.17: pop bang\'li dizel (Fiesta) ECU\'suz da alev atmalı')});

@@ -4,6 +4,10 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.29
+- BF-48: Hard cut'lı 106'nın patlama üreteci 60 Hz dışındaki ekranlarda (75, 120, 144, 240) klavyeyle gaz bırakınca hiç patlamıyordu: gaz tek bir karede 0,12–0,2 arasına düşünce tetik siliniyordu. Artık tetik yalnız gaz 0,12'nin altına inince sıfırlanıyor. Yeni kalıcı test (tests/unit/fpsfix): 106, Fiorino ve Fiesta 30/60/75/120/144/240 Hz'de 30/30 patlıyor, Fiesta'nın motor freni kare hızından bağımsız (3 sn'de 36,4–36,7 km/sa).
+- GitHub CI (G1+G7 işi) v4.27 ve v4.28'de kırmızıydı: tests/ui/bf32_41 alev satırını eski haliyle arıyordu (v4.27'de Fiesta için `&&!car.spec.fpop` eklenmişti). Test güncellendi; oyun etkilenmemişti.
+
 ## mm v4.28
 - Fiesta motor freni (Arda: "diferansiyel yavaşlamasını arttır, araba yavaşlamıyor resmen"): gaz bırakınca vitese ve devire göre ek motor freni (spec.ebk). 3. viteste 4750→2000 devir 42.5 sn'den 8.8 sn'ye; 1. vites 2.9 sn, 6. vites 21.6 sn; 300'den 6. viteste 3 sn'de 14 yerine 32 km/sa kayıp. Fren 0.25 sn'de yumuşakça gelir, gazla 0.08 sn'de bırakır. Son hız, ivme, frenler, öteki arabalar değişmedi (yalnız gaz kapalıyken çalışır).
 - Fiesta patlaması daha kalın (Arda: "daha kalın"): gövde ~%22 aşağıda, küçük hoparlörde kaybolmasın diye kısa alçak-orta bant (330-450 Hz) ve seviye dengesi; zamanlama ve sayı aynı.

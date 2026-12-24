@@ -4,6 +4,14 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.26: Fiesta fotoğraflara daha yakın (stop, kabin, ızgara, far)
+- Stop lambası köşeyi dönen tek yüzey: plaka hizasında en geniş, sivri ucu arka camın yanında camın yarısına kadar çıkar; içinde küçük açık renk bölüm. Arka, köşe ve yan parçaların arasındaki koyu çizgiler ve pürüzlü üst uçlar yok.
+- Kabin omuzlardan dar (wg 0.9, tumb 0.3), kaput kubbeli (crown 0.05): önden ve arkadan minibüs gibi durmuyor.
+- Izgara: yuvarlak köşeli geniş yamuk, beş parlak krom çıta, plaka altında.
+- Farlar: büyük, açık renk tek cam; içindeki beyaz LED çizgileri kalktı.
+- Arka tamponun alt üçte biri koyu plastik, reflektörler içinde.
+- Dış çizici (tests/shots): ön plakanın mavi TR şeridi sağda çiziliyordu; oyunda doğruydu, çizici düzeltildi.
+
 ## mm v4.25: Fiesta'nın arkası ve gövdesi fotoğraflardan yeniden
 - Arda: "stoplar civicin stoplarına dönmüş". Stop lambası artık tek parça: arka camın yanında sivri başlar, aşağıda genişler, köşeden yana döner; alt iç köşede açık renk bölüm var.
 - Gövdenin üstünde duran kabarık stop altlığı ve bagajdaki siyah şerit yok; plakanın üstünde yalnız ince krom çıta ve Ford arması.

@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.25</div>
-<script>window.MAKAS_BUILD='202612242032'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.26</div>
+<script>window.MAKAS_BUILD='202612242044'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -3275,9 +3275,9 @@ const PDEF=[
  // üstünde krom şerit, sağ altta "Fiesta" yazısı; camların altında krom şerit, gümüş 5 kollu jant, kısa tavan anteni, koyu arka camlar
  {player:1,style:'fiesta',flare:0.05,shl:0,beltY:0.93,chromeTrim:true,beltH:0.03,det:{rep:'mirror',ant:'mast',rwip:true,seam:false,refl:false},cp:0.2,plate:'55 BR 744',noBadge:true,L:3.97,W:1.72,col:'#141c36',cl:0.13,wr:0.31,fa:3.97/2-0.79,wb:2.49,tk:1.47,tyw:0.195,
   top:[[0,0.48],[0.005,0.64],[0.012,0.78],[0.022,0.87],[0.034,0.915],[0.05,0.935],[0.15,0.92],[0.3,0.905],[0.45,0.885],[0.6,0.865],[0.7,0.855],[0.75,0.845],[0.81,0.825],[0.87,0.79],[0.93,0.735],[0.97,0.67],[0.99,0.6],[1,0.52]],
-  gh:[[0.045,0.95],[0.16,1.37],[0.52,1.45],[0.745,0.93]],dloP:[[0.215,1.14],[0.27,1.32],[0.32,1.37],[0.45,1.40],[0.53,1.39],[0.557,1.37],[0.69,0.955],[0.45,0.975],[0.33,1.0],[0.26,1.05]],trimP:[[0.69,0.948],[0.45,0.968],[0.33,0.993],[0.26,1.043],[0.222,1.12]],dRoof:0.03,arc:0.09,boot:false,wg:0.985,doors:4,bp:0.6,hdl:0.66,rear:true,cowl:0.1,hoodIn:0.26,
+  gh:[[0.045,0.95],[0.16,1.37],[0.52,1.45],[0.745,0.93]],dloP:[[0.215,1.14],[0.27,1.32],[0.32,1.37],[0.45,1.40],[0.53,1.39],[0.557,1.37],[0.69,0.955],[0.45,0.975],[0.33,1.0],[0.26,1.05]],trimP:[[0.69,0.948],[0.45,0.968],[0.33,0.993],[0.26,1.043],[0.222,1.12]],dRoof:0.03,arc:0.09,boot:false,wg:0.9,doors:4,bp:0.6,hdl:0.66,rear:true,cowl:0.1,hoodIn:0.26,
   ly:0.72,hx:0.58,hw:0.4,hh:0.1,ty:0.86,tx:0.65,tw:0.17,th:0.25,ry:0.86,rpy:0.66,fpy:0.34,exh:[[0.42]],eyeBack:0.85,fuel:1,
-  pf:0.8,cf:0.15,pr:0.6,cr:0.15,tumb:0.2,crown:0.02,rimR:0.7,handle:'#0f1526',skirt:'#141c36',mir:'#141c36',glass:'#0b0f15',
+  pf:0.8,cf:0.15,pr:0.6,cr:0.15,tumb:0.3,crown:0.05,rimR:0.7,handle:'#0f1526',skirt:'#141c36',mir:'#141c36',glass:'#0b0f15',
   rim:{n:5,dbl:false,c:'#c3c8ce',lip:'#c3c8ce',cal:'#6f747b',cap:'#1b3a8c'},sw:{n:3,r:0.18,badge:'#1b3a8c',grip:'#1e1f22',btn:'#c3c8ce'},
   int:{dash:'#1a1b1e',acc:'#6b7078',seat:'#26282d',seat2:'#3a3d44',door:'#222428',trim:'#2a2c31',liner:'#bdbdb8'},shirt:'#3a2f2a',
   lamps:g=>{const{H,Tl,C,M,S,W,col,gh}=g,Wg2=g=>g.Wg/2;
@@ -3285,16 +3285,16 @@ const PDEF=[
     // v4.19: the headlight is one smooth surface instead of slices: it starts as a point beside the grille's top corner, grows taller
     // towards the corner of the car, then wraps round the corner and runs back along the wing, rising under the bonnet edge to a point
     // above the front wheel. Layers: dark rim, light chrome lens, dark inner reflector, white LED strip along the lower edge.
-    const xe=W/2-0.04,yb=u=>0.628+0.012*u,yt=u=>0.65+0.132*Math.sqrt(u);
+    const xe=W/2-0.04,yb=u=>0.61+0.012*u,yt=u=>0.645+0.15*Math.sqrt(u);// v4.25: taller lens
     const fP=(u0,u1,r0,r1,dy)=>(u,r)=>{const uu=lerp(u0,u1,u),y=lerp(yb(uu)-dy,yt(uu)+dy,lerp(r0,r1,r));return[s*(0.42-dy*2+uu*(xe-0.42+dy*2)),y,g.frontF(y)]};
-    const hg='hl'+s;g.surf(14,4,fP(0,1,0,1,0.012),'#16191d',M,1,0.002,hg);g.surf(16,5,fP(0,1,0,1,0),'#b8c0c8',C,1,0.006,hg);
-    g.surf(10,3,fP(0.14,0.8,0.22,0.78,0),'#3a424b',C,1,0.01,hg);g.surf(14,1,fP(0.08,1,0.02,0.12,0),'#fff',H,1,0.013,hg);
+    const hg='hl'+s;g.surf(14,4,fP(0,1,0,1,0.012),'#16191d',M,1,0.002,hg);g.surf(16,5,fP(0,1,0,1,0),'#cfd5da',C,1,0.006,hg);
+    g.surf(10,3,fP(0.18,0.7,0.3,0.7,0),'#8a939b',C,1,0.01,hg);// v4.25: one large pale lens; the white LED lines are gone
     const Fe=g.Ff+0.16,yE=g.at(Fe)-g.BV-0.075,sP=(v0,v1,r0,r1,dy,e)=>(v,r)=>{const vv=lerp(v0,v1,v),Fl=lerp(g.frontF(0.645)-0.07,Fe,vv),Fu=lerp(g.frontF(0.77)-0.07,Fe,vv),
      yl=lerp(0.645,yE,Math.pow(vv,1.4))-dy,yu=Math.max(yl+0.004,Math.min(g.at(Fu)-g.BV-0.025,lerp(0.78,yE,vv*vv)))+dy,rr=lerp(r0,r1,r);return[s*(W/2+e),lerp(yl,yu,rr),lerp(Fl,Fu,rr)]};
     // the corner between the front and the side pieces: a quarter turn round the rounded edge of the body
     const cP=(dy,e)=>(a,r)=>{const A=a*Math.PI/2,y0=yb(1)-dy,y1=yt(1)+dy,y=lerp(y0,y1,r),R=0.082+e;return[s*(W/2-0.07+R*Math.sin(A)),y,g.frontF(y)-0.07+R*Math.cos(A)]};
-    g.surf(6,3,cP(0.012,0.006),'#16191d',M);g.surf(6,3,cP(0,0.01),'#b8c0c8',C);g.surf(6,1,(a,r)=>{const P=cP(0,0.016)(a,r*0.12);return P},'#fff',H);
-    g.surf(14,3,sP(0,1,0,1,0.012,0.006),'#16191d',M);g.surf(16,4,sP(0,1,0,1,0,0.01),'#b8c0c8',C);g.surf(8,2,sP(0,0.5,0.25,0.75,0,0.014),'#3a424b',C);g.surf(12,1,sP(0,0.8,0.02,0.14,0,0.017),'#fff',H);
+    g.surf(6,3,cP(0.012,0.006),'#16191d',M);g.surf(6,3,cP(0,0.01),'#cfd5da',C);
+    g.surf(14,3,sP(0,1,0,1,0.012,0.006),'#16191d',M);g.surf(16,4,sP(0,1,0,1,0,0.01),'#cfd5da',C);
     // projector lens and the main bulb behind the clear glass
     H.push(cylZ(0.032,0.02,18,s*0.6,0.71,g.frontF(0.71)-0.02,'#fff'));H.push(cylZ(0.026,0.02,16,s*0.7,0.72,g.frontF(0.72)-0.06,'#fff'));
     // round fog lamp in a round black recess at the bumper corner
@@ -3306,18 +3306,22 @@ const PDEF=[
     // a point at the top beside the rear glass; above the body's top edge it stands proud on a body-colour backing like the real car's
     // v4.24: rebuilt from Arda's photos: one smooth light on the body corner, pointed at the top where the rear glass starts, widest at the
     // bottom, red with a soft clear area low on the inside of the lens; nothing stands above the body any more
-    const tY0=0.57,tY1=0.95,xo=v=>W/2-0.035-0.07*v*v,xi=v=>lerp(0.6,xo(1)-0.01,Math.pow(v,1.25)),Ft=y=>g.rearF(y),tg='tl'+s,
-     tP=(d,u0,u1,r0,r1)=>(u,r)=>{const v=lerp(r0,r1,r),y=lerp(tY0-d,tY1+d*0.5,v),vv=clamp((y-tY0)/(tY1-tY0),0,1),a=xi(vv)-d,b=xo(vv)+d;return[s*lerp(a,b,lerp(u0,u1,u)),y,Ft(y)]};
-    g.surf(8,16,tP(0.014,0,1,0,1),'#2a0608',C,-1,0.003,tg);g.surf(8,16,tP(0,0,1,0,1),'#fff',Tl,-1,0.007,tg);
-    g.surf(5,5,tP(0,0.06,0.55,0.06,0.36),'#d9dcdf',C,-1,0.017,tg);// red lens counts its lift twice (it sits in Tl and RD), so the clear patch goes past 0.014
-
-    // v4.19: the light wraps round the rounded rear corner onto the wing as one solid piece (it was a row of thin red strips): a quarter
-    // turn round the corner, then a patch on the wing that is longest at the bottom
-    const y0=0.575,y1=0.93,cR=(dy,e)=>(a,r)=>{const A=a*Math.PI/2,y=lerp(y0-dy,y1+dy,r),R=0.082+e;return[s*(W/2-0.07+R*Math.sin(A)),y,g.rearF(y)+0.07-R*Math.cos(A)]},
-     wR=(dy,e)=>(a,r)=>{const y=lerp(y0-dy,y1+dy,r),v=(y-y0)/(y1-y0),F0=g.rearF(y)+0.07;return[s*(W/2+0.012+e),y,F0+a*(0.15-0.07*v+dy*2)]};
-    g.surf(6,3,cR(0.012,0.004),'#2a0608',C);g.surf(6,4,cR(0,0.008),'#fff',Tl);g.surf(6,3,wR(0.012,0),'#2a0608',C);g.surf(8,4,wR(0,0.004),'#fff',Tl);
+    // v4.25: the tail light is ONE surface that wraps the corner (the old rear piece, corner piece and wing piece left dark gaps and
+    // ragged tops). It is built in the body's unsculpted space (the sculpt narrows it with the body): along the tail, round the
+    // rounded corner, then along the wing. A teardrop: widest at plate height, its point climbing beside the rear glass to about half
+    // the glass height, where it sits on the cabin's rear corner. Dark rim, red lens, and a small clear area inside the red.
+    const yA=0.6,yB=1.16,bt0=0.9,bt1=0.975,rc=0.075,FcA=g.T(0.045),FcK=(g.T(0.16)-g.T(0.045))/(1.37-0.95),
+     bl=y=>clamp((y-bt0)/(bt1-bt0),0,1),Fr=y=>lerp(g.rearF(Math.min(y,0.93))+0.04,FcA+(y-0.95)*FcK,bl(y)),hwA=y=>lerp(W/2,g.Wg/2,bl(y)),
+     xin=v=>v<0.3?lerp(0.6,0.53,Math.sin(v/0.3*Math.PI/2)):lerp(0.53,hwA(yB)-rc-0.01,Math.pow((v-0.3)/0.7,1.35)),
+     dS=v=>lerp(0.12,-0.03,Math.pow(v,0.7)),tg='tl'+s,
+     LP=(e,dv,u0,u1,v0,v1)=>(u,r)=>{const v=lerp(v0,v1,r),y=lerp(yA-dv,yB+dv*0.6,v),vv=clamp(v,0,1),hx=hwA(y),F0=Fr(y)-0.025*bl(y),
+      a=xin(vv)-dv,flat=Math.max(0,hx-rc-a),arc=(rc+e)*Math.PI/2,side=Math.max(0,dS(vv)+dv),tot=flat+arc+side,d=lerp(u0,u1,u)*tot;
+      if(d<=flat)return[s*(a+d),y,F0-e];if(d<=flat+arc){const A=(d-flat)/(rc+e);return[s*(hx-rc+(rc+e)*Math.sin(A)),y,F0+rc-(rc+e)*Math.cos(A)]}
+      return[s*(hx+e),y,F0+rc+(d-flat-arc)]};
+    g.surf(18,16,LP(0.006,0.014,0,1,0,1),'#1a0405',C,-1,0.001,tg);g.surf(18,16,LP(0.008,0,0,1,0,1),'#fff',Tl,-1,0.002,tg);
+    g.surf(5,4,LP(0.008,0,0.1,0.32,0.16,0.34),'#d9dcdf',C,-1,0.012,tg);// lifted with the lens as one group; the red counts its lift twice (Tl and RD)
     // one slim red reflector low at each corner of the bumper
-    Tl.push(bxS(0.11,0.022,0.02,s*0.67,0.355,g.rearF(0.355)-0.006,'#fff'));
+    Tl.push(bxS(0.11,0.022,0.02,s*0.67,0.355,g.rearF(0.355)-0.012,'#fff'));
     // tailgate shut line beside the light
     g.dec(-1,0.007,0.15,s*0.6,0.62,'#0b0d12',M,1,0.006)}
    // tailgate's bottom edge just over the bumper, and the chrome Fiesta script at the plate's lower right
@@ -3327,17 +3331,18 @@ const PDEF=[
   more:g=>{const{S,M,C,L,W,roof,gh,o,col,Wg}=g;
    // v4.19: the grille is one smooth hexagon (it was stacked slices with stepped edges): widest a little above the middle, narrower at the
    // top and much narrower at the bottom, in a rounded chrome frame with five chrome bars; the plate sits below it in the bumper
-   {const yT=0.615,yM=0.545,yB=0.405,hw=y=>y>yM?lerp(0.555,0.5,(y-yM)/(yT-yM)):lerp(0.555,0.39,Math.pow((yM-y)/(yM-yB),1.15)),
+   // v4.25: as in Arda's photo: one wide trapezoid with rounded corners, widest at the top, five bright chrome bars, the plate below it
+   {const yT=0.62,yM=0.6,yB=0.43,rc=0.045,hw0=y=>y>yM?0.56:lerp(0.56,0.43,(yM-y)/(yM-yB)),hw=y=>{const e=Math.min(yT-y,y-yB);return hw0(y)-(e<rc?rc-Math.sqrt(Math.max(0,rc*rc-(rc-e)*(rc-e))):0)},
     gP=(d,y0,y1)=>(u,r)=>{const y=lerp(y0,y1,r),w=hw(clamp(y,yB,yT))+d;return[(u*2-1)*w,y,g.frontF(y)]};
     g.surf(16,14,gP(0.024,yB-0.022,yT+0.02),'#d0d5da',C,1,0.004,'gr');g.surf(16,14,gP(0,yB,yT),'#0d0e10',M,1,0.008,'gr');
-    for(let k=0;k<7;k++){const y=lerp(yB+0.025,yT-0.025,k/6);g.surf(12,1,gP(-0.02,y-0.006,y+0.006),'#2b2f35',S,1,0.012,'gr')}}// v4.24: like the 2013 car: dark slats, chrome only on the frame
+    for(let k=0;k<5;k++){const y=lerp(yB+0.03,yT-0.03,k/4);g.surf(12,1,gP(-0.025,y-0.007,y+0.007),'#dfe3e7',C,1,0.012,'gr')}}
    // blue Ford oval with a chrome rim on the nose above the grille
    {const Fo=g.frontF(0.675)-0.06,P=[bxS(0.17,0.07,0.02,0,0.675,Fo,'#d4d8dc',6),bxS(0.15,0.054,0.022,0,0.675,Fo+0.003,'#1b3a8c',6),bxS(0.09,0.012,0.024,0,0.676,Fo+0.005,'#e8ecef')];C.push(P[0]);M.push(P[1]);C.push(P[2]);for(const q of P){q._grp='ov';g.FD.push(q)}}
    // slim black lip along the bottom of the bumper
    g.dec(1,1.0,0.045,0,0.255,'#0e0f11',M,6,0.006);
    // rear: chrome strip over the plate with the Ford oval; the bumper stays body colour with a dark lower section only
    g.dec(-1,0.62,0.018,0,0.77,'#d4d8dc',C,4,0.007);{const Fr=g.rearF(0.77);C.push(bxS(0.12,0.05,0.02,0,0.77,Fr-0.012,'#d4d8dc',6));M.push(bxS(0.105,0.04,0.02,0,0.77,Fr-0.016,'#1b3a8c',6))}
-   g.dec(-1,W-0.3,0.1,0,0.29,'#16171a',M,8,0.004);
+   g.dec(-1,W-0.14,0.21,0,0.33,'#1c1d20',M,8,0.004);// v4.25: the lower third is dark textured plastic, nearly full width, with the reflectors in it
    // roof spoiler over the rear glass: body colour, overhanging the glass, with a dark underside
    S.push(bxS(Wg+0.02,0.035,0.26,0,gh[1][1]+0.012,gh[1][0]-0.08,col,8));M.push(bxS(Wg-0.04,0.01,0.2,0,gh[1][1]-0.008,gh[1][0]-0.1,'#111317',8));
    // darker mirror glass so the mirror reads as a body-colour shell from behind

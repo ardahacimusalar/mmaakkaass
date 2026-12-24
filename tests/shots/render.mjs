@@ -42,7 +42,8 @@ for(const [d,i] of cars){
   add(g.paint,new THREE.Color(d.col));add(g.apil,new THREE.Color(d.col));add(g.chrome);add(g.ext);add(g.matte);add(g.glass,new THREE.Color('#2a3440'));
   add(g.head,new THREE.Color('#fff6d8'));add(g.tail,new THREE.Color(brk?'#ff2020':'#8a1016'));
   if(g.plates&&!process.env.NOPLATE){try{fitPlates(g)}catch(e){}}
-  for(const pp of process.env.NOPLATE?[]:g.plates||[]){const z=-pp.F+(pp.r?-0.004:0.004);for(const[w,h,x,c]of[[0.52,0.112,0,'#f4f4f2'],[0.05,0.112,(pp.r?1:-1)*0.235,'#1f4fb5'],[0.4,0.05,0.02,'#1a1a1a']]){const q=new THREE.BoxGeometry(w,h,0.006);q.translate(pp.r?-x:x,pp.y,z+(w===0.4?(pp.r?-0.004:0.004):0));parts.push({geo:T(q),base:new THREE.Color(c)})}}
+  // v4.25: the front plate (r) is seen from the front, so its blue TR band goes at +x to sit on the viewer's left, as in the game
+  for(const pp of process.env.NOPLATE?[]:g.plates||[]){const z=-pp.F+(pp.r?-0.004:0.004);for(const[w,h,x,c]of[[0.52,0.112,0,'#f4f4f2'],[0.05,0.112,(pp.r?1:-1)*0.235,'#1f4fb5'],[0.4,0.05,pp.r?-0.02:0.02,'#1a1a1a']]){const q=new THREE.BoxGeometry(w,h,0.006);q.translate(x,pp.y,z+(w===0.4?(pp.r?-0.004:0.004):0));parts.push({geo:T(q),base:new THREE.Color(c)})}}
   for(const w of g.wheels||[])for(const [geo,c] of [[g.tyre,new THREE.Color('#151515')],[w.x>0?g.rimR:g.rimL,null]])if(geo){const q=T(geo).clone();q.translate(w.x,w.y,-w.F);parts.push({geo:q,base:c})}
   const RS=+(process.env.RS||1),W=640*RS,H=360*RS,SW=W*2,SH=H*3,sheet=Buffer.alloc(SW*SH*3,235);
   VIEWS.forEach(([vn,vd,sc0],vi)=>{const zb=new Float32Array(W*H).fill(1e9),img=Buffer.alloc(W*H*3,235);

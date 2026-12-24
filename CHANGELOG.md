@@ -5,7 +5,7 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
 ## mm v4.31
-- Kaput kamerası her arabada kaputun arka kenarına oturuyor (v4.30'da kamera açık kabinin üstündeydi, kaputun yakın yarısı kesiliyor, arasından yol görünüyordu). Yakın düzlem kaput kamerasında 0,05 m. Lamba ışıkları yine gizli. Kalıcı test: tests/unit/hood431.test.mjs.
+- Kaput kamerası her arabada kaputun arka kenarına oturuyor (v4.30'da kamera açık kabinin üstündeydi, kaputun yakın yarısı kesiliyor, arasından yol görünüyordu). Yakın düzlem kaput kamerasında 0,05 m. Kaput güneş gölgesi almıyor (yakında diş diş açık şeritler çiziyordu). Lamba ışıkları yine gizli. Kalıcı test: tests/unit/hood431.test.mjs.
 
 ## mm v4.30
 Arda'nın Chrome'unda bulunan altı konu ("Hepsini düzelt"):

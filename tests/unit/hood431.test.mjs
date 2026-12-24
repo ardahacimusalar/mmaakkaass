@@ -14,6 +14,7 @@ const {THREE,PDEF,vehGeo,hoodAnchor}=globalThis.__H;
 const cam3=src.slice(src.indexOf('else if(camMode===3)'),src.indexOf('else if(camMode===3)')+700);
 assert.ok(/hoodAnchor\(hg\.paint\)/.test(cam3)&&/hf=ha\?ha\.F\+0\.1:0\.4/.test(cam3)&&/if\(ha\)near=0\.05/.test(cam3)&&/Math\.max\(1\.2,ha\.y\+0\.22\)/.test(cam3)&&/pz=Z\+cz\*hf/.test(cam3),'kaput kamerası kaputun arka kenarına konmuyor');
 assert.ok(/ud\.hoodM\.receiveShadow=false/.test(src),'kaput gölge almamalı (güneş gölge haritası kaputta diş diş açık şeritler çiziyordu)');
+assert.ok(/hoodMatOf\(ud\.body\.material\)/.test(src)&&/h=m\.clone\(\);h\.envMap=null/.test(src),'kaput görünümü gökyüzü yansıması (envCube) olmadan çizilmeli: yakından açık şerit ve koyu dişler çiziyordu');
 const NEAR=0.05;let n=0;
 for(const [d,i] of PDEF.map((d,i)=>[d,i]).filter(([d])=>d.player&&!d.bike)){
  const geo=vehGeo('p'+i,d).paint,A=hoodAnchor(geo);assert.ok(A&&A.F>0.3&&A.F<d.L/2&&A.y>0.6&&A.y<1.4,`${d.style}: kaput yeri bulunamadı (${JSON.stringify(A)})`);

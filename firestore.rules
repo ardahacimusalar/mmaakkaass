@@ -239,14 +239,17 @@ service cloud.firestore {
       // Firebase'in istek başına 1000 işlem sınırı yüzünden burada ayrıca denetlenmez, oyun sahip olunmayan parçayı ve palet dışı rengi yok sayar
       function oA() { return oldD().get('ach', []); }
       function nA() { return newD().get('ach', []); }
+      // v4.21 (MM-5): başarım ve ödül listesi en çok gerçek başarım sayısı kadar olabilir (kimlik listesi kurallarda 1000 işlem sınırını aşıyor).
+      // Sayı scripts/ach_ids.mjs ile index.html'den gelir; yeni başarım eklenince: node scripts/ach_ids.mjs --write
+      function achMax() { return 551; }
       function validAch() {
-        return !chg('ach') || (nA() is list && nA().size() <= 1000 && nA().hasAll(oA()) && nA().toSet().size() == nA().size());
+        return !chg('ach') || (nA() is list && nA().size() <= achMax() && nA().hasAll(oA()) && nA().toSet().size() == nA().size());
       }
       // ödülü alınan başarımlar: sadece eklenir, kazanılmış (ach) olmalı; ilk 20 ödül serbest, sonra her 30 sn oyun süresine 1
       function oR() { return oldD().get('achR', []); }
       function nR() { return newD().get('achR', []); }
       function validAchR() {
-        return !chg('achR') || (nR() is list && nR().size() <= 1000 && nR().hasAll(oR()) && nR().toSet().size() == nR().size()
+        return !chg('achR') || (nR() is list && nR().size() <= achMax() && nR().hasAll(oR()) && nR().toSet().size() == nR().size()
           && nA().hasAll(nR()) && nR().size() * 30 <= 600 + newD().time);
       }
       function claimed() { return chg('achR') ? achReward() * (nR().size() - oR().size()) : 0; }

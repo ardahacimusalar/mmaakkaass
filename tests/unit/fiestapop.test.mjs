@@ -28,4 +28,7 @@ ok(A.pops>=40,`Fiesta gaz bırakınca pop bang yapıyor (${A.pops})`);
 ok(A.lo===0,`Fiesta'nın pop bang'i 2000 devirin altında susuyor (${A.lo})`);
 ok(A.nr>=8,`pop bang 3,5 sn'de kesilmiyor, 2400–2000 devirde de sürüyor (${A.nr})`);
 ok(B.pops===0,`stok dizel Egea hâlâ sessiz (${B.pops})`);
-if(fail){console.log(fail+' FAIL');process.exit(1)}console.log('4 test geçti');
+// v4.21: yüksek viteste boşta kayarken devir yavaş düşer; pop bang 30 sn sonra kesilmemeli, 2000'e kadar sürmeli
+{const slow=[];for(let i=0;i<40;i++)slow.push({thr:1,c:{rpm:4500,gear:5,cutT:0}});const S=60*50;for(let i=0;i<S;i++)slow.push({thr:0,c:{rpm:4500-2300*i/S,gear:5}});
+const r1=run(fi,slow.slice(0,40+60*35)),r2=run(fi,slow);ok(r2.pops-r1.pops>=10,`50 sn'lik yavaş kayışta 35. saniyeden sonra da pop bang var (${r2.pops-r1.pops})`)}
+if(fail){console.log(fail+' FAIL');process.exit(1)}console.log('5 test geçti');

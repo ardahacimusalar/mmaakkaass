@@ -10,7 +10,7 @@ for(const r of rows)console.log(`  x${r.m}: ${r.d.toFixed(1)} araç/km/şerit, 3
 for(let i=1;i<rows.length;i++){const a=rows[i-1],b=rows[i];if(a.m===b.m)continue;ok(b.d>a.d&&b.eff>a.eff,`x${b.m} trafiği x${a.m}'den yoğun (${b.eff.toFixed(1)} > ${a.eff.toFixed(1)})`)}
 ok(rows.at(-1).eff>=2.5*rows[0].eff,`x6 hızlıyken x1'in en az 2,5 katı (${(rows.at(-1).eff/rows[0].eff).toFixed(2)})`);
 ok(trafFor(6).free===1&&trafFor(1).free===2,'x3 ve üstünde hızlıyken tek şerit boşluk, altında iki');
-ok(trafFor(6).d*0.9*4<=170&&/npcs.length>170/.test(s),'x6 kalabalığı araç sınırının (170) içinde');
+ok(trafFor(6).d*0.9*4<=170&&/capT=170\+/.test(s),'x6 kalabalığı araç sınırının (170) içinde');
 const old={1:6,1.25:13,1.5:23,2:13,2.5:23,3:31,4:23,5:31,6:40};for(const m of combos)ok(trafFor(m).d>=old[m],`x${m} eski yoğunluktan az değil (${trafFor(m).d} >= ${old[m]})`);
 ok(/const P=LV\[dens\],gm0=1000\/TRF\.d/.test(s)&&/TRF=trafFor\(MAP\.mul\*lvMul\)/.test(s),'manageTraffic yeni tabloyu kullanıyor ve koşu başında kuruluyor');
 ok(/dens=clamp\(pr\.dn\|0,0,LV\.length-1\)/.test(s),'online misafir haritanın yoğun seviyesini 2\'ye kırpmıyor');

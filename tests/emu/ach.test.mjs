@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // v3.85: başarım ödülleri (10.000 puan). Oyunun acClaim fonksiyonu (@acc-core) ve doğrudan yazımlar kurallara karşı denenir.
 import * as G from './game.mjs';
 import {ok,pw,raw,setF,waitP,reset,done} from './common.mjs';
@@ -27,6 +28,11 @@ c=await err(()=>F.updateDoc(me(),{achR:[],points:F.increment(-10000),lastAt:F.se
 c=await err(()=>F.updateDoc(me(),{ach:F.arrayUnion('mt5','mt10'),achR:F.arrayUnion('mt5','mt10'),points:F.increment(20000),lastAt:F.serverTimestamp()}));p=await raw('players/'+U);
 ok('Aynı anda iki ödül: iki kez 10.000',!c&&p.points===35000&&p.achR.length===3,c||p.points);
 
+// 2b. v4.21 (MM-5): başarım listesi gerçek başarım sayısını (achMax) aşamaz; gerçek başarım hâlâ yazılıp ödülü alınır
+{const p0=(await raw('players/'+U)).points;c=await err(()=>F.updateDoc(me(),{ach:F.arrayUnion('km100'),achR:F.arrayUnion('km100'),points:F.increment(10000),lastAt:F.serverTimestamp()}));const p1=(await raw('players/'+U)).points;
+ ok('Gerçek başarım (km100) yazılıp ödülü alınır',!c&&p1===p0+10000,c||(p0+'→'+p1))}
+{const mx=+fs.readFileSync(new URL('../../firestore.rules',import.meta.url),'utf8').match(/function achMax\(\) \{ return (\d+)/)[1];const fake=Array.from({length:mx},(_,i)=>'u'+i);await setF('players/'+U,{ach:fake,achR:[]});
+ c=await err(()=>F.updateDoc(me(),{ach:F.arrayUnion('uydurma1'),achR:F.arrayUnion('uydurma1'),points:F.increment(10000),lastAt:F.serverTimestamp()}));ok(`Kurallar: ${mx} başarımdan fazlası yazılamaz, sahte adla sınır aşılamaz`,denied(c),c)}
 // 3. oyun süresi sınırı: ilk 20 serbest, sonra her 30 sn oyun süresine 1
 const ids=Array.from({length:20},(_,i)=>'t'+i);
 await set({ach:ids,achR:ids,time:0,points:0});

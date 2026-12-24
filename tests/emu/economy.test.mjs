@@ -25,7 +25,7 @@ ok('Kurallar spent_(): Civic farkı + araba fiyatı = 200.000.000',num(/newCar\(
 ok('Kurallar spent_(): harita fiyatları aynı',num(/newU\('col'\) \? (\d+)/)===P.map&&num(/newU\('kar'\) \? (\d+)/)===P.map);
 ok('Kurallar spent_(): hava fiyatları aynı',['w_clr','w_rain','w_fog'].every(k=>num(new RegExp("newU\\('"+k+"'\\) \\? (\\d+)"))===P.wx));
 const ac=html.match(/const ACH=\(\(\)=>\{([\s\S]*?)return A\}\)\(\);/);
-ok('v3.85: başarımlar kimlik listesiyle değil sayı sınırıyla denetlenir, ödül kuralı var',!/achIds\(\)/.test(rules)&&/nA\(\)\.size\(\) <= 1000/.test(rules)&&/function achReward\(\) \{ return 10000; \}/.test(rules));
+ok('v3.85/v4.21: başarımlar kimlik listesiyle değil sayı sınırıyla (gerçek başarım sayısı) denetlenir, ödül kuralı var',!/achIds\(\)/.test(rules)&&/nA\(\)\.size\(\) <= achMax\(\)/.test(rules)&&/function achReward\(\) \{ return 10000; \}/.test(rules));
 ok('Eski 12 başarımın kimlikleri oyunda duruyor',!!ac&&['first','mk50','drift10','km100','night25','coll','coll2','coll3','coll4','moto','rain50','surv10'].every(x=>ac[1].includes("add('"+x+"'")));
 ok('Oyunda gömülü eski fiyat metni kalmadı',!/1\.000\.000 puan|100\.000 puan/.test(html));
 if(process.env.STATIC){done()}

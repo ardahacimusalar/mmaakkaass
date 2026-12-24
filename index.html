@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.20</div>
-<script>window.MAKAS_BUILD='202612240034'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.21</div>
+<script>window.MAKAS_BUILD='202612240942'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -956,16 +956,17 @@ function densTxt(){const on=garageMode==='online',mp=MAPS[cfg.map]||MAPS.oto,m=m
 function manageTraffic(allowVis){
  const P=LV[dens],gm0=1000/TRF.d,pl=allPlayers(),ps=pl.map(p=>p.y),keep=MAP.gate&&dens===LV.length-1;
  npcs=npcs.filter(n=>ps.some(s=>n.s>s-WIN_B-60&&n.s<s+WIN_F+60));
- if(npcs.length>170)return;
- for(const pp of pl){const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,tk=keep?0:kmh,th=TRF.th,gm=(keep?gm0*0.5:gm0)*(1+th*(0.7*smooth((tk-90)/110)+0.9*smooth((tk-200)/150))),win=keep?14:10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
+ // v4.21 (BF-42): sınır oyuncu başına; uzaklaşan oyuncular birbirinin trafiğini kesmez, kapı ve boşluk temizliği her zaman çalışır
+ const capT=170+120*(pl.length-1),loc=s=>{let k=0;for(const n of npcs)if(n.s>s-WIN_B&&n.s<s+WIN_F)k++;return k};
+ for(const pp of [...pl].sort((p,q)=>loc(p.y)-loc(q.y))){if(npcs.length>capT)break;if(pl.length>1&&loc(pp.y)>150)continue;const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,tk=keep?0:kmh,th=TRF.th,gm=(keep?gm0*0.5:gm0)*(1+th*(0.7*smooth((tk-90)/110)+0.9*smooth((tk-200)/150))),win=keep?14:10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
   let front=-Infinity,rear=Infinity;
   for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-WIN_B||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
   if(front===-Infinity){front=s-WIN_B;rear=s-WIN_B}
   let guard=0;const kf='f'+l,kr='r'+l;
   if(!nextGap[kf])nextGap[kf]=gm*rand(0.35,1.65);if(!nextGap[kr])nextGap[kr]=gm*rand(0.35,1.65);
-  while(guard++<40){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;if(pos>s&&laneWall(pos,l,win)>=NL-free)continue;spawnAt(pos,l)}
+  while(guard++<40&&npcs.length<=capT){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;if(pos>s&&laneWall(pos,l,win)>=NL-free)continue;spawnAt(pos,l)}
   guard=0;
-  while(guard++<20){const pos=rear-nextGap[kr];if(pos<s-WIN_B)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
+  while(guard++<20&&npcs.length<=capT){const pos=rear-nextGap[kr];if(pos<s-WIN_B)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
  }}
  if(MAP.gate)manageGates(allowVis,ps);
  // v4.15: Karadeniz Agresif: görünmeyen bölgede bir sıranın boşluk şeridine, sıranın 60 m gerisinden önüne kadar giren araç kalkar; boşluk açık kalır
@@ -1258,6 +1259,8 @@ function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=M
 // @acc-core-begin (tests/emu bu bölümü olduğu gibi çalıştırır)
 const CAR_PRICE=PRICE.car,carPrice=id=>(PRICE.carX&&PRICE.carX[id])||PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106','i20','mt07','fiesta'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:PRICE.map,n:'Konya çölü'},kar:{price:PRICE.map,n:'Karadeniz',need:'col'},w_clr:{price:PRICE.wx,n:'Açık hava'},w_rain:{price:PRICE.wx,n:'Yağmur'},w_fog:{price:PRICE.wx,n:'Sis'}},MAIL='@mmaakkaass-cbbce.firebaseapp.com',CP_MS=120000;
+// v4.21 (MM-2): Koleksiyoncu IV'ün hedefi dükkândaki araba sayısı (16 araba yoktu, başarım alınamıyordu); kimlik aynı
+if(typeof ACH!=='undefined'){const c4=ACH.find(x=>x.id==='coll4');if(c4){c4.g=SHOP.length;c4.d='Dükkândaki bütün araçları al ('+SHOP.length+')'}}
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
 const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:{pts:0,t:0,g:0},
  run:null,runAt:0,busy:false,sessBest:0,granted:null,unsub:null,ready:null,admUnsub:null,buyArm:null};
@@ -1826,7 +1829,7 @@ function peerRoom(){
      if(d.t==='ver'||(d.t==='all'&&!ok)){const w=netCompat(netMe(),d);if(d.t==='ver'||w!=='ok'){clearTimeout(t);rej({type:'version',w:w==='ok'?'both':w});lost('ver');return}ok=true;clearTimeout(t);res()}
      if(d.t==='all'){const mine=pres.get(me);pres.clear();for(const k in d.pr)pres.set(k,d.pr[k]);if(mine)pres.set(me,mine);emit()}
      else if(d.t==='p'){pres.set(d.id,d.p);emit()}else if(d.t==='x'){pres.delete(d.id);emit([d.id])}});
-    hubConn.on('close',()=>lost('hub'));
+    hubConn.on('close',()=>lost(navigator.onLine===false||peer&&peer.disconnected?'net':'hub'));// v4.21 (BF-44): kendi bağlantısı kopan misafire 'kurucu çıktı' denmez
    }).catch(e=>{try{peer.destroy()}catch(x){}closed=true;throw e});
   }
   nr.presence=q=>{if(closed)return Promise.resolve();const p=Object.assign({},pres.get(me),q);pres.set(me,p);if(hubConn)send(hubConn,{t:'p',p});else for(const c of conns.values())send(c,{t:'p',id:me,p});emit();return Promise.resolve()};
@@ -1854,7 +1857,7 @@ online.joining=false;
  if(online.p2p)online.nr.onClose=why=>{const wasIn=state==='run'||state==='crash'||state==='ride';leaveRoom();
   for(const n of npcs){n.lane=clamp(Math.round(n.d/LANE-0.5),0,NL-1);n.from=n.to=n.lane;n.st=0;n.co=n.d-lc(n.lane);n.s=n.ts??n.s}
   if(state==='ride')endRide('Oda kapandı, arabadan indin.');
-  const m=why==='full'?'Oda dolu (4/4).':'Oda kapandı: odayı kuran oyuncu çıktı. Tek başına devam ediyorsun.';if(wasIn)notify(m,'#ffb02e');$('onStat').className='warn';$('onStat').textContent=m};
+  const m=why==='full'?'Oda dolu (4/4).':why==='net'?'İnternet bağlantın koptu. Tek başına devam ediyorsun; oda koduyla yeniden girebilirsin.':why==='hub'?'Odayla bağlantı koptu: kurucu çıkmış ya da bağlantı gitmiş olabilir. Tek başına devam ediyorsun; oda koduyla yeniden girebilirsin.':'Oda kapandı: odayı kuran oyuncu çıktı. Tek başına devam ediyorsun.';if(wasIn)notify(m,'#ffb02e');$('onStat').className='warn';$('onStat').textContent=m};
  online.code=code;online.on=true;online.creator=!!create;online.rm=null;online.rmK='';online.rmCfg='';online.joinT=performance.now();CHAT.length=0;feed('Odaya girdin: '+code,'#19e3c8');
  online.nr.onPeers(ch=>{online.peers=ch.peers;const me=ch.peers.find(p=>p.sameTab);if(me)online.me=me.peer;onPeers(ch);renderOnlineUI()},()=>{});
  await online.nr.presence({v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[cfg.car]||PS[0]).id,cl:carCol(cfg.car),st:'lobby'}).catch(()=>{});
@@ -2036,7 +2039,8 @@ const AU={
   // lift-off crackle
   // v3.99: the throttle eases off over a few frames, so the frame before 0 never held a big value; watch the highest throttle since the last lift instead
   const pb=s.pb||0,pc=s.ecu===2||pb>0,lift=this.lt>=0.12&&thr<0.12,tpk=this.tpk||0;this.tpk=thr<0.12?0:Math.max(tpk,thr);if(live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(pb?pb+500:pc?3000:s.dsl?3000:4200)&&c.gear>0&&(!s.dsl||s.ecu||pb)){this.crk=t+(pc?1.6+rn*1.6:0.45+rn*0.9);this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
-   this.crk=t+(pb?30:3.5);this.bang(1.3,0.005,0.14,ff);this.bang(1.2,0.13+rn*0.04,0.32,ff*0.97);this.npc=t+0.4;this.nck=t+0.03;this.nbg=t+0.85+Math.random()*0.45}if(p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
+   this.crk=t+(pb?600:3.5);// v4.21: pb arabada süre yok, devir pb'nin altına inince ya da gaza basınca biter
+   this.bang(1.3,0.005,0.14,ff);this.bang(1.2,0.13+rn*0.04,0.32,ff*0.97);this.npc=t+0.4;this.nck=t+0.03;this.nbg=t+0.85+Math.random()*0.45}if(p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
   if(thr>0.2||rpm<(pb||(pc?1000:2600))||!live)this.crk=0;
   if(this.crk>t&&pc){// v4.02: 3.5 s in all, louder; each pop takes the engine's note at that moment, gets quieter and further apart as the revs fall
    const L=t+0.06,left=pb?clamp((rpm-pb)/(s.rpmMax-pb)*1.4+0.25,0.25,1):clamp((this.crk-t)/3.5,0,1),sp=clamp(Math.pow(5000/rpm,1.25),0.7,3.2);if(this.npc<t-0.2)this.npc=t;if(this.nck<t-0.2)this.nck=t;if(this.nbg<t-0.2)this.nbg=t;
@@ -2452,7 +2456,7 @@ function dial(x,cx,cy,r,a0,a1,v,vmax,nMaj,nMin,lab,red,C){
 function ctxt(x,t,px,py,sz,col,al,wt){x.fillStyle=col;x.font=`${wt||700} ${sz}px sans-serif`;x.textAlign=al||'center';x.textBaseline='middle';x.fillText(t,px,py)}
 function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.setTransform(2,0,0,2,0,0);
  // one clean, high-contrast digital layout for every car; each car keeps its own accent colour
- const AC={supra:'#ff6a13',r34:'#ffc23a',mustang:'#4fb4ff',f458:'#f2c200',sahin:'#ff8a1a',egea:'#e0262e',civic:'#e8202a',toros:'#e0a030',fe1:'#3d8bff',p106:'#ffe100'}[style]||'#19e3c8';
+ const AC={supra:'#ff6a13',r34:'#ffc23a',mustang:'#4fb4ff',f458:'#f2c200',sahin:'#ff8a1a',egea:'#e0262e',civic:'#e8202a',toros:'#e0a030',fe1:'#3d8bff',p106:'#ffe100',fiesta:'#46a6ff',i20:'#3fc7ff',fiorino:'#ffb020'}[style]||'#19e3c8';
  const kmh=Math.round(s.kmh),gtx=s.gear===-1?'R':s.gear===0?'N':s.shT?'–':String(s.gear),fr=clamp(s.rpm/s.max,0,1);
  x.fillStyle='#000';x.fillRect(0,0,W,H);
  // the driver sees the cluster through the top half of the wheel: a dome with the hub cutting into the bottom middle,
@@ -2743,7 +2747,7 @@ function playerModel(o){let sideMir=null,tubR=null;
  const tailG=merge(Tl);let tg=null;{const p=(tailG.index?tailG.toNonIndexed():tailG).attributes.position.array,tx0=o.tx??W/2-0.3;let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9;
   for(let k=0;k<p.length;k+=3)if(p[k]>0&&Math.abs(p[k]-tx0)<0.22){y0=Math.min(y0,p[k+1]);y1=Math.max(y1,p[k+1]);x0=Math.min(x0,p[k]);x1=Math.max(x1,p[k])}
   if(y1>y0)tg={y:(y0+y1)/2,x:(x0+x1)/2}}
- return{lf:{h:frontF(hy),t:rearF(ty)},tg,tubR,paint:merge([...S,...Sm]),apil:merge(SA),chrome:merge(C),matte:merge(M),glass:glassG,inner:merge(I),head:merge(H),tail:tailG,L:sideL,R:sideR,
+ return{lf:{h:frontF(hy),t:rearF(ty)},tg,tubR,paint:merge([...S,...Sm]),apil:merge(SA),chrome:merge(C.filter(q=>!q._ext)),ext:C.some(q=>q._ext)?merge(C.filter(q=>q._ext)):null,matte:merge(M),glass:glassG,inner:merge(I),head:merge(H),tail:tailG,L:sideL,R:sideR,
   tyre:tyreGeo(wr,ri,tyw),rimL:rimGeo(o,-1,wr,ri,tyw),rimR:rimGeo(o,1,wr,ri,tyw),brL:brakeGeo(o,-1,wr,ri),brR:brakeGeo(o,1,wr,ri),wheels,wr,
   sw:swGeoFor(o),arms:armsGeo(o),drv,pas,eye:{x:eyeX,y:eyeY,F:eyeF},swp:{x:eyeX,y:swY,F:swF},cluster:sp(cluster),clW:cluster.w,clH:cluster.h,clTilt:cluster.tilt,screen:sp(screen),mirror:sp(mirror),sideMir,lever:sp(lever),hbr:sp(hbr),noLever:!!o.paddles,
   plates:[{F:L/2+0.012,y:o.fpy??cl+0.26,r:Math.PI},{F:-L/2-0.012,y:o.rpy??cl+0.32,r:0}],plateTxt:o.plate||PLATE,style:o.style||'supra',
@@ -3309,7 +3313,7 @@ const PDEF=[
    // clean lower edge of the rear glass: a body-colour lip over the joint
    S.push(bxS(Wg-0.02,0.06,0.16,0,gh[0][1]+0.02,gh[0][0]+0.05,col,8));
    // chrome strip along the bottom of the side windows, from the windscreen pillar back to the quarter window
-   for(const s of[-1,1])for(let i=0;i<14;i++){const a=gh[0][0]+0.06+(gh[3][0]-0.1-gh[0][0]-0.06)*i/13,b=a+(gh[3][0]-0.1-gh[0][0]-0.06)/13,yy=gh[0][1]+(gh[3][1]-gh[0][1])*((a+b)/2-gh[0][0])/(gh[3][0]-gh[0][0]);C.push(bxS(0.02,0.022,b-a+0.004,s*(Wg/2+0.018),yy+0.028,(a+b)/2,'#d4d8dc'))}
+   for(const s of[-1,1])for(let i=0;i<14;i++){const a=gh[0][0]+0.06+(gh[3][0]-0.1-gh[0][0]-0.06)*i/13,b=a+(gh[3][0]-0.1-gh[0][0]-0.06)/13,yy=gh[0][1]+(gh[3][1]-gh[0][1])*((a+b)/2-gh[0][0])/(gh[3][0]-gh[0][0]);{const q=bxS(0.02,0.022,b-a+0.004,s*(Wg/2+0.018),yy+0.028,(a+b)/2,'#d4d8dc');q._ext=1;C.push(q)}}// v4.21: dış krom çıta iç kamerada gizli (kapı üstünden beyaz şerit görünüyordu)
    // small rear quarter window: a black divider behind the rear door glass
    for(const s of[-1,1])for(let i=0;i<10;i++){const v=i/9,y=gh[0][1]+0.04+v*(gh[1][1]-gh[0][1]-0.08);M.push(bxS(0.012,0.04,0.035,s*(Wg/2+0.008),y,-1.26+0.12*v,'#0b0c0e'))}
    // v4.19: two creases running along the bonnet from the windscreen corners towards the badge, as thin lighter ridges
@@ -3617,7 +3621,7 @@ function deckless(geo,R){const src=geo.index?geo.toNonIndexed():geo,P=src.attrib
  const g=new THREE.BufferGeometry();for(const k in src.attributes){const a=src.attributes[k],n=a.itemSize,arr=new a.array.constructor(keep.length*n);keep.forEach((j,q)=>{for(let c=0;c<n;c++)arr[q*n+c]=a.array[j*n+c]});g.setAttribute(k,new THREE.BufferAttribute(arr,n,a.normalized))}return g}
 function makePlayerMesh(g){const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
- const body=add(g.paint,paintMat,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),paintMat,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,paintMat,1);add(g.chrome,chromeMat,1);add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
+ const body=add(g.paint,paintMat,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),paintMat,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,paintMat,1);add(g.chrome,chromeMat,1);const ext=g.ext?add(g.ext,chromeMat,1):null;add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
  const head=add(g.head,M_HEAD),tail=add(g.tail,M_TAIL),L=add(g.L,M_IND),R=add(g.R,M_IND);L.visible=R.visible=false;
  const wheels=[],brakes=[];for(const w of g.wheels){const wg=new THREE.Group();wg.position.set(w.x,w.y,-w.F);wg.rotation.order='YXZ';const t=new THREE.Mesh(g.tyre,tyreMat);t.castShadow=true;wg.add(t);wg.add(new THREE.Mesh(w.x>0?g.rimR:g.rimL,rimMat));wg.userData.front=w.front;grp.add(wg);wheels.push(wg);
   const b=new THREE.Mesh(w.x>0?g.brR:g.brL,rimMat);b.position.copy(wg.position);b.userData.front=w.front;grp.add(b);brakes.push(b)}
@@ -3633,7 +3637,7 @@ function makePlayerMesh(g){const grp=new THREE.Group();
  for(const p of g.plates){const m=new THREE.Mesh(g.plateSty==='civic'?civPlateGeo:plateGeo,plateMat(g.plateTxt,g.plateSty));m.position.set(0,p.y,-p.F);m.rotation.y=p.r;grp.add(m)}
  if(g.stick){const k=g.stick.kind,m=k==='civic'?new THREE.Mesh(civGeo,civMat()):k==='fiesta'?new THREE.Mesh(fiesGeo,fiesMat()):new THREE.Mesh(new THREE.PlaneGeometry(g.stick.w,g.stick.h),(k==='irem'?iremMat():k==='furkan'?furkMat():k==='ayse'?ayseMat():stickMat()).mat);m.position.set(g.stick.x,g.stick.y,g.stick.z);m.rotation.x=g.stick.rx||0;grp.add(m)}
  if(g.heart){const m=new THREE.Mesh(heartGeo,heartMat());m.position.set(g.heart.x,g.heart.y,g.heart.z);grp.add(m)}
- grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,spin:0,player:true};scene.add(grp);return grp}
+ grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,ext,spin:0,player:true};scene.add(grp);return grp}
 function makeVehMesh(g){if(g.bike)return makeBikeMesh(g);if(g.player)return makePlayerMesh(g);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?shinyMat:vcMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);
  if(g.matte){const mt=new THREE.Mesh(g.matte,vcMat);mt.castShadow=true;grp.add(mt)}
  const head=new THREE.Mesh(g.head,M_HEAD);const tail=new THREE.Mesh(g.tail,M_TAIL);const L=new THREE.Mesh(g.L,M_IND),R=new THREE.Mesh(g.R,M_IND);L.visible=R.visible=false;grp.add(head,tail,L,R);
@@ -3670,7 +3674,7 @@ function flameUpd(st,gear,thr,rpm,max,cuts,dt,pc,hc){
  if(cuts!=null&&st.cuts!=null&&cuts>st.cuts&&Math.random()<(pc?1:0.8)){st.t=0.06+Math.random()*0.05;st.k=0.7+Math.random()*0.3}
  if(cuts==null&&rpm>max-180&&thr>0.6&&Math.random()<dt*9){st.t=0.07;st.k=0.8}
  if(st.g!=null&&gear>st.g&&gear>1&&Math.max(st.th||0,st.hi||0)>0.5){st.t=0.12;st.k=1}
- if((st.hi||0)>0.55&&thr<0.15&&rpm>max*(pc?0.45:0.6)&&gear>0&&!(st.cr>0)){st.cr=pc?(st.pb?30:1.8):0.6;st.hi=0}st.hi=Math.max(thr,(st.hi||0)-dt*2);
+ if((st.hi||0)>0.55&&thr<0.15&&rpm>max*(pc?0.45:0.6)&&gear>0&&!(st.cr>0)){st.cr=pc?(st.pb?600:1.8):0.6;st.hi=0}st.hi=Math.max(thr,(st.hi||0)-dt*2);
  if(st.cr>0){st.cr-=dt;if(thr>0.3||rpm<(st.pb||0))st.cr=0;else if(Math.random()<dt*(pc?24:14)){st.t=0.04+Math.random()*(pc?0.06:0.04);st.k=(pc?0.5:0.35)+Math.random()*0.4}}
  st.cuts=cuts;st.g=gear;st.th=thr;if(st.t>0)st.t-=dt;return st.t>0?st.k:0}
 function drawFlame(pm,g,k){if(k<=0||!pm)return;const ex=g.exh||[[-0.45]],y=g.exy??(g.cl??0.13)+0.12,z=g.exz??g.L/2+0.07,fo=pm.userData.fo||pm;pm.updateMatrixWorld();
@@ -3880,7 +3884,7 @@ function placeVeh(id,key,g,x,y,ang,o){
  const blink=(simT%0.8)<0.42;const sL=o.sig===-1||o.sig===2,sR=o.sig===1||o.sig===2;ud.L.visible=sL&&blink;ud.R.visible=sR&&blink;
  if(ud.wheels.length){ud.spin-=(o.spd||0)*FDT/(g.wheels[0].y||0.33);for(const w of ud.wheels)w.rotation.set(ud.spin,w.userData.front?-(o.steer||0):0,0)}
  if(ud.player){const st=o.steer||0,ck=!!o.cockpit;for(const b of ud.brakes)b.rotation.set(0,b.userData.front?-st:0,0);
-  ud.drv.visible=ud.arms.visible=!ck||!!o.ride;const sr=-(o.sw??st*5.5);ud.sw.rotation.set(-0.38,0,sr);ud.arms.rotation.set(-0.38,0,clamp(sr,-1.2,1.2));ud.pas.visible=!!o.pass;ud.mir.visible=ck;for(const m of ud.sms)m.visible=ck;if(ud.apil)ud.apil.visible=!ck;if(ud.bodyC){ud.bodyC.visible=ck;ud.body.visible=!ck}
+  ud.drv.visible=ud.arms.visible=!ck||!!o.ride;const sr=-(o.sw??st*5.5);ud.sw.rotation.set(-0.38,0,sr);ud.arms.rotation.set(-0.38,0,clamp(sr,-1.2,1.2));ud.pas.visible=!!o.pass;ud.mir.visible=ck;if(ud.ext)ud.ext.visible=!ck;for(const m of ud.sms)m.visible=ck;if(ud.apil)ud.apil.visible=!ck;if(ud.bodyC){ud.bodyC.visible=ck;ud.body.visible=!ck}
   if(ud.lever){const gp=GPOS(o.gear,o.man);ud.lever.rotation.set(gp[0],0,gp[1]);ud.hbl.rotation.x=o.hb?-0.42:0}}
  else if(ud.inner){ud.inner.visible=!!o.cockpit;if(o.cockpit)ud.sw.rotation.set(-0.38,0,(o.steer||0)*5.5)}
  if(ud.bike)bikePose(ud,g,o);

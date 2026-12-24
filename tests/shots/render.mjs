@@ -39,7 +39,7 @@ for(const [d,i] of cars){
  const uniq=[...new Set(errs)];if(uniq.length){fail++;console.log('FAIL',d.style,uniq.slice(0,4).join('; '))}else console.log('PASS',d.style,'ışıklar doğru yerde (stop/arka lambalar arkada, farlar önde)');
  for(const brk of[0,1]){
   const add=(geo,base)=>{if(geo)parts.push({geo:T(geo),base})};
-  add(g.paint,new THREE.Color(d.col));add(g.apil,new THREE.Color(d.col));add(g.chrome);add(g.matte);add(g.glass,new THREE.Color('#2a3440'));
+  add(g.paint,new THREE.Color(d.col));add(g.apil,new THREE.Color(d.col));add(g.chrome);add(g.ext);add(g.matte);add(g.glass,new THREE.Color('#2a3440'));
   add(g.head,new THREE.Color('#fff6d8'));add(g.tail,new THREE.Color(brk?'#ff2020':'#8a1016'));
   if(g.plates&&!process.env.NOPLATE){try{fitPlates(g)}catch(e){}}
   for(const pp of process.env.NOPLATE?[]:g.plates||[]){const z=-pp.F+(pp.r?-0.004:0.004);for(const[w,h,x,c]of[[0.52,0.112,0,'#f4f4f2'],[0.05,0.112,(pp.r?1:-1)*0.235,'#1f4fb5'],[0.4,0.05,0.02,'#1a1a1a']]){const q=new THREE.BoxGeometry(w,h,0.006);q.translate(pp.r?-x:x,pp.y,z+(w===0.4?(pp.r?-0.004:0.004):0));parts.push({geo:T(q),base:new THREE.Color(c)})}}

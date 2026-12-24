@@ -4,6 +4,17 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.21: Fiesta oyunda denendi, gece hata listesi düzeltildi
+
+- Fiesta iç kamerası: dış krom cam çıtası iç kamerada gizli (kapının üstünde beyaz şeritler görünüyordu).
+- Fiesta pop bang: yavaş kayarken 30 saniyede kesilmiyor, devir 2000'e inene ya da gaza basılana kadar sürüyor.
+- MM-2: Koleksiyoncu IV artık dükkândaki bütün araçları istiyor (16 araç yoktu, alınamıyordu).
+- MM-3: dijital göstergede Fiesta, i20 ve Fiorino'nun kendi vurgu rengi var.
+- MM-4: emülatördeki kural kopyası güncel.
+- MM-5: kurallarda başarım ve ödül listesi gerçek başarım sayısını (achMax, scripts/ach_ids.mjs) aşamaz; uydurma adlarla 1000 ödüle çıkılamaz. Kimlik listesi kurallarda Firebase'in 1000 işlem sınırını aştığı için kimlik denetimi yok.
+- BF-42/43: online Karadeniz Agresif'te araç sınırı oyuncu başına (tek oyuncu aynı); oyuncular uzaklaşınca öndekinin önü boşalmıyor, toplam trafik 170 + 120 × (oyuncu − 1) ile sınırlı.
+- BF-44: misafirin kendi interneti koparsa "kurucu çıktı" yerine bağlantının koptuğu yazıyor.
+
 ## mm v4.20: Fiesta stopları tek temiz parça, farlar kalınlaştı
 
 - Stopların arka yüzü de tek pürüzsüz yüzey: üst kısımdaki lacivert çizgiler ve kopuk uç gitti; gövdenin üst kenarının üstünde gövde renginde bir zemin üzerinde duruyor.

@@ -4,6 +4,9 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.31
+- Kaput kamerası her arabada kaputun arka kenarına oturuyor (v4.30'da kamera açık kabinin üstündeydi, kaputun yakın yarısı kesiliyor, arasından yol görünüyordu). Yakın düzlem kaput kamerasında 0,05 m. Lamba ışıkları yine gizli. Kalıcı test: tests/unit/hood431.test.mjs.
+
 ## mm v4.30
 Arda'nın Chrome'unda bulunan altı konu ("Hepsini düzelt"):
 - Trafik (BF-49): durunca araç sayısı 153'e çıkıp kare hızı düşüyordu. Oyuncunun arkasındaki görünmeyen bölge hızlı giderken kısalır, yeni araç doğması sınırlıdır: dururken en çok ~122 araç, öndeki trafik aynı (Karadeniz Agresif uzun koşuda açılmaz). Çevrim içi 4 oyuncuda 531 → 442.

@@ -49,6 +49,8 @@ jobs:
         run: cd tests/shots && npm install --no-audit --no-fund
       - name: G8 her oyuncu arabası 6 açıdan ve frende çizilir, farlar önde ve stoplar arkada mı
         run: node tests/shots/render.mjs
+      - name: Birim testleri (tests/unit, kaput kamerası, motor freni, görünüm dahil)
+        run: for t in tests/unit/*.test.mjs; do echo "== $t"; node --max-old-space-size=1500 $t || exit 1; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

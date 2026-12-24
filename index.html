@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.30</div>
-<script>window.MAKAS_BUILD='202612242343'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.31</div>
+<script>window.MAKAS_BUILD='202612250030'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2418,6 +2418,8 @@ function sph(r,x,y,F,col,sy,sx){const g=new THREE.SphereGeometry(r,16,12);if(sx)
 // a stick between two points a,b given as [x,y,z] (z = -F)
 function seg3(a,b,r,col,box){_vd.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const len=_vd.length()||0.001;let g=box?new THREE.BoxGeometry(r[0],r[1],len):new THREE.CylinderGeometry(r,r*0.92,len,10).rotateX(Math.PI/2);_m4.lookAt(_v0.set(0,0,0),_vd,Math.abs(_vd.y/len)>0.95?_vx:_vu);g.applyMatrix4(_m4);g.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);return prim(g,0,0,0,col)}
 function resamp(pts,step){const out=[];for(let i=0;i<pts.length;i++){const p=pts[i];out.push(p);if(p.arc)continue;const q=pts[(i+1)%pts.length];if(q.arc)continue;const d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.floor(d/step);for(let k=1;k<n;k++)out.push([lerp(p[0],q[0],k/n),lerp(p[1],q[1],k/n)])}return out}
+// v4.31: where the hood camera goes: the rear edge of the hood (upward faces in the front half, clearly below the roof)
+function hoodAnchor(geo){const P=(geo.index?geo.toNonIndexed():geo).attributes.position.array;let top=-1e9;const tri=[]; for(let k=0;k<P.length;k+=9){const ax=P[k],ay=P[k+1],az=P[k+2],bx=P[k+3],by=P[k+4],bz=P[k+5],cx=P[k+6],cy=P[k+7],cz=P[k+8];  const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const nl=Math.hypot(nx,ny,nz)||1;ny/=nl;  const mx=(ax+bx+cx)/3,my=(ay+by+cy)/3,mz=(az+bz+cz)/3;top=Math.max(top,ay,by,cy);if(Math.abs(ny)>0.55&&Math.abs(mx)<0.35)tri.push([-mz,my,Math.abs(ny)])} const hood=tri.filter(t=>t[0]>0.2&&t[1]<top-0.22&&t[1]>0.55);if(!hood.length)return null; let F=Infinity,y=0;for(const t of hood)if(t[0]<F){F=t[0];y=t[1]} let yMax=0;for(const t of hood)if(t[0]<F+0.4)yMax=Math.max(yMax,t[1]);return{F,y:yMax}}
 function topAt(top,F){for(let i=0;i<top.length-1;i++){const a=top[i],b=top[i+1];if(F>=a[0]&&F<=b[0])return lerp(a[1],b[1],(F-a[0])/((b[0]-a[0])||1))}return top[F<top[0][0]?0:top.length-1][1]}
 // turn every triangle round (non-indexed), so an open shell shows its inside
 function flipW(g){const A=Object.values(g.attributes);for(const a of A){const n=a.itemSize,r=a.array;for(let i=0;i<r.length;i+=3*n)for(let k=0;k<n;k++){const t=r[i+n+k];r[i+n+k]=r[i+2*n+k];r[i+2*n+k]=t}}if(g.attributes.normal){const r=g.attributes.normal.array;for(let i=0;i<r.length;i++)r[i]=-r[i]}return g}
@@ -4046,7 +4048,8 @@ function updCamera(dt){
   const toW=(x,z)=>[X+x*ca-z*sa,Z+x*sa+z*ca];[px,pz]=toW(ex,ez);py=ey;const lzl=-e.F-30;[lx,lz]=toW(ex+Math.sin(look)*30,lzl);{// v3.30 seating (fov 74), tilted just enough that the gauges stay in frame
    const cl=g.cluster,clA=Math.atan2(e.y-cl.y,Math.max(0.2,cl.F-e.F)),pit=clamp(clA-0.4,0.14,0.25);
    ly=ey-30*Math.tan(pit)-hfwd*6+30*Math.tan(pt*0.7);fov=74+spd*0.05+kick*0.6}}
- else if(camMode===3){const cf=Math.sin(c.a+LK.cur),cz=-Math.cos(c.a+LK.cur);px=X+cf*0.4;py=1.2+(bk?((playerGeo(car.si,1).zr||0.7)+0.4)*Math.sin(c.pitch||0):0);pz=Z+cz*0.4;lx=X+cf*30;ly=1;lz=Z+cz*30;fov=70+spd*0.12+kick}
+ else if(camMode===3){const cf=Math.sin(c.a+LK.cur),cz=-Math.cos(c.a+LK.cur);// v4.31: the hood camera sits on the hood's rear edge (it sat 0.4 m ahead of centre, over the open cabin, so the near half of the hood was cut away and the road showed through)
+ const hg=bk?null:playerGeo(car.si,1),ha=hg&&(hg.hoodA===undefined?(hg.hoodA=hoodAnchor(hg.paint)):hg.hoodA),hf=ha?ha.F+0.1:0.4;if(ha)near=0.05;px=X+cf*hf;py=(ha?Math.max(1.2,ha.y+0.22):1.2)+(bk?((playerGeo(car.si,1).zr||0.7)+0.4)*Math.sin(c.pitch||0):0);pz=Z+cz*hf;lx=X+cf*30;ly=1;lz=Z+cz*30;fov=70+spd*0.12+kick}
  else{const hh=34+spd*0.45;px=X;py=hh;pz=Z+hh*0.32;lx=X+c.vx*0.25;ly=0;lz=Z-c.vy*0.25-6;fov=50}
  if(window.MMDEV&&MMDEV.orb){const o=MMDEV.orb;px=X+Math.sin(c.a+o.yaw)*o.d;pz=Z-Math.cos(c.a+o.yaw)*o.d;py=o.h;lx=X;ly=o.ly??0.7;lz=Z;fov=o.fov||35}
  if(state==='crash'&&crashT<0.6){const sh=(0.6-crashT)*0.6;px+=(Math.random()-0.5)*sh;py+=(Math.random()-0.5)*sh}

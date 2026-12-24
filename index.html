@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.24</div>
-<script>window.MAKAS_BUILD='202612242018'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.25</div>
+<script>window.MAKAS_BUILD='202612242032'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2604,13 +2604,13 @@ function playerModel(o){let sideMir=null,tubR=null;
    return L2.map((B,i)=>{const A=L2[(i+np-1)%np],det=A.e[0]*B.e[1]-A.e[1]*B.e[0];if(Math.abs(det)<0.05){const m=[(A.n[0]+B.n[0])/2,(A.n[1]+B.n[1])/2],ml=Math.hypot(m[0],m[1])||1,d=(A.d+B.d)/2;return[poly[i][0]+m[0]/ml*d,poly[i][1]+m[1]/ml*d]}
     const t=((B.p[0]-A.p[0])*B.e[1]-(B.p[1]-A.p[1])*B.e[0])/det,q=[A.p[0]+A.e[0]*t,A.p[1]+A.e[1]*t],md=Math.max(Math.abs(A.d),Math.abs(B.d))*1.6;if(Math.hypot(q[0]-poly[i][0],q[1]-poly[i][1])<=md)return q;
     const m=[(A.n[0]+B.n[0])/2,(A.n[1]+B.n[1])/2],ml=Math.hypot(m[0],m[1])||1;return[poly[i][0]+m[0]/ml*md,poly[i][1]+m[1]/ml*md]})};// a sharp corner keeps a short bevel instead of a long spike
-  const outer=off(()=>-0.02),hole=off(dE);
+  const outer=off(()=>-0.02),hole=o.dloP?o.dloP.map(([t,y])=>[T(t),y]):off(dE);// v4.24: a car can draw its own window opening (o.dloP, rear to front as t along the length and height), e.g. the Fiesta's quarter window that ends in a point
   for(const sx of[-1,1]){const sh=new THREE.Shape(outer.map(([F,y])=>new THREE.Vector2(sx*F,y))),hp=new THREE.Path(hole.map(([F,y])=>new THREE.Vector2(sx*F,y)).reverse());sh.holes.push(hp);
    const g=new THREE.ShapeGeometry(sh);g.rotateY(sx*Math.PI/2);g.translate(sx*(Wg/2+0.007),0,0);g.computeVertexNormals();S.push(tessCap(prim(g,0,0,0,pc),0.14))}}
  for(const sx of[-1,1]){const x=sx*(Wg/2-0.015);SA.push(beam(fb[0],fb[1],rr1[0],rr1[1],x+sx*0.01,0.07,0.06,pc));{const cw=o.dlo!==false?0.075:o.cp??0.075;S.push(beam(rb[0],rb[1]+0.01,rr0[0],rr0[1]+0.01,x-sx*(cw-0.075)/2,cw,0.1,pc))}/* mm v4.09: with the painted frame the wide C-pillar is the frame; a deep block behind the glass showed through it as a pale triangle */
   if(o.bp!==false){const t=o.bp??0.45,bF=lerp(rb[0],fb[0],t);M.push(beam(bF,lerp(rb[1],fb[1],t),bF+0.03,lerp(rr0[1],rr1[1],t),x+sx*0.004,0.07,0.08,'#0e0f11'))}
   // window trim along the belt and the roof rail
-  (o.chromeTrim?C:M).push(beam(rb[0]+0.02,rb[1]+0.012+((o.beltH??0.026)-0.026)/2,fb[0]-0.02,fb[1]+0.012+((o.beltH??0.026)-0.026)/2,sx*(Wg/2+0.012),0.022,o.beltH??0.026,o.chromeTrim?'#d6dade':'#0e0f11'));
+  if(o.trimP){const tp=o.trimP.map(([t,y])=>[T(t),y]);for(let i=0;i+1<tp.length;i++)C.push(beam(tp[i][0],tp[i][1],tp[i+1][0],tp[i+1][1],sx*(Wg/2+0.012),0.022,o.beltH??0.026,'#d6dade'))}else (o.chromeTrim?C:M).push(beam(rb[0]+0.02,rb[1]+0.012+((o.beltH??0.026)-0.026)/2,fb[0]-0.02,fb[1]+0.012+((o.beltH??0.026)-0.026)/2,sx*(Wg/2+0.012),0.022,o.beltH??0.026,o.chromeTrim?'#d6dade':'#0e0f11'));
   // mirrors
   const mF=fb[0]-0.16,mY=fb[1]+0.07;S.push(seg3([sx*(W/2-0.06),mY-0.02,-(mF+0.02)],[sx*(W/2+0.06),mY,-(mF+0.02)],[0.04,0.035],o.mir??col,true));
   S.push(sph(0.085,sx*(W/2+0.1),mY+0.03,mF,o.mir??col,0.62,0.85));C.push(bxS(0.12,0.075,0.01,sx*(W/2+0.1),mY+0.03,mF-0.07,'#8fa4b9'));sideMir={x:W/2+0.1,y:mY+0.03,F:mF-0.09};
@@ -3273,11 +3273,11 @@ const PDEF=[
  // v4.16: Ford Fiesta Mk7 makyajlı (2013-2017), lacivert beş kapı: geniş yamuk ızgara (yatay krom çubuklar, krom çerçeve), üstünde Ford
  // oval, ızgaradan çamurluğa uzanan yatık farlar, yuvarlak sis farları; arkada dik ve yüksek stoplar, tavan rüzgârlığı, plakanın
  // üstünde krom şerit, sağ altta "Fiesta" yazısı; camların altında krom şerit, gümüş 5 kollu jant, kısa tavan anteni, koyu arka camlar
- {player:1,style:'fiesta',flare:0.05,shl:0.025,beltY:0.93,chromeTrim:true,beltH:0.03,det:{rep:'mirror',ant:'mast',rwip:true,seam:false,refl:false},cp:0.2,plate:'55 BR 744',noBadge:true,L:3.97,W:1.72,col:'#141c36',cl:0.13,wr:0.31,fa:3.97/2-0.79,wb:2.49,tk:1.47,tyw:0.195,
-  top:[[0,0.5],[0.004,0.72],[0.01,0.86],[0.018,0.94],[0.026,0.97],[0.045,0.975],[0.15,0.93],[0.3,0.905],[0.45,0.885],[0.6,0.865],[0.7,0.855],[0.75,0.845],[0.81,0.825],[0.87,0.79],[0.93,0.735],[0.97,0.67],[0.99,0.6],[1,0.52]],
-  gh:[[0.035,1.0],[0.165,1.33],[0.56,1.39],[0.73,0.91]],dRoof:0.03,arc:0.05,boot:false,wg:0.8,doors:4,bp:0.6,hdl:0.66,rear:true,cowl:0.1,hoodIn:0.26,
+ {player:1,style:'fiesta',flare:0.05,shl:0,beltY:0.93,chromeTrim:true,beltH:0.03,det:{rep:'mirror',ant:'mast',rwip:true,seam:false,refl:false},cp:0.2,plate:'55 BR 744',noBadge:true,L:3.97,W:1.72,col:'#141c36',cl:0.13,wr:0.31,fa:3.97/2-0.79,wb:2.49,tk:1.47,tyw:0.195,
+  top:[[0,0.48],[0.005,0.64],[0.012,0.78],[0.022,0.87],[0.034,0.915],[0.05,0.935],[0.15,0.92],[0.3,0.905],[0.45,0.885],[0.6,0.865],[0.7,0.855],[0.75,0.845],[0.81,0.825],[0.87,0.79],[0.93,0.735],[0.97,0.67],[0.99,0.6],[1,0.52]],
+  gh:[[0.045,0.95],[0.16,1.37],[0.52,1.45],[0.745,0.93]],dloP:[[0.215,1.14],[0.27,1.32],[0.32,1.37],[0.45,1.40],[0.53,1.39],[0.557,1.37],[0.69,0.955],[0.45,0.975],[0.33,1.0],[0.26,1.05]],trimP:[[0.69,0.948],[0.45,0.968],[0.33,0.993],[0.26,1.043],[0.222,1.12]],dRoof:0.03,arc:0.09,boot:false,wg:0.985,doors:4,bp:0.6,hdl:0.66,rear:true,cowl:0.1,hoodIn:0.26,
   ly:0.72,hx:0.58,hw:0.4,hh:0.1,ty:0.86,tx:0.65,tw:0.17,th:0.25,ry:0.86,rpy:0.66,fpy:0.34,exh:[[0.42]],eyeBack:0.85,fuel:1,
-  pf:0.8,cf:0.15,pr:0.55,cr:0.11,tumb:0.2,crown:0.02,rimR:0.7,handle:'#0f1526',skirt:'#141c36',mir:'#141c36',glass:'#0b0f15',
+  pf:0.8,cf:0.15,pr:0.6,cr:0.15,tumb:0.2,crown:0.02,rimR:0.7,handle:'#0f1526',skirt:'#141c36',mir:'#141c36',glass:'#0b0f15',
   rim:{n:5,dbl:false,c:'#c3c8ce',lip:'#c3c8ce',cal:'#6f747b',cap:'#1b3a8c'},sw:{n:3,r:0.18,badge:'#1b3a8c',grip:'#1e1f22',btn:'#c3c8ce'},
   int:{dash:'#1a1b1e',acc:'#6b7078',seat:'#26282d',seat2:'#3a3d44',door:'#222428',trim:'#2a2c31',liner:'#bdbdb8'},shirt:'#3a2f2a',
   lamps:g=>{const{H,Tl,C,M,S,W,col,gh}=g,Wg2=g=>g.Wg/2;
@@ -3304,15 +3304,16 @@ const PDEF=[
     // red with a clear reversing section low on the inside, set in a dark rim and wrapping round onto the rear wing
     // v4.20: the rear face of the light is one smooth surface too (stacked slices left navy stripes and a loose tip): wide at the bottom,
     // a point at the top beside the rear glass; above the body's top edge it stands proud on a body-colour backing like the real car's
-    const tY0=0.71,tY1=1.12,xo=v=>W/2-0.04-0.13*v*v,xi=v=>0.56+0.1*Math.pow(v,1.4),Ft=y=>g.rearF(Math.min(y,0.95)),tg='tl'+s,
+    // v4.24: rebuilt from Arda's photos: one smooth light on the body corner, pointed at the top where the rear glass starts, widest at the
+    // bottom, red with a soft clear area low on the inside of the lens; nothing stands above the body any more
+    const tY0=0.57,tY1=0.95,xo=v=>W/2-0.035-0.07*v*v,xi=v=>lerp(0.6,xo(1)-0.01,Math.pow(v,1.25)),Ft=y=>g.rearF(y),tg='tl'+s,
      tP=(d,u0,u1,r0,r1)=>(u,r)=>{const v=lerp(r0,r1,r),y=lerp(tY0-d,tY1+d*0.5,v),vv=clamp((y-tY0)/(tY1-tY0),0,1),a=xi(vv)-d,b=xo(vv)+d;return[s*lerp(a,b,lerp(u0,u1,u)),y,Ft(y)]};
-    g.surf(8,16,tP(0.03,0,1,0,1),col,S,-1,0.001,tg);g.surf(8,16,tP(0.012,0,1,0,1),'#2a0608',C,-1,0.004,tg);
-    g.surf(8,16,tP(0,0,1,0.3,1),'#fff',Tl,-1,0.008,tg);g.surf(4,6,tP(0,0,0.45,0,0.3),'#eef0f2',M,-1,0.008,tg);g.surf(6,6,tP(0,0.45,1,0,0.3),'#fff',Tl,-1,0.008,tg);
-    // body-colour side of the raised part, so it reads as solid from the three-quarter view
-    g.surf(3,8,(u,r)=>{const y=lerp(0.93,tY1+0.015,r),vv=clamp((y-tY0)/(tY1-tY0),0,1);return[s*(xo(vv)+0.03),y,Ft(y)-0.05+u*0.2]},col,S);
+    g.surf(8,16,tP(0.014,0,1,0,1),'#2a0608',C,-1,0.003,tg);g.surf(8,16,tP(0,0,1,0,1),'#fff',Tl,-1,0.007,tg);
+    g.surf(5,5,tP(0,0.06,0.55,0.06,0.36),'#d9dcdf',C,-1,0.017,tg);// red lens counts its lift twice (it sits in Tl and RD), so the clear patch goes past 0.014
+
     // v4.19: the light wraps round the rounded rear corner onto the wing as one solid piece (it was a row of thin red strips): a quarter
     // turn round the corner, then a patch on the wing that is longest at the bottom
-    const y0=0.712,y1=0.965,cR=(dy,e)=>(a,r)=>{const A=a*Math.PI/2,y=lerp(y0-dy,y1+dy,r),R=0.082+e;return[s*(W/2-0.07+R*Math.sin(A)),y,g.rearF(y)+0.07-R*Math.cos(A)]},
+    const y0=0.575,y1=0.93,cR=(dy,e)=>(a,r)=>{const A=a*Math.PI/2,y=lerp(y0-dy,y1+dy,r),R=0.082+e;return[s*(W/2-0.07+R*Math.sin(A)),y,g.rearF(y)+0.07-R*Math.cos(A)]},
      wR=(dy,e)=>(a,r)=>{const y=lerp(y0-dy,y1+dy,r),v=(y-y0)/(y1-y0),F0=g.rearF(y)+0.07;return[s*(W/2+0.012+e),y,F0+a*(0.15-0.07*v+dy*2)]};
     g.surf(6,3,cR(0.012,0.004),'#2a0608',C);g.surf(6,4,cR(0,0.008),'#fff',Tl);g.surf(6,3,wR(0.012,0),'#2a0608',C);g.surf(8,4,wR(0,0.004),'#fff',Tl);
     // one slim red reflector low at each corner of the bumper
@@ -3329,7 +3330,7 @@ const PDEF=[
    {const yT=0.615,yM=0.545,yB=0.405,hw=y=>y>yM?lerp(0.555,0.5,(y-yM)/(yT-yM)):lerp(0.555,0.39,Math.pow((yM-y)/(yM-yB),1.15)),
     gP=(d,y0,y1)=>(u,r)=>{const y=lerp(y0,y1,r),w=hw(clamp(y,yB,yT))+d;return[(u*2-1)*w,y,g.frontF(y)]};
     g.surf(16,14,gP(0.024,yB-0.022,yT+0.02),'#d0d5da',C,1,0.004,'gr');g.surf(16,14,gP(0,yB,yT),'#0d0e10',M,1,0.008,'gr');
-    for(let k=0;k<5;k++){const y=lerp(yB+0.03,yT-0.03,k/4);g.surf(12,1,gP(-0.02,y-0.0045,y+0.0045),'#c9ced4',C,1,0.012,'gr')}}
+    for(let k=0;k<7;k++){const y=lerp(yB+0.025,yT-0.025,k/6);g.surf(12,1,gP(-0.02,y-0.006,y+0.006),'#2b2f35',S,1,0.012,'gr')}}// v4.24: like the 2013 car: dark slats, chrome only on the frame
    // blue Ford oval with a chrome rim on the nose above the grille
    {const Fo=g.frontF(0.675)-0.06,P=[bxS(0.17,0.07,0.02,0,0.675,Fo,'#d4d8dc',6),bxS(0.15,0.054,0.022,0,0.675,Fo+0.003,'#1b3a8c',6),bxS(0.09,0.012,0.024,0,0.676,Fo+0.005,'#e8ecef')];C.push(P[0]);M.push(P[1]);C.push(P[2]);for(const q of P){q._grp='ov';g.FD.push(q)}}
    // slim black lip along the bottom of the bumper
@@ -3343,10 +3344,8 @@ const PDEF=[
    for(const s of[-1,1])M.push(bxS(0.12,0.075,0.012,s*(W/2+0.1),gh[3][1]+0.1,gh[3][0]-0.237,'#2b3440'));
    // clean lower edge of the rear glass: a body-colour lip over the joint
    S.push(bxS(Wg-0.02,0.06,0.16,0,gh[0][1]+0.02,gh[0][0]+0.05,col,8));
-   // chrome strip along the bottom of the side windows, from the windscreen pillar back to the quarter window
-   for(const s of[-1,1])for(let i=0;i<14;i++){const a=gh[0][0]+0.06+(gh[3][0]-0.1-gh[0][0]-0.06)*i/13,b=a+(gh[3][0]-0.1-gh[0][0]-0.06)/13,yy=gh[0][1]+(gh[3][1]-gh[0][1])*((a+b)/2-gh[0][0])/(gh[3][0]-gh[0][0]);{const q=bxS(0.02,0.022,b-a+0.004,s*(Wg/2+0.018),yy+0.028,(a+b)/2,'#d4d8dc');q._ext=1;C.push(q)}}// v4.21: dış krom çıta iç kamerada gizli (kapı üstünden beyaz şerit görünüyordu)
-   // small rear quarter window: a black divider behind the rear door glass
-   for(const s of[-1,1])for(let i=0;i<10;i++){const v=i/9,y=gh[0][1]+0.04+v*(gh[1][1]-gh[0][1]-0.08);M.push(bxS(0.012,0.04,0.035,s*(Wg/2+0.008),y,-1.26+0.12*v,'#0b0c0e'))}
+   // v4.24: the old box-by-box window strip (jagged) and the fixed quarter-window divider are gone: the builder draws the chrome along the
+   // window opening (trimP) and the opening itself ends in the pointed quarter window (dloP)
    // v4.19: two creases running along the bonnet from the windscreen corners towards the badge, as thin lighter ridges
    {const F0=gh[3][0]+0.16,F1=g.frontF(0.74)-0.1;for(const s of[-1,1])for(let k=0;k<9;k++){const a=lerp(F0,F1,k/9),b=lerp(F0,F1,(k+1)/9),x=lerp(0.46,0.3,(k+0.5)/9),ya=g.at(a)+0.003,yb=g.at(b)+0.003;
      S.push(beam(a,ya,b,yb,s*x,0.03,0.012,'#1d2747'));M.push(beam(a,ya-0.002,b,yb-0.002,s*(x+0.022),0.012,0.012,'#0c1122'))}}

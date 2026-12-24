@@ -4,6 +4,14 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.25: Fiesta'nın arkası ve gövdesi fotoğraflardan yeniden
+- Arda: "stoplar civicin stoplarına dönmüş". Stop lambası artık tek parça: arka camın yanında sivri başlar, aşağıda genişler, köşeden yana döner; alt iç köşede açık renk bölüm var.
+- Gövdenin üstünde duran kabarık stop altlığı ve bagajdaki siyah şerit yok; plakanın üstünde yalnız ince krom çıta ve Ford arması.
+- Yan camların çizgisi arkaya doğru yükselir ve sivri bir çeyrek camla biter; krom çıta bu çizgiyi tek parça izler (kutu kutu dizilmiş, pürüzlü çıta kaldırıldı).
+- Tavan daha yüksek ve kavisli, arkaya doğru iner; camlar daha derin. Gövde üstündeki parlak düz çizgi (camların dar oturmasından) yok.
+- Ön ızgara 2013 Fiesta gibi: krom çerçeve, koyu yatay çıtalar.
+- Yalnız görünüş: fizik ve ses aynı. Karşılaştırma resimleri makas-gorseller/mm-v4.25-fiesta-*.png.
+
 ## mm v4.24: stok Fiesta stok 106'dan yavaş
 - Arda: "Fiesta yavaşlasın". Son oran 2.19 → 2.43, şanzıman yükseltmeleri oranı uzatır (1 / 0.95 / 0.9).
 - Stok Fiesta 350 km/sa (106: 355), +100 HP ile de 350. Motor yükseltmeleri ivmeyi artırır (0-200: 7.33 → 6.45 sn), şanzıman yükseltmeleri son hızı 369 ve 389'a çıkarır. En yüksek bileşim 389.1, yükseltmeli 106 394.5.

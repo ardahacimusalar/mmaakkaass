@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.24: stok Fiesta stok 106'dan yavaş
+- Arda: "Fiesta yavaşlasın". Son oran 2.19 → 2.43, şanzıman yükseltmeleri oranı uzatır (1 / 0.95 / 0.9).
+- Stok Fiesta 350 km/sa (106: 355), +100 HP ile de 350. Motor yükseltmeleri ivmeyi artırır (0-200: 7.33 → 6.45 sn), şanzıman yükseltmeleri son hızı 369 ve 389'a çıkarır. En yüksek bileşim 389.1, yükseltmeli 106 394.5.
+- fiestacap testi: stok ve +100 HP karşılaştırması, her yükseltme adımı son hızı düşürmez.
+
 ## mm v4.23: Fiesta ve 106'da gerçek pop & bang, Fiesta'ya dizel tıkırtısı
 - Fiesta'nın eski üç katmanlı (popcorn + crackle + bang) sürekli patlaması kaldırıldı; anti-lag gibi duyuluyordu (7 sn'de 409 olay).
 - Yeni pop & bang üreteci (pbStep): egzoz sıcaklığı modeli, ilk pop büyük bang, sıcaklık söndükçe seyrekleşen, düzensiz aralıklı ve kümeli pop'lar. Fiesta dizel karakteri (seyrek, alçak, kalın), ECU'lu (Hard cut) 106 benzinli karakteri (sık, ince, çatırtılı).

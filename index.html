@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.35</div>
-<script>window.MAKAS_BUILD='202612251425'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.36</div>
+<script>window.MAKAS_BUILD='202612251440'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -3717,7 +3717,9 @@ function deckless(geo,R){const src=geo.index?geo.toNonIndexed():geo,P=src.attrib
  const g=new THREE.BufferGeometry();for(const k in src.attributes){const a=src.attributes[k],n=a.itemSize,arr=new a.array.constructor(keep.length*n);keep.forEach((j,q)=>{for(let c=0;c<n;c++)arr[q*n+c]=a.array[j*n+c]});g.setAttribute(k,new THREE.BufferAttribute(arr,n,a.normalized))}return g}
 function makePlayerMesh(g){const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
- const pm=g.style==='fiesta'?darkPaintMat:paintMat;const body=add(g.paint,pm,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),pm,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,pm,1);add(g.chrome,chromeMat,1);const ext=g.ext?add(g.ext,chromeMat,1):null;add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
+ // BF-56: the low-reflection paint only for a dark Fiesta (the navy it was made for), so a white, red or yellow Fiesta shines like the other cars
+ if(g.dark===undefined){g.dark=false;const c=g.paint&&g.paint.attributes.color;if(c){let L=0;const n=c.count,st=Math.max(1,n/400|0);let k=0;for(let i=0;i<n;i+=st){L+=0.2126*c.getX(i)+0.7152*c.getY(i)+0.0722*c.getZ(i);k++}g.dark=L/k<0.06}}/* vertex colours are linear: 0.06 is about 27% brightness on screen */
+ const pm=g.style==='fiesta'&&g.dark?darkPaintMat:paintMat;const body=add(g.paint,pm,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),pm,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,pm,1);add(g.chrome,chromeMat,1);const ext=g.ext?add(g.ext,chromeMat,1):null;add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
  const head=add(g.head,M_HEAD),tail=add(g.tail,M_TAIL),L=add(g.L,M_IND),R=add(g.R,M_IND);L.visible=R.visible=false;
  const wheels=[],brakes=[];for(const w of g.wheels){const wg=new THREE.Group();wg.position.set(w.x,w.y,-w.F);wg.rotation.order='YXZ';const t=new THREE.Mesh(g.tyre,tyreMat);t.castShadow=true;wg.add(t);wg.add(new THREE.Mesh(w.x>0?g.rimR:g.rimL,rimMat));wg.userData.front=w.front;grp.add(wg);wheels.push(wg);
   const b=new THREE.Mesh(w.x>0?g.brR:g.brL,rimMat);b.position.copy(wg.position);b.userData.front=w.front;grp.add(b);brakes.push(b)}

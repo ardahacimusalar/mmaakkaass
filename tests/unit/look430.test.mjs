@@ -9,7 +9,8 @@ assert.equal(THREE.REVISION,(s.match(/three@0\.(\d+)\.0/)||[])[1],'test, oyunun 
 const hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],lin=c=>c.map(v=>Math.pow(v,2.2)),srgb=c=>c.map(v=>Math.pow(Math.min(1,v),1/2.2));
 // 1) boya
 assert.match(s,/const darkPaintMat=Object\.assign\(paintMat\.clone\(\),\{specular:new THREE\.Color\(0x[0-9a-f]+\),reflectivity:0\.0\d\}\)/,'Fiesta için ayrı koyu boya malzemesi');
-assert.match(s,/const pm=g\.style==='fiesta'\?darkPaintMat:paintMat;const body=add\(g\.paint,pm,1\)/,'Fiesta gövdesi koyu boyayı, öteki arabalar eski boyayı kullanmalı');
+assert.match(s,/const pm=g\.style==='fiesta'&&g\.dark\?darkPaintMat:paintMat;const body=add\(g\.paint,pm,1\)/,'Fiesta gövdesi koyu renkteyse koyu boyayı, öteki arabalar ve açık renk Fiesta eski boyayı kullanmalı (BF-56)');
+assert.match(s,/g\.dark=L\/k<0\.06/,'koyu renk eşiği (BF-56)');
 assert.match(s,/paintMat\.reflectivity=lerp\(0\.26,0\.05,n\);darkPaintMat\.reflectivity=lerp\((0\.0\d),/,'gündüz/gece yansıması');
 const dr=+s.match(/darkPaintMat\.reflectivity=lerp\((0\.\d+),/)[1];
 const fc=+('0x'+s.match(/style:'fiesta'[\s\S]{0,4000}?col:'#([0-9a-f]{6})'/)[1]);

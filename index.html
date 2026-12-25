@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.45</div>
-<script>window.MAKAS_BUILD='202612252000'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.46</div>
+<script>window.MAKAS_BUILD='202612252015'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4229,9 +4229,9 @@ function ultraRender(rad,yaw){
 // iç çözünürlük: 55 altı 1 sn sürerse %10 in, 58,5 üstü 5 sn sürerse %5 çık; en düşükte (x0.5) 4 sn 50 altıysa önce parlama kapanır, sonra Yüksek'e inilir
 function ultStep(fps,s){const P=ult.P;s=Math.min(Math.max(s,0),0.25);if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return}
  if(fps<55){P.lo+=s;P.hi=0}else if(fps>=58.5){P.hi+=s;P.lo=0;P.bad=0}else{P.lo=Math.max(0,P.lo-s);P.hi=0}
- if(ult.s<=0.5+1e-6){if(fps<50)P.bad+=s;else P.bad=Math.max(0,P.bad-s);if(P.bad>=4){P.bad=0;P.cd=3;if(ult.bloom){ult.bloom=false}else{cfg.pix=0;saveCfg();resize();for(const f of syncs)f();notify('Ultra bu cihazda akıcı gitmedi, Yüksek ayara geçtim','#ffc24a')}}}
+ if(ult.s<=0.5+1e-6){if(fps<50)P.bad+=s;else P.bad=Math.max(0,P.bad-s);if(P.bad>=(ult.bloom?4:8)){P.bad=0;P.cd=3;if(ult.bloom){ult.bloom=false}else{cfg.pix=0;saveCfg();resize();for(const f of syncs)f();notify('Ultra bu cihazda akıcı gitmedi, Yüksek ayara geçtim','#ffc24a')}}}
  if(P.lo>=1&&ult.s>0.5+1e-6){ult.s=Math.max(0.5,Math.round(ult.s*20-2)/20);P.lo=0;P.cd=1.5;return}
- if(P.hi>=5&&ult.s<1-1e-6){ult.s=Math.min(1,Math.round(ult.s*20+1)/20);P.hi=0;P.cd=1.5}}
+ if(P.hi>=5&&(ult.s<1-1e-6||!ult.bloom)){if(!ult.bloom&&ult.s>=0.7-1e-6)ult.bloom=true;else ult.s=Math.min(1,Math.round(ult.s*20+1)/20);P.hi=0;P.cd=1.5}}/* yük geçince parlama geri gelir; Yüksek'e düşmek için 8 sn kesintisiz takılma gerekir */
 function mainRender(){
  const live=(state==='run'||state==='crash'||state==='ride')&&!paused&&!uiOpen;let rad=0,yaw=0;
  if(cfg.mb&&live){const spd=Math.hypot(car.vx,car.vy);rad=clamp((spd-25)/80,0,1)*0.014*(CM()===4?0.3:1);yaw=clamp(yawRate*0.0015,-0.004,0.004)*(CM()===4?0:1)}

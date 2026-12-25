@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.42</div>
-<script>window.MAKAS_BUILD='202612251929'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.43</div>
+<script>window.MAKAS_BUILD='202612251940'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -357,7 +357,7 @@ details.help .keys{margin-top:0}
    <label class="chk"><input type="checkbox" id="tcs">Çekiş kontrolü (TCS): hızlanırken patinajı keser, el freniyle drifte girince kendiliğinden çekilir</label>
    <label class="chk"><input type="checkbox" id="esp">Denge kontrolü (ESP): sadece araba belirgin savrulunca hafifçe toparlar, tuttuğun drifte karışmaz. Kapatırsan her şey sende, yanlış gazda spin atarsın</label>
    <label class="chk"><input type="checkbox" id="mb">Hareket bulanıklığı: hızlandıkça ekranın kenarları akar, kapatırsan görüntü daha keskin olur</label>
-   <div class="fld">Grafik<div class="seg" id="sPix"><button data-v="0">Yüksek</button><button data-v="1">Orta</button><button data-v="2">Retro piksel</button></div></div>
+   <div class="fld">Grafik<div class="seg" id="sPix"><button data-v="3">Ultra</button><button data-v="0">Yüksek</button><button data-v="1">Orta</button><button data-v="2">Retro piksel</button></div></div>
    <label>Ses <input type="range" id="vol" min="0" max="1" step="0.05"></label>
    <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button id="hardReset">Hard reset</button><span style="opacity:.7;font-size:.9em">Oyunu en son sürümle yeniden yükler (Ctrl+F5 gibi). Ayarların ve rekorların silinmez.</span></div>
   </div>
@@ -1026,7 +1026,7 @@ window.__mkSafe=()=>(state==='load'||state==='menu')&&!online.on&&!online.joinin
 window.__mkNote=(t,c)=>{try{notify(t,c)}catch(e){}};
 // bozuk ya da eski sürümden kalan ayarlar menüyü ve oyunu çökertmesin: geçersiz değer varsayılana döner
 {const ok=(k,f,d)=>{if(!f(cfg[k]))cfg[k]=d},int=(a,b)=>v=>Number.isInteger(v)&&v>=a&&v<=b,bool=v=>typeof v==='boolean';
- ok('car',int(0,PS.length-1),0);ok('dens',int(0,LV.length-1),1);ok('pix',int(0,2),0);ok('cam',int(0,4),0);for(const[k,a,b,d]of[['sens',0.3,2.2,1],['ksens',0.6,1.6,1],['vol',0,1,0.7]])cfg[k]=typeof cfg[k]==='number'&&isFinite(cfg[k])?clamp(cfg[k],a,b):d;
+ ok('car',int(0,PS.length-1),0);ok('dens',int(0,LV.length-1),1);ok('pix',int(0,3),0);ok('cam',int(0,4),0);for(const[k,a,b,d]of[['sens',0.3,2.2,1],['ksens',0.6,1.6,1],['vol',0,1,0.7]])cfg[k]=typeof cfg[k]==='number'&&isFinite(cfg[k])?clamp(cfg[k],a,b):d;
  ok('gbx',v=>v==='auto'||v==='manual','auto');ok('steer',v=>['kb','mouse','touch','tilt'].includes(v),isTouch?'touch':'kb');ok('assist',bool,true);ok('tcs',bool,true);ok('name',v=>typeof v==='string','');
  ok('map',v=>typeof v==='string','oto');ok('wx',v=>typeof v==='string','rnd');if(cfg.tilt0!=null&&!(typeof cfg.tilt0==='number'&&Math.abs(cfg.tilt0)<=90))cfg.tilt0=0;
  if(cfg.carPref!=null&&!int(0,PS.length-1)(cfg.carPref))delete cfg.carPref;for(const k of['mapPref','wxPref'])if(cfg[k]!=null&&typeof cfg[k]!=='string')delete cfg[k]}
@@ -2304,8 +2304,8 @@ function qualStep(P,fps,s,v){s=Math.min(Math.max(s,0),0.25);P.su+=s;P.sd+=s;if(P
 // The old time-based cap at 60 on a 90 Hz screen drew 11 ms and 22 ms frames in turn (stutter). Now: 60 Hz 60, 90 Hz 90, 120 Hz 60, 144 Hz 72;
 // menus 30 on 60/90/120 Hz, with a little hysteresis so k does not flip on a borderline screen. A long pause always lets the next frame through.
 function frameGate(G,t,iv){const dt=t-(G.lt??t);G.lt=t;if(dt>3&&dt<50)G.ri=G.ri?G.ri+(dt-G.ri)*0.05:dt;const x=iv/(G.ri||16.7)+0.25;if(G.iv!==iv||x<G.k-0.1||x>G.k+1.1){G.iv=iv;G.k=Math.max(1,Math.floor(x))}G.c=(G.c||0)+1;if(G.c<G.k&&t-G.d<iv*2)return false;G.c=0;G.d=t;return true}
-function resize(){const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0;{const ms=sh&&!isTouch?4096:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
-camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
+function resize(){const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42,Math.min(devicePixelRatio,isTouch?1.5:2)][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0||cfg.pix===3;{const ms=sh&&(!isTouch||cfg.pix===3)?4096:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
+camera.aspect=innerWidth/innerHeight;camera.far=cfg.pix===3?1400:isTouch?640:1100;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
 const hud=$('hud'),hx=hud.getContext('2d');
 addEventListener('resize',resize);
 
@@ -2318,8 +2318,11 @@ function grainFill(x,w,h,base,cols,o){o=o||{};x.fillStyle=base;x.fillRect(0,0,w,
  const n=(o.n??9000)*k*k;x.lineCap='round';
  // BF-60: past ~60 000 grains (the 2048 asphalt had 1.66 million) one grain per pixel of a half-size noise picture, stretched soft over the texture: same fine grain, ~0.05 s instead of seconds
  if(!o.blade&&n>60000){const gw=Math.max(64,w>>1),gh=Math.max(64,h>>1),C=cols.map(c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]),p=Math.min(1,n*1.6/(gw*gh));x.drawImage(cvs(gw,gh,g=>{const im=g.createImageData(gw,gh),d=im.data;for(let i=0;i<d.length;i+=4){if(Math.random()>p)continue;const c=C[Math.random()*C.length|0];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=46+Math.random()*82|0}g.putImageData(im,0,0)}),0,0,w,h);return}
- for(let i=0;i<n;i++){const cx=R(0,w),cy=R(0,h);x.globalAlpha=R(0.18,0.5);x.strokeStyle=x.fillStyle=cols[Math.random()*cols.length|0];
-  if(o.blade){const L=R(1.5,4.5)*k,a=R(-0.5,0.5)-Math.PI/2;x.lineWidth=R(0.6,1.3)*k;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);x.stroke()}else{x.beginPath();x.arc(cx,cy,R(0.5,1.4)*k,0,TAU);x.fill()}}x.globalAlpha=1}
+ // v4.41 hız: tanelerin her biri ayrı çizilmiyor; aynı renk, saydamlık ve kalınlıktakiler tek yolda toplanıp bir kerede çiziliyor (48 000 çizim yerine ~70, görüntü aynı)
+ const B=new Map(),bk=key=>{let a=B.get(key);if(!a)B.set(key,a=[]);return a};for(let i=0;i<n;i++){const cx=R(0,w),cy=R(0,h),ai=Math.random()*4|0,ci=Math.random()*cols.length|0;
+  if(o.blade){const L=R(1.5,4.5)*k,a=R(-0.5,0.5)-Math.PI/2;bk(ci*12+ai*3+(Math.random()*3|0)).push(cx,cy,cx+Math.cos(a)*L,cy+Math.sin(a)*L)}else bk(ci*12+ai*3).push(cx,cy,R(0.5,1.4)*k)}
+ for(const[key,a]of B){const ci=Math.floor(key/12),ai=Math.floor(key/3)%4,wi=key%3;x.globalAlpha=0.22+ai*0.08;x.strokeStyle=x.fillStyle=cols[ci];x.beginPath();
+  if(o.blade){for(let i=0;i<a.length;i+=4){x.moveTo(a[i],a[i+1]);x.lineTo(a[i+2],a[i+3])}x.lineWidth=(0.7+wi*0.25)*k;x.stroke()}else{for(let i=0;i<a.length;i+=3){x.moveTo(a[i]+a[i+2],a[i+1]);x.arc(a[i],a[i+1],a[i+2],0,TAU)}x.fill()}}x.globalAlpha=1}
 // uzaktan bakınca tarlanın tek düze bir renk olmaması için büyük ölçekli, kendini tekrar eden yumuşak gürültü (zeminde açık-koyu lekeler)
 const macroTex=(()=>{const N=128,a=new Float32Array(N*N);for(let o=0;o<5;o++){const f=4<<o,amp=1/(1<<o),g=[];for(let j=0;j<f;j++)for(let i=0;i<f;i++)g.push(hash(i*7919+j*104729+o*31337));for(let y=0;y<N;y++)for(let x=0;x<N;x++){const fx=x/N*f,fy=y/N*f,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),G=(i,j)=>g[((j%f+f)%f)*f+((i%f+f)%f)];a[y*N+x]+=amp*lerp(lerp(G(ix,iy),G(ix+1,iy),sx),lerp(G(ix,iy+1),G(ix+1,iy+1),sx),sy)}}
  let lo=1e9,hi=-1e9;for(const v of a){lo=Math.min(lo,v);hi=Math.max(hi,v)}const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){const v=Math.round((a[i]-lo)/(hi-lo)*255);d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}
@@ -2373,7 +2376,7 @@ function tplGeo(T,sx,sy,sz,x,y,z,col,y0,y1,lo,hi,jit,cone){const n=T.P.length,P=
  for(let i=0;i<n;i+=9){const fj=1+(hash(i*0.37+P[i]*13.1+P[i+2]*7.7)-0.5)*jit;for(let v=0;v<9;v+=3){const t=Math.min(1,Math.max(0,(P[i+v+1]-y0)/(y1-y0))),k=(lo+(hi-lo)*t)*fj;C[i+v]=_c.r*k;C[i+v+1]=_c.g*k;C[i+v+2]=_c.b*k}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));return g}
 function blob(r,x,y,z,col,sq){sq=sq||0.86;return tplGeo(blobTpl(sq,hash(Math.round(x*7)*31+Math.round(z*7))*6|0),r,r,r,x,y,z,col,y-r*sq,y+r*sq,0.58,1.14,0.16)}
-function coneTpl(v){const key='c'+v;let t=TPL.get(key);if(t)return t;const g=new THREE.ConeGeometry(1,1,9,1,false).toNonIndexed();g.rotateY(v*TAU/36);t={P:new Float32Array(g.attributes.position.array),N:new Float32Array(g.attributes.normal.array)};g.dispose();TPL.set(key,t);return t}
+function coneTpl(v){const key='c'+v;let t=TPL.get(key);if(t)return t;const g=new THREE.ConeGeometry(1,1,9,1,false).toNonIndexed();g.rotateY(v*TAU/36);{/* v4.41 hız: koninin tepesindeki alanı sıfır üçgenler atılır (27 yerine 18 üçgen) */const A=g.attributes.position.array,B=g.attributes.normal.array,P=[],N=[];for(let i=0;i<A.length;i+=9){const ux=A[i+3]-A[i],uy=A[i+4]-A[i+1],uz=A[i+5]-A[i+2],vx=A[i+6]-A[i],vy=A[i+7]-A[i+1],vz=A[i+8]-A[i+2];if(Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)<1e-6)continue;for(let j=0;j<9;j++){P.push(A[i+j]);N.push(B[i+j])}}t={P:new Float32Array(P),N:new Float32Array(N)}}g.dispose();TPL.set(key,t);return t}
 function pine(x,z,h,R,col,P){P.push(shadeY(bx(R*0.2,h*0.22,R*0.2,x,h*0.11,z,'#4a3626'),0,h*0.22,0.7,1));const n=3;for(let i=0;i<n;i++){const rr=R*(1.08-i*0.3),hh=h*(0.42-i*0.04),by=h*0.12+i*h*0.25;P.push(tplGeo(coneTpl(hash(x*3.1+z+i)*4|0),rr,hh,rr,x,by+hh/2,z,col,by,by+hh,0.55,1.12,0.18,1))}}
 function house(x,z,w,l,wall,roofC,P,flat,roofH){const H=flat?3.2:3;P.push(shadeY(bx(w,H,l,x,H/2,z,wall),0,H,0.8,1.03,0.04));P.push(bx(w+0.08,0.45,l+0.08,x,0.22,z,'#8d877c'));
  const win='#3b4a5c',fr='#f2efe8';const ls=l>w;const L=ls?l:w,S=ls?w:l,nW=Math.max(2,Math.floor(L/2.6));
@@ -4021,7 +4024,7 @@ function buildChunk(k){
  }
  // yol kenarı yolla aynı hizada, yolu takip eden düz zemin (otoban yeşil, Konya kum, Karadeniz orman); baş döndüren desen yok
  {const vm=vergeMats[MAP.id]||vergeMats.oto;add(ribbon(y0,y1,6,y=>Math.max(RR,rLim(y)+0.15)+2.4,y=>Math.max(RR,rLim(y)+0.15)+170,0.004,0.004,0,6,40,vb),vm);add(ribbon(y0,y1,6,-170,-3.4,0.004,0.004,0,6,40,vb),vm)}
- add(tufts(y0,y1),tuftMat);
+ grp.userData.tuft=add(tufts(y0,y1),tuftMat);
  // fields, houses, trees
  const B0=Math.floor(y0/240);
  for(const side of[1,-1]){const fb=h2(B0,side>0?99:77),inField=MAP.id==='oto'&&fb<0.36,base=side>0?RAIL+7:-7.5;
@@ -4041,9 +4044,11 @@ function buildChunk(k){
  grp.userData.lamps=lampPos;grp.userData.disp=disp;scene.add(grp);chunks.set(k,grp);
 }
 function updChunks(fy,maxBuild){
- const k0=Math.floor((fy-160)/CH),k1=Math.floor((fy+780)/CH);
+ const k0=Math.floor((fy-160)/CH),k1=Math.floor((fy+(cfg.pix===3?1080:780))/CH);/* Ultra: manzara 300 m daha uzağa kadar */
  for(const[k,g]of chunks)if(k<k0-1||k>k1+1){scene.remove(g);for(const d of g.userData.disp)d.dispose();chunks.delete(k)}
  let b=0;for(let k=k0;k<=k1&&b<maxBuild;k++)if(!chunks.has(k)){buildChunk(k);b++}
+ /* v4.41 hız: ot öbekleri yalnız arabanın 240 m çevresinde çizilir; daha uzakta bir pikselden küçükler (üçgenlerin ~%8'i ve 10 çizim) */
+ for(const[,g]of chunks){const t=g.userData.tuft;if(t)t.visible=Math.abs(g.userData.y0+CH/2-fy)<(cfg.pix===3?400:240)}
 }
 
 // ---- vehicle visuals sync ----
@@ -4147,6 +4152,7 @@ function applyLight(){
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
  paintMat.reflectivity=lerp(0.26,0.05,n);darkPaintMat.reflectivity=lerp(0.06,0.02,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
+ if(cfg.pix===3){scene.fog.near*=1.25;scene.fog.far*=1.4}/* Ultra: hava daha berrak, uzak dağlar ve yol daha uzaktan görünür (sisli havada sis aynı) */
  const wf=WX.fog;{const q=wf?wf[3]*(1-n*0.55):0;for(const[u,b]of HZ)u.value=b+(1-b)*Math.min(1,q*1.15)}if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6;if(WX.id==='rain'){skyU.sunA.value*=0.08;skyU.top.value.lerp(tmpC2.setHex(0x7a828b).multiplyScalar(1-n*0.85),0.8);sun.intensity*=0.55;hemi.intensity*=1.08;cloudMat.color.lerp(tmpC2.setHex(0x5f666e),0.75*(1-n*0.6));cloudMat.opacity=Math.min(0.97,lerp(0.95,0.5,n))}}/* v4.38: rain is overcast: no sun disc, weak shadows, grey heavy clouds */
  else if(MAP.id==='col'){tmpC.lerp(tmpC2.setHex(0xe8d2a8),0.25*(1-n));scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC)}
 }
@@ -4155,7 +4161,7 @@ function applyLight(){
 let camYaw=0,camFov=64;const tmpV3=new THREE.Vector3(),tmpV2=new THREE.Vector2();
 const post={rt:null,w:0,h:0};
 // v4.37: on a computer 8x edge smoothing where the graphics card has it (4x on very large screens), so poles, mountain lines and spoilers don't look jagged
-const MSAA=v=>v.x*v.y>2.6e6?4:Math.max(4,Math.min(8,renderer.capabilities.maxSamples||4));
+const MSAA=v=>cfg.pix===3?Math.min(8,renderer.capabilities.maxSamples||4):4;/* v4.41 hız: Yüksek ayarda 4 örnek (8'in yarı belleği, kenarlarda fark çok az); 8 örnek Ultra'da */
 const postMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},rad:{value:0},yaw:{value:0},gr:{value:0}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D tD;uniform float rad,yaw,gr;varying vec2 vU;
@@ -4168,10 +4174,64 @@ void main(){vec2 d=vU-vec2(0.5,0.53);vec4 col;
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.;
 }`});
-const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);{const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat);q.frustumCulled=false;postScene.add(q)}
+const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const postQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat);postQ.frustumCulled=false;postScene.add(postQ);
+
+// ---- v4.41 Ultra grafik ----
+// Tarayıcıda DLSS yok (o NVIDIA'nın kendi programlarında, kendi kartlarında çalışır). Burada yapılan: sahne ekrandan küçük bir iç çözünürlükte
+// 8 örnek kenar yumuşatmayla çizilir, sonra bikübik (Catmull-Rom) büyütme + kenarı koruyan keskinleştirme ile ekran boyuna getirilir.
+// Kazanılan güç görüntüye harcanır: gece ışık parlaması (bloom), 300 m daha uzak manzara, daha berrak hava, telefonda da büyük gölge haritası.
+// İç çözünürlük kare hızına göre kendini ayarlar (x0.5 ile x1); en düşükte de yetmezse önce parlama kapanır, sonra Yüksek ayara inilir.
+const ult={s:isTouch?0.7:0.85,rt:null,w:0,h:0,b1:null,b2:null,bw:0,bh:0,bloom:true,P:{lo:0,hi:0,cd:2,bad:0}};
+const blMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},px:{value:new THREE.Vector2()},th:{value:0.7},mode:{value:0}},depthTest:false,depthWrite:false,
+ vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`uniform sampler2D tD;uniform vec2 px;uniform float th,mode;varying vec2 vU;
+void main(){if(mode<0.5){vec3 c=(texture2D(tD,vU+px*vec2(-1.,-1.)).rgb+texture2D(tD,vU+px*vec2(1.,-1.)).rgb+texture2D(tD,vU+px*vec2(-1.,1.)).rgb+texture2D(tD,vU+px*vec2(1.,1.)).rgb)*0.25;
+  float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(th,th+0.3,l),1.);}
+ else{vec3 c=texture2D(tD,vU).rgb*0.227027;c+=(texture2D(tD,vU+px*1.384615).rgb+texture2D(tD,vU-px*1.384615).rgb)*0.316216;c+=(texture2D(tD,vU+px*3.230769).rgb+texture2D(tD,vU-px*3.230769).rgb)*0.07027;gl_FragColor=vec4(c,1.);}}`});
+const upMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},ts:{value:new THREE.Vector2(1,1)},bs:{value:0},sh:{value:0.5},rad:{value:0},yaw:{value:0}},depthTest:false,depthWrite:false,
+ vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`uniform sampler2D tD,tB;uniform vec2 ts;uniform float bs,sh,rad,yaw;varying vec2 vU;
+vec3 cr(vec2 uv){vec2 sp=uv*ts,tp=floor(sp-0.5)+0.5,f=sp-tp;
+ vec2 w0=f*(-0.5+f*(1.-0.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(0.5+f*(2.-1.5*f)),w3=f*f*(-0.5+0.5*f),w12=w1+w2;
+ vec2 t0=(tp-1.)/ts,t3=(tp+2.)/ts,t12=(tp+w2/w12)/ts;
+ vec3 r=texture2D(tD,vec2(t0.x,t0.y)).rgb*w0.x*w0.y+texture2D(tD,vec2(t12.x,t0.y)).rgb*w12.x*w0.y+texture2D(tD,vec2(t3.x,t0.y)).rgb*w3.x*w0.y
+  +texture2D(tD,vec2(t0.x,t12.y)).rgb*w0.x*w12.y+texture2D(tD,vec2(t12.x,t12.y)).rgb*w12.x*w12.y+texture2D(tD,vec2(t3.x,t12.y)).rgb*w3.x*w12.y
+  +texture2D(tD,vec2(t0.x,t3.y)).rgb*w0.x*w3.y+texture2D(tD,vec2(t12.x,t3.y)).rgb*w12.x*w3.y+texture2D(tD,vec2(t3.x,t3.y)).rgb*w3.x*w3.y;
+ return max(r,0.);}
+void main(){vec3 c;vec2 d=vU-vec2(0.5,0.53);
+ if(rad>0.0001||abs(yaw)>0.00001){float w=smoothstep(0.3,0.85,length(d*vec2(1.5,1.)));vec2 st=d*rad*w;vec3 acc=vec3(0.);float tot=0.;for(int i=0;i<10;i++){float t=float(i)/9.;float k=1.-t*0.55;acc+=texture2D(tD,vU-st*t+vec2(yaw*(t-0.5),0.)).rgb*k;tot+=k;}c=acc/tot;}
+ else{c=cr(vU);vec2 p=1./ts;vec3 n=texture2D(tD,vU+vec2(p.x,0.)).rgb,s2=texture2D(tD,vU-vec2(p.x,0.)).rgb,e=texture2D(tD,vU+vec2(0.,p.y)).rgb,o=texture2D(tD,vU-vec2(0.,p.y)).rgb;
+  vec3 mn=min(min(min(n,s2),min(e,o)),c),mx=max(max(max(n,s2),max(e,o)),c);vec3 A=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-4),0.,1.));
+  c=clamp(c+(c-(n+s2+e+o)*0.25)*sh*A,mn,mx);}
+ c+=texture2D(tB,vU).rgb*bs;
+ float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,1.1);c=0.18*pow(c/0.18,vec3(1.06));c*=1.-0.24*smoothstep(0.42,1.05,length((vU-0.5)*vec2(1.3,1.)));
+ gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.;
+}`});
+function ultraRender(rad,yaw){
+ renderer.getDrawingBufferSize(tmpV2);const W=tmpV2.x,H=tmpV2.y,iw=Math.max(320,Math.round(W*ult.s)),ih=Math.max(180,Math.round(H*ult.s));
+ if(!ult.rt||ult.w!==iw||ult.h!==ih){if(ult.rt)ult.rt.dispose();const ty=HF?THREE.HalfFloatType:THREE.UnsignedByteType;ult.rt=new THREE.WebGLRenderTarget(iw,ih,{samples:MSAA(tmpV2),type:ty});ult.w=iw;ult.h=ih;
+  const bw=Math.max(64,iw>>2),bh=Math.max(36,ih>>2);if(ult.b1){ult.b1.dispose();ult.b2.dispose()}ult.b1=new THREE.WebGLRenderTarget(bw,bh,{type:ty});ult.b2=new THREE.WebGLRenderTarget(bw,bh,{type:ty});ult.bw=bw;ult.bh=bh}
+ renderer.setRenderTarget(ult.rt);renderer.render(scene,camera);
+ const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
+ const bs=ult.bloom?lerp(0.16,0.85,NIGHT)+DUSK*0.2:0;
+ if(bs>0){postQ.material=blMat;const U=blMat.uniforms;
+  U.mode.value=0;U.tD.value=ult.rt.texture;U.px.value.set(0.5/iw,0.5/ih);U.th.value=lerp(0.8,0.5,NIGHT);renderer.setRenderTarget(ult.b1);renderer.render(postScene,postCam);
+  U.mode.value=1;for(const r of[1,2.2]){U.tD.value=ult.b1.texture;U.px.value.set(r/ult.bw,0);renderer.setRenderTarget(ult.b2);renderer.render(postScene,postCam);
+  U.tD.value=ult.b2.texture;U.px.value.set(0,r/ult.bh);renderer.setRenderTarget(ult.b1);renderer.render(postScene,postCam)}}/* iki tur bulanıklaştırma: parlama yuvarlak, kare değil */
+ renderer.setRenderTarget(null);postQ.material=upMat;const U=upMat.uniforms;U.tD.value=ult.rt.texture;U.tB.value=ult.b1?ult.b1.texture:null;U.ts.value.set(iw,ih);U.bs.value=bs;
+ U.sh.value=0.25+0.5*(1-ult.s);U.rad.value=rad;U.yaw.value=yaw;renderer.render(postScene,postCam);postQ.material=postMat;renderer.shadowMap.autoUpdate=au}
+// iç çözünürlük: 55 altı 1 sn sürerse %10 in, 58,5 üstü 5 sn sürerse %5 çık; en düşükte (x0.5) 4 sn 50 altıysa önce parlama kapanır, sonra Yüksek'e inilir
+function ultStep(fps,s){const P=ult.P;s=Math.min(Math.max(s,0),0.25);if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return}
+ if(fps<55){P.lo+=s;P.hi=0}else if(fps>=58.5){P.hi+=s;P.lo=0;P.bad=0}else{P.lo=Math.max(0,P.lo-s);P.hi=0}
+ if(ult.s<=0.5+1e-6){if(fps<50)P.bad+=s;else P.bad=Math.max(0,P.bad-s);if(P.bad>=4){P.bad=0;P.cd=3;if(ult.bloom){ult.bloom=false}else{cfg.pix=0;saveCfg();resize();for(const f of syncs)f();notify('Ultra bu cihazda akıcı gitmedi, Yüksek ayara geçtim','#ffc24a')}}}
+ if(P.lo>=1&&ult.s>0.5+1e-6){ult.s=Math.max(0.5,Math.round(ult.s*20-2)/20);P.lo=0;P.cd=1.5;return}
+ if(P.hi>=5&&ult.s<1-1e-6){ult.s=Math.min(1,Math.round(ult.s*20+1)/20);P.hi=0;P.cd=1.5}}
 function mainRender(){
  const live=(state==='run'||state==='crash'||state==='ride')&&!paused&&!uiOpen;let rad=0,yaw=0;
  if(cfg.mb&&live){const spd=Math.hypot(car.vx,car.vy);rad=clamp((spd-25)/80,0,1)*0.014*(CM()===4?0.3:1);yaw=clamp(yawRate*0.0015,-0.004,0.004)*(CM()===4?0:1)}
+ if(cfg.pix===3){if(rad<0.001&&Math.abs(yaw)<0.0004)rad=yaw=0;ultraRender(rad,yaw);return}
  const gr=cfg.pix===0?1:0;if(rad<0.001&&Math.abs(yaw)<0.0004){rad=0;yaw=0;if(!gr){renderer.render(scene,camera);return}}
  renderer.getDrawingBufferSize(tmpV2);if(!post.rt||post.w!==tmpV2.x||post.h!==tmpV2.y){if(post.rt)post.rt.dispose();post.rt=new THREE.WebGLRenderTarget(tmpV2.x,tmpV2.y,{samples:isTouch?0:MSAA(tmpV2),type:HF?THREE.HalfFloatType:THREE.UnsignedByteType});post.w=tmpV2.x;post.h=tmpV2.y}
  renderer.setRenderTarget(post.rt);renderer.render(scene,camera);renderer.setRenderTarget(null);
@@ -4431,13 +4491,13 @@ function render(dt){
  if(NIGHT>0.05)for(const[,g]of chunks){const zo=g.position.z;for(const[x,z]of g.userData.lamps)glow(x,9.6,z+zo,NIGHT*1.0,NIGHT*0.75,NIGHT*0.45)}
  qDone(shadowQ);qDone(beamQ);qDone(flashQ);flameG.attributes.position.needsUpdate=true;flameG.attributes.color.needsUpdate=true;flameG.setDrawRange(0,flameN);glowG.attributes.position.needsUpdate=true;glowG.attributes.color.needsUpdate=true;glowG.setDrawRange(0,glowN);glowGS.attributes.position.needsUpdate=true;glowGS.attributes.color.needsUpdate=true;glowGS.setDrawRange(0,glowNS);
  updCamera(dt);
- if(ckOn&&pm.userData.bike&&pm.userData.bms&&pm.userData.bms.length&&cfg.pix<2&&!(isTouch&&(++mirSk&1))){const ud=pm.userData,k=(++mirF)&1,m=ud.bms[k],q=m.userData.q;pm.updateMatrixWorld(true);
+ if(ckOn&&pm.userData.bike&&pm.userData.bms&&pm.userData.bms.length&&(cfg.pix<2||cfg.pix===3)&&!(isTouch&&(++mirSk&1))){const ud=pm.userData,k=(++mirF)&1,m=ud.bms[k],q=m.userData.q;pm.updateMatrixWorld(true);
   // the camera sits at the glass and looks back past the rider's shoulder; up follows the bike so the picture leans with it
   // a mirror on the handlebar (q.st) turns with it: take its points from bike coordinates into the steering group's, the same way its mesh was placed
   const W=v=>{if(q.st){v.y-=ud.g.top[1];v.z-=ud.g.top[2];v.applyAxisAngle(bkAX,-ud.g.rk);return ud.stI.localToWorld(v)}return ud.pitchC.localToWorld(v)};
   W(bkCam.position.set(q.x+q.s*0.02,q.y,q.z+0.03));W(tmpV3.set(q.x+q.s*1.2,q.y-0.9,q.z+12));
   W(bkCam.up.set(q.x+q.s*0.02,q.y+1,q.z+0.03)).sub(bkCam.position).normalize();bkCam.lookAt(tmpV3);const rv=ud.rider.visible;ud.rider.visible=true;const hv=m.visible;m.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(bkRT[k]);renderer.render(scene,bkCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;m.visible=hv;ud.rider.visible=rv}
- if(ckOn&&pm.userData.mir&&cfg.pix<2&&!(isTouch&&(++mirSk&1))){const ud=pm.userData,ph=(++mirF)%3;pm.updateMatrixWorld(true);let cam,rt,hide;
+ if(ckOn&&pm.userData.mir&&(cfg.pix<2||cfg.pix===3)&&!(isTouch&&(++mirSk&1))){const ud=pm.userData,ph=(++mirF)%3;pm.updateMatrixWorld(true);let cam,rt,hide;
   if(ph===0||!ud.g.sideMir){const mp=ud.g.mirror;cam=mirCam;rt=mirRT;hide=ud.mir;mirCam.position.set(mp.x,mp.y,-mp.F).applyMatrix4(pm.matrixWorld);tmpV3.set(mp.x,mp.y-0.12,-mp.F+12).applyMatrix4(pm.matrixWorld)}
   else{const sx=ph===1?-1:1,sm=ud.g.sideMir;cam=sideCam;rt=sideRT[ph-1];hide=ud.sms[ph-1];sideCam.position.set(sx*(sm.x+0.02),sm.y,-sm.F+0.05).applyMatrix4(pm.matrixWorld);tmpV3.set(sx*(sm.x+1.6),sm.y-0.35,-sm.F+12).applyMatrix4(pm.matrixWorld)}
   cam.lookAt(tmpV3);const hv=hide.visible;hide.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;hide.visible=hv}
@@ -4596,7 +4656,7 @@ function frame(t){
  // phones: at most 60 fps while driving (120 Hz screens otherwise run hot), 30 fps in menus and pause
  /* liste 25 Ara: online'da menü/sohbet açıkken araba yolda gitmeye devam ediyor, kare hızı sürüş hızında kalır (önce 30'a iniyordu) */if(isTouch){const act=(state==='run'||state==='crash'||state==='ride')&&(online.on||(!paused&&!uiOpen));if(!frameGate(FG,t,act?1000/60:1000/30))return}
  // gerçek kare süresi (FPS ve kalite için) ile fiziğin kırpılmış adımı (raw/dt) ayrı
- const realS=(t-last)/1000;fpsTick(FM,realS);if(fpsEl&&t-fpsUT>250){fpsUT=t;fpsEl.textContent=Math.round(FM.fps)+' FPS · '+(1000/Math.max(1,FM.fps)).toFixed(1)+' ms'+(isTouch?' · çöz. x'+dynS.toFixed(1):'')}
+ const realS=(t-last)/1000;fpsTick(FM,realS);if(fpsEl&&t-fpsUT>250){fpsUT=t;fpsEl.textContent=Math.round(FM.fps)+' FPS · '+(1000/Math.max(1,FM.fps)).toFixed(1)+' ms'+(cfg.pix===3?' · Ultra iç çöz. x'+ult.s.toFixed(2)+(ult.bloom?'':' · parlama kapalı'):isTouch?' · çöz. x'+dynS.toFixed(1):'')}
  const raw=Math.min(0.25,Math.max(0.001,realS));last=t;const dt=Math.min(0.05,raw);
  T.port=isTouch&&innerHeight>=innerWidth;// CSS'teki 'Telefonu yan çevir' perdesiyle (orientation:portrait) aynı ölçü: perde açıkken oyun arkada akmasın
  // düşük FPS'te zaman yavaşlamasın: fizik 50 ms'lik adımlarla yetişir (en çok 5 adım)
@@ -4612,6 +4672,7 @@ function frame(t){
  touchFrame();lookFrame(dt);
  const tabOn=(!!keys.Tab||T.board)&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen;$('board').classList.toggle('hide',!tabOn);if(tabOn&&(!frame.bo||t-(frame.bt||0)>120)){frame.bt=t;renderBoard()}frame.bo=tabOn;/* liste 25 Ara: tablo her karede baştan kurulmuyor, saniyede ~8 kez */
  // phones: lower the render resolution a step when the real frame rate sags, raise it again once it holds 57+ fps (qualStep)
+ if(cfg.pix===3&&(state==='run'||state==='ride')&&!paused&&!uiOpen)ultStep(FM.fps,realS);
  if(isTouch&&cfg.pix<2&&(state==='run'||state==='ride')&&!paused&&!uiOpen){const v=qualStep(PF,FM.fps,realS,dynS);if(v!==dynS){dynS=v;resize()}}else{PF.lo=PF.hi=0}
  render(dt);
 }

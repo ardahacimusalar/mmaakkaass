@@ -1881,8 +1881,13 @@ online.joining=false;
 function leaveRoom(){if(online.nr)online.nr.leave().catch(()=>{});online.nr=null;online.on=false;online.code='';online.peers=[];online.rp.clear();online.isHost=true;online.creator=false;online.rm=null;online.rmK='';online.rmCfg='';renderOnlineUI()}
 function onPeers(ch){for(const p of ch.left){const r=online.rp.get(p.peer);if(r&&r.n)feed(r.n+' odadan çıktı','#8fa2c4');online.rp.delete(p.peer)}}
 function inGamePeer(p){return p.presence&&p.presence.v===NET_PROTO&&(p.presence.st==='run'||p.presence.st==='crash')}
+// BF-51 (v4.33): a player whose tab is hidden (hd) or who has sent nothing for 2.5 s can't run the traffic: their page is asleep, so the
+// guests' cars would slide on with no new data. The next player in line takes over; the sleeper gets it back once they send again.
+// A page that just woke up stays a guest for 3 s, so it gets the current traffic before it takes the lead back
+function napping(){return document.hidden||performance.now()-(online.wakeT??-1e9)<3000}
+function hostOk(p){if(p.presence.hd)return false;const r=online.rp.get(p.peer);return!!(r&&r.pt&&performance.now()-r.pt<2500)}
 function computeHost(){
- const c=online.peers.filter(p=>p.sameTab?state==='run'||state==='crash':inGamePeer(p)).map(p=>p.peer).sort();
+ const c=online.peers.filter(p=>p.sameTab?(state==='run'||state==='crash')&&!napping():inGamePeer(p)&&hostOk(p)).map(p=>p.peer).sort();
  const h=c[0]||online.me;const was=online.isHost;online.hostPeer=h;online.isHost=!h||h===online.me;
  if(online.isHost&&!was){for(const n of npcs){n.lane=clamp(Math.round(n.d/LANE-0.5),0,NL-1);n.from=n.to=n.lane;n.st=0;n.co=n.d-lc(n.lane);n.s=n.ts??n.s}notify('Trafiği artık sen yönetiyorsun')}
 }
@@ -1900,7 +1905,7 @@ function applyNPCs(arr){
   let n=map.get(id);if(!n){n=makeNPC(s,0,ti,ci);n.id=id;n.d=d}
   n.ts=s;n.td=d;n.v=v;n.vd=vd;n.sig=clamp(arr[i+7]|0,-1,2);n.brk=!!arr[i+8];n.hz=n.sig===2?1:0;next.push(n)
  }
- npcs=next;
+ npcs=next;online.npcT=performance.now();
 }
 function netUpdate(dt,now){
  if(!online.on||!online.nr)return;
@@ -1929,7 +1934,7 @@ function netUpdate(dt,now){
  for(const[k]of online.rp)if(!online.peers.some(p=>p.peer===k))online.rp.delete(k);
  if(now-online.lastSend>66){
   online.lastSend=now;
-  const pr={v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,cl:carCol(state==='run'||state==='crash'||state==='ride'?car.si:cfg.car),st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0,isBike(car.si)?r3(car.lean||0):0,isBike(car.si)?r3(car.pitch||0):0],ec:car.spec.ecu?1:0,sg:hazard?2:sig,pl:polL&&isPol()&&state!=='ride'?1:0,sr:polS&&isPol()&&state==='run'?1:0,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
+  const pr={v:NET_PROTO,hd:napping()?1:0,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,cl:carCol(state==='run'||state==='crash'||state==='ride'?car.si:cfg.car),st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0,isBike(car.si)?r3(car.lean||0):0,isBike(car.si)?r3(car.pitch||0):0],ec:car.spec.ecu?1:0,sg:hazard?2:sig,pl:polL&&isPol()&&state!=='ride'?1:0,sr:polS&&isPol()&&state==='run'?1:0,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
   if(online.isHost&&(state==='run'||state==='crash')){pr.npc=encodeNPCs();pr.t=r1(clockT);pr.dn=dens}else{pr.npc=null;pr.t=null;pr.dn=null}
   online.nr.presence(pr).catch(()=>{});
  }
@@ -4107,7 +4112,7 @@ function update(dt){
  }
  if(state==='ride')rideSync(dt);
  if(simTraffic){corSrc=corSources();buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false)}
- else{for(const n of npcs){n.ts+=n.v*dt;n.td+=n.vd*dt;n.s+=n.v*dt;n.d+=n.vd*dt;const k=1-Math.exp(-dt*6);n.s=lerp(n.s,n.ts,k);n.d=lerp(n.d,n.td,k);n.bd=0}}
+ else{/* BF-51: with no fresh traffic data the cars stop sliding after about a second instead of running off the road */const na=(performance.now()-(online.npcT||0))/1000,nx=na<0.4?1:na<1.2?(1.2-na)/0.8:0;for(const n of npcs){n.ts+=n.v*dt*nx;n.td+=n.vd*dt*nx;n.s+=n.v*dt*nx;n.d+=n.vd*dt*nx;const k=1-Math.exp(-dt*6);n.s=lerp(n.s,n.ts,k);n.d=lerp(n.d,n.td,k);n.bd=0}}
  manageOpp(dt,car.y);
  if(ev){ev.life-=dt;if(ev.life<=0)ev=null}{const tg=SC.total+SC.pend+driftPts();if(tg<dispSc||!isFinite(dispSc))dispSc=tg;else dispSc=Math.min(tg,dispSc+Math.max((tg-dispSc)*dt*9,240*dt))}
  for(const nt of notes)nt.life-=dt;for(let i=notes.length-1;i>=0;i--)if(notes[i].life<=0)notes.splice(i,1);if(notes.length>4)notes.splice(0,notes.length-4);
@@ -4433,7 +4438,7 @@ $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 function resumeGame(){paused=false;if(LB.pz&&LB.runT){LB.runT=performance.now();LB.pz=0}hideAll()}
 // @blur-pause-begin BF-02: tek kişilikte pencere odağı gidince (Alt+Tab, bildirim perdesi, başka uygulama) oyun duraklar;
 // tuşlar bırakıldığı için araba kontrolsüz akıyor, zamana karşı modda süre işliyordu. Online'da duraklatma yok.
-{const bp=()=>{if(state==='run'&&!online.on&&!uiOpen)openPause()};addEventListener('blur',bp);document.addEventListener('visibilitychange',()=>{if(document.hidden)bp()})}
+{const bp=()=>{if(state==='run'&&!online.on&&!uiOpen)openPause()};addEventListener('blur',bp);document.addEventListener('visibilitychange',()=>{if(document.hidden)bp();/* BF-51: tell the room at once that this page is asleep, and stop sending traffic */if(online.on&&online.nr)online.nr.presence({hd:1,npc:null}).catch(()=>{});if(!document.hidden)online.wakeT=performance.now()})}
 // @blur-pause-end
 $('resume').addEventListener('click',resumeGame);
 $('pPit').addEventListener('click',()=>{resumeGame();if(state==='ride'){endRide('Arabadan indin.');return}toPit('Pite döndün')});

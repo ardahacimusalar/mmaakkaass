@@ -35,6 +35,8 @@ jobs:
         run: node tests/ui/bf28_31.test.mjs
       - name: G11 BF-32…41
         run: node tests/ui/bf32_41.test.mjs
+      - name: G12 bug listesi 25 Ara (online menüde kare hızı, CapsLock, menüde Esc, Tab tablosu, sohbet, yazılar)
+        run: node tests/ui/liste25.test.mjs
 
   shots:
     name: G8 araç görüntü testi (ışık yerleri + görüntüler)

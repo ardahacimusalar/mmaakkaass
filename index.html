@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.37</div>
-<script>window.MAKAS_BUILD='202612251520'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.38</div>
+<script>window.MAKAS_BUILD='202612251845'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -416,7 +416,7 @@ loadBar.style.width='15%';
 let THREE;
 try{THREE=await import(THREE_URL)}catch(e){loadTxt.textContent='3D motor yüklenemedi. Sayfayı yenilemeyi dene.';throw e}
 loadBar.style.width='60%';
-{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl'))){loadTxt.textContent='Bu tarayıcıda 3D (WebGL) kapalı. Chrome ayarlarında donanım hızlandırmayı açıp sayfayı yenile ya da başka bir tarayıcı dene.';throw new Error('WebGL yok')}}
+{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl'))){loadTxt.textContent='Bu tarayıcıda 3D (WebGL) kapalı. Tarayıcının ayarlarında donanım hızlandırmayı (grafik hızlandırma) açıp sayfayı yenile ya da başka bir tarayıcı dene.';throw new Error('WebGL yok')}}
 
 // ================= utilities =================
 const TAU=Math.PI*2,D2R=Math.PI/180;
@@ -960,8 +960,8 @@ const TRF_D=[[1,9],[1.25,14],[1.5,23],[2,26],[2.5,29],[3,32],[4,36],[5,40],[6,44
 let TRF={m:1,d:13,th:1,free:2};
 function trafFor(m){const T=TRF_D;let d=T[T.length-1][1];if(m<=T[0][0])d=T[0][1];else for(let i=1;i<T.length;i++)if(m<=T[i][0]){const[a,da]=T[i-1],[b,db]=T[i];d=da+(db-da)*(m-a)/(b-a);break}
  return{m,d,th:clamp(1.15-0.15*m,0.25,1),free:m>=3?1:2}}
-function densTxt(){const on=garageMode==='online',mp=MAPS[cfg.map]||MAPS.oto,m=mp.mul*(on?1:[1,1.25,1.5][cfg.dens]||1),f=trafFor(m);
- return(on?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. ':'')+LV[cfg.dens].hint+' '+mp.sh.charAt(0)+mp.sh.slice(1).toLocaleLowerCase('tr')+' ile x'+String(m).replace('.',',')+': şerit başına km\'de yaklaşık '+Math.round(f.d)+' araç.'}
+function densTxt(){const on=garageMode==='online',mp=MAPS[on&&online.on&&online.rm?online.rm[0]:cfg.map]||MAPS.oto,m=mp.mul*(on?1:[1,1.25,1.5][cfg.dens]||1),f=trafFor(m);
+ return(on?'Online\'da harita odanınkidir; trafik yoğunluğunu yoldaki oyunculardan trafiği yöneten belirler (o oyuncuya "Trafiği artık sen yönetiyorsun" yazar). ':'')+LV[cfg.dens].hint+' '+mp.sh.charAt(0)+mp.sh.slice(1).toLocaleLowerCase('tr')+' ile x'+String(m).replace('.',',')+': şerit başına km\'de yaklaşık '+Math.round(f.d)+' araç.'}
 // v4.13: Karadeniz Agresif (dens en üstte): araç aralığı ve duvar penceresi hızla büyümez, başlangıçtaki yoğun sol-sağ düzen koşu boyunca sürer.
 // v4.15: Arda 300 km/s'te önde 20 araç istedi: aralık 0,5x, duvar penceresi 14 m, aynı şeritte doğma payı 22 yerine 10 m (spawnAt).
 // Sıraların boşluk şeridi görünmeyen bölgede temizlenir, 4 şeridi kapatan dizilim kalmaz (simülasyon: tests/bh1/karadeniz_density.test.mjs)
@@ -2142,11 +2142,11 @@ addEventListener('keydown',e=>{
  // v3.87: motorda Alt ön kaldırma tuşu (Ctrl+W sekmeyi kapatıyordu). Sürerken Alt+D (adres çubuğu), Alt+F/E (menü), Alt+sol ok (geri) gibi
  // tarayıcı kısayolları çalışmasın; Alt'ı bırakınca Chrome menüsüne odaklanmasın diye keyup'ta da engellenir
  if((e.altKey||c==='AltLeft'||c==='AltRight')&&(state==='run'||state==='crash')&&!uiOpen)e.preventDefault();
- if(c==='CapsLock'){if(state==='run'||state==='crash'){hazard=!hazard;AU.tick(true)}return}
+ if(c==='CapsLock'){if((state==='run'||state==='crash')&&!uiOpen){hazard=!hazard;AU.tick(true)}return}
  if(e.repeat){return}
  keys[c]=true;
  if(state==='ride'){if(c==='KeyP'&&e.shiftKey){endRide('Arabadan indin.');return}if(c==='Escape'){if(uiOpen){if(!$('settings').classList.contains('hide'))closeSettings();else resumeGame()}else openPause();return}if(c==='Enter'&&!uiOpen){openPause();setTimeout(()=>{try{$('chatIn').focus()}catch(x){}},30);return}if(uiOpen)return;if(c==='KeyV'){rideCam=rideCam===2?0:2;notify(rideCam===2?'Yolcu koltuğu':'Takip kamerası')}return}
- if(state!=='run'&&state!=='crash'){if(c==='Escape'&&!$('settings').classList.contains('hide')){closeSettings()}return}
+ if(state!=='run'&&state!=='crash'){if(c==='Escape'){if(!$('settings').classList.contains('hide'))closeSettings();else{/* liste 25 Ara: menüde Esc açık paneldeki Geri/Kapat düğmesine basar (önce yalnız Ayarlar kapanıyordu) */const bk=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(Geri|Kapat)$/.test(b.textContent.trim()));if(bk)bk.click()}}return}
  if(!$('crashP').classList.contains('hide')){/* BF-34: Enter or Space on another focused button of the crash panel (Ana menü) presses that button, not Pitten devam */const fe=document.activeElement;if((c==='Enter'||c==='Space')&&fe&&fe.tagName==='BUTTON'&&fe!==$('crPit')&&$('crashP').contains(fe)){e.preventDefault();fe.click();return}if(c==='Escape'||c==='Enter'||c==='Space'||c==='KeyP'){e.preventDefault();crashPit()}return}
  if(c==='Enter'&&online.on&&!uiOpen){openPause();setTimeout(()=>{try{$('chatIn').focus()}catch(x){}},30);return}
  if(c==='Escape'){if(uiOpen){if(!$('settings').classList.contains('hide'))closeSettings();else resumeGame()}else openPause();return}
@@ -2159,7 +2159,7 @@ addEventListener('keydown',e=>{
  if(c==='KeyF'&&!e.repeat){flash=true;AU.tick(true);if((state==='run')&&(!online.on||online.isHost))hornAt(car.x,car.y,130)}
  if(c==='KeyV'){camMode=(camMode+1)%CAMS.length;cfg.cam=camMode;saveCfg();notify(CAMS[camMode])}
 });
-addEventListener('keyup',e=>{keys[e.code]=false;if((e.code==='AltLeft'||e.code==='AltRight'||e.altKey)&&(state==='run'||state==='crash')&&!uiOpen)e.preventDefault();if(e.code==='KeyH'){horn=false;if(!keys.KeyF)flash=false}if(e.code==='KeyF'&&flash&&!keys.KeyH){flash=false;AU.tick(false)}if(e.code==='Tab'&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen)e.preventDefault();if(e.code==='CapsLock'&&isMac&&(state==='run'||state==='crash')){hazard=!hazard;AU.tick(false)}});
+addEventListener('keyup',e=>{keys[e.code]=false;if((e.code==='AltLeft'||e.code==='AltRight'||e.altKey)&&(state==='run'||state==='crash')&&!uiOpen)e.preventDefault();if(e.code==='KeyH'){horn=false;if(!keys.KeyF)flash=false}if(e.code==='KeyF'&&flash&&!keys.KeyH){flash=false;AU.tick(false)}if(e.code==='Tab'&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen)e.preventDefault();if(e.code==='CapsLock'&&isMac&&(state==='run'||state==='crash')&&!uiOpen&&!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))){hazard=!hazard;AU.tick(false)}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;horn=false;flash=false});
 // v3.87: Alt basılıyken bir tarayıcı kısayolu yine de sayfadan çıkarmaya kalkarsa (ör. Alt+sol ok) önce sorulsun; tam ekranda tuşlar kilitlensin
 addEventListener('beforeunload',e=>{if((keys.AltLeft||keys.AltRight)&&(state==='run'||state==='crash')){e.preventDefault();e.returnValue=''}});
@@ -4514,9 +4514,10 @@ $('ctlOpen').addEventListener('click',()=>setView(1));$('ctlDone').addEventListe
 function closeSettings(){if(!$('setCtl').classList.contains('hide')){setView(0);return}show(setReturn);syncAll()}
 $('setClose').addEventListener('click',closeSettings);
 function openPause(){paused=!online.on;if(paused&&LB.runT){lbTick(false);LB.pz=1}const rd=state==='ride';$('pauseTitle').textContent=rd?'Menü (yolcu koltuğundasın)':online.on?'Menü (online oyun devam ediyor)':'Duraklatıldı';$('pPit').textContent=rd?'Arabadan in':'Pite dön';show('pause');renderChat();for(const k in keys)keys[k]=false}
-function renderChat(){const box=$('chatBox');if(!box)return;box.classList.toggle('hide',!online.on);const lg=$('chatLog');if(!lg||!online.on)return;
+function renderChat(){const box=$('chatBox');if(!box)return;box.classList.toggle('hide',!online.on);const lg=$('chatLog');if(!lg||!online.on)return;const keep=lg.dataset.up==='1';/* liste 25 Ara: yukarı kaydırıp eski mesaj okurken yeni olay en alta atmasın */
  lg.textContent='';if(!CHAT.length){const d=document.createElement('div');d.style.color='#8fa2c4';d.textContent='Henüz mesaj yok. Giriş, kaza ve pit haberleri de burada görünür.';lg.appendChild(d)}
- for(const m of CHAT){const d=document.createElement('div');d.textContent=m.t;d.style.color=m.chat?'#e9f1ff':m.col;if(!m.chat)d.style.fontSize='12px';lg.appendChild(d)}lg.scrollTop=lg.scrollHeight}
+ for(const m of CHAT){const d=document.createElement('div');d.textContent=m.t;d.style.color=m.chat?'#e9f1ff':m.col;if(!m.chat)d.style.fontSize='12px';lg.appendChild(d)}if(!keep)lg.scrollTop=lg.scrollHeight}
+{const lg=$('chatLog');if(lg)lg.addEventListener('scroll',()=>{lg.dataset.up=lg.scrollHeight-lg.scrollTop-lg.clientHeight>24?'1':'0'})}
 function sendChat(){const i=$('chatIn');const tx=String(i.value||'').replace(/\s+/g,' ').trim().slice(0,90);if(!tx||!online.on||!online.nr)return;const now=performance.now();if(now-online.cmLast<700)return;online.cmLast=now;
  online.cmSeq++;online.nr.presence({cm:[online.cmSeq,tx]}).catch(()=>{});i.value='';feed((cfg.name||'Sen').slice(0,16)+': '+tx,'#19e3c8',true)}
 $('chatSend').addEventListener('click',sendChat);
@@ -4546,7 +4547,7 @@ if(/[?&]fps\b/.test(location.search)){fpsEl=document.createElement('div');fpsEl.
 function frame(t){
  requestAnimationFrame(frame);
  // phones: at most 60 fps while driving (120 Hz screens otherwise run hot), 30 fps in menus and pause
- if(isTouch){const act=(state==='run'||state==='crash'||state==='ride')&&!paused&&!uiOpen;if(!frameGate(FG,t,act?1000/60:1000/30))return}
+ /* liste 25 Ara: online'da menü/sohbet açıkken araba yolda gitmeye devam ediyor, kare hızı sürüş hızında kalır (önce 30'a iniyordu) */if(isTouch){const act=(state==='run'||state==='crash'||state==='ride')&&(online.on||(!paused&&!uiOpen));if(!frameGate(FG,t,act?1000/60:1000/30))return}
  // gerçek kare süresi (FPS ve kalite için) ile fiziğin kırpılmış adımı (raw/dt) ayrı
  const realS=(t-last)/1000;fpsTick(FM,realS);if(fpsEl&&t-fpsUT>250){fpsUT=t;fpsEl.textContent=Math.round(FM.fps)+' FPS · '+(1000/Math.max(1,FM.fps)).toFixed(1)+' ms'+(isTouch?' · çöz. x'+dynS.toFixed(1):'')}
  const raw=Math.min(0.25,Math.max(0.001,realS));last=t;const dt=Math.min(0.05,raw);
@@ -4562,7 +4563,7 @@ function frame(t){
  netUpdate(dt,t);
  AU.update(dt);
  touchFrame();lookFrame(dt);
- const tabOn=(!!keys.Tab||T.board)&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen;$('board').classList.toggle('hide',!tabOn);if(tabOn)renderBoard();
+ const tabOn=(!!keys.Tab||T.board)&&(state==='run'||state==='crash'||state==='ride')&&!uiOpen;$('board').classList.toggle('hide',!tabOn);if(tabOn&&(!frame.bo||t-(frame.bt||0)>120)){frame.bt=t;renderBoard()}frame.bo=tabOn;/* liste 25 Ara: tablo her karede baştan kurulmuyor, saniyede ~8 kez */
  // phones: lower the render resolution a step when the real frame rate sags, raise it again once it holds 57+ fps (qualStep)
  if(isTouch&&cfg.pix<2&&(state==='run'||state==='ride')&&!paused&&!uiOpen){const v=qualStep(PF,FM.fps,realS,dynS);if(v!==dynS){dynS=v;resize()}}else{PF.lo=PF.hi=0}
  render(dt);

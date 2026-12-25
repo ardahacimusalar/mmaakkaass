@@ -39,6 +39,8 @@ jobs:
         run: node tests/ui/liste25.test.mjs
       - name: G13 BF-58/59 (trafik yöneticisi değişmez, 3-4 oyuncuda trafik her ikinci pakette)
         run: node tests/unit/bf58_59.test.mjs
+      - name: G14 v4.41 trafikte sıralı en yakın araç araması eski taramayla aynı
+        run: node tests/unit/agscan.test.mjs
 
   shots:
     name: G8 araç görüntü testi (ışık yerleri + görüntüler)

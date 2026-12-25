@@ -58,7 +58,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
 .achL>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid #1d2a44;border-radius:10px;margin:6px 0;opacity:.75}.achL>div.got{border-color:var(--teal);opacity:1}.achL b{display:block}.achL small{color:#8fa2c4}
 .achL>div.rw{border-color:#ffd84a;opacity:1;cursor:pointer;background:rgba(255,216,74,.07);user-select:none;-webkit-user-select:none;touch-action:manipulation}.achL>div.rw.arm{background:rgba(255,216,74,.22)}.achL>div.busy{opacity:.5;pointer-events:none}
 .achL>div.pg{background:linear-gradient(90deg,rgba(25,227,200,.12) var(--q),transparent var(--q))}.achV{text-align:right;white-space:nowrap;font-weight:700}.achV small{display:block;font-weight:400;font-size:11px}
-.achH{margin:16px 0 4px;font-size:16px}.achH small{color:#8fa2c4;font-weight:400;font-size:12px;margin-left:6px}.achFoot{margin-top:14px;justify-content:space-between;position:sticky;bottom:0}.lzS{height:1px;border:0!important;padding:0!important;margin:0!important}
+.achH{margin:16px 0 4px;font-size:16px}.achH small{color:#8fa2c4;font-weight:400;font-size:12px;margin-left:6px}.achFoot{margin:0 -12px;padding:18px 12px 10px;justify-content:space-between;position:sticky;bottom:0;z-index:2;background:linear-gradient(180deg,rgba(10,18,36,0),#0a1224 18px)}.lzS{height:1px;border:0!important;padding:0!important;margin:0!important}
 .carc canvas{width:100%;height:auto;background:linear-gradient(#17284a,#0b1529);border-radius:8px}
 .carc b{font-size:16px}
 .carc span{font:500 13px/1.3 'Space Grotesk';color:var(--mut)}
@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.40</div>
-<script>window.MAKAS_BUILD='202612251910'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.41</div>
+<script>window.MAKAS_BUILD='202612251915'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -881,10 +881,20 @@ let npcs=[],nid=1,opp=[],oid=1,dens=cfg.dens;
 function makeNPC(s,lane,ti,ci){const t=NT[ti],P=LV[dens],vk=t.vm*rand(0.96,1.04)*P.vb;return{id:nid++,ti,ci:ci??(Math.random()*NCOL.length|0),s,d:lc(lane),lane,from:lane,to:lane,st:0,lp:0,dur:3,sig:0,sigT:0,v:laneV(lane)*vk,vk,vd:0,bd:0,bvd:0,think:Math.random()*2,cd:0,hz:0,brk:false,L:t.L,W:t.W,M:t.M,rel:0,mg:9,ts:s,td:lc(lane),co:0}}
 function latI(o){if(o.isP)return[o.d-o.hw,o.d+o.hw];if(o.st===2){const a=lc(o.from)+(o.co||0),b=lc(o.to)+(o.co||0);return[Math.min(a,b)-o.W/2,Math.max(a,b)+o.W/2]}const d=o.d+o.bd;return[d-o.W/2,d+o.W/2]}
 let agents=[];
-function buildAgents(){agents=npcs.slice();for(const p of allPlayers()){const d=p.x-rx(p.y),ra=Math.atan(rdx(p.y)),rel=angWrap(p.a-ra);const hw=Math.abs(Math.sin(rel))*p.len/2+Math.abs(Math.cos(rel))*p.wid/2;let ax=0;if(p.me)ax=(car.ax||0)*Math.cos(rel);else if(p.r){const r=p.r,tn=performance.now();if(r._pt!=null&&tn-r._pt>30){r._pa=clamp((p.vy-r._pv)/((tn-r._pt)/1000),-25,15);r._pt=tn;r._pv=p.vy}else if(r._pt==null){r._pt=tn;r._pv=p.vy}ax=r._pa||0}agents.push({isP:true,s:p.y,d,hw,L:p.len,W:p.wid,v:p.vy,ax})}for(const o of agents)o._li=latI(o)}
+function buildAgents(){agents=npcs.slice();for(const p of allPlayers()){const d=p.x-rx(p.y),ra=Math.atan(rdx(p.y)),rel=angWrap(p.a-ra);const hw=Math.abs(Math.sin(rel))*p.len/2+Math.abs(Math.cos(rel))*p.wid/2;let ax=0;if(p.me)ax=(car.ax||0)*Math.cos(rel);else if(p.r){const r=p.r,tn=performance.now();if(r._pt!=null&&tn-r._pt>30){r._pa=clamp((p.vy-r._pv)/((tn-r._pt)/1000),-25,15);r._pt=tn;r._pv=p.vy}else if(r._pt==null){r._pt=tn;r._pv=p.vy}ax=r._pa||0}agents.push({isP:true,s:p.y,d,hw,L:p.len,W:p.wid,v:p.vy,ax})}for(let i=0;i<agents.length;i++){const o=agents[i];o._li=latI(o);o._o=i}agents.sort((x,y)=>x.s-y.s);for(let i=0;i<agents.length;i++)agents[i]._i=i}
 // a player counts as in the way even when only an edge pokes into the lane (straddling the line, sideways after a spin)
-function leader(n,lo,hi){let best=null,bg=1e9;const front=n.s+n.L/2;for(const o of agents){if(o===n)continue;const[a,b]=o._li,m=o.isP?0.6:0;if(b<lo-m||a>hi+m)continue;const g=(o.s-o.L/2)-front;if(o.s<=n.s)continue;if(g<bg){bg=g;best=o}}return best?{o:best,gap:bg}:null}
-function follower(n,lo,hi){let best=null,bg=1e9;const rear=n.s-n.L/2;for(const o of agents){if(o===n)continue;const[a,b]=o._li,m=o.isP?0.6:0;if(b<lo-m||a>hi+m)continue;if(o.s>=n.s)continue;const g=rear-(o.s+o.L/2);if(g<bg){bg=g;best=o}}return best?{o:best,gap:bg}:null}
+// v4.41: agents are sorted by position once per frame, so the nearest car ahead or behind is found by walking out from this car
+// instead of checking every car on the road. Cars move during the frame, so the walk goes AG_SL metres past the point where nothing
+// nearer can exist, and starts AG_SL metres on the other side; the result is the same car as the full scan (equal gaps go to the car the full scan meets first).
+const AG_HL=8.5,AG_SL=25;
+function agScan(n,lo,hi,dir){let best=null,bg=1e9;const ref=dir>0?n.s+n.L/2:n.s-n.L/2,i0=n._i!=null&&agents[n._i]===n?n._i:-1;
+ if(i0<0){for(const o of agents){if(o===n)continue;const[a,b]=o._li,m=o.isP?0.6:0;if(b<lo-m||a>hi+m)continue;if(dir>0?o.s<=n.s:o.s>=n.s)continue;const g=dir>0?(o.s-o.L/2)-ref:ref-(o.s+o.L/2);if(g<bg){bg=g;best=o}}return best?{o:best,gap:bg}:null}
+ let i=i0;while(i-dir>=0&&i-dir<agents.length&&Math.abs(agents[i-dir].s-n.s)<AG_SL)i-=dir;
+ for(;i>=0&&i<agents.length;i+=dir){const o=agents[i];if(o===n)continue;if(dir>0?o.s-AG_HL-ref>bg+AG_SL:ref-o.s-AG_HL>bg+AG_SL)break;
+  const[a,b]=o._li,m=o.isP?0.6:0;if(b<lo-m||a>hi+m)continue;if(dir>0?o.s<=n.s:o.s>=n.s)continue;const g=dir>0?(o.s-o.L/2)-ref:ref-(o.s+o.L/2);if(g<bg||(g===bg&&best&&o._o<best._o)){bg=g;best=o}}
+ return best?{o:best,gap:bg}:null}
+function leader(n,lo,hi){return agScan(n,lo,hi,1)}
+function follower(n,lo,hi){return agScan(n,lo,hi,-1)}
 function laneIv(l){return[lc(l)-LANE/2+0.45,lc(l)+LANE/2-0.45]}
 function safe(n,tl,P,strict){
  const[lo,hi]=laneIv(tl);const f=follower(n,lo,hi),l=leader(n,lo,hi);
@@ -1656,7 +1666,7 @@ async function colPick(i,v){const s=PS[i];CUST.colOpen=false;cfg.cols=Object.ass
  if(ACC.user&&ACC.p&&!ACC.p.ban){const o={};o['cols.'+s.id]=v;await custWrite(o,null)}else syncAll();notify(s.name+': renk '+(COLS.find(c=>c[1]===v)||COLS[0])[0],'#19e3c8')}
 // Özelleştir kutusu seçili arabanın satırının hemen altında durur
 function placeCust(){const cs=$('cars'),mb=$('modBox');if(!cs||!mb)return;const sel=cs.querySelector('.carc.on');if(!sel){if(mb.parentNode!==cs)cs.appendChild(mb);return}
- const cards=[...cs.querySelectorAll('.carc')];if(!cs.offsetParent){if(mb.previousElementSibling!==sel)sel.after(mb);return}const top=sel.offsetTop;let last=sel;for(const c of cards)if(Math.abs(c.offsetTop-top)<4)last=c;if(mb.previousElementSibling!==last)last.after(mb)}
+ const cards=[...cs.querySelectorAll('.carc')];if(!cs.offsetParent){if(mb.parentNode!==cs)cs.appendChild(mb);return}/* BF-64 (v4.41): while the screen is hidden the rows can't be measured, so the box waits at the end and is placed once the row shows (ResizeObserver below) */const top=sel.offsetTop;let last=sel;for(const c of cards)if(Math.abs(c.offsetTop-top)<4)last=c;if(mb.previousElementSibling!==last)last.after(mb)}
 function renderMods(){const el=$('mods');if(!el)return;requestAnimationFrame(placeCust);{const mb=$('modBox');if(mb)mb.classList.toggle('hide',cfg.rmode==='test'&&RUN.tc!=null)}/* BF-36: a locked car picked for a test drive runs stock, so Özelleştir (which shows your own car's parts) is hidden under it */if(CUST.car!==cfg.car){CUST.car=cfg.car;CUST.arm=null;CUST.colOpen=false}const i=cfg.car,s=PS[i],have=myMods(s.id),own=ownMods(s.id),ms=modSpec(i);
  $('custT').querySelector('b').textContent='Özelleştir: '+s.name;$('custT').classList.toggle('on',CUST.open);$('custP').classList.toggle('hide',!CUST.open);
  if(!CUST.open)return;el.innerHTML='';
@@ -4454,7 +4464,7 @@ function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlo
  const am=typeof ACC.buyArm==='string'&&MAPS[ACC.buyArm]?ACC.buyArm:null,aw=typeof ACC.buyArm==='string'&&ACC.buyArm.startsWith('w_')?ACC.buyArm:null;
  $('mapHint').textContent=am?(MAPS[am].hint+' '+lockTxt(am)):m.hint+(unlocked('col')?'':' Konya çölü '+fmt(UNL.col.price)+' puanla, Karadeniz de çölden sonra '+fmt(UNL.kar.price)+' puanla açılır.');
  $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis '+fmt(UNL.w_clr.price)+' puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar. Puan: gece ve yağmurda x1,5, siste x2.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);{const on=i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: '+fmt(carPrice(PS[i].id))+' puana al':'🔒 '+fmt(carPrice(PS[i].id))+' puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
-addEventListener('resize',()=>placeCust());
+addEventListener('resize',()=>placeCust());if(window.ResizeObserver&&$('cars'))new ResizeObserver(()=>requestAnimationFrame(placeCust)).observe($('cars'));
 $('custT').addEventListener('click',()=>{CUST.open=!CUST.open;CUST.arm=null;CUST.colOpen=false;syncAll()});
 syncs.push(renderMods,segWire('rmode',()=>RMODE[cfg.rmode]?cfg.rmode:'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode]||RMODE.classic;$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
 syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('sSteer',()=>cfg.steer,v=>{if(isTouch!==(v==='touch'||v==='tilt'))return;cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));

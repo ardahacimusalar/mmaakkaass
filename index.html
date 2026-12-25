@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.43</div>
-<script>window.MAKAS_BUILD='202612251940'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.44</div>
+<script>window.MAKAS_BUILD='202612251944'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -1827,6 +1827,10 @@ function peerRoom(){
   const P=await load();
   const hubId=NET_NS+'trafik-'+name.replace(/[^a-z0-9]/g,'');
   const pres=new Map(),conns=new Map();let cb=null,me=null,peer=null,hubConn=null,closed=false;const nr={onClose:null};
+  // v4.44: the traffic list rides on every other packet with 3-4 players (BF-58). Packets can land two to a frame, and a frame reads only the
+  // newest one, so a packet with the list followed at once by one without it lost the list: guests' traffic stood still for up to a second
+  // and then jumped. A packet without the list now keeps the previous list until the game has used it (the game marks it _a).
+  const keepNpc=(id,p)=>{const o=pres.get(id);return p&&p.npc==null&&p.hs===1&&o&&o.hs===1&&Array.isArray(o.npc)&&!o.npc._a?Object.assign({},p,{npc:o.npc}):p};
   const emit=left=>{if(cb)cb({peers:[...pres.entries()].map(([id,pr])=>({peer:id,sameTab:id===me,isMe:id===me,kind:'viewer',presence:pr})),left:(left||[]).map(id=>({peer:id}))})};
   const lost=why=>{if(closed)return;closed=true;try{peer&&peer.destroy()}catch(e){}if(nr.onClose)nr.onClose(why)};
   const mkPeer=id=>new Promise((res,rej)=>{const pp=id?new P(id,{debug:0}):new P({debug:0});const t=setTimeout(()=>{try{pp.destroy()}catch(e){}rej({type:'timeout'})},12000);
@@ -1839,7 +1843,7 @@ function peerRoom(){
    peer.on('connection',c=>{
     c.on('open',()=>{const w=netCompat(netMe(),c.metadata);if(w!=='ok'){send(c,{t:'ver',...netMe()});setTimeout(()=>c.close(),600);if(nr.onReject)nr.onReject(w);return}
      if(conns.size>=3){send(c,{t:'full'});setTimeout(()=>c.close(),400);return}conns.set(c.peer,c);send(c,{t:'all',pr:Object.fromEntries(pres),...netMe()})});
-    c.on('data',d=>{if(!d||d.t!=='p'||!conns.has(c.peer))return;pres.set(c.peer,d.p);for(const[k,o]of conns)if(k!==c.peer)send(o,{t:'p',id:c.peer,p:d.p});emit()});
+    c.on('data',d=>{if(!d||d.t!=='p'||!conns.has(c.peer))return;pres.set(c.peer,keepNpc(c.peer,d.p));for(const[k,o]of conns)if(k!==c.peer)send(o,{t:'p',id:c.peer,p:d.p});emit()});
     const bye=()=>{if(!conns.has(c.peer))return;conns.delete(c.peer);pres.delete(c.peer);for(const o of conns.values())send(o,{t:'x',id:c.peer});emit([c.peer])};
     c.on('close',bye);c.on('error',bye);
    });
@@ -1852,7 +1856,7 @@ function peerRoom(){
     hubConn.on('data',d=>{if(!d)return;if(d.t==='full'){clearTimeout(t);rej({type:'full'});lost('full');return}
      if(d.t==='ver'||(d.t==='all'&&!ok)){const w=netCompat(netMe(),d);if(d.t==='ver'||w!=='ok'){clearTimeout(t);rej({type:'version',w:w==='ok'?'both':w});lost('ver');return}ok=true;clearTimeout(t);res()}
      if(d.t==='all'){const mine=pres.get(me);pres.clear();for(const k in d.pr)pres.set(k,d.pr[k]);if(mine)pres.set(me,mine);emit()}
-     else if(d.t==='p'){pres.set(d.id,d.p);emit()}else if(d.t==='x'){pres.delete(d.id);emit([d.id])}});
+     else if(d.t==='p'){pres.set(d.id,keepNpc(d.id,d.p));emit()}else if(d.t==='x'){pres.delete(d.id);emit([d.id])}});
     hubConn.on('close',()=>lost(navigator.onLine===false||peer&&peer.disconnected?'net':'hub'));// v4.21 (BF-44): kendi bağlantısı kopan misafire 'kurucu çıktı' denmez
    }).catch(e=>{try{peer.destroy()}catch(x){}closed=true;throw e});
   }
@@ -1946,7 +1950,7 @@ function netUpdate(dt,now){
     if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,13000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,8);r.hb=!!q[9];if(q.length>=12){r.cuts=q[10]|0;r.cut=!!q[11]}if(q.length>=13)r.ln=clamp(+q[12],-1,1);else delete r.ln;if(q.length>=14)r.pi=clamp(+q[13],0,1.4);else delete r.pi}}
    {const fl=!!pr.fl;if(fl&&!r.fl&&online.isHost&&pr.st==='run')hornAt(r.x,r.y,130);r.fl=fl}const hn=pr.hn?1:0;if(hn&&!r.horn){if(online.isHost)hornAt(r.x,r.y);r.hornOn=1}r.horn=hn;
    if(online.isHost&&Array.isArray(pr.hit)&&pr.hit.length===4){const seq=pr.hit[3]|0;if(seq!==online.seenHit.get(p.peer)){online.seenHit.set(p.peer,seq);const n=npcs.find(o=>o.id===pr.hit[0]);if(n){n.v=Math.max(0,n.v+clamp(+pr.hit[1]||0,-30,30));n.bvd+=clamp(+pr.hit[2]||0,-8,8);n.hz=8;if(n.st)abortLC(n)}}}
-   if(p.peer===online.hostPeer&&!online.isHost){if(Array.isArray(pr.npc))applyNPCs(pr.npc);if(typeof pr.t==='number'&&isFinite(pr.t))clockT=pr.t;if(typeof pr.dn==='number'&&isFinite(pr.dn))dens=clamp(pr.dn|0,0,LV.length-1)}
+   if(p.peer===online.hostPeer&&!online.isHost){if(Array.isArray(pr.npc)&&!pr.npc._a){pr.npc._a=1;applyNPCs(pr.npc)}if(typeof pr.t==='number'&&isFinite(pr.t))clockT=pr.t;if(typeof pr.dn==='number'&&isFinite(pr.dn))dens=clamp(pr.dn|0,0,LV.length-1)}
   }
   {const age=(performance.now()-(r.pt||0))/1000,ex=age<0.25?1:age<0.8?(0.8-age)/0.55:0;r.tx+=r.vx*dt*ex;r.ty+=r.vy*dt*ex;r.x+=r.vx*dt*ex;r.y+=r.vy*dt*ex;r.stale=age>0.35}const k=1-Math.exp(-dt*8);r.x=lerp(r.x,r.tx,k);r.y=lerp(r.y,r.ty,k);r.a+=angWrap(r.ta-r.a)*k;
  }

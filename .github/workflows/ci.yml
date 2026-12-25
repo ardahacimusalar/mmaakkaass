@@ -43,6 +43,8 @@ jobs:
         run: node tests/unit/agscan.test.mjs
       - name: G15 v4.42 kazada enkaz geri vitese geçip geri gitmez
         run: node tests/unit/wreckrev.test.mjs
+      - name: G16 v4.44 3-4 oyuncuda trafik listesi aynı karede gelen listesiz paketle kaybolmaz
+        run: node tests/unit/keepnpc.test.mjs
 
   shots:
     name: G8 araç görüntü testi (ışık yerleri + görüntüler)

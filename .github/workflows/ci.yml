@@ -37,6 +37,8 @@ jobs:
         run: node tests/ui/bf32_41.test.mjs
       - name: G12 bug listesi 25 Ara (online menüde kare hızı, CapsLock, menüde Esc, Tab tablosu, sohbet, yazılar)
         run: node tests/ui/liste25.test.mjs
+      - name: G13 BF-58/59 (trafik yöneticisi değişmez, 3-4 oyuncuda trafik her ikinci pakette)
+        run: node tests/unit/bf58_59.test.mjs
 
   shots:
     name: G8 araç görüntü testi (ışık yerleri + görüntüler)

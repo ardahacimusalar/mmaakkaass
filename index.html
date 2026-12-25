@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.33</div>
-<script>window.MAKAS_BUILD='202612251340'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.34</div>
+<script>window.MAKAS_BUILD='202612251405'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2271,6 +2271,8 @@ function readInput(dt){
 let glLost=false;gl.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;notify('Ekran kartı bağlantısı koptu, geri geliyor…','#ffb02e')},false);gl.addEventListener('webglcontextrestored',()=>{glLost=false;try{resize()}catch(e){}notify('Görüntü geri geldi','#19e3c8')},false);
 const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,// mm v4.06: edges smoothed on phones too (the dynamic resolution still drops the resolution if the phone gets slow)
 powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+// v4.32 görsel: yansıma ışığı açıya göre (Fresnel): araba yüzüne dik bakarken boyanın kendi rengi, kenarlarda ve yatık yüzeylerde gökyüzü daha çok görünür. Eskiden her yer aynı oranda yansıdığı için boya beyazımsı/soluk duruyordu.
+{const a='outgoingLight = mix( outgoingLight, envColor.xyz, specularStrength * reflectivity );';if(THREE.ShaderChunk.envmap_fragment.includes(a))THREE.ShaderChunk.envmap_fragment=THREE.ShaderChunk.envmap_fragment.replace(a,'#ifdef ENV_WORLDPOS\n float mmFr=pow(1.-clamp(dot(-cameraToFrag,worldNormal),0.,1.),4.);outgoingLight=mix(outgoingLight,min(envColor.xyz,vec3(1.))*0.85,clamp(specularStrength*reflectivity*(0.3+1.9*mmFr),0.,0.9));\n#else\n '+a+'\n#endif')}
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.3,isTouch?640:1100);
 scene.fog=new THREE.Fog(0x8fc0e8,160,720);
@@ -2300,7 +2302,16 @@ addEventListener('resize',resize);
 
 // textures
 function cvs(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
-function tex(c,rep){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+function tex(c,rep){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}t.anisotropy=Math.min(isTouch?4:16,renderer.capabilities.getMaxAnisotropy());return t}
+// mm v4.32 görsel: tekrarlanan dokular (çim, kum) tek piksellik sert noktalar yerine yumuşak, katmanlı tanelerle çizilir; uzakta kıpırdama (titreme) yapmaz
+function grainFill(x,w,h,base,cols,o){o=o||{};x.fillStyle=base;x.fillRect(0,0,w,h);const k=w/256,R=(a,b)=>a+Math.random()*(b-a);
+ for(let i=0;i<(o.blot??60);i++){const cx=R(0,w),cy=R(0,h),r=R(18,70)*k,cl=cols[i%cols.length];for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,r);g.addColorStop(0,cl+'55');g.addColorStop(1,cl+'00');x.fillStyle=g;x.fillRect(cx+ox-r,cy+oy-r,r*2,r*2)}}
+ const n=(o.n??9000)*k*k;x.lineCap='round';for(let i=0;i<n;i++){const cx=R(0,w),cy=R(0,h);x.globalAlpha=R(0.18,0.5);x.strokeStyle=x.fillStyle=cols[Math.random()*cols.length|0];
+  if(o.blade){const L=R(1.5,4.5)*k,a=R(-0.5,0.5)-Math.PI/2;x.lineWidth=R(0.6,1.3)*k;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);x.stroke()}else{x.beginPath();x.arc(cx,cy,R(0.5,1.4)*k,0,TAU);x.fill()}}x.globalAlpha=1}
+// uzaktan bakınca tarlanın tek düze bir renk olmaması için büyük ölçekli, kendini tekrar eden yumuşak gürültü (zeminde açık-koyu lekeler)
+const macroTex=(()=>{const N=128,a=new Float32Array(N*N);for(let o=0;o<5;o++){const f=4<<o,amp=1/(1<<o),g=[];for(let j=0;j<f;j++)for(let i=0;i<f;i++)g.push(hash(i*7919+j*104729+o*31337));for(let y=0;y<N;y++)for(let x=0;x<N;x++){const fx=x/N*f,fy=y/N*f,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),G=(i,j)=>g[((j%f+f)%f)*f+((i%f+f)%f)];a[y*N+x]+=amp*lerp(lerp(G(ix,iy),G(ix+1,iy),sx),lerp(G(ix,iy+1),G(ix+1,iy+1),sx),sy)}}
+ let lo=1e9,hi=-1e9;for(const v of a){lo=Math.min(lo,v);hi=Math.max(hi,v)}const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){const v=Math.round((a[i]-lo)/(hi-lo)*255);d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}
+ const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
 function noiseFill(x,w,h,base,cols,n){x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){x.fillStyle=cols[Math.random()*cols.length|0];x.fillRect(Math.random()*w|0,Math.random()*h|0,1+(Math.random()*2|0),1+(Math.random()*2|0))}}
 const ROAD_PX=34,RL=-1.0,RR=RAIL;
 const roadTex=tex(cvs(1024,1024,(x,w,h)=>{
@@ -2322,7 +2333,7 @@ const roadTex=tex(cvs(1024,1024,(x,w,h)=>{
  x.fillStyle='#8a8f96';x.fillRect(px(RR)-8,0,8,h);
 }),true);
 const padTex=tex(cvs(256,256,(x,w,h)=>noiseFill(x,w,h,'#46484e',['#3f4146','#4d4f55','#393b40'],3000)),true);
-const grassTex=tex(cvs(256,256,(x,w,h)=>{noiseFill(x,w,h,'#4b7a35',['#447031','#55873b','#3e6a2c','#5e9142','#6b8f3f'],14000)}),true);
+const grassTex=tex(cvs(isTouch?256:512,isTouch?256:512,(x,w,h)=>{grainFill(x,w,h,'#4b7a35',['#447031','#55873b','#3e6a2c','#5e9142','#6b8f3f','#3a6229'],{blade:1,n:12000})}),true);
 const gravelTex=tex(cvs(128,128,(x,w,h)=>noiseFill(x,w,h,'#867c62',['#7a705a','#958a6e','#6b624f','#a09474'],5000)),true);
 const fieldTex=[tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#b8a04c';x.fillRect(0,0,w,h);x.fillStyle='#a58d3e';for(let i=0;i<w;i+=8)x.fillRect(i,0,3,h)}),true),tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#6e5436';x.fillRect(0,0,w,h);x.fillStyle='#5d462c';for(let i=0;i<w;i+=8)x.fillRect(i,0,4,h)}),true),tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#5f8a35';x.fillRect(0,0,w,h);x.fillStyle='#4f7a2c';for(let i=0;i<w;i+=10)x.fillRect(i,0,5,h)}),true)];
 const radTex=tex(cvs(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.4,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
@@ -3781,10 +3792,16 @@ const C=[[0.55,0.65,1],[1,0.75,0.35],[1,0.45,0.08],[0.8,0.2,0.04]];
 function glow(x,y,z,r,g,b){if(glowSm===2)return;if(glowSm){if(glowNS>=GCS)return;const o=glowNS*3;glowPS[o]=x;glowPS[o+1]=y;glowPS[o+2]=z;glowCS[o]=r;glowCS[o+1]=g;glowCS[o+2]=b;glowNS++;return}if(glowN>=GCAP)return;const o=glowN*3;glowP[o]=x;glowP[o+1]=y;glowP[o+2]=z;glowC[o]=r;glowC[o+1]=g;glowC[o+2]=b;glowN++}
 
 // ground
-const grassMat=new THREE.MeshLambertMaterial({map:grassTex});grassTex.repeat.set(1200/16,1200/16);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),grassMat);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.y=-0.04;scene.add(ground);
-const sandTex=tex(cvs(256,256,(x,w,h)=>{noiseFill(x,w,h,'#c9ad78',['#bfa06a','#d4b988','#b8996a','#ceb27e','#a98c5f'],14000)}),true);sandTex.repeat.set(1200/16,1200/16);
-const forestTex=tex(cvs(256,256,(x,w,h)=>{noiseFill(x,w,h,'#335e2a',['#2c5426','#3b6a2f','#284c22','#41733a','#2f5a2b'],14000)}),true);forestTex.repeat.set(1200/16,1200/16);
+const GSZ=2400;// v4.32: was 1200, so the ground ended at 600 m while the fog only fully covers things at about 760 m: that left a hard green line against the sky
+const groundU={mOff:{value:new THREE.Vector4()},mAmt:{value:1}};
+const grassMat=new THREE.MeshLambertMaterial({map:grassTex});grassTex.repeat.set(GSZ/16,GSZ/16);
+// big light and dark patches on the ground, from the large-scale noise; s1/s2 are how many noise tiles per texture tile, off keeps the pattern fixed to the world when the ground plane moves
+function macroize(m,s1,s2,off,amt){const U={mTex:{value:macroTex},mOff:off||{value:new THREE.Vector4()},mAmt:{value:amt??1},mS:{value:new THREE.Vector2(s1,s2)}};m.userData.macro=U;
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D mTex;uniform vec4 mOff;uniform float mAmt;uniform vec2 mS;').replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\n{float q=texture2D(mTex,vMapUv*mS.x+mOff.xy).r*0.6+texture2D(mTex,vMapUv*mS.y+mOff.zw).r*0.4;float v=(q-0.5)*mAmt;diffuseColor.rgb*=1.+v*1.05;diffuseColor.r*=1.+v*0.3;}\n#endif')};m.customProgramCacheKey=()=>'mmMacro'}
+macroize(grassMat,0.125,0.03125,groundU.mOff);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(GSZ,GSZ),grassMat);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.y=-0.04;scene.add(ground);
+const sandTex=tex(cvs(isTouch?256:512,isTouch?256:512,(x,w,h)=>{grainFill(x,w,h,'#c9ad78',['#bfa06a','#d4b988','#b8996a','#ceb27e','#a98c5f','#dcc293'],{n:11000})}),true);sandTex.repeat.set(GSZ/16,GSZ/16);
+const forestTex=tex(cvs(isTouch?256:512,isTouch?256:512,(x,w,h)=>{grainFill(x,w,h,'#335e2a',['#2c5426','#3b6a2f','#284c22','#41733a','#2f5a2b','#4a7a3c'],{blade:1,n:12000})}),true);forestTex.repeat.set(GSZ/16,GSZ/16);
 const hillSets={};
 function applyMapLook(){grassMat.map=MAP.id==='col'?sandTex:MAP.id==='kar'?forestTex:grassTex;grassMat.needsUpdate=true;for(const k in hillSets)hillSets[k].visible=k===MAP.id;
  gravelMat.color.setHex(MAP.id==='col'?0xe8d8b8:0xffffff)}
@@ -3794,20 +3811,67 @@ const rain=(()=>{const N=isTouch?700:1500,p=new Float32Array(N*6);for(let i=0;i<
 function rainUpd(dt){if(!rain.visible)return;rain.position.set(camera.position.x,camera.position.y-10,camera.position.z);const a=rain.geometry.attributes.position,p=a.array,N=rain.userData.N,dy=24*dt;
  for(let i=0;i<N;i++){const o=i*6;p[o+1]-=dy;p[o+4]-=dy;if(p[o+4]<0){const x=(Math.random()-0.5)*50,z=(Math.random()-0.5)*50;p[o]=x;p[o+1]=26;p[o+2]=z;p[o+3]=x+0.05;p[o+4]=25.3;p[o+5]=z+0.05}}a.needsUpdate=true}
 // distant hills + sky stars
-const hills=(()=>{const P=[];for(let i=0;i<48;i++){const a=i/48*TAU,r=820+h2(i,5)*80,h=40+h2(i,9)*90;const g=new THREE.ConeGeometry(90+h2(i,3)*80,h,5);P.push(prim(g,Math.cos(a)*r,h/2-6,Math.sin(a)*r,h2(i,7)<0.5?'#3f5f45':'#4a6a52'))}const m=new THREE.Mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,fog:true}));scene.add(m);return m})();
+// v4.32 görsel: uzak dağlar artık beş köşeli düz koniler değil; kameranın etrafında halka gibi duran, gürültüyle şekillenmiş sırtlar.
+// Eteği koyu, yukarı çıktıkça açılıyor (Karadeniz'de karlı tepe, çölde düz tepeli kayalık). Sis onları tamamen yutmasın diye kendi pus ayarları var.
+const HZ=[];// [uniform, base] her sırt katmanının pus miktarı; applyLight hava ve saate göre ayarlar
+function ridge(o){const NA=o.NA||(isTouch?220:360),NR=o.NR||14,P=[],C=[],I=[],Y=[],cl=new THREE.Color(o.c[0]),cm=new THREE.Color(o.c[1]),ch=new THREE.Color(o.c[2]),cr=new THREE.Color(o.rock||'#7a7f7c'),cs=new THREE.Color(o.snow||'#eef2f5'),tc=new THREE.Color();
+ // periodic 2D value noise: x wraps every pd cells so the ring closes without a seam
+ const vn=(x,y,sd,pd)=>{const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy),G=(i,j)=>h2((((i%pd)+pd)%pd)*7919+j*104729,sd);return lerp(lerp(G(ix,iy),G(ix+1,iy),ux),lerp(G(ix,iy+1),G(ix+1,iy+1),ux),uy)};
+ const F=(a,r)=>{let h=0,am=1,sm=0;for(let k=0;k<5;k++){const f=o.f<<k;let v=vn(a*f,r*o.fr*(1<<k),o.sd+k*13,f);if(o.ridged){v=1-Math.abs(v*2-1);v*=v}h+=v*am;sm+=am;am*=0.5}return h/sm};
+ for(let j=0;j<=NR;j++){const t=j/NR,r=o.R0+(o.R1-o.R0)*t,env=smooth(clamp(t/(o.rise||0.55),0,1));
+  for(let i=0;i<=NA;i++){const a=i/NA,an=a*TAU+(o.rot||0);let h=-6+(o.h0+(o.h1-o.h0)*Math.pow(F(a,t),o.p||1.4))*env;if(o.cap)h=Math.min(h,o.h1*o.cap+(F(a,t+3)-0.5)*o.h1*0.06);
+   P.push(Math.cos(an)*r,h,Math.sin(an)*r);if(i<NA&&j<NR){const b=j*(NA+1)+i,c=b+NA+1;I.push(b,b+1,c,b+1,c+1,c)}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+ const N=g.attributes.normal.array,L=new THREE.Vector3(-60,120,40).normalize();
+ for(let k=0;k<P.length/3;k++){const y=P[k*3+1],nx=N[k*3],ny=N[k*3+1],nz=N[k*3+2],e=clamp(y/o.h1,0,1),sl=1-ny;
+  tc.copy(cl).lerp(cm,smooth(clamp(e/0.5,0,1))).lerp(ch,smooth(clamp((e-0.5)/0.5,0,1)));
+  if(o.strata)tc.multiplyScalar(0.9+0.12*Math.sin(y*o.strata+Math.sin(k*0.013)*0.6));
+  tc.lerp(cr,smooth(clamp((sl-0.32)/0.3,0,1))*(o.rockK??0.75));
+  if(o.snowH&&y>o.snowH*(0.85+0.3*vn(k*0.003,0,o.sd+9,1e6)))tc.lerp(cs,smooth(clamp((y-o.snowH*0.85)/(o.snowH*0.25),0,1))*(1-smooth(clamp((sl-0.45)/0.3,0,1))*0.6));
+  const sh=0.55+0.62*Math.max(0,nx*L.x+ny*L.y+nz*L.z);tc.multiplyScalar(sh);C.push(tc.r,tc.g,tc.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+ const u={value:o.haze},ht={value:o.h1},m=new THREE.MeshLambertMaterial({vertexColors:true,fog:true});HZ.push([u,o.haze]);
+ // aerial haze: the foot of the range melts into the fog colour (no bright band where the far ground ends), the peaks keep their colour
+ m.onBeforeCompile=sh=>{sh.uniforms.hz=u;sh.uniforms.hTop=ht;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvY=position.y;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float hz,hTop;varying float vY;').replace('#include <fog_fragment>','#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,mix(max(hz,0.92),hz,smoothstep(-4.,hTop*0.42,vY)));\n#endif')};m.customProgramCacheKey=()=>'mmRidge2';
+ const me=new THREE.Mesh(g,m);me.frustumCulled=false;return me}
+const ringK=Math.min(1,camera.far*0.9/960);// phones draw only to 640 m, so the whole range is drawn smaller and closer (it looks the same size)
+function ridgeSet(layers,vis){const gp=new THREE.Group();for(const o of layers)gp.add(ridge(o));gp.scale.setScalar(ringK);gp.visible=vis;scene.add(gp);return gp}
+const hills=ridgeSet([
+ {R0:720,R1:830,h0:4,h1:60,f:9,fr:1.2,sd:23,p:1.2,rise:0.6,c:['#45713a','#5b8244','#748d55'],rock:'#6f7559',rockK:0.4,haze:0.18},
+ {R0:840,R1:1000,h0:30,h1:250,f:6,fr:1.5,sd:11,ridged:1,p:1.25,c:['#4f6b52','#6d8070','#9aa39d'],rock:'#7d8580',snowH:190,haze:0.3}],true);
 hillSets.oto=hills;
-hillSets.col=(()=>{const P=[];for(let i=0;i<30;i++){const a=i/30*TAU+h2(i,2)*0.1,r=830+h2(i,5)*90,h=18+h2(i,9)*40,w=120+h2(i,3)*140;const g=new THREE.CylinderGeometry(w*0.7,w,h,7);P.push(prim(g,Math.cos(a)*r,h/2-4,Math.sin(a)*r,h2(i,7)<0.5?'#b8956a':'#a8865c'))}const m=new THREE.Mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,fog:true}));m.visible=false;scene.add(m);return m})();
-hillSets.kar=(()=>{const P=[];for(let i=0;i<60;i++){const a=i/60*TAU,r=700+h2(i,5)*160,h=160+h2(i,9)*220;const g=new THREE.ConeGeometry(110+h2(i,3)*90,h,6);P.push(prim(g,Math.cos(a)*r,h/2-8,Math.sin(a)*r,h2(i,7)<0.5?'#25472c':'#2f5534'))}const m=new THREE.Mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,fog:true}));m.visible=false;scene.add(m);return m})();
-const stars=(()=>{const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*TAU,e=Math.random()*1.2+0.08,r=900;p[i*3]=Math.cos(a)*Math.cos(e)*r;p[i*3+1]=Math.sin(e)*r;p[i*3+2]=Math.sin(a)*Math.cos(e)*r}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));scene.add(m);return m})();
+hillSets.col=ridgeSet([
+ {R0:720,R1:820,h0:2,h1:26,f:7,fr:1,sd:41,p:1.6,rise:0.7,c:['#c7a26f','#d3b07e','#dfc191'],rock:'#b8935f',rockK:0.3,haze:0.18},
+ {R0:830,R1:1000,h0:8,h1:150,f:5,fr:1.3,sd:37,p:0.9,cap:0.6,strata:0.18,c:['#a77d52','#bd915f','#d4ae7e'],rock:'#93683f',rockK:0.85,haze:0.28}],false);
+hillSets.kar=ridgeSet([
+ {R0:680,R1:820,h0:30,h1:200,f:8,fr:1.4,sd:61,p:1.1,rise:0.6,c:['#1d3b23','#25482b','#2f5534'],rock:'#4a5a4c',rockK:0.35,haze:0.16},
+ {R0:830,R1:1010,h0:120,h1:460,f:5,fr:1.6,sd:53,ridged:1,p:1.15,c:['#21402a','#34563a','#6a7770'],rock:'#6f7672',snowH:300,haze:0.26}],false);
+const stars=(()=>{const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*TAU,e=Math.random()*1.2+0.08,r=900;p[i*3]=Math.cos(a)*Math.cos(e)*r;p[i*3+1]=Math.sin(e)*r;p[i*3+2]=Math.sin(a)*Math.cos(e)*r}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));m.scale.setScalar(ringK);scene.add(m);return m})();
 
 const skyU={top:{value:new THREE.Color(0x3d7fd1)},hor:{value:new THREE.Color(0xbfe0f5)},sunDir:{value:new THREE.Vector3(-0.45,0.3,-0.84).normalize()},sunCol:{value:new THREE.Color(0xfff0d0)},sunA:{value:1},sunS:{value:700}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(990,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
  vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 sunCol;uniform vec3 sunDir;uniform float sunA;uniform float sunS;varying vec3 vD;void main(){vec3 d=normalize(vD);float h=d.y;vec3 c=mix(hor,top,pow(clamp(h,0.,1.),0.5));c=mix(c,hor*0.8,clamp(-h*5.,0.,1.));float s=max(dot(d,normalize(sunDir)),0.);c+=sunCol*(pow(s,sunS)*2.2+pow(s,14.)*0.28+pow(s,3.)*0.08)*sunA;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}));
-sky.renderOrder=-2;sky.frustumCulled=false;scene.add(sky);
-const cloudTex=tex(cvs(256,128,(x,w,h)=>{for(let i=0;i<26;i++){const cx=40+Math.random()*176,cy=50+Math.random()*40-Math.abs(cx-128)*0.15,r=18+Math.random()*30;const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}}));
+sky.renderOrder=-2;sky.frustumCulled=false;sky.scale.setScalar(Math.min(1,camera.far*0.94/990));scene.add(sky);
+const cloudTex=tex(cvs(512,256,(x,w,h)=>{const base=h*0.74;// v4.32: puffy cumulus: many small soft puffs on a flat base, bright on top and grey underneath
+ const P=[];for(let i=0;i<70;i++){const cx=w*0.12+Math.random()*w*0.76,mid=1-Math.abs(cx/w-0.5)*2,r=(14+Math.random()*30)*(0.6+mid*0.7),cy=base-r*0.55-Math.random()*mid*h*0.32;P.push([cx,cy,r])}
+ P.sort((a,b)=>b[1]-a[1]);for(const[cx,cy,r]of P){const g=x.createRadialGradient(cx-r*0.2,cy-r*0.3,r*0.1,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(0.55,'rgba(246,249,252,.8)');g.addColorStop(1,'rgba(235,240,247,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()}
+ x.globalCompositeOperation='source-atop';const sg=x.createLinearGradient(0,h*0.25,0,base);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.6,'rgba(170,184,204,.25)');sg.addColorStop(1,'rgba(128,144,170,.6)');x.fillStyle=sg;x.fillRect(0,0,w,h);
+ x.globalCompositeOperation='destination-out';const cut=x.createLinearGradient(0,base-6,0,base+10);cut.addColorStop(0,'rgba(0,0,0,0)');cut.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=cut;x.fillRect(0,base-6,w,h-base+6);x.globalCompositeOperation='source-over'}));
 const clouds=new THREE.Group();const cloudMat=new THREE.SpriteMaterial({map:cloudTex,transparent:true,depthWrite:false,fog:false,opacity:0.9});
-for(let i=0;i<22;i++){const a=i/22*TAU+h2(i,1)*0.2,r=620+h2(i,2)*260;const sp=new THREE.Sprite(cloudMat);sp.position.set(Math.cos(a)*r,150+h2(i,3)*170,Math.sin(a)*r);const sc=180+h2(i,4)*220;sp.scale.set(sc,sc*0.42,1);sp.renderOrder=-1;clouds.add(sp)}scene.add(clouds);
+for(let i=0;i<22;i++){const a=i/22*TAU+h2(i,1)*0.2,r=620+h2(i,2)*260;const sp=new THREE.Sprite(cloudMat);sp.position.set(Math.cos(a)*r,150+h2(i,3)*170,Math.sin(a)*r);const sc=180+h2(i,4)*220;sp.scale.set(sc*(h2(i,8)<0.5?-1:1),sc*0.42,1);sp.renderOrder=-1;clouds.add(sp)}clouds.scale.setScalar(ringK);scene.add(clouds);
+// v4.32 görsel: arabaların parlaklığı elle boyanmış bir renk geçişini değil, etraftaki gerçek gökyüzünü, dağları ve zemini yansıtır.
+// Etrafın küçük bir küp resmi çekilir; sadece harita, hava ya da gün saati değişince yeniden çekilir (her karede değil, kare hızını yemez).
+const envRT=new THREE.WebGLCubeRenderTarget(isTouch?64:128,{type:renderer.capabilities.isWebGL2?THREE.HalfFloatType:THREE.UnsignedByteType});
+const envCam=new THREE.CubeCamera(2,1600,envRT);envCam.layers.set(5);for(const c of envCam.children)c.layers.set(5);
+for(const o of[sky,clouds,ground,...Object.values(hillSets)])o.traverse(q=>q.layers.enable(5));
+// only the cube picture sees this: a dark asphalt disc under the car, so the lower half of the reflection is road (dark), as in real life, not bright fogged grass
+const envRoad=new THREE.Mesh(new THREE.CircleGeometry(140,48),new THREE.MeshBasicMaterial({color:0x26272b}));envRoad.rotation.x=-Math.PI/2;envRoad.layers.set(5);scene.add(envRoad);
+let envLive=null,envKey='',envT=0;
+function envUpd(dt){envT-=dt;if(envT>0)return;const k=MAP.id+'|'+(WX.id||'')+'|'+Math.round(NIGHT*10)+'|'+Math.round(DUSK*6)+'|'+(state==='menu');if(k===envKey&&envLive)return;envKey=k;envT=0.5;
+ envCam.position.set(camera.position.x,1.3,camera.position.z);envRoad.position.set(camera.position.x,0.02,camera.position.z);/* at a car's height, not at the camera: in the menu the camera can be high up and the picture would show only fog below */const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const rt=renderer.getRenderTarget();envCam.update(renderer,scene);renderer.setRenderTarget(rt);renderer.shadowMap.autoUpdate=au;
+ if(!envLive){envLive=envRT.texture;for(const m of[paintMat,darkPaintMat,chromeMat,glassMat,rimMat,shinyMat])if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}})}}
 // ---- road chunks ----
 const roadMat=new THREE.MeshPhongMaterial({map:roadTex,specular:0x262626,shininess:22});
 const padMat=new THREE.MeshLambertMaterial({map:padTex});
@@ -3815,6 +3879,7 @@ const gravelMat=new THREE.MeshLambertMaterial({map:gravelTex});
 const fieldMats=fieldTex.map(t=>new THREE.MeshLambertMaterial({map:t}));
 const softTex=(base,cols)=>tex(cvs(256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<70;i++){const cx=h2(i,31)*w,cy=h2(i,32)*h,r=24+h2(i,33)*60,cl=cols[i%4];for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,r);g.addColorStop(0,cl+'66');g.addColorStop(1,cl+'00');x.fillStyle=g;x.fillRect(cx+ox-r,cy+oy-r,r*2,r*2)}}}),true);
 const vergeMats={oto:new THREE.MeshLambertMaterial({map:softTex('#4f8036',['#5a8b3c','#47762f','#548539','#4a7a32'])}),col:new THREE.MeshLambertMaterial({map:softTex('#cfb27e',['#d9bf8c','#c4a572','#d3b783','#c8ab78'])}),kar:new THREE.MeshLambertMaterial({map:softTex('#36602c',['#3f6c33','#2f5626','#3a6630','#335b29'])})};
+for(const k in vergeMats)macroize(vergeMats[k],1/6,1/30);// v4.32: the 170 m wide verge beside the road is most of the field you see, so it gets the same patches (1200 m sections hold a whole number of noise tiles, no seam)
 const lampMat=new THREE.MeshBasicMaterial({color:0xd8d8d8});
 const catMat=new THREE.PointsMaterial({size:0.55,map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffe3a8,opacity:0,sizeAttenuation:true});
 const winMat=new THREE.MeshBasicMaterial({color:0x2a3340});
@@ -4026,7 +4091,7 @@ function applyLight(){
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
  paintMat.reflectivity=lerp(0.26,0.05,n);darkPaintMat.reflectivity=lerp(0.06,0.02,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
- const wf=WX.fog;if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6}
+ const wf=WX.fog;{const q=wf?wf[3]*(1-n*0.55):0;for(const[u,b]of HZ)u.value=b+(1-b)*Math.min(1,q*1.15)}if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6}
  else if(MAP.id==='col'){tmpC.lerp(tmpC2.setHex(0xe8d2a8),0.25*(1-n));scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC)}
 }
 
@@ -4092,8 +4157,8 @@ function updCamera(dt){
  // headlight spot
  const cf=Math.sin(c.a),cz=-Math.cos(c.a);{const fo=flash&&state!=='ride';spot.intensity=spotBase+(fo?150:0);spot.distance=fo?190:110}spot.position.set(X+cf*1.5,1.1,Z+cz*1.5);spot.target.position.set(X+cf*30,0,Z+cz*30);
  {const sd=skyU.sunDir.value,el=Math.max(0.42,sd.y),tx=X+Math.sin(c.a)*14,tz=Z-Math.cos(c.a)*14;sun.position.set(tx+sd.x*160,el*240,tz+sd.z*160);sun.target.position.set(tx,0,tz)}
- ground.position.x=Math.round(camPos.x/16)*16;ground.position.z=Math.round(camPos.z/16)*16;grassTex.offset.set(0,0);
- hills.position.set(camPos.x,0,camPos.z);stars.position.set(camPos.x,0,camPos.z);sky.position.copy(camPos);clouds.position.set(camPos.x,0,camPos.z);
+ ground.position.x=Math.round(camPos.x/16)*16;ground.position.z=Math.round(camPos.z/16)*16;grassTex.offset.set(0,0);{const gx=ground.position.x/16-GSZ/32,gz=-ground.position.z/16-GSZ/32,fr=v=>v-Math.floor(v);groundU.mOff.value.set(fr(gx*0.125),fr(gz*0.125),fr(gx*0.03125),fr(gz*0.03125))}
+ for(const k in hillSets)hillSets[k].position.set(camPos.x,0,camPos.z);stars.position.set(camPos.x,0,camPos.z);sky.position.copy(camPos);clouds.position.set(camPos.x,0,camPos.z);
 }
 
 // ================= update =================
@@ -4281,7 +4346,7 @@ function drawMinimap(k){
 function render(dt){
  FDT=dt;
  originY=car.y;
- applyLight();rainUpd(dt);
+ applyLight();rainUpd(dt);envUpd(dt);
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
  TM.update(car,state==='run'&&!paused);
@@ -4378,7 +4443,7 @@ function icoRender(i){
  const bb=new THREE.Box3();m.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
  const ct=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),dir=new THREE.Vector3(-0.8,0.32,-0.58).normalize();// front-left three-quarter, a little from above (the car's nose points to -z)
  const vh=Math.tan(THREE.MathUtils.degToRad(11)),hh=vh*cam.aspect,ext=Math.hypot(sz.x,sz.z)/2;let dist=Math.max(ext*1.02/hh,(sz.y/2+ext*0.42)/vh)+ext*0.4;
- cam.position.copy(ct).addScaledVector(dir,dist);cam.lookAt(ct.x,ct.y-sz.y*0.04,ct.z);r.render(sc,cam);sc.remove(m);
+ cam.position.copy(ct).addScaledVector(dir,dist);cam.lookAt(ct.x,ct.y-sz.y*0.04,ct.z);const sw=[];if(envLive)m.traverse(o=>{if(o.material)for(const q of[].concat(o.material))if(q.envMap===envLive){q.envMap=envCube;sw.push(q)}});r.render(sc,cam);for(const q of sw)q.envMap=envLive;sc.remove(m);
  return cvs(440,180,x=>x.drawImage(r.domElement,0,0))}
 function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;return cvs(220,90,(x,w,h)=>{const sc=w*0.88/p.L,ox=w/2,oy=h-6;const Q=(F,y)=>[ox-F*sc,oy-y*sc];
  const poly=(pts,fill)=>{x.beginPath();let first=true;for(const q of pts){if(q.arc){const[cx,cy,r]=q.arc;for(let k=0;k<=12;k++){const t=k/12*Math.PI;const[a,b]=Q(cx+r*Math.cos(t),cy+r*Math.sin(t));x.lineTo(a,b)}continue}const[a,b]=Q(q[0],q[1]);first?x.moveTo(a,b):x.lineTo(a,b);first=false}x.closePath();x.fillStyle=fill;x.fill()};

@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.34</div>
-<script>window.MAKAS_BUILD='202612251405'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.35</div>
+<script>window.MAKAS_BUILD='202612251425'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -1967,17 +1967,16 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  // FE1: small single turbo, smoother and deeper than the FC5, with a clear spool and whoosh
  fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5,lmp:0.6},
  // v4.23 (BF-47): Fiesta 1.6 TDCi dört silindir turbo dizel: koyu ve pürüzlü egzoz, güçlü ateşleme notası, rölantide ve düşük devirde dizel tıkırtısı (clat), turbo ıslığı
- fiesta:{h:{4:1,2:0.3,8:0.55,12:0.4,16:0.22,6:0.15,1:0.1},lp:0.75,turbo:1,grit:1.0,lmp:1.4,clat:1,
+ // v4.35: Arda: 'sesi biraz daha tok olsa'. Aynı dizel karakter, alt gövde (ateşlemenin yarısı ve 1,5 katı, ~60-250 Hz) biraz daha dolgun, tiz biraz az; patlamalar (pt) aynı
+ fiesta:{h:{4:1,2:0.5,8:0.6,12:0.36,16:0.18,6:0.3,1:0.18,3:0.12},lp:0.75,turbo:1,grit:1.0,lmp:1.4,clat:1,
   // v4.27: patlama tonu. Zamanlama ve güç Fiorino'nunki; sadece renk: gövde ~%25 pes, kuyruk ~%30 uzun, tiz çıtırtı biraz az (dizel, tok)
   pt:{lp:0.6,f:0.62,d:1.25,hi:1.0,mid:1.1,g:1.3}},
  // 106: small four with an open intake and a straight-through exhaust, raspy and high
- // v4.32: Arda: 106 agresif, hırçın, yer gök inlesin. Daha çok sertleşen (drv) ve daha pürüzlü (grit) egzoz, ateşleme notasında daha sert tepe (eg2), daha açık filtre (lp), daha çok tiz harmonik, pürüz daha tizde (gf)
- p106:{h:{4:1,8:0.8,2:0.26,12:0.62,16:0.44,6:0.24,10:0.2,20:0.3,24:0.22,28:0.16,32:0.14,36:0.08},lp:1.45,turbo:0,grit:1.55,gf:2.2,pbg:1,drv:2.5,eg2:8}};
+ p106:{h:{4:1,8:0.72,2:0.3,12:0.5,16:0.32,6:0.22,10:0.14},lp:1.28,turbo:0,grit:1.05,pl:1.7}};// v4.35: Arda: 106'nın Makas v4.10'daki sesi (pop & bang üreteci yok, v4.32'nin sesi geri alındı); sadece gaz bırakınca patlatma pl kat daha uzun sürer
 // v4.23: pop & bang üreteci (Fiesta ve Hard cut'lı 106). Gerçek haritalardaki gibi: gaz bırakınca ilk anda sert bir patlama, sonra egzoz soğudukça seyrekleşen,
 // düzensiz aralıklı patlamalar (arada ikili üçlü "çat-pat-pat", ara sıra büyük bang). Anti-lag gibi eşit aralıklı makineli tüfek yok.
 // Dizel (d): daha seyrek, kalın ve tok; benzinli (p): daha sık, keskin, çıtırtılı. Dönen her olay: [gecikme sn, güç 0..1, büyük mü]
-// v4.32: benzinli (106) daha sık ve daha uzun sürer, daha çok ikili-üçlü 'çat-pat' ve büyük 'PAAT'
-const PBK={d:{lam:5,fl:0.1,cl:0.22,big:0.22,tau:2.4,h0:0.25},p:{lam:11,fl:0.15,cl:0.5,big:0.17,tau:1.9,h0:0.2}};
+const PBK={d:{lam:5,fl:0.1,cl:0.22,big:0.22,tau:2.4,h0:0.25},p:{lam:9,fl:0.12,cl:0.45,big:0.12,tau:1.7,h0:0.2}};
 function pbStep(st,dt,thr,rpm,s){const k=s.dsl?PBK.d:PBK.p,lo=s.pb||Math.round(s.rpmMax*0.45),out=[],rn=Math.min(1,Math.max(0,(rpm-900)/(s.rpmMax-900)));
  if(thr>0.2){st.on=0;st.h=Math.min(1,(st.h||0)+dt*thr*(0.2+0.8*rn)/1.2);st.pk=Math.max(st.pk||0,thr);return out}
  if(!st.on){if(thr<0.12&&(st.pk||0)>0.35&&rpm>lo+400&&(st.h||0)>k.h0){st.on=1;st.t=0;st.e0=st.h;st.nx=0.015+Math.random()*0.04;st.first=1}if(thr<0.12)st.pk=0;if(!st.on){st.h=Math.max(0,(st.h||0)-dt/4);return out}}
@@ -2030,13 +2029,11 @@ const AU={
  },
  // CPU: a silent chain is unplugged from the mix after 0.5 s, so the phone stops computing its oscillators and filters
  gate(g,on,t){if(on){if(!g._c){g.connect(this.m);g._c=1}g._o=0}else if(g._c){if(!g._o)g._o=t+0.5;else if(t>g._o){g.disconnect();g._c=0;g._o=0}}},
- drive(k){if(this.dk===k)return;const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}
-  // v4.32: bazı tarayıcılar bir WaveShaper'ın eğrisinin ikinci kez atanmasına izin vermez; araba değişince yeni bir şekillendirici takılır
-  if(!this.sh.curve)this.sh.curve=c;else{const ns=this.ac.createWaveShaper();ns.curve=c;this.mx.disconnect(this.sh);this.sh.disconnect();this.mx.connect(ns);ns.connect(this.ef2);this.sh=ns}this.dk=k},
+ drive(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}this.sh.curve=c},
  wave(i){const ac=this.ac,p=SND[PS[i].id]||SND.supra,N=40,re=new Float32Array(N+1),im=new Float32Array(N+1);let seed=i*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let k=1;k<=N;k++){im[k]=(p.h[k]||0)+0.05*rnd()/Math.sqrt(k)*3;re[k]=0.02*rnd()}return ac.createPeriodicWave(re,im)},
  voice(i){const ac=this.ac,p=SND[PS[i].id]||SND.supra;this.snd=p;const N=40,re=new Float32Array(N+1),im=new Float32Array(N+1);let seed=i*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(let k=1;k<=N;k++){im[k]=(p.h[k]||0)+0.05*rnd()/Math.sqrt(k)*3;re[k]=0.02*rnd()}
-  const w=ac.createPeriodicWave(re,im);this.e1.setPeriodicWave(w);this.e2.setPeriodicWave(w);this.drive(p.drv||1.5);this.ef2.gain.value=p.eg2||5;// v4.32: drv/eg2 yalnız 106'da; diğerleri eski değerler (1.5, 5)
+  const w=ac.createPeriodicWave(re,im);this.e1.setPeriodicWave(w);this.e2.setPeriodicWave(w);
   if(p.vh){const r2=new Float32Array(N+1),i2=new Float32Array(N+1);for(let k=1;k<=N;k++)i2[k]=p.vh[k]||0;this.v1.setPeriodicWave(ac.createPeriodicWave(r2,i2))}this.si=i},
  pop(v,dl,out,tn){if(!this.ac)return;out=out||this.m;const ac=this.ac,t=ac.currentTime+(dl||0),nb=this.nb;v*=0.8+Math.random()*0.4;const T=tn||{};v*=T.g||1;// tn (v4.27): a car's own pop colour, timing untouched; v4.28: T.g level, T.mid body band
   const s=ac.createBufferSource();s.buffer=nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=(700+Math.random()*900)*(T.lp||1);b.Q.value=1.5;const g=ac.createGain();
@@ -2055,18 +2052,11 @@ const AU={
   const th=ac.createOscillator();th.type='sine';th.frequency.setValueAtTime(78+Math.random()*22,t);th.frequency.exponentialRampToValueAtTime(38,t+L);const tg=ac.createGain();tg.gain.setValueAtTime(0.0001,t);tg.gain.exponentialRampToValueAtTime(v*1.5,t+0.004);tg.gain.exponentialRampToValueAtTime(0.001,t+L);th.connect(tg);tg.connect(o);th.start(t);th.stop(t+L+0.02);
   const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.setValueAtTime(big?1500:950,t);b.frequency.exponentialRampToValueAtTime(260,t+L);b.Q.value=1;const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v*1.35,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+L*0.9);s.connect(b);b.connect(g);g.connect(o);if(big)g.connect(this.fx());s.start(t,Math.random()*1.5);s.stop(t+L+0.02);
   const s2=ac.createBufferSource();s2.buffer=this.nb;const b2=ac.createBiquadFilter();b2.type='bandpass';b2.frequency.value=1700+Math.random()*600;b2.Q.value=0.8;const g2=ac.createGain();g2.gain.setValueAtTime(v*(big?0.95:0.55),t);g2.gain.exponentialRampToValueAtTime(0.001,t+0.014);s2.connect(b2);b2.connect(g2);g2.connect(o);s2.start(t,Math.random()*1.5);s2.stop(t+0.03)},
- // v4.32: benzinli (106) patlama baştan: eskisi 130-160 Hz'den 55 Hz'e kayan saf bir sinüs gövdeydi (davul/tom gibi), artık perdesiz.
- // Her patlama: çok hızlı geniş bantlı çatlama ("ç"), hemen ardından rastgele renkte pürüzlü orta bant ("aat"), çoğu zaman ikinci bir çatlama ("ça-at"),
- // ara sıra tiz çıtırtı kuyruğu. Büyükte daha uzun ve daha kalın "PAAT": ateşleme notasında testere dişi pürüz ve kısa, perdesiz alçak bir darbe. Yankı yok.
- ppop(v,dl,f,big){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0),o=this.hb,nb=this.nb,R=Math.random;v*=(0.8+R()*0.4)*1.7;f=clamp(f||200,60,460);
-  const N=(tp,fr,q,a,d,dt)=>{const t0=t+(dt||0),s=ac.createBufferSource();s.buffer=nb;const b=ac.createBiquadFilter();b.type=tp;b.frequency.value=fr;b.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(a,t0+0.0008);g.gain.exponentialRampToValueAtTime(0.001,t0+d);s.connect(b);b.connect(g);g.connect(o);s.start(t0,R()*1.5);s.stop(t0+d+0.02)};
-  N('bandpass',2000+R()*1500,0.7,v*(big?0.75:0.6),0.007+R()*0.009);
-  const L=big?0.07+R()*0.07:0.022+R()*0.035,fc=big?600+R()*500:750+R()*1100;
-  N('bandpass',fc,0.6+R()*0.6,v*(big?1.35:1.1),L,0.001);N('bandpass',fc*(1.8+R()*0.8),1.1,v*0.4,L*0.6,0.001);N('lowpass',300+R()*150,0.7,v*(big?0.6:0.3),big?0.03+R()*0.02:0.018);
-  if(R()<(big?0.7:0.4))N('bandpass',1800+R()*1800,0.7,v*(0.5+R()*0.4),0.005+R()*0.007,0.007+R()*0.018);
-  if(big){
-   const z=ac.createOscillator();z.type='sawtooth';z.frequency.value=f*(0.9+R()*0.25);const zb=ac.createBiquadFilter();zb.type='bandpass';zb.frequency.value=1200+R()*700;zb.Q.value=0.9;const zg=ac.createGain();zg.gain.setValueAtTime(0.0001,t);zg.gain.exponentialRampToValueAtTime(v*0.4,t+0.002);zg.gain.exponentialRampToValueAtTime(0.001,t+L);z.connect(zb);zb.connect(zg);zg.connect(o);z.start(t);z.stop(t+L+0.02)}
-  const nt=big?3+(R()*4|0):(R()<0.4?1+(R()*3|0):0);let tt=0.02+R()*0.025;for(let i=0;i<nt;i++){N('bandpass',3000+R()*3000,0.8,v*(0.14+R()*0.2),0.003+R()*0.005,tt);tt+=0.012+R()*0.03}},
+ // v4.23: benzinli patlama: keskin bir "çat", motorun notasında kısa gövde, küçük göğüs; büyükte uzun çınlayan "PAT" ve yankı
+ ppop(v,dl,f,big){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0),o=this.hb,L=big?0.18:0.04;v*=0.85+Math.random()*0.3;f=clamp(f||200,60,420);
+  const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='highpass';b.frequency.value=2400+Math.random()*1800;const g=ac.createGain();g.gain.setValueAtTime(v*(big?1:0.85),t);g.gain.exponentialRampToValueAtTime(0.001,t+0.006+Math.random()*0.007);s.connect(b);b.connect(g);g.connect(o);s.start(t,Math.random()*1.5);s.stop(t+0.03);
+  const s2=ac.createBufferSource();s2.buffer=this.nb;const b2=ac.createBiquadFilter();b2.type=big?'lowpass':'bandpass';b2.frequency.setValueAtTime(f*(big?9:5+Math.random()*2),t);if(big)b2.frequency.exponentialRampToValueAtTime(f*1.6,t+L);b2.Q.value=big?2:1.3;const g2=ac.createGain();g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(v*0.85,t+0.002);g2.gain.exponentialRampToValueAtTime(0.001,t+L);s2.connect(b2);b2.connect(g2);g2.connect(o);if(big)g2.connect(this.fx());s2.start(t,Math.random()*1.5);s2.stop(t+L+0.02);
+  const th=ac.createOscillator();th.type='sine';th.frequency.setValueAtTime(130+Math.random()*30,t);th.frequency.exponentialRampToValueAtTime(55,t+L*1.1);const tg=ac.createGain();tg.gain.setValueAtTime(0.0001,t);tg.gain.exponentialRampToValueAtTime(v*(big?0.8:0.5),t+0.003);tg.gain.exponentialRampToValueAtTime(0.001,t+L*1.1);th.connect(tg);tg.connect(o);th.start(t);th.stop(t+L*1.1+0.02)},
  ckl(v,dl,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0),d=0.006+Math.random()*0.01;f=clamp(f||165,45,420);// one crackle tick: tiny and quick
   const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='highpass';b.frequency.value=f*(9+Math.random()*9);const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);s.connect(b);b.connect(g);g.connect(this.m);s.start(t,Math.random()*1.5);s.stop(t+d+0.01)},
  bang(v,dl,len,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0);v*=0.85+Math.random()*0.3;f=clamp(f||165,45,420);// one loud exhaust bang: a crack, then a boom that rings for len seconds
@@ -2095,7 +2085,7 @@ const AU={
    this.vg.gain.setTargetAtTime(live&&!cut?vt*(0.05+0.07*rn):0,t,vt>this.vOn?0.02:0.05);this.gate(this.vg,live&&!!p.vt,t);
    if(p.vt){if(this.vOn<0.5&&vt>=0.5&&live)this.burst(0.16,1400,1.6,0.22,3800);this.vOn=vt}
    if(vt>0)this.ing.gain.setTargetAtTime(load*(0.25+rn*0.5)*(1+0.9*vt),t,0.03)}
-  this.gf.frequency.setTargetAtTime(ff*3*(p.gf||1),t,0.03);{const ga=p.grit*(0.05+load*0.14)*(0.4+rn);this.pmg.gain.setTargetAtTime(ga,t,0.03);this.gg.gain.setTargetAtTime(ga,t,0.03)}
+  this.gf.frequency.setTargetAtTime(ff*3,t,0.03);{const ga=p.grit*(0.05+load*0.14)*(0.4+rn);this.pmg.gain.setTargetAtTime(ga,t,0.03);this.gg.gain.setTargetAtTime(ga,t,0.03)}
   if(this.co){const ka=live&&p.clat?p.clat*(0.32*(1-smooth((rpm-850)/2300))+0.14*load*(1-rn)+0.03):0;this.co.frequency.setTargetAtTime(ff,t,0.012);this.ca.gain.setTargetAtTime(ka,t,0.04)}
   this.eg.gain.setTargetAtTime(live?(cut?0.035:(0.075+load*0.12+rn*0.05)*(1+0.12*this.jt*idl)):0,t,cut?0.006:0.03);this.gate(this.eg,live,t);
   // rev limiter cuts
@@ -2109,7 +2099,7 @@ const AU={
   if(pg){// v4.23: pop & bang üreteci; her patlama kendi alevini yakar (HCF)
    if(live){const ev=pbStep(this.pbs||(this.pbs={}),dt,thr,rpm,s);for(const[dl,v,big]of ev){if(s.dsl)this.dpop(v,dl,ff,big);else this.ppop(v,dl,ff,big);HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v)}}
    if(live&&lift&&tpk>0.35&&p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
-  if(!pg&&live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(fp||(pb?pb+500:pc?3000:s.dsl?3000:4200))&&c.gear>0&&(!s.dsl||s.ecu||pb||fp)){this.crk=t+(pc?1.6+rn*1.6:0.45+rn*0.9);this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
+  if(!pg&&live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(fp||(pb?pb+500:pc?3000:s.dsl?3000:4200))&&c.gear>0&&(!s.dsl||s.ecu||pb||fp)){this.crk=t+(pc?1.6+rn*1.6:(0.45+rn*0.9)*(p.pl||1));/* v4.35: pl yalnız 106'da (1.7); diğerleri eskisi gibi */this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
    this.crk=t+(pb?600:3.5);// v4.21: pb arabada süre yok, devir pb'nin altına inince ya da gaza basınca biter
    this.bang(1.3,0.005,0.14,ff);this.bang(1.2,0.13+rn*0.04,0.32,ff*0.97);this.npc=t+0.4;this.nck=t+0.03;this.nbg=t+0.85+Math.random()*0.45}if(p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
   if(thr>0.2||rpm<(fp?Math.round(fp*2600/4200):pb||(pc?1000:2600))||!live)this.crk=0;// fp: Fiorino'nun 4200 kurma / 2600 bitiş oranı

@@ -7,7 +7,7 @@ const CDN=['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js
 async function fill(c){await c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})));
  for(const u of CDN){try{await c.add(u)}catch(err){const old=await caches.match(u);if(!old)throw err;await c.put(u,old)}}}
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(fill).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mmaakkaass-202612251440')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mmaakkaass-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const cacheable=u=>u.origin===location.origin||u.hostname==='cdn.jsdelivr.net'||u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com';
 const keep=(e,p)=>{try{e.waitUntil(p)}catch(x){}};
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(!cacheable(u))return;

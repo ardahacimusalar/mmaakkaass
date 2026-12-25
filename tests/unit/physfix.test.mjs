@@ -33,7 +33,8 @@ ok('qualStep: 1,0 kademede 45, 0,9 kademede 60 FPS veren telefonda inip çıkma 
 ok('qualStep: değişimden sonra 2,5 sn bekleme',()=>{const r=runQ(P0(),()=>30,6,1);assert.ok(r.ch.length>=2&&r.ch[1][0]-r.ch[0][0]>=2.5+1.4)});
 
 const gateRate=(hz,cap)=>{const G={d:0};let c=0;const N=hz*20;for(let i=1;i<=N;i++){const t=i*1000/hz+((i*7919)%10-5)*0.1;if(api.frameGate(G,t,1000/cap))c++}return c/20};
-ok('frameGate: 60/90/120/144 Hz ekranda 60 sınırı ~60, 30 sınırı ~30',()=>{for(const hz of [60,90,120,144]){assert.ok(Math.abs(gateRate(hz,60)-60)<=1,hz+'Hz/60 -> '+gateRate(hz,60));assert.ok(Math.abs(gateRate(hz,30)-30)<=1,hz+'Hz/30 -> '+gateRate(hz,30))}});
+// BF-52 (v4.33): sınır ekran yenilemesinin tam katında, kareler eşit aralıklı: 90 Hz'te 60 yerine 90 (11/22 ms'lik takılma yerine), 144 Hz'te 72
+ok('frameGate: 60/90/120/144 Hz ekranda sürüşte 60/90/60/72, menüde ~30',()=>{const W={60:[60,30],90:[90,30],120:[60,30],144:[72,29]};for(const hz of [60,90,120,144]){assert.ok(Math.abs(gateRate(hz,60)-W[hz][0])<=1,hz+'Hz/60 -> '+gateRate(hz,60));assert.ok(Math.abs(gateRate(hz,30)-W[hz][1])<=1.5,hz+'Hz/30 -> '+gateRate(hz,30))}});
 
 ok('resetVehiclePhysics: bütün fizik alanları sıfırlanır, konum/araç korunur',()=>{const c={spec:{id:'x'},si:3,x:5,y:900,a:0.3,pa:1,in:{thr:1,brk:1,kb:-0.8,kbH:0.5,steerN:0.6,hb:true,clutch:true,boost:true,wly:true,assist:true,tcs:false,esp:true,manual:true,mouse:true}};
  for(const k in api.VPHYS0)c[k]=typeof api.VPHYS0[k]==='boolean'?true:7.5;api.resetVehiclePhysics(c);

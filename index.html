@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.47</div>
-<script>window.MAKAS_BUILD='202612252030'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.48</div>
+<script>window.MAKAS_BUILD='202612252122'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2448,6 +2448,11 @@ function carModel(o){
  }
  return{plates:[{F:L/2+0.03,y:cl+0.26,r:Math.PI},{F:-L/2-0.03,y:o.rpy??cl+0.32,r:0}],S,M,I,wheels,wr,eye:{x:-0.37,y:eyeY,F:eyeF},sw:{x:-0.37,y:eyeY-0.3,F:eyeF+0.42},prof:{pts,gh,L,W,wr,Ff,Fr,col,roof:o.roof??col}};
 }
+// v4.48 trafik arabası görünüşü: düz kalıp gövde yerine ön ve arka uçlar yuvarlanır, camlar ve tavan içe yatar (gerçek arabalardaki gibi), kenarlar yumuşak gölgelenir
+function carShape(g,o){const smoothstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};if(g.index)g=g.toNonIndexed();const p=g.attributes.position,L=o.L,cl=o.cl??0.16,top=Math.max(...o.gh.map(q=>q[1])),bl=Math.max(...o.top.map(q=>q[1]));
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),az=Math.abs(z),te=smoothstep(L/2-1.05,L/2+0.05,az),tu=smoothstep(bl-0.25,top,y),tl=smoothstep(cl+0.3,cl,y);
+  p.setX(i,x*(1-0.075*te*te-0.13*tu-0.035*tl));if(y>bl-0.06&&y<bl+0.05)p.setY(i,y-0.03*te)}
+ g.computeVertexNormals();return smoothV(g,40)}
 function npcProf(t,col){
  const k=t.k,L=t.L,W=t.W;
  switch(k){
@@ -2489,8 +2494,11 @@ const envCube=(()=>{const side=cvs(64,64,(x,w,h)=>{const g=x.createLinearGradien
 const paintMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:120,specular:0x808080,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.2});
 // v4.30: Fiesta lacivert gündüz gri-gümüş görünüyordu (gökyüzü yansıması %26, Arda'nın Chrome'unda görüldü); koyu boya için ayrı, az yansıtan malzeme
 const darkPaintMat=Object.assign(paintMat.clone(),{specular:new THREE.Color(0x4a4c56),reflectivity:0.06});
+// v4.48 araç görünüşü: boya ve camda yansıma bakış açısına göre değişir (Fresnel). Dik bakınca boyanın kendi rengi, yana yatık yüzeylerde gökyüzü ve çevre parlar, gerçek araba cilası gibi.
+function fres(m,k,f,key){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <envmap_fragment>',THREE.ShaderChunk.envmap_fragment.replace(/specularStrength \* reflectivity/g,'specularStrength*clamp(reflectivity*'+k.toFixed(3)+'+pow(1.-clamp(dot(normal,normalize(-vViewPosition)),0.,1.),5.)*'+f.toFixed(3)+',0.,0.92)'))};m.customProgramCacheKey=()=>'fr'+key}
+fres(paintMat,0.55,0.75,'p');fres(darkPaintMat,0.8,0.4,'d');
 const chromeMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:160,specular:0xffffff,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.5});
-const glassMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:170,specular:0xcccccc,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.22,transparent:true,opacity:0.86,depthWrite:false});// mm v4.08: tinted like real car glass, the cabin shows through only faintly
+const glassMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:170,specular:0xcccccc,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.22,transparent:true,opacity:0.86,depthWrite:false});fres(glassMat,0.7,0.8,'g');// mm v4.08: tinted like real car glass, the cabin shows through only faintly
 const tyreMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 const rimMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:120,specular:0xbbbbbb,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.3});
 const _m4=new THREE.Matrix4(),_v0=new THREE.Vector3(),_vd=new THREE.Vector3(),_vu=new THREE.Vector3(0,1,0),_vx=new THREE.Vector3(1,0,0);
@@ -2959,7 +2967,7 @@ function civMat(){if(_civ)return _civ;const c=cvs(360,60,(x,w,h)=>{x.clearRect(0
 let _irm=null;function iremMat(){return _irm||(_irm=scriptSticker(['İrem ','♥',' Mert'],110))}
 let _frk=null;function furkMat(){return _frk||(_frk=scriptSticker(['Furkan Çavuşlu'],110))}
 
-shinyMat.envMap=envCube;shinyMat.combine=THREE.MixOperation;shinyMat.reflectivity=0.08;
+shinyMat.envMap=envCube;shinyMat.combine=THREE.MixOperation;shinyMat.reflectivity=0.08;fres(shinyMat,1,0.45,'s');
 // player cars
 const PDEF=[
  {player:1,style:'supra',flare:0.05,det:{rep:'mirror',ant:'fin'},cp:0.1,dRoof:0.03,plate:'50 ABH 0405',L:4.52,W:1.81,col:'#ff6a13',roof:'#141518',cl:0.13,wr:0.34,fa:4.52/2-0.99,wb:2.55,tk:1.52,tyw:0.245,top:[[0,0.5],[0.015,0.86],[0.07,0.95],[0.2,0.93],[0.7,0.855],[0.87,0.76],[0.97,0.64],[1,0.47]],gh:[[0.2,0.93],[0.38,1.25],[0.55,1.275],[0.7,0.855]],bp:false,doors:2,
@@ -3751,7 +3759,7 @@ function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;
  else{const m=carModel(def);const lo={L:def.L,W:def.W,ly:def.ly??0.72,hx:def.hx,hw:def.hw,hh:def.hh,ty:def.ty,tx:def.tx,tw:def.tw,th:def.th,ry:def.ry};
   let wheel=null;const wg=[cyl(m.wr,0.24,18,0,0,0,'#141414'),cyl(m.wr*0.66,0.25,14,0,0,0,def.rim??'#9aa1aa'),cyl(m.wr*0.2,0.26,8,0,0,0,'#5d636b')];for(let i=0;i<5;i++){const a=i/5*TAU;let sp=new THREE.BoxGeometry(0.255,0.05,m.wr*1.1);sp.rotateX(a);wg.push(prim(sp,0,0,0,'#c3c8ce'))}
   if(def.player)wheel=merge(wg);else{for(const w of m.wheels)for(const p of wg){const q=p.clone();q.translate(w.x,w.y,-w.F);m.M.push(q)}for(const p of wg)p.dispose()}
-  g={plates:m.plates,body:merge(m.S),matte:merge(m.M),inner:m.I.length?merge(m.I):null,wheel,wheels:m.wheels,eye:m.eye,swp:m.sw,head:lightParts(lo,'head'),tail:lightParts(lo,'tail'),L:lightParts(lo,'L'),R:lightParts(lo,'R'),len:def.L,wid:def.W,prof:m.prof,lp:{hy:def.ly??0.72,hx:def.hx,ty:def.ty??0.82,tx:def.tx,hF:m.lf&&m.lf.h,tF:m.lf&&m.lf.t}}}
+  g={plates:m.plates,body:def.player?merge(m.S):carShape(merge(m.S),def),matte:merge(m.M),inner:m.I.length?merge(m.I):null,wheel,wheels:m.wheels,eye:m.eye,swp:m.sw,head:lightParts(lo,'head'),tail:lightParts(lo,'tail'),L:lightParts(lo,'L'),R:lightParts(lo,'R'),len:def.L,wid:def.W,prof:m.prof,lp:{hy:def.ly??0.72,hx:def.hx,ty:def.ty??0.82,tx:def.tx,hF:m.lf&&m.lf.h,tF:m.lf&&m.lf.t}}}
  geoCache.set(key,g);return g}
 function npcGeo(ti,ci){const t=NT[ti],col=NCOL[ci];return vehGeo('n'+ti+'_'+ci,npcProf(t,col)||npcBox(t,col))}
 // a car with modVis looks different with each set of upgrades: only my own car shows mine (others see the stock car)
@@ -3759,7 +3767,7 @@ function npcGeo(ti,ci){const t=NT[ti],col=NCOL[ci];return vehGeo('n'+ti+'_'+ci,n
 const modKey=i=>{const d=PDEF[i];if(!d||!PS[i])return '';const m=d.modVis?myMods(PS[i].id):[],c=carCol(i);return (m.length?':'+m.slice().sort().join(','):'')+(c?'#'+c.slice(1):'')};
 const playerGeo=(i,mine)=>{const d=PDEF[i],k=mine?modKey(i):'';if(!k)return vehGeo('p'+i,d);const h=k.indexOf('#'),ms=h<0?k:k.slice(0,h),col=h<0?'':k.slice(h),m=ms?ms.slice(1).split(','):[]; return vehGeo('p'+i+k,Object.assign({},d,m.length?d.modVis(m):{},m.length?{mods:m}:{},col?{col}:{}))};
 const remGeo=(i,cl)=>{const d=PDEF[i];return d?vehGeo('p'+i+cl,Object.assign({},d,{col:cl})):playerGeo(i)};
-const M_HEAD=new THREE.MeshBasicMaterial({color:0xfff4d6}),M_TAIL=new THREE.MeshBasicMaterial({color:0x6a0d12}),M_TAILN=new THREE.MeshBasicMaterial({color:0xc4141c}),M_BRAKE=new THREE.MeshBasicMaterial({color:0xff2a2a}),M_IND=new THREE.MeshBasicMaterial({color:0xffa31a});
+const M_HEAD=new THREE.MeshPhongMaterial({color:0x9aa0a6,emissive:0x8c877a,specular:0xffffff,shininess:220,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.45}),M_TAIL=new THREE.MeshPhongMaterial({color:0x5c080d,emissive:0x5a090e,specular:0xffd0d0,shininess:180,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.12}),M_TAILN=new THREE.MeshBasicMaterial({color:0xc4141c}),M_BRAKE=new THREE.MeshBasicMaterial({color:0xff2a2a}),M_IND=new THREE.MeshBasicMaterial({color:0xffa31a});
 const wheelMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:30,specular:0x222222});
 const swGeo=(()=>{const P=[];const t=new THREE.TorusGeometry(0.18,0.028,8,24);P.push(prim(t,0,0,0,'#151517'));P.push(prim(new THREE.CylinderGeometry(0.06,0.06,0.05,12).rotateX(Math.PI/2),0,0,0,'#1d1e21'));P.push(prim(new THREE.BoxGeometry(0.34,0.03,0.02),0,-0.01,0,'#1d1e21'));P.push(prim(new THREE.BoxGeometry(0.03,0.16,0.02),0,-0.09,0,'#1d1e21'));P.push(prim(new THREE.BoxGeometry(0.05,0.02,0.025),0,0.178,0,'#e0e0e0'));return merge(P)})();
 function GPOS(g,man){if(!man)return g===-1?[-0.1,0]:[0.24,0];const m={1:[-0.3,0.22],2:[0.3,0.22],3:[-0.3,0],4:[0.3,0],5:[-0.3,-0.22],6:[0.3,-0.22],7:[-0.3,-0.42],'-1':[0.3,-0.42]};return m[g]||[0,0]}
@@ -3769,7 +3777,13 @@ function deckless(geo,R){const src=geo.index?geo.toNonIndexed():geo,P=src.attrib
   const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1,my=(P[i+1]+P[i+4]+P[i+7])/3,mx=Math.abs(P[i]+P[i+3]+P[i+6])/3,mF=-(P[i+2]+P[i+5]+P[i+8])/3;
   if(ny/l>0.8&&my<R.top+0.13&&my>R.top-0.1&&mF>R.Fb&&mF<R.Ff1&&mx<R.xw)continue;keep.push(i/3,i/3+1,i/3+2)}
  const g=new THREE.BufferGeometry();for(const k in src.attributes){const a=src.attributes[k],n=a.itemSize,arr=new a.array.constructor(keep.length*n);keep.forEach((j,q)=>{for(let c=0;c<n;c++)arr[q*n+c]=a.array[j*n+c]});g.setAttribute(k,new THREE.BufferAttribute(arr,n,a.normalized))}return g}
-function makePlayerMesh(g){const grp=new THREE.Group();
+// v4.48 araç görünüşü: gövdenin yuvarlak yerlerinde yüzey düz parçalar halinde değil yumuşak görünsün diye normaller komşu yüzlerle ortalanır; keskin köşeler (ang derecenin üstü) keskin kalır
+function smoothV(geo,ang){if(!geo||geo.userData.sm)return geo;if(geo.index){const g2=geo.toNonIndexed();for(const k in geo.userData)g2.userData[k]=geo.userData[k];geo=g2}const P=geo.attributes.position.array,n=P.length/9,FN=new Float32Array(n*3),q=v=>Math.round(v*500),M=new Map(),ct=Math.cos(ang*Math.PI/180);
+ for(let f=0;f<n;f++){const o=f*9,ax=P[o+3]-P[o],ay=P[o+4]-P[o+1],az=P[o+5]-P[o+2],bx2=P[o+6]-P[o],by=P[o+7]-P[o+1],bz=P[o+8]-P[o+2];let x=ay*bz-az*by,y=az*bx2-ax*bz,z=ax*by-ay*bx2;const l=Math.hypot(x,y,z);if(l<1e-12){FN[f*3+1]=1;continue}FN[f*3]=x/l;FN[f*3+1]=y/l;FN[f*3+2]=z/l;
+  for(let v=0;v<3;v++){const k=q(P[o+v*3])+','+q(P[o+v*3+1])+','+q(P[o+v*3+2]);let a=M.get(k);if(!a)M.set(k,a=[]);a.push(f,l)}}
+ const N=new Float32Array(P.length);for(let f=0;f<n;f++){const o=f*9,fx=FN[f*3],fy=FN[f*3+1],fz=FN[f*3+2];for(let v=0;v<3;v++){const a=M.get(q(P[o+v*3])+','+q(P[o+v*3+1])+','+q(P[o+v*3+2]))||[f,1];let x=0,y=0,z=0;for(let i=0;i<a.length;i+=2){const g=a[i];const gx=FN[g*3],gy=FN[g*3+1],gz=FN[g*3+2];if(gx*fx+gy*fy+gz*fz>=ct){const w=Math.min(a[i+1],1);x+=gx*w;y+=gy*w;z+=gz*w}}const l=Math.hypot(x,y,z)||1;N[o+v*3]=x/l;N[o+v*3+1]=y/l;N[o+v*3+2]=z/l}}
+ geo.setAttribute('normal',new THREE.BufferAttribute(N,3));geo.userData.sm=1;return geo}
+function makePlayerMesh(g){for(const k of['paint','apil'])if(g[k])g[k]=smoothV(g[k],38);const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
  // BF-56: the low-reflection paint only for a dark Fiesta (the navy it was made for), so a white, red or yellow Fiesta shines like the other cars
  if(g.dark===undefined){g.dark=false;const c=g.paint&&g.paint.attributes.color;if(c){let L=0;const n=c.count,st=Math.max(1,n/400|0);let k=0;for(let i=0;i<n;i+=st){L+=0.2126*c.getX(i)+0.7152*c.getY(i)+0.0722*c.getZ(i);k++}g.dark=L/k<0.06}}/* vertex colours are linear: 0.06 is about 27% brightness on screen */
@@ -3790,7 +3804,7 @@ function makePlayerMesh(g){const grp=new THREE.Group();
  if(g.stick){const k=g.stick.kind,m=k==='civic'?new THREE.Mesh(civGeo,civMat()):k==='fiesta'?new THREE.Mesh(fiesGeo,fiesMat()):new THREE.Mesh(new THREE.PlaneGeometry(g.stick.w,g.stick.h),(k==='irem'?iremMat():k==='furkan'?furkMat():k==='ayse'?ayseMat():stickMat()).mat);m.position.set(g.stick.x,g.stick.y,g.stick.z);m.rotation.x=g.stick.rx||0;grp.add(m)}
  if(g.heart){const m=new THREE.Mesh(heartGeo,heartMat());m.position.set(g.heart.x,g.heart.y,g.heart.z);grp.add(m)}
  grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,ext,spin:0,player:true};scene.add(grp);return grp}
-function makeVehMesh(g){if(g.bike)return makeBikeMesh(g);if(g.player)return makePlayerMesh(g);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?shinyMat:vcMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);
+function makeVehMesh(g){if(g.bike)return makeBikeMesh(g);if(g.player)return makePlayerMesh(g);if(g.matte&&g.body)g.body=smoothV(g.body,38);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?shinyMat:vcMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);
  if(g.matte){const mt=new THREE.Mesh(g.matte,vcMat);mt.castShadow=true;grp.add(mt)}
  const head=new THREE.Mesh(g.head,M_HEAD);const tail=new THREE.Mesh(g.tail,M_TAIL);const L=new THREE.Mesh(g.L,M_IND),R=new THREE.Mesh(g.R,M_IND);L.visible=R.visible=false;grp.add(head,tail,L,R);
  const wheels=[];if(g.wheel)for(const w of g.wheels){const m=new THREE.Mesh(g.wheel,wheelMat);m.position.set(w.x,w.y,-w.F);m.rotation.order='YXZ';m.castShadow=true;m.userData.front=w.front;grp.add(m);wheels.push(m)}
@@ -3915,17 +3929,17 @@ for(const o of[sky,clouds,ground,...Object.values(hillSets)])o.traverse(q=>q.lay
 // only the cube picture sees this: a dark asphalt disc under the car, so the lower half of the reflection is road (dark), as in real life, not bright fogged grass
 const envRoad=new THREE.Mesh(new THREE.CircleGeometry(140,48),new THREE.MeshBasicMaterial({color:0x26272b}));envRoad.rotation.x=-Math.PI/2;envRoad.layers.set(5);scene.add(envRoad);
 let envLive=null,envKey='',envT=0;
-function envUpd(dt){envT-=dt;if(envT>0)return;const k=MAP.id+'|'+(WX.id||'')+'|'+Math.round(NIGHT*10)+'|'+Math.round(DUSK*6)+'|'+(state==='menu');if(k===envKey&&envLive)return;envKey=k;envT=0.5;
+function envUpd(dt){envT-=dt;if(envT>0)return;const k=MAP.id+'|'+(WX.id||'')+'|'+Math.round(NIGHT*10)+'|'+Math.round(DUSK*6)+'|'+(state==='menu');if(k===envKey&&envLive)return;envKey=k;envT=0.5;M_HEAD.emissive.setRGB(lerp(0.26,1,NIGHT),lerp(0.24,0.94,NIGHT),lerp(0.2,0.82,NIGHT));M_HEAD.reflectivity=lerp(0.45,0.05,NIGHT);/* v4.48: far camı gündüz krom yansıtıcılı cam, gece tam yanar */
  envCam.position.set(camera.position.x,1.3,camera.position.z);envRoad.position.set(camera.position.x,0.02,camera.position.z);/* at a car's height, not at the camera: in the menu the camera can be high up and the picture would show only fog below */const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const rt=renderer.getRenderTarget();envCam.update(renderer,scene);renderer.setRenderTarget(rt);renderer.shadowMap.autoUpdate=au;
  if(!envLive){envLive=envRT.texture;for(const m of[paintMat,darkPaintMat,chromeMat,glassMat,rimMat,shinyMat])if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}})}}
 // ---- road chunks ----
 const roadMat=new THREE.MeshPhongMaterial({map:roadTex,specular:0x262626,shininess:22});
 macroize(roadMat,1/5,1/25,null,0.32);/* BF-57: 1/5 and 1/25 divide the 50 texture squares of a 1200 m stretch, so no seam */
 // v4.38 görsel: yağmurda ıslak asfalt. Yol koyulaşır, uzağa doğru gökyüzünü ve ufku yansıtır, yer yer su birikintileri daha çok parlar. Yansıyan renk ufkun (sisin) rengi: gece koyu, gündüz açık gri.
-const WET={value:0};{const ob=roadMat.onBeforeCompile;roadMat.onBeforeCompile=sh=>{ob(sh);sh.uniforms.wet=WET;sh.fragmentShader=sh.fragmentShader.replace('uniform float mAmt;','uniform float mAmt;uniform float wet;float mmPud=1.;')
+const WET={value:0},REFL={value:0};/* v4.48 Ultra: yol yansıtma oranını ara görüntünün alfa kanalına yazar (yalnız Ultra çiziminde), sonra ekran yansıması bunu kullanır */{const ob=roadMat.onBeforeCompile;roadMat.onBeforeCompile=sh=>{ob(sh);sh.uniforms.wet=WET;sh.uniforms.refl=REFL;sh.fragmentShader=sh.fragmentShader.replace('uniform float mAmt;','uniform float mAmt;uniform float wet,refl;float mmPud=1.,mmR=0.;')
  .replace('#include <map_fragment>\n#ifdef USE_MAP\n{','#include <map_fragment>\n#ifdef USE_MAP\n{float pq=texture2D(mTex,vMapUv*vec2(0.9,0.5)+vec2(0.31,0.17)).r;mmPud=mix(0.5,1.,smoothstep(0.56,0.66,pq));diffuseColor.rgb*=1.-wet*(0.4+0.2*mmPud);')
- .replace('#include <fog_fragment>','#ifdef USE_FOG\n{float fr=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),4.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*0.94,wet*clamp(mmPud*(0.04+0.7*fr*fr),0.,0.5));/* v4.47: parlaklık yalnız uzak, yatık açıda; önceki ayar yolu buz gibi beyaz gösteriyordu */}\n#endif\n#include <fog_fragment>')};roadMat.customProgramCacheKey=()=>'mmRoad'}// v4.37: big faint light and dark patches on the asphalt, so the 24 m texture does not look stamped
-const padMat=new THREE.MeshLambertMaterial({map:padTex});
+ .replace('#include <fog_fragment>','#ifdef USE_FOG\n{float fr=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),4.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*0.94,wet*clamp(mmPud*(0.04+0.7*fr*fr),0.,0.5));/* v4.47: parlaklık yalnız uzak, yatık açıda; önceki ayar yolu buz gibi beyaz gösteriyordu */mmR=refl*mix(0.1*fr,0.3+0.5*mmPud*(0.4+0.6*fr),wet);}\n#endif\n#include <fog_fragment>\n#ifdef USE_FOG\ngl_FragColor.a=1.-mmR*(1.-fogFactor);\n#endif')};roadMat.customProgramCacheKey=()=>'mmRoad'}// v4.37: big faint light and dark patches on the asphalt, so the 24 m texture does not look stamped
+const padMat=new THREE.MeshLambertMaterial({map:padTex});padMat.onBeforeCompile=sh=>{sh.uniforms.wet=WET;sh.uniforms.refl=REFL;sh.fragmentShader='uniform float wet,refl;\n'+sh.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_FOG\nfloat mmR=0.;{float fr=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),4.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*0.94,wet*clamp(0.04+0.7*fr*fr,0.,0.5));mmR=refl*mix(0.1*fr,0.5+0.3*fr,wet);}\n#endif\n#include <fog_fragment>\n#ifdef USE_FOG\ngl_FragColor.a=1.-mmR*(1.-fogFactor);\n#endif')};padMat.customProgramCacheKey=()=>'mmPad';/* v4.48: pit zemini de yolla aynı ıslak parlaklıkta */
 const gravelMat=new THREE.MeshLambertMaterial({map:gravelTex});
 const fieldMats=fieldTex.map(t=>new THREE.MeshLambertMaterial({map:t}));
 const softTex=(base,cols)=>tex(cvs(256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<70;i++){const cx=h2(i,31)*w,cy=h2(i,32)*h,r=24+h2(i,33)*60,cl=cols[i%4];for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,r);g.addColorStop(0,cl+'66');g.addColorStop(1,cl+'00');x.fillStyle=g;x.fillRect(cx+ox-r,cy+oy-r,r*2,r*2)}}}),true);
@@ -4037,7 +4051,7 @@ function buildChunk(k){
   for(let y=Math.ceil(y0/10)*10;y<y1;y+=10){for(let c=0;c<4;c++){const r=h2(Math.round(y/10)*8+c,side>0?3:5);if(r<(MAP.id==='col'?0.94:MAP.id==='kar'?0.18:inField?0.95:0.8))continue;/* BF-62: Otoban gets its roadside trees (poplars, round trees, a few pines), sparse so the fields stay open */const dd=side>0?RAIL+4+c*12+r*8:-5.5-c*12-r*8;if(inField&&Math.abs(dd)>Math.abs(base)+1&&c>0)continue;if(pit!==null&&side>0&&Math.abs(y-pit)<190&&dd<50)continue;const ty=y+h2(y,c+40)*9,x=rx(ty)+dd,z=-(ty-y0),kind=h2(y,c+90);
    if(MAP.id==='col'){if(kind<0.6){const rr=0.5+r*0.8;P.push(prim(new THREE.IcosahedronGeometry(rr,0),x,rr*0.6,z,kind<0.3?'#8a7a45':'#6f6a3a'))}else{const rr=0.8+r*1.6;P.push(prim(new THREE.DodecahedronGeometry(rr,0),x,rr*0.45,z,kind<0.8?'#b59a6e':'#9c8560'))}continue}
    if(MAP.id==='kar'){const hh=10+r*8;if(kind<0.75){pine(x,z,hh+1.3,1.9+r*1.2,kind<0.4?'#1f4a2c':'#2a5a34',P)}else{const rr=2.4+r*1.6;P.push(shadeY(bx(0.5,2.6,0.5,x,1.3,z,'#4a3626'),0,2.6,0.7,1));P.push(blob(rr,x,2.6+rr*0.8,z,'#3b6e2c'))}continue}
-   if(kind<0.45){const hh=9+r*6;P.push(shadeY(bx(0.35,2,0.35,x,1,z,'#5b4330'),0,2,0.7,1));const c=kind<0.2?'#3d6a2a':'#4f7d32';P.push(blob(1.25,x,2.6+hh*0.18,z,c,1.5));P.push(blob(1.05,x,2.6+hh*0.48,z,c,1.6));P.push(blob(0.7,x,2.4+hh*0.78,z,c,1.6))}
+   if(kind<0.45){const hh=9+r*6;P.push(shadeY(bx(0.35,2.6,0.35,x,1.3,z,'#5b4330'),0,2.6,0.7,1));const c=kind<0.2?'#3d6a2a':'#4f7d32',cb=1.8,ch=hh*0.82,rr=ch/2/3.2;P.push(blob(rr,x,cb+ch/2,z,c,3.2));P.push(blob(rr*0.82,x+rr*0.3,cb+ch*0.6,z-rr*0.25,c,2.4));P.push(blob(rr*0.78,x-rr*0.25,cb+ch*0.34,z+rr*0.3,c,2.2))}/* v4.48: kavak tek parça uzun taç (önceki üç ayrı top havada kopuk görünüyordu); iki yan top silueti bozar */
    else if(kind<0.8){const rr=2+r*2;P.push(shadeY(bx(0.45,2.2,0.45,x,1.1,z,'#5b4330'),0,2.2,0.7,1));const c=kind<0.6?'#3f7a33':'#56873a';P.push(blob(rr,x,2.2+rr*0.8,z,c));P.push(blob(rr*0.62,x+rr*0.55,2.2+rr*0.55,z+rr*0.2,c));P.push(blob(rr*0.55,x-rr*0.45,2.2+rr*1.05,z-rr*0.3,c))}
    else{pine(x,z,6+r*5+1.2,1.8+r,'#2f5a32',P)}}}
  }
@@ -4192,9 +4206,9 @@ const blMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},px:{value:new TH
 void main(){if(mode<0.5){vec3 c=(texture2D(tD,vU+px*vec2(-1.,-1.)).rgb+texture2D(tD,vU+px*vec2(1.,-1.)).rgb+texture2D(tD,vU+px*vec2(-1.,1.)).rgb+texture2D(tD,vU+px*vec2(1.,1.)).rgb)*0.25;
   float l=max(c.r,max(c.g,c.b)),e=max(l-th,0.);gl_FragColor=vec4(min(c*(e/max(l,1e-4))/(1.+e),vec3(0.6)),1.);}/* yumuşak eşik + sıkıştırma: farla aydınlanan geniş yüzeyler kocaman leke olmaz, küçük lambalar parlar */
  else{vec3 c=texture2D(tD,vU).rgb*0.227027;c+=(texture2D(tD,vU+px*1.384615).rgb+texture2D(tD,vU-px*1.384615).rgb)*0.316216;c+=(texture2D(tD,vU+px*3.230769).rgb+texture2D(tD,vU-px*3.230769).rgb)*0.07027;gl_FragColor=vec4(c,1.);}}`});
-const upMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},ts:{value:new THREE.Vector2(1,1)},bs:{value:0},sh:{value:0.5},rad:{value:0},yaw:{value:0}},depthTest:false,depthWrite:false,
+const upMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},ts:{value:new THREE.Vector2(1,1)},bs:{value:0},sh:{value:0.5},rad:{value:0},yaw:{value:0},nl:{value:0}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`uniform sampler2D tD,tB;uniform vec2 ts;uniform float bs,sh,rad,yaw;varying vec2 vU;
+ fragmentShader:`uniform sampler2D tD,tB;uniform vec2 ts;uniform float bs,sh,rad,yaw,nl;varying vec2 vU;
 vec3 cr(vec2 uv){vec2 sp=uv*ts,tp=floor(sp-0.5)+0.5,f=sp-tp;
  vec2 w0=f*(-0.5+f*(1.-0.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(0.5+f*(2.-1.5*f)),w3=f*f*(-0.5+0.5*f),w12=w1+w2;
  vec2 t0=(tp-1.)/ts,t3=(tp+2.)/ts,t12=(tp+w2/w12)/ts;
@@ -4202,12 +4216,20 @@ vec3 cr(vec2 uv){vec2 sp=uv*ts,tp=floor(sp-0.5)+0.5,f=sp-tp;
   +texture2D(tD,vec2(t0.x,t12.y)).rgb*w0.x*w12.y+texture2D(tD,vec2(t12.x,t12.y)).rgb*w12.x*w12.y+texture2D(tD,vec2(t3.x,t12.y)).rgb*w3.x*w12.y
   +texture2D(tD,vec2(t0.x,t3.y)).rgb*w0.x*w3.y+texture2D(tD,vec2(t12.x,t3.y)).rgb*w12.x*w3.y+texture2D(tD,vec2(t3.x,t3.y)).rgb*w3.x*w3.y;
  return max(r,0.);}
+vec3 rfl(vec3 c){float rf=1.-texture2D(tD,vU).a;if(rf<0.02)return c;float p=1./ts.y,y=vU.y,y0=y,st=2.*p;bool hit=false;
+ for(int i=0;i<44;i++){y0=y;y+=st;st*=1.085;if(y>=1.)break;if(texture2D(tD,vec2(vU.x,y)).a>0.97){hit=true;break;}}
+ if(!hit)return c;for(int i=0;i<5;i++){float m=(y0+y)*0.5;if(texture2D(tD,vec2(vU.x,m)).a>0.97)y=m;else y0=m;}
+ float dd=y-vU.y,ry=y+dd,bl=min(0.002+dd*0.08,0.016);if(ry>0.995)return c;vec3 r=vec3(0.);float wt=0.;
+ for(int i=-2;i<=2;i++){vec2 q=vec2(vU.x+float(i)*bl*0.35,ry+float(i)*bl);vec4 t=texture2D(tD,q);float k=step(0.97,t.a)*(3.-abs(float(i)));r+=t.rgb*k;wt+=k;}
+ if(wt<0.5)return c;r/=wt;float f=0.62*rf*exp(-dd*3.)*smoothstep(0.995,0.9,ry);return mix(c,r*0.85,f);}/* v4.48 Ultra: ıslak yolda ekran yansıması; yoldan yukarı tarayıp üstündeki cismin dibini bulur, ona göre aynalar */
 void main(){vec3 c;vec2 d=vU-vec2(0.5,0.53);
  if(rad>0.0001||abs(yaw)>0.00001){float w=smoothstep(0.3,0.85,length(d*vec2(1.5,1.)));vec2 st=d*rad*w;vec3 acc=vec3(0.);float tot=0.;for(int i=0;i<10;i++){float t=float(i)/9.;float k=1.-t*0.55;acc+=texture2D(tD,vU-st*t+vec2(yaw*(t-0.5),0.)).rgb*k;tot+=k;}c=acc/tot;}
  else{c=cr(vU);vec2 p=1./ts;vec3 n=texture2D(tD,vU+vec2(p.x,0.)).rgb,s2=texture2D(tD,vU-vec2(p.x,0.)).rgb,e=texture2D(tD,vU+vec2(0.,p.y)).rgb,o=texture2D(tD,vU-vec2(0.,p.y)).rgb;
   vec3 mn=min(min(min(n,s2),min(e,o)),c),mx=max(max(max(n,s2),max(e,o)),c);vec3 A=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-4),0.,1.));
   c=clamp(c+(c-(n+s2+e+o)*0.25)*sh*A,mn,mx);}
+ c=rfl(c);
  c+=texture2D(tB,vU).rgb*bs;
+ c=mix(c,pow(max(c,0.),vec3(0.78))*0.9,nl);/* v4.48: gece karanlık yerler biraz açılır, sahne kapkara olmaz */
  float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,1.1);c=0.18*pow(c/0.18,vec3(1.06));c*=1.-0.24*smoothstep(0.42,1.05,length((vU-0.5)*vec2(1.3,1.)));
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
@@ -4217,7 +4239,7 @@ function ultraRender(rad,yaw){
  renderer.getDrawingBufferSize(tmpV2);const W=tmpV2.x,H=tmpV2.y,iw=Math.max(320,Math.round(W*ult.s)),ih=Math.max(180,Math.round(H*ult.s));
  if(!ult.rt||ult.w!==iw||ult.h!==ih){if(ult.rt)ult.rt.dispose();const ty=HF?THREE.HalfFloatType:THREE.UnsignedByteType;ult.rt=new THREE.WebGLRenderTarget(iw,ih,{samples:MSAA(tmpV2),type:ty});ult.w=iw;ult.h=ih;
   const bw=Math.max(64,iw>>2),bh=Math.max(36,ih>>2);if(ult.b1){ult.b1.dispose();ult.b2.dispose()}ult.b1=new THREE.WebGLRenderTarget(bw,bh,{type:ty});ult.b2=new THREE.WebGLRenderTarget(bw,bh,{type:ty});ult.bw=bw;ult.bh=bh}
- renderer.setRenderTarget(ult.rt);renderer.render(scene,camera);
+ REFL.value=1;renderer.setRenderTarget(ult.rt);renderer.render(scene,camera);REFL.value=0;
  const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
  const bs=ult.bloom?Math.min(0.9,Math.max(0,NIGHT-0.15)*1.05+DUSK*0.3):0;/* parlama yalnız akşam ve gece: gündüz stop lambaları kocaman kırmızı leke oluyordu */
  if(bs>0){postQ.material=blMat;const U=blMat.uniforms;
@@ -4225,7 +4247,7 @@ function ultraRender(rad,yaw){
   U.mode.value=1;for(const r of[1,2.2]){U.tD.value=ult.b1.texture;U.px.value.set(r/ult.bw,0);renderer.setRenderTarget(ult.b2);renderer.render(postScene,postCam);
   U.tD.value=ult.b2.texture;U.px.value.set(0,r/ult.bh);renderer.setRenderTarget(ult.b1);renderer.render(postScene,postCam)}}/* iki tur bulanıklaştırma: parlama yuvarlak, kare değil */
  renderer.setRenderTarget(null);postQ.material=upMat;const U=upMat.uniforms;U.tD.value=ult.rt.texture;U.tB.value=ult.b1?ult.b1.texture:null;U.ts.value.set(iw,ih);U.bs.value=bs;
- U.sh.value=0.25+0.5*(1-ult.s);U.rad.value=rad;U.yaw.value=yaw;renderer.render(postScene,postCam);postQ.material=postMat;renderer.shadowMap.autoUpdate=au}
+ U.sh.value=0.25+0.5*(1-ult.s);U.nl.value=NIGHT*0.75;U.rad.value=rad;U.yaw.value=yaw;renderer.render(postScene,postCam);postQ.material=postMat;renderer.shadowMap.autoUpdate=au}
 // iç çözünürlük: 55 altı 1 sn sürerse %10 in, 58,5 üstü 5 sn sürerse %5 çık; en düşükte (x0.5) 4 sn 50 altıysa önce parlama kapanır, sonra Yüksek'e inilir
 function ultStep(fps,s){const P=ult.P;s=Math.min(Math.max(s,0),0.25);if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return}
  if(fps<55){P.lo+=s;P.hi=0}else if(fps>=58.5){P.hi+=s;P.lo=0;P.bad=0}else{P.lo=Math.max(0,P.lo-s);P.hi=0}

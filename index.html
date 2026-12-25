@@ -2289,7 +2289,11 @@ function qualStep(P,fps,s,v){s=Math.min(Math.max(s,0),0.25);P.su+=s;P.sd+=s;if(P
  if(P.hi>=P.uw&&v<1-1e-6){P.hi=0;P.cd=2.5;P.su=0;return Math.min(1,Math.round(v*10+1)/10)}
  return v}
 // telefonda kare sınırı: çizim zamanı aralık kadar ilerler (90 Hz ekranda 45 değil 60 kare); çok gecikince yeniden hizalanır
-function frameGate(G,t,iv){const e=t-G.d;if(e<iv-3)return false;G.d=e>=iv*2?t:G.d+iv;return true}
+// BF-52 (v4.33): the phone frame cap draws every k-th screen refresh, k picked from the measured refresh rate, so frames come at an even pace.
+// The old time-based cap at 60 on a 90 Hz screen drew 11 ms and 22 ms frames in turn (stutter). Now: 60 Hz 60, 90 Hz 90, 120 Hz 60, 144 Hz 72;
+// menus 30 on 60/90/120 Hz. A long pause (tab away, slow frame) always lets the next frame through.
+function frameGate(G,t,iv){const dt=t-(G.lt??t);G.lt=t;if(dt>3&&dt<50)G.ri=G.ri?G.ri+(dt-G.ri)*0.05:dt;const x=iv/(G.ri||16.7)+0.25;
+ if(G.iv!==iv||x<G.k-0.1||x>G.k+1.1){G.iv=iv;G.k=Math.max(1,Math.floor(x))}/* a little hysteresis, so k does not flip on a borderline screen */G.c=(G.c||0)+1;if(G.c<G.k&&t-G.d<iv*2)return false;G.c=0;G.d=t;return true}
 function resize(){const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0;{const ms=sh&&!isTouch?4096:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
 camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
 const hud=$('hud'),hx=hud.getContext('2d');

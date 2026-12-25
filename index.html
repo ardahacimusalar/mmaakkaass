@@ -58,7 +58,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
 .achL>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid #1d2a44;border-radius:10px;margin:6px 0;opacity:.75}.achL>div.got{border-color:var(--teal);opacity:1}.achL b{display:block}.achL small{color:#8fa2c4}
 .achL>div.rw{border-color:#ffd84a;opacity:1;cursor:pointer;background:rgba(255,216,74,.07);user-select:none;-webkit-user-select:none;touch-action:manipulation}.achL>div.rw.arm{background:rgba(255,216,74,.22)}.achL>div.busy{opacity:.5;pointer-events:none}
 .achL>div.pg{background:linear-gradient(90deg,rgba(25,227,200,.12) var(--q),transparent var(--q))}.achV{text-align:right;white-space:nowrap;font-weight:700}.achV small{display:block;font-weight:400;font-size:11px}
-.achH{margin:16px 0 4px;font-size:16px}.achH small{color:#8fa2c4;font-weight:400;font-size:12px;margin-left:6px}.achFoot{margin:0 -12px;padding:18px 12px 10px;justify-content:space-between;position:sticky;bottom:0;z-index:2;background:linear-gradient(180deg,rgba(10,18,36,0),#0a1224 18px)}.lzS{height:1px;border:0!important;padding:0!important;margin:0!important}
+.achH{margin:16px 0 4px;font-size:16px}.achH small{color:#8fa2c4;font-weight:400;font-size:12px;margin-left:6px}.achFoot{margin:0 -12px;padding:18px 12px 10px;justify-content:space-between;position:sticky;bottom:0;z-index:2;background:linear-gradient(180deg,rgba(10,18,36,0),#0a1224 18px);box-shadow:0 48px 0 #0a1224}#achP>.card,#achW>.card{overflow:clip}/* BF-65: the shadow fills the strip under the stuck row; clip (not hidden) keeps sticky working and trims it at the card's edge */.lzS{height:1px;border:0!important;padding:0!important;margin:0!important}
 .carc canvas{width:100%;height:auto;background:linear-gradient(#17284a,#0b1529);border-radius:8px}
 .carc b{font-size:16px}
 .carc span{font:500 13px/1.3 'Space Grotesk';color:var(--mut)}
@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.41</div>
-<script>window.MAKAS_BUILD='202612251915'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.42</div>
+<script>window.MAKAS_BUILD='202612251929'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2269,7 +2269,9 @@ function readInput(dt){
   if(t===0){I.kbH=0;I.kb=approach(I.kb,0,dt*8)}
   else if(I.kb*t<0){I.kbH=0.12;I.kb=approach(I.kb,0,dt*16)}
   else{I.kbH=(I.kbH||0)+dt;I.kb=approach(I.kb,t,dt*(Math.abs(I.kb)<0.6?1.6:0.5))}}
- if(state==='crash'){I.thr=0;I.brk=1;I.hb=false;I.boost=false}
+ // v4.42: a wreck only brakes. Held brake at a standstill would otherwise select reverse after 0.35 s, and in reverse the brake
+ // pedal is the throttle, so the wreck drove itself backwards (up to about 30 km/h) until the crash screen froze it
+ if(state==='crash'){I.thr=0;I.brk=1;I.hb=false;I.boost=false;c.rh=0;if(c.gear===-1)c.gear=1}
 }
 
 // ================= 3D scene =================

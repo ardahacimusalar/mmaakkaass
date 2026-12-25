@@ -41,6 +41,8 @@ jobs:
         run: node tests/unit/bf58_59.test.mjs
       - name: G14 v4.41 trafikte sıralı en yakın araç araması eski taramayla aynı
         run: node tests/unit/agscan.test.mjs
+      - name: G15 v4.42 kazada enkaz geri vitese geçip geri gitmez
+        run: node tests/unit/wreckrev.test.mjs
 
   shots:
     name: G8 araç görüntü testi (ışık yerleri + görüntüler)

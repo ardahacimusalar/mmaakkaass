@@ -250,7 +250,7 @@ details.help .keys{margin-top:0}
    <div class="row" style="flex-wrap:nowrap"><input type="text" id="code" maxlength="6" placeholder="ODA KODU" aria-label="Oda kodu" autocomplete="off" style="text-transform:uppercase"><button id="joinRoom">Katıl</button></div>
   </div>
   <div id="onIn" class="hide">
-   <p class="mut">Oda kodu, arkadaşına bunu söyle:</p>
+   <p class="mut" id="codeHint">Oda kodu, arkadaşına bunu söyle:</p>
    <div class="code" id="codeShow">----</div>
    <div id="roomEnvSlot"></div><p class="mut" id="roomEnvTxt" style="font-size:14px;margin:6px 0 10px"></p>
    <div class="rideOffer hide" id="rideOffer"><b id="rideTxt"></b><button class="pri big" id="rideGo" style="width:100%">Yanına otur</button></div>
@@ -2408,6 +2408,11 @@ const vcBasic=new THREE.MeshBasicMaterial({vertexColors:true});
 // ---- vehicle models (forward = -Z, right = +X) ----
 const shinyMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x5a5a5a});
 const intMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+/* v4.54: gece yakındaki trafik aracı farlarda düz beyaz kutu oluyordu (far ışığı mesafeyle 1/d düşüyor, 8-10 m'de beyaz boya 10 katı aşıp patlıyordu).
+   Trafik gövdeleri kendi malzemesini alır: 25 m içinde far ışığı mesafeden bağımsız ~1 kat, üstü yumuşak omuzla sıkışır, gövdenin şekli ve stopları seçilir. */
+const VSPOT={value:0.3},VSHL={value:0};
+function vehLit(m,key){const ob=m.onBeforeCompile,ok=m.customProgramCacheKey;m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);sh.uniforms.mmSpot=VSPOT;sh.uniforms.mmShl=VSHL;sh.fragmentShader='uniform float mmSpot,mmShl;\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace('getSpotLightInfo( spotLight, geometryPosition, directLight );','$& directLight.color*=mmSpot*clamp(length(spotLight.position-geometryPosition)/25.,0.12,1.);')).replace('#include <opaque_fragment>','{vec3 mmE=max(outgoingLight-0.7,0.);outgoingLight=mix(outgoingLight,min(outgoingLight,vec3(0.7))+0.3*(1.-exp(-mmE/0.3)),mmShl);}\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'vl'+key+ok.call(m);return m}
+const npcBodyMat=vehLit(new THREE.MeshLambertMaterial({vertexColors:true}),'l');let npcShinyMat=null;
 // v4.30: iç kamerada açık gri tavan döşemesi gündüz zeytin yeşili görünüyordu: aşağı bakan yüzeyleri yerden gelen yeşil ışık (hemi.groundColor) aydınlatıyordu.
 // Kabin içinde o ışık yalnız parlaklık olarak alınır, rengi gri kalır (yerin rengi camdan tavana vurmaz)
 intMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_pars_begin>','#include <lights_pars_begin>\nvec3 intHemi(const in HemisphereLight h,const in vec3 n){float w=0.5*dot(n,h.direction)+0.5;vec3 g=vec3(dot(h.groundColor,vec3(0.299,0.587,0.114)));return mix(g,h.skyColor,w);}')
@@ -3028,7 +3033,7 @@ function civMat(){if(_civ)return _civ;const c=cvs(360,60,(x,w,h)=>{x.clearRect(0
 let _irm=null;function iremMat(){return _irm||(_irm=scriptSticker(['İrem ','♥',' Mert'],110))}
 let _frk=null;function furkMat(){return _frk||(_frk=scriptSticker(['Furkan Çavuşlu'],110))}
 
-shinyMat.envMap=envCube;shinyMat.combine=THREE.MixOperation;shinyMat.reflectivity=0.08;fres(shinyMat,1,0.45,'s',0.15);
+shinyMat.envMap=envCube;shinyMat.combine=THREE.MixOperation;shinyMat.reflectivity=0.08;fres(shinyMat,1,0.45,'s',0.15);npcShinyMat=shinyMat.clone();fres(npcShinyMat,1,0.45,'s',0.15);vehLit(npcShinyMat,'s');
 // player cars
 const PDEF=[
  {player:1,style:'supra',flare:0.05,det:{rep:'mirror',ant:'fin'},cp:0.1,dRoof:0.03,plate:'50 ABH 0405',L:4.52,W:1.81,col:'#ff6a13',roof:'#141518',cl:0.13,wr:0.34,fa:4.52/2-0.99,wb:2.55,tk:1.52,tyw:0.245,top:[[0,0.5],[0.015,0.86],[0.07,0.95],[0.2,0.93],[0.7,0.855],[0.87,0.76],[0.97,0.64],[1,0.47]],gh:[[0.2,0.93],[0.38,1.25],[0.55,1.275],[0.7,0.855]],bp:false,doors:2,
@@ -3865,8 +3870,8 @@ function makePlayerMesh(g){for(const k of['paint','apil'])if(g[k])g[k]=smoothV(g
  if(g.stick){const k=g.stick.kind,m=k==='civic'?new THREE.Mesh(civGeo,civMat()):k==='fiesta'?new THREE.Mesh(fiesGeo,fiesMat()):new THREE.Mesh(new THREE.PlaneGeometry(g.stick.w,g.stick.h),(k==='irem'?iremMat():k==='furkan'?furkMat():k==='ayse'?ayseMat():stickMat()).mat);m.position.set(g.stick.x,g.stick.y,g.stick.z);m.rotation.x=g.stick.rx||0;grp.add(m)}
  if(g.heart){const m=new THREE.Mesh(heartGeo,heartMat());m.position.set(g.heart.x,g.heart.y,g.heart.z);grp.add(m)}
  grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,ext,spin:0,player:true};scene.add(grp);return grp}
-function makeVehMesh(g){if(g.bike)return makeBikeMesh(g);if(g.player)return makePlayerMesh(g);if(g.matte&&g.body)g.body=smoothV(g.body,38);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?shinyMat:vcMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);
- if(g.matte){const mt=new THREE.Mesh(g.matte,vcMat);mt.castShadow=true;grp.add(mt)}
+function makeVehMesh(g){if(g.bike)return makeBikeMesh(g);if(g.player)return makePlayerMesh(g);if(g.matte&&g.body)g.body=smoothV(g.body,38);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?npcShinyMat:npcBodyMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);
+ if(g.matte){const mt=new THREE.Mesh(g.matte,npcBodyMat);mt.castShadow=true;grp.add(mt)}
  const head=new THREE.Mesh(g.head,M_HEAD);const tail=new THREE.Mesh(g.tail,M_TAIL);const L=new THREE.Mesh(g.L,M_IND),R=new THREE.Mesh(g.R,M_IND);L.visible=R.visible=false;grp.add(head,tail,L,R);
  const wheels=[];if(g.wheel)for(const w of g.wheels){const m=new THREE.Mesh(g.wheel,wheelMat);m.position.set(w.x,w.y,-w.F);m.rotation.order='YXZ';m.castShadow=true;m.userData.front=w.front;grp.add(m);wheels.push(m)}
  let inner=null,sw=null;if(g.inner){inner=new THREE.Group();inner.add(new THREE.Mesh(g.inner,intMat));sw=new THREE.Mesh(swGeo,intMat);sw.position.set(g.swp.x,g.swp.y,-g.swp.F);sw.rotation.order='XYZ';inner.add(sw);inner.visible=false;grp.add(inner)}
@@ -3995,7 +4000,7 @@ const envRoad=new THREE.Mesh(new THREE.CircleGeometry(140,48),new THREE.MeshBasi
 let envLive=null,envKey='',envT=0;
 function envUpd(dt){envT-=dt;if(envT>0)return;const k=MAP.id+'|'+(WX.id||'')+'|'+Math.round(NIGHT*10)+'|'+Math.round(DUSK*6)+'|'+(state==='menu');if(k===envKey&&envLive)return;envKey=k;envT=0.5;M_HEAD.emissive.setRGB(lerp(0.26,1,NIGHT),lerp(0.24,0.94,NIGHT),lerp(0.2,0.82,NIGHT));M_HEAD.reflectivity=lerp(0.45,0.05,NIGHT);/* v4.48: far camı gündüz krom yansıtıcılı cam, gece tam yanar */
  envCam.position.set(camera.position.x,1.3,camera.position.z);envRoad.position.set(camera.position.x,0.02,camera.position.z);/* at a car's height, not at the camera: in the menu the camera can be high up and the picture would show only fog below */const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const rt=renderer.getRenderTarget();envCam.update(renderer,scene);renderer.setRenderTarget(rt);renderer.shadowMap.autoUpdate=au;
- if(!envLive){envLive=envRT.texture;for(const m of[paintMat,darkPaintMat,chromeMat,glassMat,rimMat,shinyMat])if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}})}}
+ if(!envLive){envLive=envRT.texture;for(const m of[paintMat,darkPaintMat,chromeMat,glassMat,rimMat,shinyMat,npcShinyMat])if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}})}}
 // ---- road chunks ----
 const roadMat=new THREE.MeshPhongMaterial({map:roadTex,specular:0x262626,shininess:22});
 macroize(roadMat,1/5,1/25,null,0.32);/* BF-57: 1/5 and 1/25 divide the 50 texture squares of a 1200 m stretch, so no seam */
@@ -4229,7 +4234,7 @@ function applyLight(){
  scene.fog.near=lerp(170,70,n);scene.fog.far=lerp(isTouch?600:760,420,n);
  hemi.intensity=lerp(1.35,0.22,n);hemi.color.setHex(n>0.5?0x41558c:0xcfe6ff);hemi.groundColor.setHex(n>0.5?0x1a2216:0x4a5a3a);
  sun.intensity=lerp(2.3,0.28,n);sun.color.setHex(dk>0.3?0xffa05a:n>0.5?0x8fa6ff:0xfff2dc);
- spotBase=n*95;
+ spotBase=n*95;VSHL.value=n;
  lampMat.color.setRGB(lerp(0.85,1,n),lerp(0.85,0.82,n),lerp(0.85,0.55,n));
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
@@ -4337,7 +4342,8 @@ const ssY={s:1.5,P:{lo:0,hi:0,cd:3,uw:20,su:99}};
 function ssStep(fps,s){const P=ssY.P;s=Math.min(Math.max(s,0),0.25);P.su+=s;if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return}
  const R=Math.min(60,ult.cap||60);if(fps<R*0.917){P.lo+=s;P.hi=0}else if(fps>=R*0.975){P.hi+=s;P.lo=0}else{P.lo=Math.max(0,P.lo-s);P.hi=0}
  if(P.lo>=1.5&&ssY.s>1){if(P.su<12)P.uw=Math.min(160,P.uw*2);ssY.s=Math.max(1,ssY.s-0.25);P.lo=0;P.cd=2.5}
- else if(P.hi>=P.uw&&ssY.s<1.5){ssY.s=Math.min(1.5,ssY.s+0.25);P.hi=0;P.cd=2.5;P.su=0}}
+ /* v4.54: bol pay varken (yüksek Hz ekranda hedefin %35 üstü) 3 sn yeter; önce kısa bir takılmadan sonra x1,25'te dakikalarca kalıyordu */
+ else if(ssY.s<1.5&&(P.hi>=P.uw||(P.hi>=3&&fps>=R*1.35))){ssY.s=Math.min(1.5,ssY.s+0.25);P.hi=0;P.cd=2.5;P.su=0}}
 function mainRender(){
  const live=(state==='run'||state==='crash'||state==='ride')&&!paused&&!uiOpen;let rad=0,yaw=0;
  if(cfg.mb&&live){const spd=Math.hypot(car.vx,car.vy);rad=clamp((spd-25)/80,0,1)*0.014*(CM()===4?0.3:1);yaw=clamp(yawRate*0.0015,-0.004,0.004)*(CM()===4?0:1)}
@@ -4688,10 +4694,12 @@ function renderOnlineUI(){
  const st=$('onStat');
  if(online.status==='wait')st.textContent='Online bağlantısı hazırlanıyor…';
  else if(online.status==='none'){st.textContent='Online açılamadı.';st.className='warn'}
- else{st.className='mut';st.textContent=online.on&&online.msg&&performance.now()<online.msg.until?online.msg.t:online.on?'Odadasın. Kodu arkadaşına söyle, o da Online > Katıl ile gelsin.':'Bir oda kur ya da arkadaşının kodunu yaz.'}
+ else{st.className='mut';st.textContent=online.on&&online.msg&&performance.now()<online.msg.until?online.msg.t:online.on?(online.creator?'Odadasın. Kodu arkadaşına söyle, o da Online > Katıl ile gelsin.':'Odadasın. Başka arkadaşını da çağırmak için kodu ona söyle.'):'Bir oda kur ya da arkadaşının kodunu yaz.'}
  $('onJoin').classList.toggle('hide',online.on);$('onIn').classList.toggle('hide',!online.on);$('onLeave').classList.toggle('hide',!online.on);
  $('mkRoom').disabled=$('joinRoom').disabled=online.status!=='ok'||!!online.joining;
  $('codeShow').textContent=online.code||'----';
+ /* v4.54: odaya katılan oyuncu da "Odayı kuran sen olduğun için" yazısını görüyordu */
+ {const cr=!online.on||online.creator,h=$('codeHint'),iv=$('invTxt'),ht=cr?'Oda kodu, arkadaşına bunu söyle:':'Bu odanın kodu:',it='Davet linkini arkadaşına gönder: açınca kod hazır gelir, Katıl\'a basması yeter.'+(cr?' Odayı kuran sen olduğun için oyundan çıkarsan oda kapanır.':'');if(h.textContent!==ht)h.textContent=ht;if(iv.textContent!==it)iv.textContent=it}
  if(online.on&&online.creator&&!$('online').classList.contains('hide'))placeEnv('lobby');roomEnvText();
  const ul=$('plist');const vis=online.peers.filter(p=>p.presence&&p.presence.v===NET_PROTO);
  const taken=new Set(vis.filter(p=>p.presence.st==='ride'&&p.presence.ps).map(p=>String(p.presence.ps)));

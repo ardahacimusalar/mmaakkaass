@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.52</div>
-<script>window.MAKAS_BUILD='202612261213'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.53</div>
+<script>window.MAKAS_BUILD='202612261250'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2369,6 +2369,7 @@ const padTex=tex(cvs(256,256,(x,w,h)=>noiseFill(x,w,h,'#46484e',['#3f4146','#4d4
 const grassTex=tex(cvs(isTouch?256:512,isTouch?256:512,(x,w,h)=>{grainFill(x,w,h,'#4b7a35',['#447031','#55873b','#3e6a2c','#5e9142','#6b8f3f','#3a6229'],{blade:1,n:12000})}),true);
 const gravelTex=tex(cvs(128,128,(x,w,h)=>noiseFill(x,w,h,'#867c62',['#7a705a','#958a6e','#6b624f','#a09474'],5000)),true);
 const fieldTex=[tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#b8a04c';x.fillRect(0,0,w,h);x.fillStyle='#a58d3e';for(let i=0;i<w;i+=8)x.fillRect(i,0,3,h)}),true),tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#6e5436';x.fillRect(0,0,w,h);x.fillStyle='#5d462c';for(let i=0;i<w;i+=8)x.fillRect(i,0,4,h)}),true),tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#5f8a35';x.fillRect(0,0,w,h);x.fillStyle='#4f7a2c';for(let i=0;i<w;i+=10)x.fillRect(i,0,5,h)}),true)];
+const glowTex=tex(cvs(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.1,'rgba(255,255,255,.8)');g.addColorStop(0.28,'rgba(255,255,255,.26)');g.addColorStop(0.55,'rgba(255,255,255,.06)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));/* v4.53: lamba parlaması küçük parlak çekirdek, yumuşak sönen kenar; eski düz disk gibi görünmez */
 const radTex=tex(cvs(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.4,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
 const beamTex=tex(cvs(64,128,(x,w,h)=>{for(let y=0;y<h;y++){const t=y/h;const half=w/2*(0.15+0.85*t);const a=(1-t)*0.9*Math.min(1,t*6);const g=x.createLinearGradient(w/2-half,0,w/2+half,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,h-1-y,w,1)}}));
 const blobTex=tex(cvs(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
@@ -2466,6 +2467,9 @@ function carShape0(g,o){const smoothstep=(a,b,x)=>{const t=Math.min(1,Math.max(0
   p.setX(i,x*(1-0.075*te*te-0.13*tu-0.035*tl));if(y>bl-0.06&&y<bl+0.05)p.setY(i,y-0.03*te)}
  g.computeVertexNormals();return smoothV(g,40)}
 function npcProf(t,col){
+ /* v4.53: arka lambalar gövdenin içinde kalıyordu (gündüz arka düz görünüyordu): biraz dışarı, biraz büyük, fren parlaması lambanın ortasında */
+ const p=npcProf0(t,col);return p&&Object.assign({tz:0.075,ty:0.75,th:0.17,tw:0.42,tx:t.W/2-0.33},p)}
+function npcProf0(t,col){
  const k=t.k,L=t.L,W=t.W;
  switch(k){
   case'sedan':return{L,W,col,cl:0.16,wr:0.31,fa:L/2-0.9,wb:2.65,top:[[0,0.72],[0.012,0.98],[0.2,1.0],[0.26,1.0],[0.67,0.96],[0.97,0.88],[1,0.6]],gh:[[0.24,1.0],[0.34,1.42],[0.6,1.44],[0.7,0.96]]};
@@ -2479,7 +2483,7 @@ function npcProf(t,col){
 function lightParts(o,kind){
  const{L,W}=o,y=o.ly??(o.bh??0.92)-0.2,P=[],hx=o.hx??W/2-0.32,hw=o.hw??0.36,hh=o.hh??0.14;
  if(kind==='head')for(const sx of[-1,1])P.push(bx(hw,hh,0.26,sx*hx,y,-L/2+0.11,'#ffffff'));
- if(kind==='tail')for(const sx of[-1,1])P.push(bx(o.tw??0.4,o.th??0.14,0.26,sx*(o.tx??W/2-0.3),o.ty??y,L/2-0.11,'#ffffff'));
+ if(kind==='tail')for(const sx of[-1,1])P.push(bx(o.tw??0.4,o.th??0.14,0.26,sx*(o.tx??W/2-0.3),o.ty??y,L/2-0.11+(o.tz??0),'#ffffff'));
  if(kind==='L'||kind==='R'){const sx=kind==='L'?-1:1;P.push(bx(0.12,0.1,0.24,sx*(W/2-0.08),y-0.1,-L/2+0.1,'#ffffff'));P.push(bx(0.12,0.1,0.24,sx*(W/2-0.08),(o.ty??y)-0.1,L/2-0.1,'#ffffff'));P.push(bx(0.05,0.06,0.16,sx*(W/2+0.02),o.ry??y,-L/2+0.95,'#ffffff'))}
  return merge(P);
 }
@@ -3813,7 +3817,7 @@ function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;
  if(def.bike)g=def.kit==='mt07'?bikeModelMT(def):bikeModel(def);
  else if(def.player){g=playerModel(def);g.len=def.L;g.wid=def.W;g.player=true;g.lp={hy:def.ly??0.72,hx:def.hx,ty:g.tg?g.tg.y:def.ty??0.82,tx:g.tg?g.tg.x:def.tx,hF:g.lf&&g.lf.h,tF:g.lf&&g.lf.t}}
  else if(def.axles){const body=merge(boxVeh(def));const lo={L:def.L,W:def.W,ly:def.ly??1.0,hx:def.hx,hw:def.hw,hh:def.hh,ty:def.ty,tx:def.tx,tw:def.tw,th:def.th};g={body,head:lightParts(lo,'head'),tail:lightParts(lo,'tail'),L:lightParts(lo,'L'),R:lightParts(lo,'R'),len:def.L,wid:def.W}}
- else{const m=carModel(def);const lo={L:def.L,W:def.W,ly:def.ly??0.72,hx:def.hx,hw:def.hw,hh:def.hh,ty:def.ty,tx:def.tx,tw:def.tw,th:def.th,ry:def.ry};
+ else{const m=carModel(def);const lo={L:def.L,W:def.W,ly:def.ly??0.72,hx:def.hx,hw:def.hw,hh:def.hh,ty:def.ty,tx:def.tx,tw:def.tw,th:def.th,tz:def.tz,ry:def.ry};
   let wheel=null;const wg=[cyl(m.wr,0.24,18,0,0,0,'#141414'),cyl(m.wr*0.66,0.25,14,0,0,0,def.rim??'#9aa1aa'),cyl(m.wr*0.2,0.26,8,0,0,0,'#5d636b')];for(let i=0;i<5;i++){const a=i/5*TAU;let sp=new THREE.BoxGeometry(0.255,0.05,m.wr*1.1);sp.rotateX(a);wg.push(prim(sp,0,0,0,'#c3c8ce'))}
   if(def.player)wheel=merge(wg);else{for(const w of m.wheels)for(const p of wg){const q=p.clone();q.translate(w.x,w.y,-w.F);m.M.push(q)}for(const p of wg)p.dispose()}
   g={plates:m.plates,body:def.player?merge(m.S):carShape(merge(m.S),def),matte:merge(m.M),inner:m.I.length?merge(m.I):null,wheel,wheels:m.wheels,eye:m.eye,swp:m.sw,head:lightParts(lo,'head'),tail:lightParts(lo,'tail'),L:lightParts(lo,'L'),R:lightParts(lo,'R'),len:def.L,wid:def.W,prof:m.prof,lp:{hy:def.ly??0.72,hx:def.hx,ty:def.ty??0.82,tx:def.tx,hF:m.lf&&m.lf.h,tF:m.lf&&m.lf.t}}}
@@ -3882,10 +3886,12 @@ const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWri
 const beamQ=quadBuf(200,beamMat);beamQ.m.renderOrder=2;
 const flashQ=quadBuf(8,new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xfff6dc,opacity:0.55,fog:false}));flashQ.m.renderOrder=2;
 // glow points
-const glowMat=new THREE.PointsMaterial({size:1.3,map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,sizeAttenuation:true,opacity:1,fog:false});
+const glowMat=new THREE.PointsMaterial({size:1.3,map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,sizeAttenuation:true,opacity:1,fog:false});
 const GCAP=900,glowG=new THREE.BufferGeometry(),glowP=new Float32Array(GCAP*3),glowC=new Float32Array(GCAP*3);glowG.setAttribute('position',new THREE.BufferAttribute(glowP,3));glowG.setAttribute('color',new THREE.BufferAttribute(glowC,3));const glowPts=new THREE.Points(glowG,glowMat);glowPts.frustumCulled=false;glowPts.renderOrder=3;scene.add(glowPts);let glowN=0;
 // the player's own lamps seen from the hood or cockpit camera: small dots, so they show they're on without covering the view
 const glowMatS=glowMat.clone();glowMatS.size=0.11;const GCS=64,glowGS=new THREE.BufferGeometry(),glowPS=new Float32Array(GCS*3),glowCS=new Float32Array(GCS*3);glowGS.setAttribute('position',new THREE.BufferAttribute(glowPS,3));glowGS.setAttribute('color',new THREE.BufferAttribute(glowCS,3));const glowPtsS=new THREE.Points(glowGS,glowMatS);glowPtsS.frustumCulled=false;glowPtsS.renderOrder=3;scene.add(glowPtsS);let glowNS=0,glowSm=false;
+// v4.53: stop ve fren parlaması ayrı, daha küçük noktalarla (far parlamasının 1,3 m yerine 0,7 m): kırmızı koca leke olmaz
+const glowMatT=glowMat.clone();glowMatT.size=0.7;const GCT=400,glowGT=new THREE.BufferGeometry(),glowPT=new Float32Array(GCT*3),glowCT=new Float32Array(GCT*3);glowGT.setAttribute('position',new THREE.BufferAttribute(glowPT,3));glowGT.setAttribute('color',new THREE.BufferAttribute(glowCT,3));const glowPtsT=new THREE.Points(glowGT,glowMatT);glowPtsT.frustumCulled=false;glowPtsT.renderOrder=3;scene.add(glowPtsT);let glowNT=0;
 // exhaust flames: a few small additive points behind the tailpipe, only for a moment, so they cost nothing on a phone
 const flameMat=new THREE.PointsMaterial({size:0.34,map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,sizeAttenuation:true,fog:false});
 const FCAP=96,flameG=new THREE.BufferGeometry(),flameP=new Float32Array(FCAP*3),flameC=new Float32Array(FCAP*3);flameG.setAttribute('position',new THREE.BufferAttribute(flameP,3));flameG.setAttribute('color',new THREE.BufferAttribute(flameC,3));const flamePts=new THREE.Points(flameG,flameMat);flamePts.frustumCulled=false;flamePts.renderOrder=4;scene.add(flamePts);let flameN=0;
@@ -3906,6 +3912,7 @@ function drawFlame(pm,g,k){if(k<=0||!pm)return;const ex=g.exh||[[-0.45]],y=g.exy
 const C=[[0.55,0.65,1],[1,0.75,0.35],[1,0.45,0.08],[0.8,0.2,0.04]];
   for(let i=0;i<4;i++){if(flameN>=FCAP)return;const d=0.01+L*i/3,o=flameN*3,j=(Math.random()-0.5)*0.016*i,q=k*(1-i*0.18);
    flameP[o]=_fa.x+_fb.x*d+j;flameP[o+1]=_fa.y+_fb.y*d+Math.abs(j);flameP[o+2]=_fa.z+_fb.z*d+j;flameC[o]=C[i][0]*q;flameC[o+1]=C[i][1]*q;flameC[o+2]=C[i][2]*q;flameN++}}}
+function glowT(x,y,z,r,g,b){if(glowSm)return glow(x,y,z,r,g,b);if(glowNT>=GCT)return;const o=glowNT*3;glowPT[o]=x;glowPT[o+1]=y;glowPT[o+2]=z;glowCT[o]=r;glowCT[o+1]=g;glowCT[o+2]=b;glowNT++}
 function glow(x,y,z,r,g,b){if(glowSm===2)return;if(glowSm){if(glowNS>=GCS)return;const o=glowNS*3;glowPS[o]=x;glowPS[o+1]=y;glowPS[o+2]=z;glowCS[o]=r;glowCS[o+1]=g;glowCS[o+2]=b;glowNS++;return}if(glowN>=GCAP)return;const o=glowN*3;glowP[o]=x;glowP[o+1]=y;glowP[o+2]=z;glowC[o]=r;glowC[o+1]=g;glowC[o+2]=b;glowN++}
 
 // ground
@@ -4014,7 +4021,7 @@ function tufts(y0,y1){const T=TUFT[MAP.id]||TUFT.oto,base=new THREE.Color(T[0]),
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));g.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));
  const n=new Float32Array(pp.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));return g}
 const lampMat=new THREE.MeshBasicMaterial({color:0xd8d8d8});
-const catMat=new THREE.PointsMaterial({size:0.55,map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffe3a8,opacity:0,sizeAttenuation:true});
+const catMat=new THREE.PointsMaterial({size:0.26,map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffe3a8,opacity:0,sizeAttenuation:true});
 const winMat=new THREE.MeshBasicMaterial({color:0x2a3340});
 const poolMat=new THREE.MeshBasicMaterial({map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffc98a,opacity:0,fog:false});
 const signMats={};
@@ -4113,7 +4120,7 @@ function buildChunk(k){
    else{pine(x,z,6+r*5+1.2,1.8+r,'#2f5a32',P)}}}
  }
  if(P.length){const pm=add(merge(P),vcMat);pm.castShadow=true}
- {const cp=[];for(let y=Math.ceil((y0-8)/24)*24+8;y<y1;y+=24)for(const d of[-0.25,...DIVS,ROADW+0.12])cp.push(rx(y)+d,0.07,-(y-y0));if(cp.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));grp.add(new THREE.Points(g,catMat));disp.push(g)}}
+ {const cp=[];for(let y=Math.ceil((y0-8)/24)*24+8;y<y1;y+=24)for(const d of[-0.25,...DIVS,ROADW+0.12])cp.push(rx(y)+d,0.14,-(y-y0));if(cp.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));grp.add(new THREE.Points(g,catMat));disp.push(g)}}
  if(L.length)add(merge(L),lampMat);
  if(lampPos.length){const g=new THREE.BufferGeometry(),pp=[],uu=[],ii=[];lampPos.forEach(([x,z],i)=>{const r=11,b=i*4;pp.push(x-r,0.03,z-r,x+r,0.03,z-r,x+r,0.03,z+r,x-r,0.03,z+r);uu.push(0,0,1,0,1,1,0,1);ii.push(b,b+2,b+1,b,b+3,b+2)});g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));g.setIndex(ii);const pm=add(g,poolMat);pm.renderOrder=1}
  grp.userData.lamps=lampPos;grp.userData.disp=disp;scene.add(grp);chunks.set(k,grp);
@@ -4195,7 +4202,7 @@ function placeVeh(id,key,g,x,y,ang,o){
  const BL=ud.bike?bikeLights(m,g):null;
  if(BL&&NIGHT>0.05)for(const p of BL.h)glow(p.x,p.y,p.z,0.9*NIGHT,0.85*NIGHT,0.7*NIGHT);
  if(o.fl){qAdd(flashQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?80:60,o.me?17:15,0.06,0);const rx2=-fz,rz2=fx;if(BL){for(const p of BL.h)for(let i=0;i<(o.fp?1:3);i++)glow(p.x,p.y,p.z,1,0.97,0.85)}else for(const s of[-1,1])for(let i=0;i<(o.fp?1:3);i++)glow(X+fx*(GL.hd+0.02)+rx2*s*GL.hx,GL.hy,Z+fz*(GL.hd+0.02)+rz2*s*GL.hx,1,0.97,0.85)}
- const rxx=-fz,rzz=fx;const tb=o.brk?1:NIGHT*0.55;if(tb>0.05){if(BL)glow(BL.t.x,BL.t.y,BL.t.z,tb,0.05*tb,0.05*tb);else for(const s of[-1,1])glow(X-fx*GL.td+rxx*s*GL.tx,GL.ty,Z-fz*GL.td+rzz*s*GL.tx,tb,0.05*tb,0.05*tb)}
+ const rxx=-fz,rzz=fx;const tb=o.brk?lerp(0.75,1,NIGHT):NIGHT*0.42;if(tb>0.05){if(BL)glowT(BL.t.x,BL.t.y,BL.t.z,tb,0.06*tb,0.05*tb);else for(const s of[-1,1])glowT(X-fx*GL.td+rxx*s*GL.tx,GL.ty,Z-fz*GL.td+rzz*s*GL.tx,tb,0.06*tb,0.05*tb)}
  if((sL||sR)&&blink)for(const s of[-1,1]){if(s<0&&!sL||s>0&&!sR)continue;if(BL){for(const p of BL[s<0?'L':'R'])glow(p.x,p.y,p.z,1,0.55,0.05)}else for(const e of[1,-1])glow(X+fx*e*(L/2+0.1)+rxx*s*(Wd/2-0.05),0.7,Z+fz*e*(L/2+0.1)+rzz*s*(Wd/2-0.05),1,0.55,0.05)}
  // Civic FC5 çakarı: ızgarada, ön camın ve arka camın üstünde kırmızı/mavi çift çakma
  if(o.pol){const ph=Math.floor(simT/0.075)%8,lo=ph===0||ph===2,ro=ph===4||ph===6;if(lo||ro){const sd=lo?-1:1,cr=lo?1:0.08,cg=lo?0.05:0.25,cb=lo?0.08:1;for(const[e,yy,ww]of[[L/2+0.08,0.62,0.28],[L*0.06,1.3,0.32],[-L*0.3,1.28,0.32]])for(let i=0;i<3;i++)glow(X+fx*e+rxx*sd*ww,yy,Z+fz*e+rzz*sd*ww,cr,cg,cb)}}
@@ -4218,7 +4225,7 @@ function applyLight(){
  tmpC.copy(cDay).lerp(cNight,n);tmpC.lerp(cDusk,dk*0.6);scene.background=tmpC;scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);
  skyU.top.value.setHex(0x3577c9).lerp(tmpC2.setHex(0x02040c),n).lerp(tmpC2.setHex(0x2e3f7a),dk*0.5);
  const sd=skyU.sunDir.value;if(n<0.5){sd.set(-0.45,lerp(0.32,0.03,Math.max(dk,phase==='dusk'||phase==='dawn'?n*2:0)),-0.84).normalize();skyU.sunCol.value.setHex(dk>0.2?0xff9a4a:0xfff0d0);skyU.sunS.value=700;skyU.sunA.value=1-n*2}else{sd.set(0.5,0.42,-0.75).normalize();skyU.sunCol.value.setHex(0xbfd0ff);skyU.sunS.value=2600;skyU.sunA.value=(n-0.5)*1.2}
- cloudMat.color.setHex(0xffffff).lerp(tmpC2.setHex(0x1a2236),n).lerp(tmpC2.setHex(0xffb183),dk*0.6);cloudMat.opacity=lerp(0.9,0.35,n);catMat.opacity=n*0.95;
+ cloudMat.color.setHex(0xffffff).lerp(tmpC2.setHex(0x1a2236),n).lerp(tmpC2.setHex(0xffb183),dk*0.6);cloudMat.opacity=lerp(0.9,0.35,n);catMat.opacity=n*0.8;
  scene.fog.near=lerp(170,70,n);scene.fog.far=lerp(isTouch?600:760,420,n);
  hemi.intensity=lerp(1.35,0.22,n);hemi.color.setHex(n>0.5?0x41558c:0xcfe6ff);hemi.groundColor.setHex(n>0.5?0x1a2216:0x4a5a3a);
  sun.intensity=lerp(2.3,0.28,n);sun.color.setHex(dk>0.3?0xffa05a:n>0.5?0x8fa6ff:0xfff2dc);
@@ -4236,7 +4243,7 @@ function applyLight(){
 let camYaw=0,camFov=64;const tmpV3=new THREE.Vector3(),tmpV2=new THREE.Vector2();
 const post={rt:null,w:0,h:0};
 // v4.37: on a computer 8x edge smoothing where the graphics card has it (4x on very large screens), so poles, mountain lines and spoilers don't look jagged
-const MSAA=v=>cfg.pix===3?Math.min(8,renderer.capabilities.maxSamples||4):4;/* v4.41 hız: Yüksek ayarda 4 örnek (8'in yarı belleği, kenarlarda fark çok az); 8 örnek Ultra'da */
+const MSAA=v=>cfg.pix===3?Math.min(ult.s>1.1?4:8,renderer.capabilities.maxSamples||4):4;/* v4.53: Ultra ekrandan büyük çizerken 4 örnek yeter *//* v4.41 hız: Yüksek ayarda 4 örnek (8'in yarı belleği, kenarlarda fark çok az); 8 örnek Ultra'da */
 const postMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},rad:{value:0},yaw:{value:0},gr:{value:0},ds:{value:new THREE.Vector2()}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D tD;uniform float rad,yaw,gr;uniform vec2 ds;varying vec2 vU;
@@ -4256,7 +4263,8 @@ const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1
 // 8 örnek kenar yumuşatmayla çizilir, sonra bikübik (Catmull-Rom) büyütme + kenarı koruyan keskinleştirme ile ekran boyuna getirilir.
 // Kazanılan güç görüntüye harcanır: gece ışık parlaması (bloom), 300 m daha uzak manzara, daha berrak hava, telefonda da büyük gölge haritası.
 // İç çözünürlük kare hızına göre kendini ayarlar (x0.5 ile x1); en düşükte de yetmezse önce parlama kapanır, sonra Yüksek ayara inilir.
-const ult={s:isTouch?0.7:0.85,rt:null,w:0,h:0,b1:null,b2:null,bw:0,bh:0,bloom:true,P:{lo:0,hi:0,cd:2,bad:0}};
+const ULTMAX=isTouch?1:1.5;/* v4.53: masaüstünde Ultra x1,5'e kadar büyük çizer (Yüksek'ten keskin), kare 90'ın altına inerse geri iner */
+const ult={s:isTouch?0.7:1.25,rt:null,w:0,h:0,b1:null,b2:null,bw:0,bh:0,bloom:true,P:{lo:0,hi:0,cd:2,bad:0}};
 const blMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},px:{value:new THREE.Vector2()},th:{value:0.7},mode:{value:0}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D tD;uniform vec2 px;uniform float th,mode;varying vec2 vU;
@@ -4271,9 +4279,9 @@ float sao(){if(ao<0.001)return 1.;vec2 p=1./ts,vC=(floor(vU*ts)+0.5)*p;float d0=
  float wl=iz(vC-vec2(p.x,0.)),wr=iz(vC+vec2(p.x,0.)),wd=iz(vC-vec2(0.,p.y)),wu=iz(vC+vec2(0.,p.y));
  float gx=abs(wr-w0)<abs(w0-wl)?wr-w0:w0-wl,gy=abs(wu-w0)<abs(w0-wd)?wu-w0:w0-wd;
  float r=clamp(0.75*ps/z0,3.*p.y,0.07),occ=0.;
- for(int i=0;i<12;i++){float t=(float(i)+0.5)/12.,a=float(i)*2.39996+0.6;vec2 o=vec2(cos(a)/asp,sin(a))*r*sqrt(t),q=(floor((vC+o)*ts)+0.5)*p,d=(q-vC)*ts;float w=iz(q),we=w0+gx*d.x+gy*d.y;
+ for(int i=0;i<8;i++){float t=(float(i)+0.5)/8.,a=float(i)*2.39996+0.6;vec2 o=vec2(cos(a)/asp,sin(a))*r*sqrt(t),q=(floor((vC+o)*ts)+0.5)*p,d=(q-vC)*ts;float w=iz(q),we=w0+gx*d.x+gy*d.y;
   float dz=1./max(we,1e-6)-1./w;occ+=smoothstep(0.04,0.3,dz)*(1.-smoothstep(1.2,2.6,dz));}
- return 1.-ao*(occ/12.)*(1.-smoothstep(45.,90.,z0));}
+ return 1.-ao*(occ/8.)*(1.-smoothstep(40.,80.,z0));}
 vec3 cr(vec2 uv){vec2 sp=uv*ts,tp=floor(sp-0.5)+0.5,f=sp-tp;
  vec2 w0=f*(-0.5+f*(1.-0.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(0.5+f*(2.-1.5*f)),w3=f*f*(-0.5+0.5*f),w12=w1+w2;
  vec2 t0=(tp-1.)/ts,t3=(tp+2.)/ts,t12=(tp+w2/w12)/ts;
@@ -4307,22 +4315,22 @@ function ultraRender(rad,yaw){
   const bw=Math.max(64,iw>>2),bh=Math.max(36,ih>>2);if(ult.b1){ult.b1.dispose();ult.b2.dispose()}ult.b1=new THREE.WebGLRenderTarget(bw,bh,{type:ty});ult.b2=new THREE.WebGLRenderTarget(bw,bh,{type:ty});ult.bw=bw;ult.bh=bh}
  REFL.value=1;renderer.setRenderTarget(ult.rt);renderer.render(scene,camera);REFL.value=0;
  const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
- const bs=ult.bloom?Math.min(0.9,Math.max(0,NIGHT-0.15)*1.05+DUSK*0.3):0;/* parlama yalnız akşam ve gece: gündüz stop lambaları kocaman kırmızı leke oluyordu */
+ const bs=ult.bloom?Math.min(0.6,Math.max(0,NIGHT-0.15)*0.75+DUSK*0.25):0;/* parlama yalnız akşam ve gece: gündüz stop lambaları kocaman kırmızı leke oluyordu */
  if(bs>0){postQ.material=blMat;const U=blMat.uniforms;
-  U.mode.value=0;U.tD.value=ult.rt.texture;U.px.value.set(0.5/iw,0.5/ih);U.th.value=lerp(0.9,0.6,NIGHT);renderer.setRenderTarget(ult.b1);renderer.render(postScene,postCam);
+  U.mode.value=0;U.tD.value=ult.rt.texture;U.px.value.set(0.5/iw,0.5/ih);U.th.value=lerp(0.95,0.78,NIGHT);renderer.setRenderTarget(ult.b1);renderer.render(postScene,postCam);
   U.mode.value=1;for(const r of[1,2.2]){U.tD.value=ult.b1.texture;U.px.value.set(r/ult.bw,0);renderer.setRenderTarget(ult.b2);renderer.render(postScene,postCam);
   U.tD.value=ult.b2.texture;U.px.value.set(0,r/ult.bh);renderer.setRenderTarget(ult.b1);renderer.render(postScene,postCam)}}/* iki tur bulanıklaştırma: parlama yuvarlak, kare değil */
  renderer.setRenderTarget(null);postQ.material=upMat;const U=upMat.uniforms;U.tD.value=ult.rt.texture;U.tB.value=ult.b1?ult.b1.texture:null;U.ts.value.set(iw,ih);U.bs.value=bs;
- U.sh.value=0.25+0.5*(1-ult.s);U.nl.value=NIGHT*0.75;U.tZ.value=ult.dz?ult.rt.depthTexture:null;U.ao.value=ult.dz?0.62:0;U.cn.value.set(camera.near,camera.far);U.ps.value=camera.projectionMatrix.elements[5]*0.5;U.asp.value=iw/ih;U.rad.value=rad;U.yaw.value=yaw;renderer.render(postScene,postCam);postQ.material=postMat;renderer.shadowMap.autoUpdate=au}
+ U.sh.value=Math.max(0.12,0.25+0.5*(1-ult.s));U.nl.value=NIGHT*0.75;U.tZ.value=ult.dz?ult.rt.depthTexture:null;U.ao.value=ult.dz?0.45:0;U.cn.value.set(camera.near,camera.far);U.ps.value=camera.projectionMatrix.elements[5]*0.5;U.asp.value=iw/ih;U.rad.value=rad;U.yaw.value=yaw;renderer.render(postScene,postCam);postQ.material=postMat;renderer.shadowMap.autoUpdate=au}
 // iç çözünürlük: 55 altı 1 sn sürerse %10 in, 58,5 üstü 5 sn sürerse %5 çık; en düşükte (x0.5) 4 sn 50 altıysa önce parlama kapanır, sonra Yüksek'e inilir
 function ultStep(fps,s){const P=ult.P;s=Math.min(Math.max(s,0),0.25);if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return}
  /* BF-68: ekran 60 Hz değilse (50, 48 Hz ya da kısılmış telefon) çözünürlüğü düşürmek kareyi artırmaz; bir kez dener, artmadıysa geri alır ve o hızı tavan sayar */
  if(P.pr){P.pa+=fps*s;P.pt+=s;if(P.pt<1)return;const av=P.pa/P.pt;P.pr=false;if(av<P.pf*1.05){ult.cap=Math.max(ult.cap||0,P.pf,av);ult.s=P.ps;P.cd=1.5;return}}
- const R=Math.min(60,ult.cap||60),LO=R*0.917,HI=R*0.975,BAD=R*0.833;
+ const R=Math.min(isTouch?60:90,ult.cap||90),LO=R*0.917,HI=R*0.975,BAD=Math.min(R,60)*0.833;
  if(fps<LO){P.lo+=s;P.hi=0}else if(fps>=HI){P.hi+=s;P.lo=0;P.bad=0}else{P.lo=Math.max(0,P.lo-s);P.hi=0}
  if(ult.s<=0.5+1e-6){if(fps<BAD)P.bad+=s;else P.bad=Math.max(0,P.bad-s);if(P.bad>=(ult.bloom?4:8)){P.bad=0;P.cd=3;if(ult.bloom){ult.bloom=false}else{cfg.pix=0;saveCfg();resize();for(const f of syncs)f();notify('Ultra bu cihazda akıcı gitmedi, Yüksek ayara geçtim','#ffc24a')}}}
- if(P.lo>=1&&ult.s>0.5+1e-6){if(!ult.cap){P.pr=true;P.pf=fps;P.ps=ult.s;P.pa=P.pt=0}ult.s=Math.max(0.5,Math.round(ult.s*20-2)/20);P.lo=0;P.cd=1.5;return}
- if(P.hi>=5&&(ult.s<1-1e-6||!ult.bloom)){if(!ult.bloom&&ult.s>=0.7-1e-6)ult.bloom=true;else ult.s=Math.min(1,Math.round(ult.s*20+1)/20);P.hi=0;P.cd=1.5}}/* yük geçince parlama geri gelir; Yüksek'e düşmek için 8 sn kesintisiz takılma gerekir */
+ if(P.lo>=1&&ult.s>0.5+1e-6){if(!ult.cap){P.pr=true;P.pf=fps;P.ps=ult.s;P.pa=P.pt=0}ult.s=Math.max(0.5,Math.round(ult.s*20-(ult.s>1+1e-6?3:2))/20);P.lo=0;P.cd=1.5;return}
+ if(P.hi>=5&&(ult.s<ULTMAX-1e-6||!ult.bloom)){if(!ult.bloom&&ult.s>=0.7-1e-6)ult.bloom=true;else ult.s=Math.min(ULTMAX,Math.round(ult.s*20+(ult.s>=1-1e-6?2:1))/20);P.hi=0;P.cd=1.5}}/* yük geçince parlama geri gelir; Yüksek'e düşmek için 8 sn kesintisiz takılma gerekir */
 // v4.52 Yüksek (masaüstü): sahne ekrandan büyük çizilip küçültülür (x1,5 / x1,25 / x1). Kare 1,5 sn hedefin altına düşerse bir kademe iner;
 // 20 sn boyunca tam hızda kalırsa bir kademe çıkar, çıkınca hemen yine inerse çıkış beklemesi katlanır (en çok 160 sn)
 const ssY={s:1.5,P:{lo:0,hi:0,cd:3,uw:20,su:99}};
@@ -4573,7 +4581,7 @@ function render(dt){
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
  TM.update(car,state==='run'&&!paused);
- qReset(shadowQ);qReset(beamQ);qReset(flashQ);glowN=0;glowNS=0;flameN=0;
+ qReset(shadowQ);qReset(beamQ);qReset(flashQ);glowN=0;glowNS=0;glowNT=0;flameN=0;
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
@@ -4593,7 +4601,7 @@ function render(dt){
  for(const[id,m]of vm)if(!m.userData.alive){freeMesh(m);vm.delete(id)}
  // lamp glows
  if(NIGHT>0.05)for(const[,g]of chunks){const zo=g.position.z;for(const[x,z]of g.userData.lamps)glow(x,9.6,z+zo,NIGHT*1.0,NIGHT*0.75,NIGHT*0.45)}
- qDone(shadowQ);qDone(beamQ);qDone(flashQ);flameG.attributes.position.needsUpdate=true;flameG.attributes.color.needsUpdate=true;flameG.setDrawRange(0,flameN);glowG.attributes.position.needsUpdate=true;glowG.attributes.color.needsUpdate=true;glowG.setDrawRange(0,glowN);glowGS.attributes.position.needsUpdate=true;glowGS.attributes.color.needsUpdate=true;glowGS.setDrawRange(0,glowNS);
+ qDone(shadowQ);qDone(beamQ);qDone(flashQ);flameG.attributes.position.needsUpdate=true;flameG.attributes.color.needsUpdate=true;flameG.setDrawRange(0,flameN);glowG.attributes.position.needsUpdate=true;glowG.attributes.color.needsUpdate=true;glowG.setDrawRange(0,glowN);glowGS.attributes.position.needsUpdate=true;glowGS.attributes.color.needsUpdate=true;glowGS.setDrawRange(0,glowNS);glowGT.attributes.position.needsUpdate=true;glowGT.attributes.color.needsUpdate=true;glowGT.setDrawRange(0,glowNT);
  updCamera(dt);
  if(ckOn&&pm.userData.bike&&pm.userData.bms&&pm.userData.bms.length&&(cfg.pix<2||cfg.pix===3)&&!(isTouch&&(++mirSk&1))){const ud=pm.userData,k=(++mirF)&1,m=ud.bms[k],q=m.userData.q;pm.updateMatrixWorld(true);
   // the camera sits at the glass and looks back past the rider's shoulder; up follows the bike so the picture leans with it

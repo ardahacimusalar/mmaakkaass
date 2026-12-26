@@ -2308,7 +2308,7 @@ function qualStep(P,fps,s,v){s=Math.min(Math.max(s,0),0.25);P.su+=s;P.sd+=s;if(P
 // The old time-based cap at 60 on a 90 Hz screen drew 11 ms and 22 ms frames in turn (stutter). Now: 60 Hz 60, 90 Hz 90, 120 Hz 60, 144 Hz 72;
 // menus 30 on 60/90/120 Hz, with a little hysteresis so k does not flip on a borderline screen. A long pause always lets the next frame through.
 function frameGate(G,t,iv){const dt=t-(G.lt??t);G.lt=t;if(dt>3&&dt<50)G.ri=G.ri?G.ri+(dt-G.ri)*0.05:dt;const x=iv/(G.ri||16.7)+0.25;if(G.iv!==iv||x<G.k-0.1||x>G.k+1.1){G.iv=iv;G.k=Math.max(1,Math.floor(x))}G.c=(G.c||0)+1;if(G.c<G.k&&t-G.d<iv*2)return false;G.c=0;G.d=t;return true}
-function resize(){DET.value=cfg.pix===0||cfg.pix===3?0.75:cfg.pix===1&&!isTouch?0.4:0;const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42,Math.min(devicePixelRatio,isTouch?1.5:2)][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0||cfg.pix===3;{const ms=sh&&!isTouch?4096:2048;/* BF-69: telefonda Ultra da 2048 gölge */if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
+function resize(){DET.value=cfg.pix===0||cfg.pix===3?0.75:cfg.pix===1&&!isTouch?0.4:0;const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42,Math.min(devicePixelRatio,2)][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0||cfg.pix===3;{const ms=sh&&!isTouch?4096:cfg.pix===3&&ult.fx?1024:2048;/* BF-69: telefonda en fazla 2048 */if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
 camera.aspect=innerWidth/innerHeight;camera.far=cfg.pix===3?(isTouch?900:1400):isTouch?640:1100;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
 const hud=$('hud'),hx=hud.getContext('2d');
 addEventListener('resize',resize);
@@ -4139,7 +4139,7 @@ function updChunks(fy,maxBuild){
  for(const[k,g]of chunks)if(k<k0-1||k>k1+1){scene.remove(g);for(const d of g.userData.disp)d.dispose();chunks.delete(k)}
  let b=0;for(let k=k0;k<=k1&&b<maxBuild;k++)if(!chunks.has(k)){buildChunk(k);b++}
  /* v4.41 hız: ot öbekleri yalnız arabanın 240 m çevresinde çizilir; daha uzakta bir pikselden küçükler (üçgenlerin ~%8'i ve 10 çizim) */
- for(const[,g]of chunks){const t=g.userData.tuft;if(t)t.visible=Math.abs(g.userData.y0+CH/2-fy)<(cfg.pix===3?400:240)}
+ for(const[,g]of chunks){const t=g.userData.tuft;if(t)t.visible=Math.abs(g.userData.y0+CH/2-fy)<(cfg.pix===3?(ult.fx?120:400):240)}
 }
 
 // ---- vehicle visuals sync ----
@@ -4273,7 +4273,7 @@ const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1
 // Kazanılan güç görüntüye harcanır: gece ışık parlaması (bloom), 300 m daha uzak manzara, daha berrak hava, telefonda da büyük gölge haritası.
 // İç çözünürlük kare hızına göre kendini ayarlar (x0.5 ile x1); en düşükte de yetmezse önce parlama kapanır, sonra Yüksek ayara inilir.
 const ULTMAX=isTouch?1:1.5;/* v4.53: masaüstünde Ultra x1,5'e kadar büyük çizer (Yüksek'ten keskin), kare 90'ın altına inerse geri iner */
-const ult={s:isTouch?0.7:1.25,rt:null,w:0,h:0,b1:null,b2:null,bw:0,bh:0,bloom:true,P:{lo:0,hi:0,cd:2,bad:0}};
+const ult={s:isTouch?1:1.25,fx:0,rt:null,w:0,h:0,b1:null,b2:null,bw:0,bh:0,bloom:true,P:{lo:0,hi:0,cd:2,bad:0}};
 const blMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},px:{value:new THREE.Vector2()},th:{value:0.7},mode:{value:0}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D tD;uniform vec2 px;uniform float th,mode;varying vec2 vU;
@@ -4322,23 +4322,24 @@ function ultraRender(rad,yaw){
  renderer.getDrawingBufferSize(tmpV2);const W=tmpV2.x,H=tmpV2.y,iw=Math.max(320,Math.round(W*ult.s)),ih=Math.max(180,Math.round(H*ult.s));
  if(!ult.rt||ult.w!==iw||ult.h!==ih){if(ult.rt){if(ult.rt.depthTexture)ult.rt.depthTexture.dispose();ult.rt.dispose()}const ty=HF?THREE.HalfFloatType:THREE.UnsignedByteType;ult.rt=new THREE.WebGLRenderTarget(iw,ih,{samples:isTouch?Math.min(4,MSAA(tmpV2)):MSAA(tmpV2),type:ty})/* BF-69: telefonda en çok 4 örnek */;if(ult.dz!==false&&(renderer.capabilities.isWebGL2||renderer.extensions.has('WEBGL_depth_texture'))){ult.rt.depthTexture=new THREE.DepthTexture(iw,ih);ult.rt.depthTexture.type=THREE.UnsignedIntType;ult.dz=true}/* v4.49 Ultra: derinlik resmi, köşelerde ve araç altlarında gölgelenme (AO) için */ult.w=iw;ult.h=ih;
   const bw=Math.max(64,iw>>2),bh=Math.max(36,ih>>2);if(ult.b1){ult.b1.dispose();ult.b2.dispose()}ult.b1=new THREE.WebGLRenderTarget(bw,bh,{type:ty});ult.b2=new THREE.WebGLRenderTarget(bw,bh,{type:ty});ult.bw=bw;ult.bh=bh}
- REFL.value=1;renderer.setRenderTarget(ult.rt);renderer.render(scene,camera);REFL.value=0;
+ REFL.value=ult.fx?0:1;renderer.setRenderTarget(ult.rt);renderer.render(scene,camera);REFL.value=0;
  const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
- const bs=ult.bloom?Math.min(0.6,Math.max(0,NIGHT-0.15)*0.75+DUSK*0.25):0;/* parlama yalnız akşam ve gece: gündüz stop lambaları kocaman kırmızı leke oluyordu */
+ const bs=ult.bloom&&!ult.fx?Math.min(0.6,Math.max(0,NIGHT-0.15)*0.75+DUSK*0.25):0;/* parlama yalnız akşam ve gece: gündüz stop lambaları kocaman kırmızı leke oluyordu */
  if(bs>0){postQ.material=blMat;const U=blMat.uniforms;
   U.mode.value=0;U.tD.value=ult.rt.texture;U.px.value.set(0.5/iw,0.5/ih);U.th.value=lerp(0.95,0.78,NIGHT);renderer.setRenderTarget(ult.b1);renderer.render(postScene,postCam);
   U.mode.value=1;for(const r of[1,2.2]){U.tD.value=ult.b1.texture;U.px.value.set(r/ult.bw,0);renderer.setRenderTarget(ult.b2);renderer.render(postScene,postCam);
   U.tD.value=ult.b2.texture;U.px.value.set(0,r/ult.bh);renderer.setRenderTarget(ult.b1);renderer.render(postScene,postCam)}}/* iki tur bulanıklaştırma: parlama yuvarlak, kare değil */
  renderer.setRenderTarget(null);postQ.material=upMat;const U=upMat.uniforms;U.tD.value=ult.rt.texture;U.tB.value=ult.b1?ult.b1.texture:null;U.ts.value.set(iw,ih);U.bs.value=bs;
  U.sh.value=Math.max(0.12,0.25+0.5*(1-ult.s));U.nl.value=NIGHT*0.75;U.tZ.value=ult.dz?ult.rt.depthTexture:null;U.ao.value=ult.dz?0.45:0;U.cn.value.set(camera.near,camera.far);U.ps.value=camera.projectionMatrix.elements[5]*0.5;U.asp.value=iw/ih;U.rad.value=rad;U.yaw.value=yaw;renderer.render(postScene,postCam);postQ.material=postMat;renderer.shadowMap.autoUpdate=au}
-// iç çözünürlük: 55 altı 1 sn sürerse %10 in, 58,5 üstü 5 sn sürerse %5 çık; en düşükte (x0.5) 4 sn 50 altıysa önce parlama kapanır, sonra Yüksek'e inilir
+// Telefonda önce efektler azalır. Yük geçince önce çözünürlük toparlanır.
 function ultStep(fps,s){const P=ult.P;s=Math.min(Math.max(s,0),0.25);if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return}
  /* BF-68: ekran 60 Hz değilse (50, 48 Hz ya da kısılmış telefon) çözünürlüğü düşürmek kareyi artırmaz; bir kez dener, artmadıysa geri alır ve o hızı tavan sayar */
- if(P.pr){P.pa+=fps*s;P.pt+=s;if(P.pt<1)return;const av=P.pa/P.pt;P.pr=false;if(av<P.pf*1.05){ult.cap=Math.max(ult.cap||0,P.pf,av);ult.s=P.ps;P.cd=1.5;return}}
+ if(P.pr){P.pa+=fps*s;P.pt+=s;if(P.pt<1)return;const av=P.pa/P.pt;P.pr=false;if(av<P.pf*1.05){ult.cap=Math.max(ult.cap||0,P.pf,av);ult.s=P.ps;if(ult.fx){ult.fx=0;resize()}P.cd=1.5;return}}
  const R=Math.min(isTouch?60:90,ult.cap||90),LO=R*0.917,HI=R*0.975,BAD=Math.min(R,60)*0.833;
  if(fps<LO){P.lo+=s;P.hi=0}else if(fps>=HI){P.hi+=s;P.lo=0;P.bad=0}else{P.lo=Math.max(0,P.lo-s);P.hi=0}
  if(ult.s<=0.5+1e-6){if(fps<BAD)P.bad+=s;else P.bad=Math.max(0,P.bad-s);if(P.bad>=(ult.bloom?4:8)){P.bad=0;P.cd=3;if(ult.bloom){ult.bloom=false}else{cfg.pix=0;saveCfg();resize();for(const f of syncs)f();notify('Ultra bu cihazda akıcı gitmedi, Yüksek ayara geçtim','#ffc24a')}}}
- if(P.lo>=1&&ult.s>0.5+1e-6){if(!ult.cap){P.pr=true;P.pf=fps;P.ps=ult.s;P.pa=P.pt=0}ult.s=Math.max(0.5,Math.round(ult.s*20-(ult.s>1+1e-6?3:2))/20);P.lo=0;P.cd=1.5;return}
+ if(P.lo>=1&&ult.s>0.5+1e-6){if(isTouch&&!ult.fx){ult.fx=1;resize();P.lo=0;P.cd=0.75;return}if(!ult.cap){P.pr=true;P.pf=fps;P.ps=ult.s;P.pa=P.pt=0}ult.s=Math.max(0.5,Math.round(ult.s*20-(ult.s>1+1e-6?3:2))/20);P.lo=0;P.cd=1.5;return}
+ if(isTouch&&ult.fx&&P.hi>=(ult.s<1?1:5)){if(ult.s<1)ult.s=Math.min(1,Math.round(ult.s*10+1)/10);else{ult.fx=0;ult.bloom=true;resize()}P.hi=0;P.cd=0.75;return}
  if(P.hi>=5&&(ult.s<ULTMAX-1e-6||!ult.bloom)){if(!ult.bloom&&ult.s>=0.7-1e-6)ult.bloom=true;else ult.s=Math.min(ULTMAX,Math.round(ult.s*20+(ult.s>=1-1e-6?2:1))/20);P.hi=0;P.cd=1.5}}/* yük geçince parlama geri gelir; Yüksek'e düşmek için 8 sn kesintisiz takılma gerekir */
 // v4.52 Yüksek (masaüstü): sahne ekrandan büyük çizilip küçültülür (x1,5 / x1,25 / x1). Kare 1,5 sn hedefin altına düşerse bir kademe iner;
 // 20 sn boyunca tam hızda kalırsa bir kademe çıkar, çıkınca hemen yine inerse çıkış beklemesi katlanır (en çok 160 sn)

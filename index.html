@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.49</div>
-<script>window.MAKAS_BUILD='202612261103'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.50</div>
+<script>window.MAKAS_BUILD='202612261110'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4257,11 +4257,11 @@ const upMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D tD,tB,tZ;uniform vec2 ts,cn;uniform float bs,sh,rad,yaw,nl,ao,ps,asp;varying vec2 vU;
 float iz(vec2 uv){float z=texture2D(tZ,uv).r*2.-1.;return (cn.y+cn.x-z*(cn.y-cn.x))/(2.*cn.x*cn.y);}
-float sao(){if(ao<0.001)return 1.;float d0=texture2D(tZ,vU).r;if(d0>0.99999)return 1.;float w0=iz(vU),z0=1./w0;if(z0>90.)return 1.;
- vec2 p=1./ts;float wl=iz(vU-vec2(p.x,0.)),wr=iz(vU+vec2(p.x,0.)),wd=iz(vU-vec2(0.,p.y)),wu=iz(vU+vec2(0.,p.y));
+float sao(){if(ao<0.001)return 1.;vec2 p=1./ts,vC=(floor(vU*ts)+0.5)*p;float d0=texture2D(tZ,vC).r;if(d0>0.99999)return 1.;float w0=iz(vC),z0=1./w0;if(z0>90.)return 1.;
+ float wl=iz(vC-vec2(p.x,0.)),wr=iz(vC+vec2(p.x,0.)),wd=iz(vC-vec2(0.,p.y)),wu=iz(vC+vec2(0.,p.y));
  float gx=abs(wr-w0)<abs(w0-wl)?wr-w0:w0-wl,gy=abs(wu-w0)<abs(w0-wd)?wu-w0:w0-wd;
  float r=clamp(0.75*ps/z0,3.*p.y,0.07),occ=0.;
- for(int i=0;i<12;i++){float t=(float(i)+0.5)/12.,a=float(i)*2.39996+0.6;vec2 o=vec2(cos(a)/asp,sin(a))*r*sqrt(t);float w=iz(vU+o),we=w0+gx*o.x/p.x+gy*o.y/p.y;
+ for(int i=0;i<12;i++){float t=(float(i)+0.5)/12.,a=float(i)*2.39996+0.6;vec2 o=vec2(cos(a)/asp,sin(a))*r*sqrt(t),q=(floor((vC+o)*ts)+0.5)*p,d=(q-vC)*ts;float w=iz(q),we=w0+gx*d.x+gy*d.y;
   float dz=1./max(we,1e-6)-1./w;occ+=smoothstep(0.04,0.3,dz)*(1.-smoothstep(1.2,2.6,dz));}
  return 1.-ao*(occ/12.)*(1.-smoothstep(45.,90.,z0));}
 vec3 cr(vec2 uv){vec2 sp=uv*ts,tp=floor(sp-0.5)+0.5,f=sp-tp;

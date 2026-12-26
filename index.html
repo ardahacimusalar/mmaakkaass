@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.54</div>
-<script>window.MAKAS_BUILD='202612261322'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.55</div>
+<script>window.MAKAS_BUILD='202612261526'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4534,7 +4534,7 @@ function drawHUD(){
  drawMinimap(k);
  // crash overlay
  if(state==='crash'){
-  const t=crashT,bkC=isBike(car.si);if(t<0.8&&!bkC){const r=Math.min(1,t/0.18)*Math.min(W,H)*0.42;hx.fillStyle=`rgba(245,245,240,${0.92*clamp(1-(t-0.45)/0.35,0,1)})`;hx.beginPath();hx.ellipse(W/2,H*0.55,r*1.15,r,0,0,TAU);hx.fill()}
+  const t=crashT,bkC=isBike(car.si);if(t<0.65&&!bkC){/* BF-70: airbag flash is a soft glow that fades at the edges and is gone in 0.65 s; the flat 92% cream oval hid the car and read as a rendering bug */const a=0.62*clamp(1-(t-0.2)/0.45,0,1),r=Math.max(1,(0.35+0.65*Math.min(1,t/0.16))*Math.min(W,H)*0.5);hx.save();hx.translate(W/2,H*0.55);hx.scale(1.15,1);const gr=hx.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,`rgba(250,248,240,${a})`);gr.addColorStop(0.55,`rgba(250,248,240,${a*0.55})`);gr.addColorStop(1,'rgba(250,248,240,0)');hx.fillStyle=gr;hx.beginPath();hx.arc(0,0,r,0,TAU);hx.fill();hx.restore()}
   const bl=clamp((t-0.5)/0.6,0,1)*clamp((2.8-t)/0.3,0,1);hx.fillStyle=`rgba(0,0,0,${bl})`;hx.fillRect(0,0,W,H);
   if(t>0.8&&t<2.7){hx.globalAlpha=clamp((t-0.8)/0.3,0,1);txt(bkC?'DÜŞTÜN':'PATLADIN',W/2,H/2,86*k,'#ff3b4e','center');stx((bkC?'Motordan düştün.':'Airbag açıldı.')+(RUN.over?' Kazasız mod bitti, kasadaki puanların yazılıyor…':' Kasadaki puanların duruyor.'),W/2,H/2+48*k,20*k,'#e9f1ff','center');hx.globalAlpha=1}
  }

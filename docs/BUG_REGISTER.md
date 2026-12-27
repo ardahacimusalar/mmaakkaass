@@ -27,6 +27,8 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
+| BF-75 | FC5 ön koyu çıta yeni farların içinden taşıyor | P3 | FIXED | dal bugfix/bf74-fc5-on | PASS — bf74_75.test.mjs |
+| BF-74 | FC5 ön H rozeti "II" gibi görünüyor | P3 | FIXED | dal bugfix/bf74-fc5-on | PASS — bf74_75.test.mjs |
 | BF-72 | Dokunmatik Ultra efektleri yük altında ~8 sn'de bir açılıp kapanıyor | P1 | FIXED | v4.57 | PASS — ultrafx.test.mjs |
 | BF-71 | Dokunmatik Ultra düşük çözünürlükte başlıyor | P1 | FIXED | v4.56 | PASS — ultramobile.test.mjs |
 | BUG-22 | B3 yasaklılar tüm liderlik tablolarından çıkar | P1 | FIXED | v3.84 | PASS — node (lbRank/lbOwnRank); sorgu NOT TESTED |
@@ -70,6 +72,21 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
+
+### BF-75 — FC5 ön koyu çıta yeni farların içinden taşıyor
+- P3 · Araç görünümü · FIXED · dal bugfix/bf74-fc5-on (sürüm numarası v4.58'den sonra verilecek) · Bulan: Bug Finder (Claude), 27.12.2026, Chrome'da yakın açı
+- Sebep: farlar arasındaki koyu çıta ve üstündeki krom kenar W*0.46 genişliğindeydi; yeni farların iç ucu x 0,365'te, kutular far camının içinden görünüyordu.
+- Düzeltme: genişlik 0,72 (yarısı 0,365).
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/bf74_75.test.mjs (52f90b9'da FAIL).
+
+### BF-74 — FC5 ön H rozeti "II" gibi görünüyor
+- P3 · Araç görünümü · FIXED · dal bugfix/bf74-fc5-on · Bulan: Bug Finder (Claude), 27.12.2026, Chrome'da günüz FC5
+- Sebep: hbadge'in parçaları ayrı ayrı kaportaya itiliyordu. Önde kaporta eğik olduğu için yatay çizgi zeminin 1 mm içinde kaldı, sadece iki dikey çizgi göründü. Arkada sorun yoktu.
+- Düzeltme: parçalar aynı yükseklikten çıkıp tek grup (_grp 'hb'+yön) olarak itiliyor, yatay çizgiler sonra yerine kaydırılıyor.
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/bf74_75.test.mjs (52f90b9'da FAIL); tests/shots/render.mjs civic önce/sonra görüntüsünde önde H okunuyor.
+
+### Not — Orta kaliteye geçişte ~1,6 sn donma (düzeltilmedi)
+- Chrome'da Ultra/Yüksek'ten Orta'ya geçerken bir kez ~1,6 sn duruyor. Gölgeler kapanınca malzemeler yeniden derleniyor; v4.56'dan önce de vardı. Ayar değişiminde bir kez oluyor, oyun sırasında değil.
 
 ### BF-72 — Dokunmatik Ultra efektleri yük altında ~8 sn'de bir açılıp kapanıyor
 - P1 · Çizim · FIXED · v4.56 → v4.57 · Bulan: PR #1 incelemesi (Claude), 27.12.2026

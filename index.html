@@ -2895,6 +2895,7 @@ function playerModel(o){let sideMir=null,tubR=null;
  I.push(bxS(W-0.24,0.04,dF-Fr-0.2,0,fl,(dF+Fr+0.2)/2,'#141416'));
  // a closed tub around the cabin, so looking around inside you see trim, not the tyres, the arches or the road:
  // a floor, a firewall, a rear bulkhead, side walls up to the window line and a cap on the inner end of each wheel arch
+ const topL=top;// the body's top line (the tub below has its own 'top')
  {const tub='#121315',xo=W/2-0.07,xi=W/2-0.33,aTop=wr+ra+0.03,Fb=rb[0]-0.06,Ff1=dF+0.05,top=belt-0.035,fy=fl-0.03,
    F0=Fr+ra+0.01,F1=Math.min(Ff1,Ff-ra-0.01),R0=Fr-ra-0.01;tubR={Fb,Ff1,top,xw:W/2+0.06};
   const box=(w,h,l,x,y,F)=>{if(w>0.001&&h>0.001&&l>0.001)I.push(bxS(w,h,l,x,y,F,tub))};
@@ -2908,7 +2909,7 @@ function playerModel(o){let sideMir=null,tubR=null;
   // v4.59 BF-77: a dark cowl panel under the hood's rear edge. From the driver's seat you look over the dash top, through the glass base and
   // under the hood's rear edge into the open engine bay, and saw the road there. The panel sits just under the hood skin (so it never shows
   // from outside) and runs forward far enough that no sight line can get past it.
-  {const c0=dF,c1=Math.min(dF+0.32,Ff-0.05),xc=W/2-0.1;for(let F=c0;F<c1-1e-6;F+=0.04){const Fz=Math.min(F+0.04,c1),yt=Math.min(topAt(top,F),topAt(top,Fz))+BV-0.018;slab(F,Fz,dy-0.14,yt,-xc,xc)}}}
+  {const c0=dF,c1=Math.min(dF+0.32,Ff-0.05),xc=W/2-0.1;for(let F=c0;F<c1-1e-6;F+=0.04){const Fz=Math.min(F+0.04,c1),yt=Math.min(topAt(topL,F),topAt(topL,Fz))+BV-0.018;slab(F,Fz,dy-0.14,yt,-xc,xc)}}}
  // dash body
  I.push(extr([[dF+0.02,dy-0.03],[dF-0.24,dy+0.01],[dF-0.31,dy-0.05],[dF-0.3,dy-0.4],[dF+0.1,dy-0.42]],W-0.2,dash,0.03,0,10));
  I.push(bxS(W-0.3,0.02,0.05,0,dy-0.14,dF-0.305,acc,10));

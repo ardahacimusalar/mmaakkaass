@@ -1,4 +1,4 @@
-// v4.59: fBm dokusu tekrarlanabilir ve dikişsiz; parçacık havuzu sabit boyutlu ve fiziği yalnız okur
+// v4.60: fBm dokusu tekrarlanabilir ve dikişsiz; parçacık havuzu sabit boyutlu ve fiziği yalnız okur
 import fs from 'node:fs';import assert from 'node:assert/strict';
 const h=fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8');
 const cut=(a,b)=>{const i=h.indexOf(a);assert(i>=0,a);const j=h.indexOf(b,i);assert(j>i,b);return h.slice(i,j)};

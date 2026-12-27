@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.59</div>
-<script>window.MAKAS_BUILD='202612271318'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.60</div>
+<script>window.MAKAS_BUILD='202612271417'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2360,7 +2360,7 @@ const roadDetTex=(()=>{const N=256,a=new Float32Array(N*N);
  let m=0;for(const v of a)m+=v;m/=N*N;const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){const v=Math.max(0,Math.min(255,Math.round((0.5+(a[i]-m))*255)));d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}
  const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(isTouch?4:16,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t})();
 const DET={value:0};
-// v4.59: sabit tohumlu, kendini saran çok katmanlı gürültü (fBm), 0-1 arası. Aynı tohum her açılışta aynı deseni verir
+// v4.60: sabit tohumlu, kendini saran çok katmanlı gürültü (fBm), 0-1 arası. Aynı tohum her açılışta aynı deseni verir
 function fbm(N,f0,oct,sd){const a=new Float32Array(N*N);for(let o=0;o<oct;o++){const f=f0<<o,amp=1/(1<<o),g=new Float32Array(f*f);for(let i=0;i<f*f;i++)g[i]=hash(i*7.13+o*311.7+sd);
   for(let y=0;y<N;y++){const fy=y/N*f,iy=Math.floor(fy),ty=fy-iy,sy=ty*ty*(3-2*ty),r0=iy*f,r1=((iy+1)%f)*f;for(let x=0;x<N;x++){const fx=x/N*f,ix=Math.floor(fx),tx=fx-ix,sx=tx*tx*(3-2*tx),i1=(ix+1)%f,p=g[r0+ix]+(g[r0+i1]-g[r0+ix])*sx,q=g[r1+ix]+(g[r1+i1]-g[r1+ix])*sx;a[y*N+x]+=amp*(p+(q-p)*sy)}}}
  let lo=1e9,hi=-1e9;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v}for(let i=0;i<a.length;i++)a[i]=(a[i]-lo)/(hi-lo);return a}
@@ -2458,7 +2458,7 @@ const npcBodyMat=vehLit(new THREE.MeshLambertMaterial({vertexColors:true}),'l');
 // Kabin içinde o ışık yalnız parlaklık olarak alınır, rengi gri kalır (yerin rengi camdan tavana vurmaz)
 intMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_pars_begin>','#include <lights_pars_begin>\nvec3 intHemi(const in HemisphereLight h,const in vec3 n){float w=0.5*dot(n,h.direction)+0.5;vec3 g=vec3(dot(h.groundColor,vec3(0.299,0.587,0.114)));return mix(g,h.skyColor,w);}')
  .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/getHemisphereLightIrradiance\(\s*hemisphereLights\[\s*i\s*\]/g,'intHemi( hemisphereLights[ i ]'));intMat.userData.hemiOk=/intHemi\( hemisphereLights/.test(sh.fragmentShader)};
-surfize(intMat,{m:0.32,c:0.12,n:0.22,far:5});// v4.59: koltuk ve torpido ince pütürlü
+surfize(intMat,{m:0.32,c:0.12,n:0.22,far:5});// v4.60: koltuk ve torpido ince pütürlü
 // shape coordinates: F = forward (front of the car at +L/2), y = height; extruded across the width
 function extr(pts,w,col,bev,x0,steps){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const p=pts[i];if(p.arc)sh.absarc(p.arc[0],p.arc[1],p.arc[2],0,Math.PI,false);else sh.lineTo(p[0],p[1])}sh.closePath();const b=bev??0.05;let g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(0.02,w-2*b),bevelEnabled:b>0,bevelThickness:b,bevelSize:b*0.8,bevelSegments:3,curveSegments:16,steps:steps||1});g.rotateY(Math.PI/2);g.translate(-(w-2*b)/2+(x0||0),0,0);return prim(g,0,0,0,col)}
 function beam(F1,y1,F2,y2,x,tx,ty,col){const dz=-(F2-F1),dy=y2-y1,len=Math.hypot(dz,dy);let g=new THREE.BoxGeometry(tx,ty,len);g.rotateX(Math.atan2(-dy,dz));g.translate(x,(y1+y2)/2,-(F1+F2)/2);return prim(g,0,0,0,col)}
@@ -2607,7 +2607,7 @@ function fres(m,k,f,key,tl){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragment
 fres(paintMat,0.55,0.75,'p',0.15);fres(darkPaintMat,0.8,0.4,'d',0.15);
 const chromeMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:160,specular:0xffffff,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.5});
 const glassMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:170,specular:0xcccccc,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.22,transparent:true,opacity:0.86,depthWrite:false});fres(glassMat,0.7,0.8,'g');// mm v4.08: tinted like real car glass, the cabin shows through only faintly
-const tyreMat=surfize(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),{m:0.3,c:0.25,n:0.2,far:14,tyre:1});/* v4.59: yanakta halka çizgiler, sırtta oluklar */
+const tyreMat=surfize(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),{m:0.3,c:0.25,n:0.2,far:14,tyre:1});/* v4.60: yanakta halka çizgiler, sırtta oluklar */
 const rimMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:120,specular:0xbbbbbb,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.3});
 const _m4=new THREE.Matrix4(),_v0=new THREE.Vector3(),_vd=new THREE.Vector3(),_vu=new THREE.Vector3(0,1,0),_vx=new THREE.Vector3(1,0,0);
 function bxS(w,h,l,x,y,F,col,sx,sz){return prim(new THREE.BoxGeometry(w,h,l,sx||1,1,sz||1),x,y,-F,col)}
@@ -4033,7 +4033,7 @@ function ridge(o){const NA=o.NA||(isTouch?220:360),NR=o.NR||14,P=[],C=[],I=[],Y=
  const u={value:o.haze},ht={value:o.h1},m=new THREE.MeshLambertMaterial({vertexColors:true,fog:true,dithering:true});HZ.push([u,o.haze]);
  // aerial haze: the foot of the range melts into the fog colour (no bright band where the far ground ends), the peaks keep their colour
  m.onBeforeCompile=sh=>{sh.uniforms.hz=u;sh.uniforms.hTop=ht;sh.uniforms.sfT={value:surfTex};sh.uniforms.sfOn=SURF;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vY;varying vec3 vR;').replace('#include <begin_vertex>','#include <begin_vertex>\nvY=position.y;vR=position;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float hz,hTop;varying float vY;uniform sampler2D sfT;uniform float sfOn;varying vec3 vR;').replace('#include <color_fragment>','#include <color_fragment>\nif(sfOn>0.){vec2 q=vR.xz+vR.yy*vec2(.8,.6);vec4 a=texture2D(sfT,q/210.),b=texture2D(sfT,q/67.+.37);diffuseColor.rgb*=1.+(a.a-.5)*.42+(b.b-.5)*.34;}')/* v4.59: fBm, sırtlar düz boyalı durmasın */.replace('#include <fog_fragment>','#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,mix(max(hz,0.92),hz,smoothstep(-4.,hTop*0.42,vY)));\n#endif')};m.customProgramCacheKey=()=>'mmRidge3';
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float hz,hTop;varying float vY;uniform sampler2D sfT;uniform float sfOn;varying vec3 vR;').replace('#include <color_fragment>','#include <color_fragment>\nif(sfOn>0.){vec2 q=vR.xz+vR.yy*vec2(.8,.6);vec4 a=texture2D(sfT,q/210.),b=texture2D(sfT,q/67.+.37);diffuseColor.rgb*=1.+(a.a-.5)*.42+(b.b-.5)*.34;}')/* v4.60: fBm, sırtlar düz boyalı durmasın */.replace('#include <fog_fragment>','#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,mix(max(hz,0.92),hz,smoothstep(-4.,hTop*0.42,vY)));\n#endif')};m.customProgramCacheKey=()=>'mmRidge3';
  const me=new THREE.Mesh(g,m);me.frustumCulled=false;return me}
 const ringK=Math.min(1,camera.far*0.9/960);// phones draw only to 640 m, so the whole range is drawn smaller and closer (it looks the same size)
 function ridgeSet(layers,vis){const gp=new THREE.Group();for(const o of layers)gp.add(ridge(o));gp.scale.setScalar(ringK);gp.visible=vis;scene.add(gp);return gp}
@@ -4059,7 +4059,7 @@ const cloudTex=tex(cvs(512,256,(x,w,h)=>{const base=h*0.74;// v4.32: puffy cumul
  P.sort((a,b)=>b[1]-a[1]);for(const[cx,cy,r]of P){const g=x.createRadialGradient(cx-r*0.2,cy-r*0.3,r*0.1,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(0.55,'rgba(246,249,252,.8)');g.addColorStop(1,'rgba(235,240,247,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()}
  x.globalCompositeOperation='source-atop';const sg=x.createLinearGradient(0,h*0.25,0,base);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.6,'rgba(170,184,204,.25)');sg.addColorStop(1,'rgba(128,144,170,.6)');x.fillStyle=sg;x.fillRect(0,0,w,h);
  x.globalCompositeOperation='destination-out';const cut=x.createLinearGradient(0,base-6,0,base+10);cut.addColorStop(0,'rgba(0,0,0,0)');cut.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=cut;x.fillRect(0,base-6,w,h-base+6);x.globalCompositeOperation='source-over';
- // v4.59: yuvarlak topların kenarını fBm ile kemir: pamuk topu değil, dağınık bulut kenarı
+ // v4.60: yuvarlak topların kenarını fBm ile kemir: pamuk topu değil, dağınık bulut kenarı
  const im=x.getImageData(0,0,w,h),d=im.data,N=256,F=fbm(N,5,5,43);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const o=(y*w+i)*4+3;if(!d[o])continue;const a=d[o]/255,e=clamp((a*1.25-F[(y%N)*N+i%N]*(1.15-a*0.75))/0.55,0,1);d[o]=Math.round(255*a*e*e*(3-2*e))}x.putImageData(im,0,0)}));
 const clouds=new THREE.Group();const cloudMat=new THREE.SpriteMaterial({map:cloudTex,transparent:true,depthWrite:false,fog:false,opacity:0.9});
 for(let i=0;i<22;i++){const a=i/22*TAU+h2(i,1)*0.2,r=545+h2(i,2)*115;const sp=new THREE.Sprite(cloudMat);sp.position.set(Math.cos(a)*r,205+h2(i,3)*185,Math.sin(a)*r);/* v4.37: all clouds in front of the first mountain ring (680+) and higher: a cloud sprite that reached into a mountain was cut off in a straight line */const sc=180+h2(i,4)*220;sp.scale.set(sc*(h2(i,8)<0.5?-1:1),sc*0.42,1);sp.renderOrder=-1;clouds.add(sp)}clouds.scale.setScalar(ringK);scene.add(clouds);
@@ -4265,7 +4265,7 @@ const TM=(()=>{const N=isTouch?800:1600,V=N*4,pos=new Float32Array(V*3),born=new
    quad(q,p,bkM?0.15:0.21,q.a,p.a,t);trail[i]=p;last=t}
   if(hi>=lo){upd(pa,3);upd(ba,1);upd(aa,1)}}}})();
 // ================= parçacıklar =================
-// v4.59: duman, toz, su ve kıvılcım tek sabit havuzda, tek çizimle. Fizikten yalnız okur (kayma, fren, çarpma), hiçbir şeyi değiştirmez.
+// v4.60: duman, toz, su ve kıvılcım tek sabit havuzda, tek çizimle. Fizikten yalnız okur (kayma, fren, çarpma), hiçbir şeyi değiştirmez.
 // Yüksek ve Ultra'da çalışır. Kendi rastgele sayısını kullanır, trafiğin Math.random sırasına dokunmaz
 const FX=(()=>{const N=isTouch?150:600,K=isTouch?0.6:1,X=new Float64Array(N),Y=new Float64Array(N),H=new Float32Array(N),VX=new Float32Array(N),VY=new Float32Array(N),VH=new Float32Array(N),T=new Float32Array(N),D=new Float32Array(N),S0=new Float32Array(N),S1=new Float32Array(N),A=new Float32Array(N),R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),SP=new Uint8Array(N),SD=new Float32Array(N);
  const pos=new Float32Array(N*3),col=new Float32Array(N*4),par=new Float32Array(N*3),vel=new Float32Array(N*3),geo=new THREE.BufferGeometry(),at=[];

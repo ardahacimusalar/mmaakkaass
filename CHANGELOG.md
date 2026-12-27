@@ -4,7 +4,7 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
-## mm v4.59
+## mm v4.60
 - Yüksek ve Ultra'da parçacıklar var: patinaj, kayma ve sert frende lastik dumanı, bankette toz, yağmurda tekerlek arkasından kalkan su, bariyere sürtünce ve çarpışmada kıvılcım. Yağmurda yakındaki trafik de su kaldırıyor. En fazla 600 parçacık, telefonda 150. Fizik, puan ve egzoz alevi aynı.
 - Çim, tarla, çakıl, kum ve beton köprü ayakları düz boya gibi durmuyor: tekrar etmeyen leke, hafif kir ve kabartma var. Dağlarda renk farkı arttı, bulut kenarları dağıldı. Asfalt ve araba boyası aynı.
 - Lastik yanağında ince halkalar ve oluklar, koltuk ve torpidoda hafif pütür var.

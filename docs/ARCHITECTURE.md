@@ -83,7 +83,7 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `carFinish()`: masaüstü Ultra oyuncu arabasının MeshPhysical malzemeleri.
 - `gradeSun()`, `gradeGLSL`: postMat ve upMat'in ortak renk ayarı.
 
-### 2.2b v4.59 yüzey ve parçacıklar (isimle ara)
+### 2.2b v4.60 yüzey ve parçacıklar (isimle ara)
 
 - `fbm()`, `surfTex`: sabit tohumlu, kendini saran gürültü. R,G eğim (normal map), B yükseklik, A geniş leke.
 - `surfize(m,o)`: bir malzemeye renk farkı ve kabartma ekler, var olan `onBeforeCompile` korunur. `o.uv` düz zemin, `o.m` UV'siz parça. `SURF` yalnız Yüksek ve Ultra'da 1.

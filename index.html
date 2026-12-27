@@ -4309,14 +4309,30 @@ let camYaw=0,camFov=64;const tmpV3=new THREE.Vector3(),tmpV2=new THREE.Vector2()
 const post={rt:null,w:0,h:0};
 // v4.37: on a computer 8x edge smoothing where the graphics card has it (4x on very large screens), so poles, mountain lines and spoilers don't look jagged
 const MSAA=v=>cfg.pix===3?Math.min(ult.s>1.1?4:8,renderer.capabilities.maxSamples||4):4;/* v4.53: Ultra ekrandan büyük çizerken 4 örnek yeter *//* v4.41 hız: Yüksek ayarda 4 örnek (8'in yarı belleği, kenarlarda fark çok az); 8 örnek Ultra'da */
-const postMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},rad:{value:0},yaw:{value:0},gr:{value:0},ds:{value:new THREE.Vector2()}},depthTest:false,depthWrite:false,
+// Tek renk dönüşümü. Pozlama, sıcaklık, kontrast, doygunluk ve iki uçtaki renkler.
+const lookU={value:new THREE.Vector4()},tintU={value:new THREE.Vector4()},targetLook=new THREE.Vector4(),targetTint=new THREE.Vector4();
+let lookReady=false;
+function gradeSun(dt,n,d,w,m){
+ const rain=w==='rain'?1:0,fog=w==='fog'||w==='dust'?1:0,desert=m==='col'?1:0,forest=m==='kar'?1:0;
+ const a=lookReady?1-Math.exp(-dt/1.35):1;lookReady=true;
+ targetLook.set(1.07+0.21*n-0.09*rain,0.024+0.16*d-0.08*n-0.075*rain+0.06*desert,1.065-0.13*n-0.13*fog-0.045*rain,0.99+0.07*d-0.2*rain-0.17*fog+0.04*forest);
+ targetTint.set(0.06+0.12*n+0.055*rain,0.042+0.08*d,0.035*forest,0.13-0.07*fog);
+ lookU.value.lerp(targetLook,a);tintU.value.lerp(targetTint,a)}
+const gradeGLSL=`uniform vec4 look,tint;
+vec3 gradeColor(vec3 rgb,vec2 uv){
+ vec3 c=max(rgb,0.)*look.x;float y=dot(c,vec3(.2126,.7152,.0722));
+ c=mix(vec3(y),c,look.w);c=.18*pow(max(c,0.)/.18,vec3(look.z));
+ float t=smoothstep(.015,.52,y),warm=look.y+mix(-tint.x,tint.y,t);
+ c*=vec3(1.+warm,1.+tint.z+.12*warm,1.-warm);
+ vec3 h=max(c-.72,0.);c=min(c,.72)+h/(1.+h*3.4);
+ return c*(1.-tint.w*smoothstep(.42,1.05,length((uv-.5)*vec2(1.3,1.))));}`;
+const postMat=new THREE.ShaderMaterial({uniforms:{look:lookU,tint:tintU,tD:{value:null},rad:{value:0},yaw:{value:0},gr:{value:0},ds:{value:new THREE.Vector2()}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`uniform sampler2D tD;uniform float rad,yaw,gr;uniform vec2 ds;varying vec2 vU;
+ fragmentShader:`${gradeGLSL}\nuniform sampler2D tD;uniform float rad,yaw,gr;uniform vec2 ds;varying vec2 vU;
 void main(){vec2 d=vU-vec2(0.5,0.53);vec4 col;
  if(rad<0.0001&&abs(yaw)<0.00001){if(ds.x>0.){col=(texture2D(tD,vU+ds)+texture2D(tD,vU-ds)+texture2D(tD,vU+vec2(ds.x,-ds.y))+texture2D(tD,vU+vec2(-ds.x,ds.y)))*0.25;}else col=texture2D(tD,vU);}else{float w=smoothstep(0.3,0.85,length(d*vec2(1.5,1.)));vec2 st=d*rad*w;vec4 acc=vec4(0.);float tot=0.;
  for(int i=0;i<10;i++){float t=float(i)/9.;float k=1.-t*0.55;acc+=texture2D(tD,vU-st*t+vec2(yaw*(t-0.5),0.))*k;tot+=k;}col=acc/tot;}
- if(gr>0.){vec3 c=max(col.rgb,0.);float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,1.+0.1*gr);c=0.18*pow(c/0.18,vec3(1.+0.06*gr));
-  c*=1.-0.24*gr*smoothstep(0.42,1.05,length((vU-0.5)*vec2(1.3,1.)));col.rgb=c;}
+ if(gr>0.)col.rgb=gradeColor(col.rgb,vU);
  gl_FragColor=col;
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.;
@@ -4337,9 +4353,9 @@ const blMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},px:{value:new TH
 void main(){if(mode<0.5){vec3 c=(texture2D(tD,vU+px*vec2(-1.,-1.)).rgb+texture2D(tD,vU+px*vec2(1.,-1.)).rgb+texture2D(tD,vU+px*vec2(-1.,1.)).rgb+texture2D(tD,vU+px*vec2(1.,1.)).rgb)*0.25;
   float l=max(c.r,max(c.g,c.b)),e=max(l-th,0.);gl_FragColor=vec4(min(c*(e/max(l,1e-4))/(1.+e),vec3(0.6)),1.);}/* yumuşak eşik + sıkıştırma: farla aydınlanan geniş yüzeyler kocaman leke olmaz, küçük lambalar parlar */
  else{vec3 c=texture2D(tD,vU).rgb*0.227027;c+=(texture2D(tD,vU+px*1.384615).rgb+texture2D(tD,vU-px*1.384615).rgb)*0.316216;c+=(texture2D(tD,vU+px*3.230769).rgb+texture2D(tD,vU-px*3.230769).rgb)*0.07027;gl_FragColor=vec4(c,1.);}}`});
-const upMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},tZ:{value:null},ts:{value:new THREE.Vector2(1,1)},bs:{value:0},sh:{value:0.5},rad:{value:0},yaw:{value:0},nl:{value:0},ao:{value:0},cn:{value:new THREE.Vector2(0.3,1400)},ps:{value:0.8},asp:{value:1.78}},depthTest:false,depthWrite:false,
+const upMat=new THREE.ShaderMaterial({uniforms:{look:lookU,tint:tintU,tD:{value:null},tB:{value:null},tZ:{value:null},ts:{value:new THREE.Vector2(1,1)},bs:{value:0},sh:{value:0.5},rad:{value:0},yaw:{value:0},nl:{value:0},ao:{value:0},cn:{value:new THREE.Vector2(0.3,1400)},ps:{value:0.8},asp:{value:1.78}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`uniform sampler2D tD,tB,tZ;uniform vec2 ts,cn;uniform float bs,sh,rad,yaw,nl,ao,ps,asp;varying vec2 vU;
+ fragmentShader:`${gradeGLSL}\nuniform sampler2D tD,tB,tZ;uniform vec2 ts,cn;uniform float bs,sh,rad,yaw,nl,ao,ps,asp;varying vec2 vU;
 float iz(vec2 uv){float z=texture2D(tZ,uv).r*2.-1.;return (cn.y+cn.x-z*(cn.y-cn.x))/(2.*cn.x*cn.y);}
 float sao(){if(ao<0.001)return 1.;vec2 p=1./ts,vC=(floor(vU*ts)+0.5)*p;float d0=texture2D(tZ,vC).r;if(d0>0.99999)return 1.;float w0=iz(vC),z0=1./w0;if(z0>90.)return 1.;
  float wl=iz(vC-vec2(p.x,0.)),wr=iz(vC+vec2(p.x,0.)),wd=iz(vC-vec2(0.,p.y)),wu=iz(vC+vec2(0.,p.y));
@@ -4370,7 +4386,7 @@ void main(){vec3 c;vec2 d=vU-vec2(0.5,0.53);
  c*=sao();/* v4.49 Ultra: köşe ve temas gölgesi */
  c+=texture2D(tB,vU).rgb*bs;
  c=mix(c,pow(max(c,0.),vec3(0.78))*0.9,nl);/* v4.48: gece karanlık yerler biraz açılır, sahne kapkara olmaz */
- float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,1.1);c=0.18*pow(c/0.18,vec3(1.06));c*=1.-0.24*smoothstep(0.42,1.05,length((vU-0.5)*vec2(1.3,1.)));
+ c=gradeColor(c,vU);
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.;
@@ -4645,7 +4661,7 @@ function drawMinimap(k){
 function render(dt){
  FDT=dt;
  originY=car.y;
- applyLight();cloudMat.color.lerp(scene.fog.color,0.22);/* a little of the air's haze, so a cloud in front of a hazy mountain doesn't look pasted on */rainUpd(dt);envUpd(dt);
+ applyLight();if(cfg.pix===0||cfg.pix===3)gradeSun(dt,NIGHT,DUSK,WX.id,MAP.id);cloudMat.color.lerp(scene.fog.color,0.22);/* a little of the air's haze, so a cloud in front of a hazy mountain doesn't look pasted on */rainUpd(dt);envUpd(dt);
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
  TM.update(car,state==='run'&&!paused);

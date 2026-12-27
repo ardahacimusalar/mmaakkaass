@@ -3225,11 +3225,11 @@ const PDEF=[
     g.dec(-1,0.132,0.031,s*0.422,0.801,'#cbd3da',C,3,0.009);
    }},
   more:g=>{const{S,M,C,L,W,T,gh,Wg,H}=g;
-   const hbadge=(y,dir)=>{g.dec(dir,0.114,0.082,0,y,'#101319',M,1,0.024);
-    for(const s of[-1,1]){g.dec(dir,0.015,0.058,s*0.024,y,'#edf2f7',C,1,0.034);g.dec(dir,0.008,0.077,s*0.055,y,'#bbc4ce',C,1,0.031);g.dec(dir,0.108,0.007,0,y+s*0.039,'#bbc4ce',C,1,0.031)}
-    g.dec(dir,0.048,0.015,0,y,'#edf2f7',C,1,0.034)};
+   const hbadge=(y,dir)=>{const P=[...g.dec(dir,0.114,0.082,0,y,'#101319',M,1,0.024)];
+    for(const s of[-1,1])P.push(...g.dec(dir,0.015,0.058,s*0.024,y,'#edf2f7',C,1,0.034),...g.dec(dir,0.008,0.077,s*0.055,y,'#bbc4ce',C,1,0.031),...g.dec(dir,0.108,0.007,0,y,'#bbc4ce',C,1,0.031).map(q=>q.translate(0,s*0.039,0)));
+    P.push(...g.dec(dir,0.048,0.015,0,y,'#edf2f7',C,1,0.034));for(const q of P)q._grp='hb'+dir};// BF-74: rozetin parçaları aynı yükseklikten başlayıp birlikte kaportaya oturur; önde H'nin yatay çizgisi zeminin içinde kalıyordu
    // the chrome wing joining the headlights, H badge on it, honeycomb grille below
-   g.dec(1,W*0.46,0.06,0,0.705,'#16181b',C,6,0.012);g.dec(1,W*0.46,0.012,0,0.739,'#e2e6ea',C,6,0.016);/* mm v4.09: dark bar between the lamps, chrome edge on top */C.push(bxS(W*0.4,0.014,0.06,0,0.668,g.frontF(0.668)+0.002,'#9aa1a9',8));hbadge(0.705,1);
+   g.dec(1,0.72,0.06,0,0.705,'#16181b',C,6,0.012);g.dec(1,0.72,0.012,0,0.739,'#e2e6ea',C,6,0.016);/* BF-75: çıta farın iç ucunda (x 0,365) biter, far camının içinden kutu gibi taşmaz *//* mm v4.09: dark bar between the lamps, chrome edge on top */C.push(bxS(W*0.4,0.014,0.06,0,0.668,g.frontF(0.668)+0.002,'#9aa1a9',8));hbadge(0.705,1);
    M.push(bxS(W*0.42,0.1,0.05,0,0.605,g.frontF(0.605)+0.005,'#0b0c0e',8));
    for(let r=0;r<3;r++)for(let i=-5;i<=5;i++)M.push(bxS(0.05,0.022,0.012,i*0.064+(r%2?0.032:0),0.575+r*0.03,g.frontF(0.605)+0.028,'#2a2e33'));
    // lower bumper: wide black intake and angular corner vents with fog lamps
@@ -3910,9 +3910,9 @@ function carFinish(u,on,env){
  if(!u.player||u.coated===on)return;u.coated=on;
  if(on&&!carFinish.set){
   const mat=props=>new THREE.MeshPhysicalMaterial({vertexColors:true,envMap:env,...props});
-  const paint=mat({roughness:0.31,metalness:0.28,clearcoat:0.86,clearcoatRoughness:0.16,envMapIntensity:1.12});
+  const paint=mat({roughness:0.31,metalness:0.28,clearcoat:0.86,clearcoatRoughness:0.16,envMapIntensity:0.85});
   paint.onBeforeCompile=s=>{s.vertexShader='varying vec3 paintPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npaintPos=position;');
-   s.fragmentShader='varying vec3 paintPos;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat flake=fract(dot(fract(floor(paintPos*300.)*vec3(.1031,.1137,.0973)),vec3(17.,31.,47.)));roughnessFactor+=.052*(flake-.5)*(1.-smoothstep(.002,.008,length(fwidth(paintPos))));')};
+   s.fragmentShader='varying vec3 paintPos;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat flake=fract(dot(fract(floor(paintPos*300.)*vec3(.1031,.1137,.0973)),vec3(17.,31.,47.)));roughnessFactor+=.052*(flake-.5)*(1.-smoothstep(.002,.008,length(fwidth(paintPos))));').replace('#include <opaque_fragment>','{float Lo=dot(outgoingLight,vec3(.2126,.7152,.0722)),Lb=max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),1e-4);outgoingLight=mix(outgoingLight,diffuseColor.rgb*(Lo/Lb),.8*(1.-smoothstep(.45,.9,Lo)));}\n#include <opaque_fragment>')/* BF-76: gökyüzü yansıması boyayı maviye çekmesin; koyu ve orta tonlar boyanın kendi rengini korur, parlak vernik ışığı beyaz kalır */};
   carFinish.set={paint,glass:mat({roughness:0.096,metalness:0.12,ior:1.52,clearcoat:0.55,clearcoatRoughness:0.11,transparent:true,opacity:0.83,depthWrite:false,envMapIntensity:1.42}),rim:mat({roughness:0.28,metalness:0.72,envMapIntensity:1.32})}}
  const set=on?carFinish.set:null;
  for(const p of [u.body,u.bodyC,u.apil])if(p)p.material=set&&!u.dark?set.paint:u.paint;

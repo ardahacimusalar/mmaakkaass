@@ -27,6 +27,9 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
+| BF-76 | Ultra'da FC5'in koyu gri boyası açık mavi-gri görünüyor (yayına çıkmadan bulundu) | P2 | FIXED | v4.58 | PASS — paintcolor.test.mjs |
+| BF-75 | FC5 ön koyu çıta yeni farların içinden taşıyor | P3 | FIXED | v4.58 | PASS — bf74_75.test.mjs |
+| BF-74 | FC5 ön H rozeti "II" gibi görünüyor | P3 | FIXED | v4.58 | PASS — bf74_75.test.mjs |
 | BF-73 | Telefonda Yüksek, yük altında gölgeyi ~16 sn'de bir küçültüp büyütüyor (yayına çıkmadan bulundu) | P2 | FIXED | v4.58 | PASS — highfx.test.mjs |
 | BF-72 | Dokunmatik Ultra efektleri yük altında ~8 sn'de bir açılıp kapanıyor | P1 | FIXED | v4.57 | PASS — ultrafx.test.mjs |
 | BF-71 | Dokunmatik Ultra düşük çözünürlükte başlıyor | P1 | FIXED | v4.56 | PASS — ultramobile.test.mjs |
@@ -72,6 +75,27 @@ BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla ma
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
 
+### BF-76 — Ultra'da FC5'in koyu gri boyası açık mavi-gri görünüyor
+- P2 · Araç görünümü · FIXED · v4.58 geliştirilirken bulundu, yayına çıkmadı · Bulan: v4.58'i yapan oturum, ölçen Claude (Chrome, masaüstü Ultra, gündüz, 27.12.2026)
+- Belirti: arka panelin ortalama rengi v4.57 Ultra'da 31,29,35, v4.58 Yüksek'te 31,29,36; v4.58 Ultra'da 38,40,53. Araç başka bir renk gibi duruyordu.
+- Sebep: yeni fiziksel boya gökyüzünün mavi yansımasını boyanın rengine karıştırıyordu; pürüzlülük, metaliklik ve vernik ayarı tonu değiştirmedi.
+- Düzeltme: carFinish boyasında ışıklandırmadan sonra koyu ve orta tonlar boyanın kendi tonuna çekilir (%80, parlak vernik ışığı beyaz kalır); ortam yansıması 1,12'den 0,85'e. Sonuç: 40,37,43, Yüksek'le aynı ton, vernik parlaklığıyla biraz açık.
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/paintcolor.test.mjs (b2f1eed'de FAIL). Chrome'da canlı sayfanın kopyasında ölçüldü. NOT TESTED: gece ve yağmurda ayrıca ölçülmedi.
+
+### BF-75 — FC5 ön koyu çıta yeni farların içinden taşıyor
+- P3 · Araç görünümü · FIXED · v4.58 (dal bugfix/bf74-fc5-on, PR #2) · Bulan: Bug Finder (Claude), 27.12.2026, Chrome'da yakın açı
+- Sebep: farlar arasındaki koyu çıta ve üstündeki krom kenar W*0.46 genişliğindeydi; yeni farların iç ucu x 0,365'te, kutular far camının içinden görünüyordu.
+- Düzeltme: genişlik 0,72 (yarısı 0,365).
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/bf74_75.test.mjs (52f90b9'da FAIL).
+
+### BF-74 — FC5 ön H rozeti "II" gibi görünüyor
+- P3 · Araç görünümü · FIXED · v4.58 (dal bugfix/bf74-fc5-on, PR #2) · Bulan: Bug Finder (Claude), 27.12.2026, Chrome'da günüz FC5
+- Sebep: hbadge'in parçaları ayrı ayrı kaportaya itiliyordu. Önde kaporta eğik olduğu için yatay çizgi zeminin 1 mm içinde kaldı, sadece iki dikey çizgi göründü. Arkada sorun yoktu.
+- Düzeltme: parçalar aynı yükseklikten çıkıp tek grup (_grp 'hb'+yön) olarak itiliyor, yatay çizgiler sonra yerine kaydırılıyor.
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/bf74_75.test.mjs (52f90b9'da FAIL); tests/shots/render.mjs civic önce/sonra görüntüsünde önde H okunuyor.
+
+### Not — Orta kaliteye geçişte ~1,6 sn donma (düzeltilmedi)
+- Chrome'da Ultra/Yüksek'ten Orta'ya geçerken bir kez ~1,6 sn duruyor. Gölgeler kapanınca malzemeler yeniden derleniyor; v4.56'dan önce de vardı. Ayar değişiminde bir kez oluyor, oyun sırasında değil.
 ### BF-73 — Telefonda Yüksek, yük altında gölgeyi ~16 sn'de bir küçültüp büyütüyor
 - P2 · Çizim · FIXED · v4.58 geliştirilirken bulundu, yayına çıkmadı · Bulan: Claude, 27.12.2026
 - Sebep: grafik/teknikler dalındaki ilk PF.eco mantığı BF-72 ile aynıydı: geri dönüş beklemesi katlanmıyordu. Tam efektte 44, azaltılmışta 60 kare/sn veren telefonda 10 dakikada 63 geçiş.

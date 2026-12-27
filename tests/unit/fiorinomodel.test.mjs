@@ -36,4 +36,11 @@ ok(fs.readFileSync(root+'sw.js','utf8').includes('./models/fiorino.glb'),'çevri
 ok(g.stick?.kind==='betul'&&g.stick.z>1.84&&g.stick.y>g.plates[1].y,'Betül yazısı plakanın üzerinde');
 const rear=N.tail.attributes.position;let top=0;for(let i=0;i<rear.count;i++)if(Math.abs(rear.getX(i))<.2&&rear.getZ(i)>1.7)top=Math.max(top,rear.getY(i));ok(top>1.55&&top<1.70,'üçüncü stop arka kapıların üzerinde');
 ok(Math.abs(Math.abs(g.wheels[0].F-g.wheels.find(w=>w.front!==g.wheels[0].front).F)-2.51)<.001,'dingil aralığı');
+// Arda: iç kameradan ön direk çok ince görünüyordu. Sürücünün gözünden göz hizasında sola ve sağa taranan ışınlarda direk döşemesi
+// kalın bir dilim kaplasın, ama yan aynalar ve dikiz aynası görünsün.
+{const DS=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),inn=new THREE.Mesh(g.inner,DS),rc=new THREE.Raycaster(),eye=new THREE.Vector3(g.eye.x,g.eye.y,-g.eye.F);
+ const span=side=>{let n=0;for(let yaw=side*15;Math.abs(yaw)<=80;yaw+=side*0.5){const a=yaw*Math.PI/180,b=4*Math.PI/180,v=new THREE.Vector3(-Math.sin(a)*Math.cos(b),Math.sin(b),-Math.cos(a)*Math.cos(b));rc.set(eye,v);const h=rc.intersectObject(inn,false)[0];if(h&&h.distance<1.6&&Math.abs(h.point.x)>.45)n+=.5}return n};
+ const L=span(1),R=span(-1);ok(L>=7&&L<=30&&R>=4&&R<=20,`ön direkler göz hizasında kalın (sol ${L}°, sağ ${R}°)`);
+ const see=t=>{const v=t.clone().sub(eye),d=v.length();rc.set(eye,v.normalize());const h=rc.intersectObject(inn,false)[0];return!h||h.distance>d-0.05};
+ ok(see(new THREE.Vector3(-g.sideMir.x,g.sideMir.y,-g.sideMir.F))&&see(new THREE.Vector3(g.sideMir.x,g.sideMir.y,-g.sideMir.F)),'iki yan ayna da içeriden görünüyor')}
 console.log(bad?bad+' FAIL':'TAMAM');process.exit(bad?1:0);

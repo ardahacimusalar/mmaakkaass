@@ -2,7 +2,7 @@
 
 ## v4.64 · Fiat Fiorino görsel kontrolü
 
-İlk denemede sürücü gözünden 1.891 ışının 6'sı kaputun altından yola çıkıyordu; kaput astarı genişletildi, sonra 0. Arka stopun ortasındaki boşluk ve sürgülü kapı rayının karşı yanda görünen gölgesi giderildi. `tests/unit/fiorinomodel.test.mjs` ışınları, kabin taşmasını, plakayı, yazının yerini ve ayna kasasını denetler.
+İlk denemede sürücü gözünden 1.891 ışının 6'sı kaputun altından yola çıkıyordu; kaput astarı genişletildi, sonra 0. Arka stopun ortasındaki boşluk ve sürgülü kapı rayının karşı yanda görünen gölgesi giderildi. `tests/unit/fiorinomodel.test.mjs` ışınları, kabin taşmasını, plakayı, yazının yerini ve ayna kasasını denetler. Arda iç kamerada ön direği çok ince gördü: dış kabuk tek yüzlü olduğundan içeriden yalnız 1° genişliğinde kod direği görünüyordu. Cam çevresindeki kabuk içeri kaydırılarak döşeme yapıldı (göz hizasında sol 23,5°, sağ 13°); yan aynaların önündeki köşe açık bırakıldı. Aynı test direk genişliğini ve iki yan aynanın görünmesini denetler.
 
 ## v4.62 · Peugeot 106 görsel kontrolü
 

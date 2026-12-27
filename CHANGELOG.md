@@ -8,6 +8,7 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 
 - Fiat Fiorino için Blender'da çizilmiş panelvan gövde: sağda sürgülü kapı ve rayı, çift arka kapı, dik stoplar, üçüncü stop, delikli sac jantlar. "Betül" yazısı, 54 GB 997 plakası, kabin, göstergeler ve aynalar aynı kaldı.
 - 60 metreden sonra sade gövdeye, 50 metreden yakında ayrıntılı gövdeye geçilir. Dosya açılamazsa eski model kullanılır. Sürüş, ses, puan ve hesap kodu aynı kaldı.
+- İç kamerada ön direkler gerçek Fiorino'daki gibi geniş, döşemeli ve aşağıya doğru genişleyen parça; cam kenarında derinliği var. Yan aynalar ve dikiz aynası görünmeye devam eder.
 - Yapı 202612271850.
 
 ## mm v4.63

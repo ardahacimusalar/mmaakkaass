@@ -2313,6 +2313,18 @@ function ecoStep(P,fps,s,v){P.et=(P.et||0)+Math.min(Math.max(s,0),0.25);const n=
  if(n<v&&!P.eco){if(P.eo!=null){const g=P.et-P.eo;P.ew=g<30?Math.min(160,(P.ew||20)*2):g>=120?20:(P.ew||20)}P.eco=true;return v}
  if(n===v&&P.eco&&v===1&&P.hi>=(P.ew||20)){P.eco=false;P.eo=P.et;P.hi=0;P.cd=3}
  return n}
+// Tek yönlü ışık. PCF örneklerini gölge haritasının son %12'sinde yumuşakça söndür.
+THREE.ShaderChunk.shadowmap_pars_fragment=THREE.ShaderChunk.shadowmap_pars_fragment.replace('return shadow;', 'float edge=max(abs(shadowCoord.x-0.5),abs(shadowCoord.y-0.5));return mix(shadow,1.,smoothstep(0.37,0.49,edge));');
+function aimSun(light,sd,x,z,origin,ultra){
+ const sh=light.shadow,cam=sh.camera,r=ultra?32:42;
+ if(cam.right!==r){cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.updateProjectionMatrix()}
+ sh.bias=ultra?-0.00023:-0.00042;sh.normalBias=ultra?0.023:0.035;
+ // Hedefi hareketli dünya başlangıcından önce ışığın iki ekseninde tam piksele oturt.
+ const dx=sd.x*160,dz=sd.z*160,dy=Math.max(0.42,sd.y)*240,len=Math.hypot(dx,dz)||1,u=dz/len,v=-dx/len,k=dy/Math.hypot(len,dy);
+ const step=2*r/sh.mapSize.x,a=x*u+(z-origin)*v,b=(-x*v+(z-origin)*u)*k;
+ const da=Math.round(a/step)*step-a,db=(Math.round(b/step)*step-b)/k;
+ x+=u*da-v*db;z+=v*da+u*db;
+ light.position.set(x+dx,dy,z+dz);light.target.position.set(x,0,z)}
 // Yüksek: küçük ekranlarda 2x, tablette eski oranın üzerine en çok 1,6 MP bütçeyle çık.
 function highDpi(w,h,dpr){return Math.min(dpr,2,Math.max(1.5,Math.sqrt(1600000/Math.max(1,w*h))))}
 function resize(){DET.value=cfg.pix===0||cfg.pix===3?0.75:cfg.pix===1&&!isTouch?0.4:0;const pr=([isTouch?highDpi(innerWidth,innerHeight,devicePixelRatio):Math.min(devicePixelRatio,2),Math.min(devicePixelRatio,1),0.42,Math.min(devicePixelRatio,2)][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0||cfg.pix===3;{const ms=sh&&!isTouch?4096:cfg.pix===3&&ult.fx||isTouch&&cfg.pix===0&&PF.eco?1024:2048;/* BF-69: telefonda en fazla 2048 */if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
@@ -4421,7 +4433,7 @@ function updCamera(dt){
  camFov+=(fov-camFov)*Math.min(1,dt*(camKick>0.05?5:4));camera.fov=camFov;camera.updateProjectionMatrix();
  // headlight spot
  const cf=Math.sin(c.a),cz=-Math.cos(c.a);{const fo=flash&&state!=='ride';spot.intensity=spotBase+(fo?150:0);spot.distance=fo?190:110}spot.position.set(X+cf*1.5,1.1,Z+cz*1.5);spot.target.position.set(X+cf*30,0,Z+cz*30);
- {const sd=skyU.sunDir.value,el=Math.max(0.42,sd.y),tx=X+Math.sin(c.a)*14,tz=Z-Math.cos(c.a)*14;sun.position.set(tx+sd.x*160,el*240,tz+sd.z*160);sun.target.position.set(tx,0,tz)}
+ aimSun(sun,skyU.sunDir.value,X+Math.sin(c.a)*12,Z-Math.cos(c.a)*12,originY,cfg.pix===3);
  ground.position.x=Math.round(camPos.x/16)*16;ground.position.z=Math.round(camPos.z/16)*16;grassTex.offset.set(0,0);{const gx=ground.position.x/16-GSZ/32,gz=-ground.position.z/16-GSZ/32,fr=v=>v-Math.floor(v);groundU.mOff.value.set(fr(gx*0.125),fr(gz*0.125),fr(gx*0.03125),fr(gz*0.03125))}
  for(const k in hillSets)hillSets[k].position.set(camPos.x,0,camPos.z);stars.position.set(camPos.x,0,camPos.z);sky.position.copy(camPos);clouds.position.set(camPos.x,0,camPos.z);
 }

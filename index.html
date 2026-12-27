@@ -3958,6 +3958,9 @@ function fioApply(g,d){
  const lining=new THREE.BufferGeometry();lining.setAttribute('position',new THREE.Float32BufferAttribute(A,3));lining.computeVertexNormals();
  // v4.64: Arda (iç kamera): ön direk çok ince görünüyordu. Kabuk tek yüzlü olduğu için içeriden yalnız ince kod direği görünüyordu.
  // Camın çevresindeki boyalı ve siyah kabuğu (ön direk, kapı üstü, tavan kenarı) 2,2 cm içeri kaydırıp döşeme yap; cam kenarında derinlik veren dönüş yüzü.
+ {const G=g.inner.index?g.inner.toNonIndexed():g.inner,P=G.attributes.position,C=G.attributes.color,L=new THREE.Color(d.int&&(d.int.pillar||d.int.liner)||'#4a4c52'),keep=[];
+  for(let i=0;i<P.count;i+=3){let drop=true;for(let j=i;j<i+3;j++){const x=Math.abs(P.getX(j)),y=P.getY(j),F=-P.getZ(j);if(!(x>.55&&F>.2&&y>1.05&&y<1.62&&Math.abs(C.getX(j)-L.r)+Math.abs(C.getY(j)-L.g)+Math.abs(C.getZ(j)-L.b)<.02))drop=false}if(!drop)keep.push(i,i+1,i+2)}
+  if(keep.length<P.count){const o=new THREE.BufferGeometry();for(const k in G.attributes){const a=G.attributes[k],n=a.itemSize,arr=new a.array.constructor(keep.length*n);keep.forEach((j,q)=>{for(let c=0;c<n;c++)arr[q*n+c]=a.array[j*n+c]});o.setAttribute(k,new THREE.BufferAttribute(arr,n,a.normalized))}g.inner=o}}// eski ince kod direği döşemenin önünde çizgi gibi görünmesin
  g.inner=merge([g.inner,colorize(lining,'#232429'),bxS(1.452,.239,.124,0,.926,1.028,'#232429'),...fioTrim(N)]);
 }
 function fioTrim(N){const D=.022,q=v=>Math.round(v*2e3),key=(x,y,z)=>q(x)+','+q(y)+','+q(z),T=[],nm=new Map(),edges=new Map();

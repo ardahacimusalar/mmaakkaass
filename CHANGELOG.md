@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.69
+- Yağmurda iç kamerada ön cama damla düşer, silecekler çalışır ve geçtikleri yeri temizler (Yüksek ve Ultra, telefon dahil).
+- Bilgisayarda yağmur damlaları ıslak yolda halka açar.
+- Yol tutuşu, hava seçimi, sürüş, ses, puan ve hesap kodu aynı. Orta ve piksel modu değişmedi.
+
 ## mm v4.68
 - Gece, siste ve yağmurda farların ışığı havada görünür (Yüksek ve Ultra). Kendi farın daha zayıf, sana bakan ışık söner, göz almaz.
 - Bilgisayarda sokak lambalarının altında ışık konisi. Ultra'da akşam ve sabah güneş ağaç, dağ ve köprü arasından süzülür.

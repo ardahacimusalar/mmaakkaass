@@ -106,6 +106,12 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `drawCluster` (`civic`, `fe1`): iç kamerada direksiyondan görünen alan bir kubbe; göbek tuvalin y 93 altını, sinyal kolu sağ altı kapatır. Önemli yazı oraya konmaz (`tests/unit/cluster.test.mjs`).
 - Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
 
+### 2.2k v4.69 yağmur ayrıntıları (isimle ara)
+- `WSH`: ön camda damla ve silecek. `geo(g)` ön camı arabanın `g.glass` geometrisinden seçer (gözün önünde, öne ve yukarı bakan üçgenler), sonucu `g.ws` içinde saklar; uv metre cinsindendir. Damlanın silinme zamanı sileceğin sinüs hareketinden hesaplanır, kayıt tutulmaz. `upd` her karede `ckOn` ile çağrılır.
+- `RIP` ve `rRing` (yol gölgelendiricisi): yağmur halkaları, masaüstü, 34 m'ye kadar.
+- Kuruma yapılmadı: hava sürüş içinde değişmiyor, değişseydi `ENV.grip` de (yani fizik) değişirdi.
+- Test: `tests/unit/raindetail.test.mjs`.
+
 ### 2.2j v4.68 ışık huzmeleri (isimle ara)
 - `HZM`: far ve sokak lambası huzmeleri, kameraya dönen şeritler, tek örnekli çizim (masaüstü 160, telefon 24). `start` her karede havanın yoğunluğunu (`k`) hesaplar, `placeVeh` ve lamba döngüsü `add` ile ekler, `done` yükler. Gölgelendiricideki sınırlar (`min`, `clamp`) şart: kenar yumuşatma örnekleri şerit dışına taşar, yoksa siyah çizgi çıkar. Alfaya 0 yazar (ıslak yol yansıması alfayı kullanır).
 - `godRays()`: masaüstü Ultra, çeyrek boy `ult.g1`, güneşe doğru 28 adım; gücü `upMat.gs`. Gece, yağmurda ve güneş arkadayken çalışmaz.

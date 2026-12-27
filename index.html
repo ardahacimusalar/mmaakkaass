@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.61</div>
-<script>window.MAKAS_BUILD='202612271511'</script>
+<script>window.MAKAS_BUILD='202612271639'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2732,23 +2732,20 @@ function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.s
    ctxt(x,Math.round(Math.abs(la)*57.3)+'°',lx,ly+22,20,'#ffffff');ctxt(x,'YATIŞ',lx,ly+42,10,'#8fa0b4')}
   arrow(26,186,-1,s.sL);arrow(486,186,1,s.sR);lamp('ABS',190,186,s.abs,'#ffb02e');lamp('TC',232,186,s.tcs,'#ffb02e');lamp('WC',272,186,s.wc,'#ffb02e');lamp('≡D',314,186,s.beam,'#3d8bff');ctxt(x,s.clock||'',246,72,12,'#8fa0b4');
   clusterTex.needsUpdate=true;return}
- if(style==='civic'||style==='fe1'){// FC5 TFT: the rev counter is one wide arc over the top, digital speed inside it, gear on the right, VTEC on the left.
-  // FE1 keeps the layout in its own blue, red line at 6500, and a turbo boost bar where the FC5 shows VTEC
-  const fe=style==='fe1',rl=fe?6500:8000,cx=256,cy=164,r=112,a0=Math.PI*1.06,a1=Math.PI*1.94,kmax=Math.ceil(s.max/1000),sc=kmax*1000,red=rl/sc,fr=clamp(s.rpm/sc,0,1);
-  if(fe){const g0=x.createLinearGradient(0,0,0,H);g0.addColorStop(0,'#04101f');g0.addColorStop(1,'#000');x.fillStyle=g0;x.fillRect(0,0,W,H)}
-  x.lineCap='butt';x.lineWidth=14;x.strokeStyle='#15181c';x.beginPath();x.arc(cx,cy,r,a0,a1);x.stroke();
-  x.strokeStyle='#5a0d12';x.beginPath();x.arc(cx,cy,r,a0+(a1-a0)*Math.min(1,red),a1);x.stroke();
-  const ae=a0+(a1-a0)*fr,gr=x.createLinearGradient(cx-r,0,cx+r,0);gr.addColorStop(0,fe?'#1f6fff':'#cfe8ff');gr.addColorStop(0.75,fe?'#7fd0ff':'#ffffff');gr.addColorStop(1,'#ff4a4a');
-  x.strokeStyle=fr>red?'#ff2d3c':gr;x.beginPath();x.arc(cx,cy,r,a0,ae);x.stroke();
-  for(let i=0;i<=kmax;i++){const t=i*1000/sc,a=a0+(a1-a0)*t,hot=i*1000>=rl;x.strokeStyle=hot?'#ff4a4a':'#d8dee6';x.lineWidth=3;x.beginPath();x.moveTo(cx+Math.cos(a)*(r-21),cy+Math.sin(a)*(r-21));x.lineTo(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10));x.stroke();
-   ctxt(x,String(i),cx+Math.cos(a)*(r-31),cy+Math.sin(a)*(r-31),13,hot?'#ff6a6a':'#c8d0da')}
-  // digital speed sits low on the left, where nothing covers it at any speed
-  ctxt(x,String(kmh),96,100,44,'#ffffff');ctxt(x,'km/h',96,128,12,'#8fa0b4');
-  x.strokeStyle=s.shift?'#ff2d3c':'#3c4654';x.lineWidth=3;x.strokeRect(396,104,64,66);ctxt(x,gtx,428,139,50,s.shift?'#ff2d3c':'#ffffff');
-  x.fillStyle=s.boost?'#3dd2ff':'#14202a';x.fillRect(400,176,56,4);
-  if(fe){const b=clamp(s.bst||0,0,1);x.fillStyle='#0d1826';x.fillRect(46,150,100,10);x.fillStyle='#3d8bff';x.fillRect(46,150,100*b,10);ctxt(x,'TURBO',96,170,11,b>0.5?'#7fd0ff':'#4a5a6e')}
-  else{const vt=s.rpm>4980&&s.thr>0.25;ctxt(x,'VTEC',96,158,22,vt?'#ff3b3b':'#2a2f36','center',900)}
-  arrow(26,190,-1,s.sL);arrow(486,190,1,s.sR);lamp('ABS',66,190,s.abs,'#ffb02e');lamp('TCS',108,190,s.tcs,'#ffb02e');lamp('VSA',150,190,s.esp,'#ffb02e');lamp('(P)',372,190,s.hb,'#ff3b3b');lamp('≡D',414,190,s.beam,'#3d8bff');
+ if(style==='civic'||style==='fe1'){// FC5 ve FE1 ekranı. Direksiyondan görünen alan bir kubbe: simit köşeleri, göbek alt ortayı, sinyal kolu sağ altı kapatır.
+  // Bu yüzden hız ve vites göbeğin üstünde yan yana, devir yayı kubbenin kenarında, sağ alt boş. FE1 mavi, kırmızı çizgisi 6500'de, VTEC yerine turbo basıncı
+  const fe=style==='fe1',rl=fe?6500:8000,cx=256,cy=132,rx=164,ry=124,a0=Math.PI*1.072,a1=Math.PI*1.928,kmax=Math.ceil(s.max/1000),sc=kmax*1000,red=rl/sc,fr=clamp(s.rpm/sc,0,1),at=t=>a0+(a1-a0)*t;
+  const arc=(d,w,c,p,q)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.ellipse(cx,cy,rx-d,ry-d,0,at(p),at(q));x.stroke()};
+  const g0=x.createRadialGradient(cx,70,10,cx,70,210);g0.addColorStop(0,fe?'#0b2140':'#1d1013');g0.addColorStop(1,'#000');x.fillStyle=g0;x.fillRect(0,0,W,H);x.lineCap='butt';
+  arc(5,11,'#1b2027',0,1);arc(5,11,'#6a1016',red,1);
+  if(fr>0){const gr=x.createLinearGradient(cx-rx,0,cx+rx,0);gr.addColorStop(0,fe?'#1f6fff':'#8fa6bd');gr.addColorStop(0.7,fe?'#7fd0ff':'#ffffff');gr.addColorStop(1,'#ff4a4a');arc(5,11,s.shift||fr>red?'#ff2d3c':gr,0,fr);arc(5,17,'#ffffff',Math.max(0,fr-0.006),fr+0.006)}
+  for(let i=0;i<=kmax;i++){const t=i/kmax,c=Math.cos(at(t)),q=Math.sin(at(t)),hot=i*1000>=rl;x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(cx+c*(rx-11),cy+q*(ry-11));x.lineTo(cx+c*rx,cy+q*ry);x.stroke();
+   ctxt(x,String(i),cx+c*(rx-20),cy+q*(ry-20),13,hot?'#ff6a6a':'#d5dde7')}
+  ctxt(x,String(kmh),226,71,40,'#ffffff','center',800);ctxt(x,'km/h',226,93,10,'#a3b2c4');
+  x.fillStyle=s.shift?'#ff2d3c':fe?'#123a7a':'#7d1219';x.fillRect(273,51,44,42);x.strokeStyle=s.shift?'#ffffff':AC;x.lineWidth=2.5;x.strokeRect(273,51,44,42);ctxt(x,gtx,295,73,36,'#ffffff','center',800);
+  if(fe){const b=clamp(s.bst||0,0,1);x.fillStyle='#0d1826';x.fillRect(78,126,96,8);x.fillStyle='#3d8bff';x.fillRect(78,126,96*b,8);ctxt(x,'TURBO',126,142,10,b>0.5?'#7fd0ff':'#6a7c92')}
+  else ctxt(x,'VTEC',122,132,20,s.rpm>4980&&s.thr>0.25?'#ff3b3b':'#3a4049','center',900);
+  arrow(142,104,-1,s.sL);arrow(370,104,1,s.sR);lamp('≡D',174,104,s.beam,'#3d8bff');lamp('(P)',338,104,s.hb,'#ff3b3b');lamp('ABS',82,156,s.abs,'#ffb02e');lamp('TCS',116,156,s.tcs,'#ffb02e');lamp('VSA',150,156,s.esp,'#ffb02e');
   clusterTex.needsUpdate=true;return}
  // two analog dials for every car, each in that car's own colours: speedometer on the left, rev counter on the right, speed and gear in the middle
  const DS={supra:{face:'#0b0b0d',ring:'#2a2a2e',tick:'#ececec',num:'#f4f4f4',needle:'#ff6a13',cap:'#222'},

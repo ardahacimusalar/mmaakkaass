@@ -96,6 +96,7 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `FC5`, `fc5Load()`: açılıştan sonra modeli yükler, önbellekteki FC5'leri yeni gövdeyle kurdurur. Hata olursa `FC5.n` boş kalır, kod modeli görünür.
 - `fc5Apply(g,def)`: `playerModel` çıktısında dış parçaları değiştirir; kabin, göz, ayna, gösterge ve teker noktaları koddan gelir. Kabin noktaları yeni kabuğun içine sıkıştırılır.
 - `civPaint` ve `carFinish.set.civ`: dokulu boya. `ud.lod`/`ud.isFar`: 60 m'den uzakta sade kopya.
+- `drawCluster` (`civic`, `fe1`): iç kamerada direksiyondan görünen alan bir kubbe; göbek tuvalin y 93 altını, sinyal kolu sağ altı kapatır. Önemli yazı oraya konmaz (`tests/unit/cluster.test.mjs`).
 - Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
 
 ### 2.3 Son (satır 3409–3415)

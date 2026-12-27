@@ -9,6 +9,7 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 - Panel aralıkları normal haritasında, köşe gölgeleri dokuda pişmiş. Yakın model 34 bin üçgen, dosya 1,6 MB.
 - 60 m'den uzaktaki FC5'ler 7 bin üçgenlik sade kopyayla çiziliyor.
 - Kabin, göstergeler, aynalar, plaka, CIVIC yazısı, renk seçimi ve ışıklar aynı yerde çalışıyor. Fizik, hız, ses ve puan değişmedi.
+- FC5 ve FE1 göstergesi yenilendi: vites kutusu direksiyonun ve sinyal kolunun arkasında kalıyordu; hız ve vites artık göbeğin üstünde yan yana, devir yayı daha geniş (`tests/unit/cluster.test.mjs`).
 - Model açılıştan sonra yüklenir. Yüklenemezse eski FC5 görünür, oyun durmaz. Çevrimdışı da çalışır.
 
 ## mm v4.60

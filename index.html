@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.61</div>
-<script>window.MAKAS_BUILD='202612271639'</script>
+<script>window.MAKAS_BUILD='202612271650'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2915,6 +2915,7 @@ function playerModel(o){let sideMir=null,tubR=null;
  I.push(bxS(W-0.24,0.04,dF-Fr-0.2,0,fl,(dF+Fr+0.2)/2,'#141416'));
  // a closed tub around the cabin, so looking around inside you see trim, not the tyres, the arches or the road:
  // a floor, a firewall, a rear bulkhead, side walls up to the window line and a cap on the inner end of each wheel arch
+ const topL=top;// the body's top line (the tub below has its own 'top')
  {const tub='#121315',xo=W/2-0.07,xi=W/2-0.33,aTop=wr+ra+0.03,Fb=rb[0]-0.06,Ff1=dF+0.05,top=belt-0.035,fy=fl-0.03,
    F0=Fr+ra+0.01,F1=Math.min(Ff1,Ff-ra-0.01),R0=Fr-ra-0.01;tubR={Fb,Ff1,top,xw:W/2+0.06};
   const box=(w,h,l,x,y,F)=>{if(w>0.001&&h>0.001&&l>0.001)I.push(bxS(w,h,l,x,y,F,tub))};
@@ -2924,7 +2925,14 @@ function playerModel(o){let sideMir=null,tubR=null;
   for(const sx of[-1,1]){const x0=sx*xo,x1=sx*(xo+0.025);
    slab(F0,F1,fy,top,x0,x1);slab(Fb,Ff1,top-0.012,top,x0,sx*(W/2+0.005));slab(Fb,F0,aTop,top,x0,x1);slab(Fb,R0,fy,top,x0,x1);slab(F1,Ff1,aTop,top,x0,x1);
    slab(Fb,F0,fy,aTop,sx*xi,sx*(xi+0.02));slab(Fb,F0,aTop-0.02,aTop,sx*xi,x0);slab(F1,Ff1,fy,aTop,sx*xi,sx*(xi+0.02));slab(F1,Ff1,aTop-0.02,aTop,sx*xi,x0);
-   for(const F of[Ff,Fr]){const g=new THREE.CylinderGeometry(ra+0.01,ra+0.01,0.012,24,1,false,Math.PI/2,Math.PI);g.rotateZ(Math.PI/2);I.push(prim(g,sx*(W/2-0.31),wr,-F,tub))}}}
+   for(const F of[Ff,Fr]){const g=new THREE.CylinderGeometry(ra+0.01,ra+0.01,0.012,24,1,false,Math.PI/2,Math.PI);g.rotateZ(Math.PI/2);I.push(prim(g,sx*(W/2-0.31),wr,-F,tub))}}
+  // v4.59 BF-77: a dark cowl panel under the hood's rear edge. From the driver's seat you look over the dash top, through the glass base and
+  // under the hood's rear edge into the open engine bay, and saw the road there. The panel sits just under the hood skin (so it never shows
+  // from outside) and runs forward far enough that no sight line can get past it.
+  // It is cut in strips across the car too, so the sculpt's crown lifts each strip with the hood above it.
+  // Neighbouring strips overlap by 6 mm, so no hairline crack shows between them at high resolution.
+  {const c0=dF,c1=Math.min(dF+0.5,L/2-0.45),xc=W/2-0.1,nx=10,o=0.006;for(let F=c0;F<c1-1e-6;F+=0.04){const Fz=Math.min(F+0.04,c1),yt=Math.min(topAt(topL,F),topAt(topL,Fz))+BV-0.009;
+   for(let k=0;k<nx;k++)slab(F>c0?F-o:F,Fz,dy-0.14,yt,-xc+2*xc*k/nx-(k?o:0),-xc+2*xc*(k+1)/nx+(k<nx-1?o:0))}}}
  // dash body
  I.push(extr([[dF+0.02,dy-0.03],[dF-0.24,dy+0.01],[dF-0.31,dy-0.05],[dF-0.3,dy-0.4],[dF+0.1,dy-0.42]],W-0.2,dash,0.03,0,10));
  I.push(bxS(W-0.3,0.02,0.05,0,dy-0.14,dF-0.305,acc,10));

@@ -18,6 +18,9 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 - Lastik yanağında ince halkalar ve oluklar, koltuk ve torpidoda hafif pütür var.
 - Orta ve piksel modu aynı kaldı (bulut kenarı dışında).
 
+## mm v4.59
+- İç kamerada torpidonun ötesinde, kaputun arka kenarının altından yol görünmüyor. Kaputun altına koyu bir panel geldi; dışarıdan görünmüyor. FC5'te fark edildi, bütün arabalarda düzeldi (BF-77).
+
 ## mm v4.58
 - Masaüstü Ultra'da oyuncu arabasının boyası vernikli ve hafif metalik, camı ve jantı daha gerçekçi. Mat parçalar, koyu renk Fiesta ve trafik araçları eski malzemesinde.
 - Renkler saate, havaya ve haritaya göre değişiyor, birkaç saniyede yumuşak geçiyor: akşam sıcak, gece mavi, yağmurda soluk ve soğuk, siste yumuşak. Yüksek ve Ultra'da çalışıyor. HUD ve menü renkleri aynı.

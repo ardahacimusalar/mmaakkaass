@@ -3882,6 +3882,18 @@ function bakeContact(geo,wheels,on){
    const k=1-Math.min(0.4,oc);c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}
   u.contact=c}
  if(u.contact)geo.setAttribute('color',on?u.contact:u.baseColor)}
+// Masaüstü Ultra ve garaj için paylaşılan cila. Trafik ve mat parçalar kendi malzemelerinde kalır.
+function carFinish(u,on,env){
+ if(!u.player||u.coated===on)return;u.coated=on;
+ if(on&&!carFinish.set){
+  const mat=props=>new THREE.MeshPhysicalMaterial({vertexColors:true,envMap:env,...props});
+  const paint=mat({roughness:0.31,metalness:0.28,clearcoat:0.86,clearcoatRoughness:0.16,envMapIntensity:1.12});
+  paint.onBeforeCompile=s=>{s.vertexShader='varying vec3 paintPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npaintPos=position;');
+   s.fragmentShader='varying vec3 paintPos;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat flake=fract(dot(fract(floor(paintPos*300.)*vec3(.1031,.1137,.0973)),vec3(17.,31.,47.)));roughnessFactor+=.052*(flake-.5)*(1.-smoothstep(.002,.008,length(fwidth(paintPos))));')};
+  carFinish.set={paint,glass:mat({roughness:0.096,metalness:0.12,ior:1.52,clearcoat:0.55,clearcoatRoughness:0.11,transparent:true,opacity:0.83,depthWrite:false,envMapIntensity:1.42}),rim:mat({roughness:0.28,metalness:0.72,envMapIntensity:1.32})}}
+ const set=on?carFinish.set:null;
+ for(const p of [u.body,u.bodyC,u.apil])if(p)p.material=set&&!u.dark?set.paint:u.paint;
+ u.glass.material=set?set.glass:u.stockGlass;for(const r of u.rims)r.material=set?set.rim:u.stockRim}
 function makePlayerMesh(g){for(const k of['paint','apil'])if(g[k])g[k]=smoothV(g[k],38);const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
  // BF-56: the low-reflection paint only for a dark Fiesta (the navy it was made for), so a white, red or yellow Fiesta shines like the other cars
@@ -3902,7 +3914,7 @@ function makePlayerMesh(g){for(const k of['paint','apil'])if(g[k])g[k]=smoothV(g
  for(const p of g.plates){const m=new THREE.Mesh(g.plateSty==='civic'?civPlateGeo:plateGeo,plateMat(g.plateTxt,g.plateSty));m.position.set(0,p.y,-p.F);m.rotation.y=p.r;grp.add(m)}
  if(g.stick){const k=g.stick.kind,m=k==='civic'?new THREE.Mesh(civGeo,civMat()):k==='fiesta'?new THREE.Mesh(fiesGeo,fiesMat()):new THREE.Mesh(new THREE.PlaneGeometry(g.stick.w,g.stick.h),(k==='irem'?iremMat():k==='furkan'?furkMat():k==='ayse'?ayseMat():stickMat()).mat);m.position.set(g.stick.x,g.stick.y,g.stick.z);m.rotation.x=g.stick.rx||0;grp.add(m)}
  if(g.heart){const m=new THREE.Mesh(heartGeo,heartMat());m.position.set(g.heart.x,g.heart.y,g.heart.z);grp.add(m)}
- grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,ext,spin:0,player:true};scene.add(grp);return grp}
+ grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,ext,glass,paint:pm,dark:pm===darkPaintMat,rims:wheels.map(w=>w.children[1]),stockGlass:glassMat,stockRim:rimMat,spin:0,player:true};scene.add(grp);return grp}
 function makeVehMesh(g){if(g.bike)return makeBikeMesh(g);if(g.player)return makePlayerMesh(g);if(g.matte&&g.body)g.body=smoothV(g.body,38);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?npcShinyMat:npcBodyMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);
  if(g.matte){const mt=new THREE.Mesh(g.matte,npcBodyMat);mt.castShadow=true;grp.add(mt)}
  const head=new THREE.Mesh(g.head,M_HEAD);const tail=new THREE.Mesh(g.tail,M_TAIL);const L=new THREE.Mesh(g.L,M_IND),R=new THREE.Mesh(g.R,M_IND);L.visible=R.visible=false;grp.add(head,tail,L,R);
@@ -4033,7 +4045,7 @@ for(const o of[sky,clouds,ground,...Object.values(hillSets)])o.traverse(q=>q.lay
 // only the cube picture sees this: a dark asphalt disc under the car, so the lower half of the reflection is road (dark), as in real life, not bright fogged grass
 const envRoad=new THREE.Mesh(new THREE.CircleGeometry(140,48),new THREE.MeshBasicMaterial({color:0x26272b}));envRoad.rotation.x=-Math.PI/2;envRoad.layers.set(5);scene.add(envRoad);
 let envLive=null,envKey='',envT=0;
-function envUpd(dt){const size=(isTouch?64:128)*(cfg.pix===3&&!ult.fx&&NIGHT<0.5?2:1);
+function envUpd(dt){const size=isTouch?(cfg.pix===3&&!ult.fx&&NIGHT<0.5?128:64):cfg.pix===3?256:128;
  if(envRT.width!==size){envRT.setSize(size,size);envT=0;envKey=''}
  envT-=dt;if(envT>0)return;const k=MAP.id+'|'+(WX.id||'')+'|'+Math.round(NIGHT*10)+'|'+Math.round(DUSK*6)+'|'+(state==='menu');if(k===envKey&&envLive)return;envKey=k;envT=0.5;M_HEAD.emissive.setRGB(lerp(0.26,1,NIGHT),lerp(0.24,0.94,NIGHT),lerp(0.2,0.82,NIGHT));M_HEAD.reflectivity=lerp(0.45,0.05,NIGHT);/* v4.48: far camı gündüz krom yansıtıcılı cam, gece tam yanar */
  envCam.position.set(camera.position.x,1.3,camera.position.z);envRoad.position.set(camera.position.x,0.02,camera.position.z);/* at a car's height, not at the camera: in the menu the camera can be high up and the picture would show only fog below */const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const rt=renderer.getRenderTarget();envCam.update(renderer,scene);renderer.setRenderTarget(rt);renderer.shadowMap.autoUpdate=au;
@@ -4234,7 +4246,7 @@ function placeVeh(id,key,g,x,y,ang,o){
  const ud=m.userData,night=NIGHT>0.3;ud.tail.material=o.brk?M_BRAKE:night?M_TAILN:M_TAIL;
  const blink=(simT%0.8)<0.42;const sL=o.sig===-1||o.sig===2,sR=o.sig===1||o.sig===2;ud.L.visible=sL&&blink;ud.R.visible=sR&&blink;
  if(ud.wheels.length){ud.spin-=(o.spd||0)*FDT/(g.wheels[0].y||0.33);for(const w of ud.wheels)w.rotation.set(ud.spin,w.userData.front?-(o.steer||0):0,0)}
- if(ud.player){if(ud.shadeLevel!==cfg.pix){ud.shadeLevel=cfg.pix;for(const part of [ud.body,ud.bodyC])if(part)bakeContact(part.geometry,g.wheels,cfg.pix===0)}const st=o.steer||0,ck=!!o.cockpit;for(const b of ud.brakes)b.rotation.set(0,b.userData.front?-st:0,0);
+ if(ud.player){carFinish(ud,!isTouch&&(cfg.pix===3||cfg.pix===0&&state==='menu'&&!$('garage').classList.contains('hide')),envRT.texture);if(ud.shadeLevel!==cfg.pix){ud.shadeLevel=cfg.pix;for(const part of [ud.body,ud.bodyC])if(part)bakeContact(part.geometry,g.wheels,cfg.pix===0)}const st=o.steer||0,ck=!!o.cockpit;for(const b of ud.brakes)b.rotation.set(0,b.userData.front?-st:0,0);
   ud.drv.visible=ud.arms.visible=!ck||!!o.ride;const sr=-(o.sw??st*5.5);ud.sw.rotation.set(-0.38,0,sr);ud.arms.rotation.set(-0.38,0,clamp(sr,-1.2,1.2));ud.pas.visible=!!o.pass;ud.mir.visible=ck;if(ud.ext)ud.ext.visible=!ck;for(const m of ud.sms)m.visible=ck;if(ud.apil)ud.apil.visible=!ck;if(ud.bodyC){ud.bodyC.visible=ck;ud.body.visible=!ck}
   if(ud.lever){const gp=GPOS(o.gear,o.man);ud.lever.rotation.set(gp[0],0,gp[1]);ud.hbl.rotation.x=o.hb?-0.42:0}}
  else if(ud.inner){ud.inner.visible=!!o.cockpit;if(o.cockpit)ud.sw.rotation.set(-0.38,0,(o.steer||0)*5.5)}
@@ -4286,6 +4298,7 @@ function applyLight(){
  const gloss=cfg.pix===3&&!ult.fx?(1-n)*(1-dk):0;
  paintMat.reflectivity+=0.135*gloss;glassMat.reflectivity+=0.13*gloss;rimMat.reflectivity+=0.17*gloss;npcShinyMat.reflectivity=0.08+0.085*gloss;
  paintMat.specular.setHex(0x808080).multiplyScalar(1+1.25*gloss);paintMat.shininess=120+60*gloss;
+ if(isTouch&&(cfg.pix===0||cfg.pix===3&&ult.fx)){const k=(1-n)*(1-dk);paintMat.reflectivity+=0.085*k;glassMat.reflectivity+=0.09*k;rimMat.reflectivity+=0.1*k}/* telefonda Yüksek: hafif gündüz cilası; Ultra zorlanınca aynı düzeye iner */
  if(cfg.pix===3){scene.fog.near*=1.25;scene.fog.far*=1.4}/* Ultra: hava daha berrak, uzak dağlar ve yol daha uzaktan görünür (sisli havada sis aynı) */
  const wf=WX.fog;{const q=wf?wf[3]*(1-n*0.55):0;for(const[u,b]of HZ)u.value=b+(1-b)*Math.min(1,q*1.15)}if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6;if(WX.id==='rain'){skyU.sunA.value*=0.08;skyU.top.value.lerp(tmpC2.setHex(0x7a828b).multiplyScalar(1-n*0.85),0.8);sun.intensity*=0.55;hemi.intensity*=1.08;cloudMat.color.lerp(tmpC2.setHex(0x5f666e),0.75*(1-n*0.6));cloudMat.opacity=Math.min(0.97,lerp(0.95,0.5,n))}}/* v4.38: rain is overcast: no sun disc, weak shadows, grey heavy clouds */
  else if(MAP.id==='col'){tmpC.lerp(tmpC2.setHex(0xe8d2a8),0.25*(1-n));scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC)}

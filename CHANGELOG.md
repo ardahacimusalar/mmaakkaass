@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.70
+- Bilgisayarda parlak yerler (bulut, beyaz araba, far çevresi) düz beyaza kesilmez. ACES eğrisi yalnız parlak yerlerde çalışır, asfalt ve araba renkleri aynı kalır.
+- Göz alışması: köprü altında ve koyu yerde görüntü yumuşakça biraz açılır, çok ışıkta kısılır.
+- Telefon, Orta ve piksel modunun görüntüsü değişmedi. Sürüş, ses, puan ve hesap kodu aynı.
+
 ## mm v4.69
 
 - Uzak trafik, ağaçlar, evler ve bariyerler sadeleşir. Yüksek ve Ultra ayarlarında kademeli belirme eklendi. Soğuk açılışta siyah yol sorunu için büyük tuval kopyalanır.

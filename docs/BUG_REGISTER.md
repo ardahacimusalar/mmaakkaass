@@ -27,6 +27,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
+| BF-73 | Telefonda Yüksek, yük altında gölgeyi ~16 sn'de bir küçültüp büyütüyor (yayına çıkmadan bulundu) | P2 | FIXED | v4.58 | PASS — highfx.test.mjs |
 | BF-72 | Dokunmatik Ultra efektleri yük altında ~8 sn'de bir açılıp kapanıyor | P1 | FIXED | v4.57 | PASS — ultrafx.test.mjs |
 | BF-71 | Dokunmatik Ultra düşük çözünürlükte başlıyor | P1 | FIXED | v4.56 | PASS — ultramobile.test.mjs |
 | BUG-22 | B3 yasaklılar tüm liderlik tablolarından çıkar | P1 | FIXED | v3.84 | PASS — node (lbRank/lbOwnRank); sorgu NOT TESTED |
@@ -70,6 +71,12 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
+
+### BF-73 — Telefonda Yüksek, yük altında gölgeyi ~16 sn'de bir küçültüp büyütüyor
+- P2 · Çizim · FIXED · v4.58 geliştirilirken bulundu, yayına çıkmadı · Bulan: Claude, 27.12.2026
+- Sebep: grafik/teknikler dalındaki ilk PF.eco mantığı BF-72 ile aynıydı: geri dönüş beklemesi katlanmıyordu. Tam efektte 44, azaltılmışta 60 kare/sn veren telefonda 10 dakikada 63 geçiş.
+- Düzeltme: ecoStep(): dönüş 20 sn akıcı kare ister, 30 sn içinde yine düşerse 40, 80, 160 sn'ye katlanır, 2 dk sorunsuz geçince 20 sn'ye döner. Yüksek yeniden seçilince sıfırlanır.
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/highfx.test.mjs (eski mantık aynı simülasyonda 63 geçiş, sınır 13). NOT TESTED (gerçek iPhone). Makas'a taşınmadı.
 
 ### BF-72 — Dokunmatik Ultra efektleri yük altında ~8 sn'de bir açılıp kapanıyor
 - P1 · Çizim · FIXED · v4.56 → v4.57 · Bulan: PR #1 incelemesi (Claude), 27.12.2026

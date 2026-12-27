@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const src=fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i+1);assert.ok(i>=0&&j>i,a);return src.slice(i,j)};
-const {ecoStep}=Function(cut('function qualStep(','// The old time-based')+cut('function ecoStep(','// Yüksek: küçük')+';return {ecoStep}')();
+const {ecoStep}=Function(cut('function qualStep(','// The old time-based')+cut('function ecoStep(','// Tek yönlü')+';return {ecoStep}')();
 const device=()=>{const P={lo:0,hi:0,cd:0,uw:6,su:99,sd:0};let v=1,flips=0;return{P,get v(){return v},get flips(){return flips},
  run(fps,sec){for(let i=0;i<sec*8;i++){const e=P.eco;v=ecoStep(P,fps,0.125,v);if(!!e!==!!P.eco)flips++}}}};
 {const d=device();d.run(40,2);assert.equal(d.P.eco,true,'önce gölge');assert.equal(d.v,1,'çözünürlük korunur');d.run(40,5);assert.ok(d.v<1,'sonra çözünürlük')}

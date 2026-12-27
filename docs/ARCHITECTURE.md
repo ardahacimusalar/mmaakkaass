@@ -74,6 +74,15 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 | 3266–3371 | **Menüler ve garaj** | `show`, `syncAll`, `buildCars`, `renderOnlineUI`, `openGarage`, ayarlar, duraklatma, sohbet, `renderBoard` |
 | 3372–3408 | Ana döngü | `frame` |
 
+### 2.2a v4.58 grafik eklemeleri (isimle ara)
+
+- `tufts()`, `chunkInstances()`, `tuftUnit`, `lightUnit`: çim ve reflektörler InstancedMesh; ortak geometri parça silinince bırakılmaz, yalnız örnek verisi bırakılır.
+- `aimSun()`: güneş gölgesini gölge haritasının piksel ızgarasına oturtur. Gölge `ShaderChunk.shadowmap_pars_fragment` içinde kenarda söner.
+- `highDpi()`, `ecoStep()`: telefonda Yüksek çözünürlüğü ve yük altında önce gölgeyi azaltma.
+- `bakeContact()`: Yüksek için köşe rengine gömülen temas gölgesi. `contactTex`: araç altı gölgesi.
+- `carFinish()`: masaüstü Ultra oyuncu arabasının MeshPhysical malzemeleri.
+- `gradeSun()`, `gradeGLSL`: postMat ve upMat'in ortak renk ayarı.
+
 ### 2.3 Son (satır 3409–3415)
 
 Service worker kaydı ve yeni sürüm denetimi: `ver.json?<zaman>` okunur, `v` farklıysa ve oyun güvenli durumdaysa (`window.__mkSafe`) sayfa bir kez yenilenir, değilse "Yeni sürüm hazır" notu gösterilir.

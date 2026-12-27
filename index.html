@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.57</div>
-<script>window.MAKAS_BUILD='202612271200'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.58</div>
+<script>window.MAKAS_BUILD='202612271300'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4315,16 +4315,16 @@ let lookReady=false;
 function gradeSun(dt,n,d,w,m){
  const rain=w==='rain'?1:0,fog=w==='fog'||w==='dust'?1:0,desert=m==='col'?1:0,forest=m==='kar'?1:0;
  const a=lookReady?1-Math.exp(-dt/1.35):1;lookReady=true;
- targetLook.set(1.07+0.21*n-0.09*rain,0.024+0.16*d-0.08*n-0.075*rain+0.06*desert,1.065-0.13*n-0.13*fog-0.045*rain,0.99+0.07*d-0.2*rain-0.17*fog+0.04*forest);
- targetTint.set(0.06+0.12*n+0.055*rain,0.042+0.08*d,0.035*forest,0.13-0.07*fog);
+ targetLook.set(1.07+0.21*n-0.09*rain,0.008+0.16*d-0.08*n-0.075*rain+0.06*desert,1.065-0.13*n-0.13*fog-0.045*rain,0.99+0.07*d-0.2*rain-0.17*fog+0.04*forest);
+ targetTint.set(0.06+0.12*n+0.055*rain,0.018+0.08*d,0.035*forest,0.13-0.07*fog);
  lookU.value.lerp(targetLook,a);tintU.value.lerp(targetTint,a)}
 const gradeGLSL=`uniform vec4 look,tint;
 vec3 gradeColor(vec3 rgb,vec2 uv){
  vec3 c=max(rgb,0.)*look.x;float y=dot(c,vec3(.2126,.7152,.0722));
  c=mix(vec3(y),c,look.w);c=.18*pow(max(c,0.)/.18,vec3(look.z));
- float t=smoothstep(.015,.52,y),warm=look.y+mix(-tint.x,tint.y,t);
+ float t=smoothstep(.015,.52,max(c.r,max(c.g,c.b))),warm=look.y+mix(-tint.x,tint.y,t);
  c*=vec3(1.+warm,1.+tint.z+.12*warm,1.-warm);
- vec3 h=max(c-.72,0.);c=min(c,.72)+h/(1.+h*3.4);
+ float m=max(c.r,max(c.g,c.b)),h=max(m-.72,0.);c*=(min(m,.72)+h/(1.+h*3.4))/max(m,1e-4);/* renk oranı korunur: gökyüzü mavi, stop kırmızı kalır */
  return c*(1.-tint.w*smoothstep(.42,1.05,length((uv-.5)*vec2(1.3,1.))));}`;
 const postMat=new THREE.ShaderMaterial({uniforms:{look:lookU,tint:tintU,tD:{value:null},rad:{value:0},yaw:{value:0},gr:{value:0},ds:{value:new THREE.Vector2()}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -4375,7 +4375,7 @@ vec3 rfl(vec3 c){float rf=1.-texture2D(tD,vU).a;if(rf<0.02)return c;float p=1./t
  for(int i=0;i<44;i++){y0=y;y+=st;st*=1.085;if(y>=1.)break;if(texture2D(tD,vec2(vU.x,y)).a>0.97){hit=true;break;}}
  if(!hit)return c;for(int i=0;i<5;i++){float m=(y0+y)*0.5;if(texture2D(tD,vec2(vU.x,m)).a>0.97)y=m;else y0=m;}
  float dd=y-vU.y,ry=y+dd,bl=min(0.002+dd*0.08,0.016);if(ry>0.995)return c;vec3 r=vec3(0.);float wt=0.;
- for(int i=-2;i<=2;i++){vec2 q=vec2(vU.x+float(i)*bl*0.35,ry+float(i)*bl);vec4 t=texture2D(tD,q);float k=step(0.97,t.a)*(3.-abs(float(i)));r+=t.rgb*k;wt+=k;}
+ for(int i=-2;i<=2;i++){vec2 q=vec2(vU.x+float(i)*bl*0.35,ry+float(i)*bl);vec4 t=texture2D(tD,q);float k=step(0.97,t.a)*(3.-abs(float(i)));r+=min(t.rgb,vec3(0.6))*k;wt+=k;/* verniğin ince parlak kenarı ıslak yolda beyaz çizgi olmasın */}
  if(wt<0.5)return c;r/=wt;float f=0.62*rf*exp(-dd*3.)*smoothstep(0.995,0.9,ry);return mix(c,r*0.85,f);}/* v4.48 Ultra: ıslak yolda ekran yansıması; yoldan yukarı tarayıp üstündeki cismin dibini bulur, ona göre aynalar */
 void main(){vec3 c;vec2 d=vU-vec2(0.5,0.53);
  if(rad>0.0001||abs(yaw)>0.00001){float w=smoothstep(0.3,0.85,length(d*vec2(1.5,1.)));vec2 st=d*rad*w;vec3 acc=vec3(0.);float tot=0.;for(int i=0;i<10;i++){float t=float(i)/9.;float k=1.-t*0.55;acc+=texture2D(tD,vU-st*t+vec2(yaw*(t-0.5),0.)).rgb*k;tot+=k;}c=acc/tot;}

@@ -16,4 +16,8 @@ assert.ok(grade(30,0,0,'clr','kar')[6]>0);
 assert.ok(grade(30,0,0,'clr','col')[1]>day[1]);
 assert.equal((src.match(/#include <colorspace_fragment>/g)||[]).length>=2,true);
 assert.ok(src.includes('if(gr>0.)col.rgb=gradeColor(')&&src.includes('c=gradeColor(c,vU)'));
+// Parlak uç bütün kanallarda aynı oranla sıkışır (mavi gökyüzü beyaza, kırmızı stop pembeye kaymaz); yansımada parlak nokta sınırlı.
+assert.ok(src.includes('c*=(min(m,.72)+h/(1.+h*3.4))/max(m,1e-4)'));assert.ok(src.includes('r+=min(t.rgb,vec3(0.6))*k'));
+assert.ok(day[1]+day[5]<.04,'gündüz parlak alan sıcaklığı düşük: '+(day[1]+day[5]));
+assert.ok(src.includes('smoothstep(.015,.52,max(c.r,max(c.g,c.b)))'),'yanan stop gölge sayılmaz');
 console.log('PASS saat, hava, bölge, yumuşak geçiş ve iki kalite');

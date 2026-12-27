@@ -27,6 +27,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
+| BF-71 | Dokunmatik Ultra düşük çözünürlükte başlıyor | P1 | FIXED | v4.56 | PASS — ultramobile.test.mjs |
 | BUG-22 | B3 yasaklılar tüm liderlik tablolarından çıkar | P1 | FIXED | v3.84 | PASS — node (lbRank/lbOwnRank); sorgu NOT TESTED |
 | BUG-23 | plan metninde | — | OPEN | — | — |
 | BUG-24 | C1 FPS ölçümü fizik adımından ayrı | P1 | FIXED | v3.84 | PASS — tests/unit/physfix.test.mjs |
@@ -68,6 +69,18 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
+
+### BF-71 — Dokunmatik Ultra düşük çözünürlükte başlıyor
+- P1 · Çizim · FIXED · v4.55 → v4.56
+- Chrome’da dokunmatik 896×414, DPR 2 ile Test sürüşü aç. Ultra’da öndeki araçların cam ve stop kenarlarını kontrol et.
+- resize() oranı 1,5 ile sınırlıyordu. ult.s başlangıçta 0,7 olduğu için ilk kare 941×435 piksele düşüyordu.
+- Ultra en fazla DPR 2 ve iç ölçek 1 ile başlar. ultStep() önce efektleri azaltır. 48/50 Hz denemesinde hız artmazsa çözünürlüğü ve efektleri geri yükler.
+- PASS — Codex, Node 22, 27.12.2026, tests/unit/ultramobile.test.mjs (önce FAIL). NOT TESTED (gerçek iPhone). Canlıya çıkmadı. Makas’a taşınmadı.
+
+### v4.56 görsel iyileştirmeleri
+- FC5 için altı açı ve fren kontrolü: node tests/shots/render.mjs civic.
+- Gündüz Ultra ve Yüksek’i aynı kamera ile karşılaştır. Boya, cam, jant, temas gölgesi ve trafik yansımasını incele. Gündüz stoplarda büyük leke ve yolda yatay çizgi olmamalı.
+- PASS — Codex, Node 22, tests/unit/ultraday.test.mjs (önce FAIL). Her iki yeni test CI’ın tests/unit/*.test.mjs döngüsünde çalışır.
 
 ## Ayrıntılar
 

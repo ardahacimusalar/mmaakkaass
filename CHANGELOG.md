@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.56
+- FC5’in farları ve C biçimli stopları kaportanın eğrisini izliyor. Tavan çizgisi, rozetler ve çift kollu jantlar güncellendi.
+- Mobil Ultra gerçek piksel oranında başlıyor (en fazla 2). Zorlanınca önce gölge, çim, parlama ve ekran yansıması azalıyor. Yük hafifleyince önce çözünürlük geri geliyor (BF-71).
+- Gündüz Ultra’da araçların boya, cam ve jant yansımaları, güneş vurgusu ve temas gölgesi belirginleşti. Gündüz ekran parlaması kapalı kaldı.
+
 ## mm v4.31
 - Kaput kamerası her arabada kaputun arka kenarına oturuyor (v4.30'da kamera açık kabinin üstündeydi, kaputun yakın yarısı kesiliyor, arasından yol görünüyordu). Yakın düzlem kaput kamerasında 0,05 m. Kaputta açık şerit ve koyu dişler yok: kaput görünümü boyanın gökyüzü yansıması olmadan, gölge almadan çiziliyor. Lamba ışıkları yine gizli. Kalıcı test: tests/unit/hood431.test.mjs.
 

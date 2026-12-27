@@ -22,6 +22,14 @@ ok(['eye','swp','cluster','screen','mirror','sideMir','wheels','lever'].every(k=
 {const m=fc5Mirror(N.rim),r=N.rim;m.computeBoundingBox();r.computeBoundingBox();ok(Math.abs(m.boundingBox.min.x+r.boundingBox.max.x)<1e-4,'sol jant sağ jantın aynası')}
 const mi=g.mirror,back=q=>{let a=[];const p=q.inner.attributes.position;for(let i=0;i<p.count;i++)if(Math.abs(Math.abs(p.getX(i))-.13)<.006&&Math.abs(Math.abs(p.getY(i)-mi.y)-.0375)<.004&&Math.abs(p.getZ(i)+mi.F)<.05)a.push(p.getZ(i));return a};
 ok(back(old).length>0&&JSON.stringify(back(old))===JSON.stringify(back(g)),'dikiz aynasının kasası ekranın arkasında');
+// BF: ayna kasası görünürken arkasındaki sac bölme tüm görüntüyü kapatmasın.
+{const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),rc=new THREE.Raycaster(),origin=new THREE.Vector3(g.mirror.x,g.mirror.y,-g.mirror.F);
+ for(const s of [g,g.far]){
+ const solid=['matte','paint','apil','chrome'].map(k=>new THREE.Mesh(s[k],mat)),glass=new THREE.Mesh(s.glass,mat);
+ let pass=0;for(const x of [-.42,-.27,-.13,.13,.27,.42]){rc.set(origin,new THREE.Vector3(x,1.355,1.85).sub(origin).normalize());rc.near=.2;rc.far=2.7;if(rc.intersectObject(glass,false).length&&!rc.intersectObjects(solid,false).length)pass++}
+ ok(pass===6,'dikiz aynasından iki arka cama görüş '+pass+'/6');
+ rc.set(origin,new THREE.Vector3(0,-.48,1).normalize());ok(rc.intersectObjects(solid,false).some(h=>h.point.z>.4&&h.point.z<.55),'yük bölmesinin alt sacı yerinde')}}
+
 // kabin kabuğun içinde: direk ve döşeme noktaları cam ve gövdenin dışına taşmaz
 {const F0=g.inner.attributes.position;let out=0;const sh=[g.paint,g.apil,g.glass,g.matte].map(q=>new THREE.Mesh(q,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}))),rc=new THREE.Raycaster();for(let k=0;k<F0.count;k+=1){const x=F0.getX(k),y=F0.getY(k),z=F0.getZ(k);if(y<0.6||Math.abs(x)<0.4||z<-0.9||z>1)continue;const s=Math.sign(x);const hit=q=>{rc.set(new THREE.Vector3(2*s,q,z),new THREE.Vector3(-s,0,0));return rc.intersectObjects(sh,false)[0]},h=hit(y)||hit(y-0.012)/* ışın camla çerçeve arasındaki 4 mm'lik basamaktan geçebilir */;if(!h||Math.abs(h.point.x)<Math.abs(x)-0.004)out++}ok(out===0,`kabin parçaları kabuğun içinde (${out} taşan nokta)`)}
 fitPlates(g);ok(g.plates[0].F>1.86&&g.plates[0].F<1.97&&g.plates[1].F<-1.83&&g.plates[1].F>-1.97,`plakalar yüzeyde (${g.plates.map(p=>p.F.toFixed(3))})`);ok(g.plateTxt==='54 GB 997','54 GB 997 plakası korunuyor');

@@ -281,3 +281,7 @@ Test: tests/bh1/cfgmerge.test.mjs, gerçek düğme işleyicisini sahte Firestore
 - BF-12 kök neden: accUser(null) cfg.name'i sıfırlamıyordu; online varlık ve sohbet cfg.name kullanıyor. Düzeltme: çıkışta cfg.name boşaltılıyor (lobide 'Oyuncu', başlatınca 'Misafir' görünür).
 
 BF-12 inceleme notu (Mmaakkaass test görevi): çıkış satırı hiç giriş yapmamış misafirin adını da siliyordu, lobide "Misafir" yerine "Oyuncu" görünüyordu. Artık çıkışta (ya da süresi dolmuş oturumla açılışta) hesabın adı "Misafir" olur, misafirin adına dokunulmaz. Test: tests/bh1/cikisad.test.mjs 4/4 (önce 2/4), oturum3 5/5.
+
+### v4.68 · Fiorino dikiz aynası
+
+Yük bölmesinin tek parça sacı arka görüşü kapatıyordu. models/fiorino.py iki kademede de çerçeve ve alt sac üretir. tests/unit/fiorinomodel.test.mjs ayna ile iki arka cam arasında altı ışını ve alt sacı denetler.

@@ -177,3 +177,7 @@ src/
 7. sw.js önbellek listesine (`CORE`) yeni dosyalar eklenir; çevrimdışı açılış tekrar test edilir.
 
 Her adımda: mm'de önce, sonra Makas; `check_syntax.mjs` çok dosyalı yapıya göre güncellenir (her `src/**/*.js` için `node --check`).
+
+### v4.68 · Fiorino dikiz aynası
+
+Yük bölmesinin tek parça sacı arka görüşü kapatıyordu. models/fiorino.py iki kademede de çerçeve ve alt sac üretir. tests/unit/fiorinomodel.test.mjs ayna ile iki arka cam arasında altı ışını ve alt sacı denetler.

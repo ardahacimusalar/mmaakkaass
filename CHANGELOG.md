@@ -4,6 +4,10 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.68
+
+- Fiorino yük bölmesine çerçeveli görüş açıklığı eklendi. İç aynada arka camlardan yol görünüyor.
+
 ## mm v4.67
 
 - Bilgisayarda Yüksek ve Ultra'da hacimli bulutlar: güneşe bakan kenar parlak, altı gölgeli, yavaşça akıyor. Akşam turuncu kenarlı, yağmurda alçak ve koyu, çölde seyrek. Arabada da yansıyor, yıldızlar bulutun arkasında kalıyor.

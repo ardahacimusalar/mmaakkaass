@@ -1,11 +1,11 @@
 // Makas service worker: the game opens offline for solo play after the first visit.
-const V='mmaakkaass-202612271710';
+const V='mmaakkaass-202612271735';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const CDN=['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'];
 // kurulum: gerekli her dosya ya ağdan (HTTP önbelleği atlanarak) ya da önceki sürümün önbelleğinden gelmeli.
 // biri bile eksikse kurulum başarısız olur; tarayıcı eski çalışan sürümü ve onun önbelleğini korur, sonra yeniden dener.
-// FC5 ve 106 modelleri: yoksa oyun kod modeliyle açılır, bu yüzden kurulumu durdurmaz
-const EXTRA=['./models/fc5.glb','./models/p106.glb','./models/gltf-loader.js'];
+// FC5, 106 ve Fiorino modelleri: yoksa oyun kod modeliyle açılır, bu yüzden kurulumu durdurmaz
+const EXTRA=['./models/fc5.glb','./models/p106.glb','./models/fiorino.glb','./models/gltf-loader.js'];
 async function fill(c){await c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})));
  for(const u of CDN){try{await c.add(u)}catch(err){const old=await caches.match(u);if(!old)throw err;await c.put(u,old)}}
  for(const u of EXTRA){try{await c.add(new Request(u,{cache:'reload'}))}catch(err){const old=await caches.match(u);if(old)await c.put(u,old)}}}

@@ -90,6 +90,12 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `concMat` beton, `kirMat` direk, ağaç ve bariyer. Köprü ve pit yapısı `buildChunk()` içinde ayrı `K` listesinde birleşir.
 - `FX`: tek parçacık havuzu (600, telefonda 150), tek çizim. `FX.update` render'da, `FX.rail` ve `FX.hit` update'te çağrılır. Fizik değerlerini yalnız okur, `Math.random` kullanmaz.
 
+### 2.2e v4.63 Fiat Fiorino
+
+- `models/fiorino.py` gövdeyi çizer (`blender -b --factory-startup -P models/fiorino.py`), pişirme ve dışa aktarma `models/fc5_out.py` ile ortaktır. Oyuna yalnız `models/fiorino.glb` iner.
+- `FIO`, `fioApply(g,d)`, `fioPaint`: `fc5Load` üçüncü `loadShell` çağrısıyla yükler. Kabin noktaları yeni kabuğun içine alınır, kaputun altına koyu astar eklenir. Dosya yoksa kod modeli kalır.
+- Yakın GLB 28.074, uzak 4.408 üçgen, 1,3 MB. Testler `tests/unit/fiorinomodel.test.mjs`, `node tests/shots/render.mjs fiorino`, `node tests/sw.test.mjs`.
+
 ### 2.2d v4.62 Peugeot 106
 
 - `blender -b --factory-startup -P models/p106.py` modeli çizer. Paylaşılan `models/fc5_out.py` Cycles ile gölgeyi pişirir ve panel çizgilerinden normal haritasını çıkarır. `models/p106.blend` kaynak dosyadır. Oyuna yalnız `models/p106.glb` iner.

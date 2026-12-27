@@ -1,5 +1,9 @@
 # Bug kaydı
 
+## v4.63 · Fiat Fiorino görsel kontrolü
+
+İlk denemede sürücü gözünden 1.891 ışının 6'sı kaputun altından yola çıkıyordu; kaput astarı genişletildi, sonra 0. Arka stopun ortasındaki boşluk ve sürgülü kapı rayının karşı yanda görünen gölgesi giderildi. `tests/unit/fiorinomodel.test.mjs` ışınları, kabin taşmasını, plakayı, yazının yerini ve ayna kasasını denetler.
+
 ## v4.62 · Peugeot 106 görsel kontrolü
 
 Yeni modelin ilk denemesinde arka döşeme bagajdan görünüyordu. Kabin sınırları daraltıldı. `tests/unit/p106model.test.mjs` yan yüzlerde 21 taşma buldu, düzeltmeden sonra 0. Sürücü gözünden 1.891 ışın kaput ve kapı altını denetler. Bagaj yazısının ters gölgesini önlemek için 106'nın krom parçaları simetrik gölge pişirimine katılmaz. İç kamerada ilk entegrasyon üç sarı göstergeyi kaybetti ve ayna kasasını yansımanın önüne taşıdı. Aynı test eski modeldeki gösterge noktalarıyla ayna kasasının konumunu da karşılaştırır. Gözle kontrol için Test sürüşünde kamerayı arkaya çevirip stopların arasına ve sağdaki 106 yazısına bakılır.

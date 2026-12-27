@@ -90,6 +90,13 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `concMat` beton, `kirMat` direk, ağaç ve bariyer. Köprü ve pit yapısı `buildChunk()` içinde ayrı `K` listesinde birleşir.
 - `FX`: tek parçacık havuzu (600, telefonda 150), tek çizim. `FX.update` render'da, `FX.rail` ve `FX.hit` update'te çağrılır. Fizik değerlerini yalnız okur, `Math.random` kullanmaz.
 
+### 2.2d v4.62 Peugeot 106
+
+- `blender -b --factory-startup -P models/p106.py` modeli çizer. Paylaşılan `models/fc5_out.py` Cycles ile gölgeyi pişirir ve panel çizgilerinden normal haritasını çıkarır. `models/p106.blend` kaynak dosyadır. Oyuna yalnız `models/p106.glb` iner.
+- `fc5Load` menü açılınca iki bağımsız `loadShell` çağrısı başlatır. Ayrı doku ve malzemeler renklerin karışmasını önler. Yüklenemeyen model kendi kod gövdesine döner. İki GLB de servis çalışanının isteğe bağlı önbelleğindedir.
+- `p106Apply` kabini yeni gövdenin sınırlarına alır. Kamera, gösterge, aynalar ve dingil konumlarını kod modelinden alır. Motor, hafifletme ve jant parçalarını iki uzaklık düzeyine de ekler. 60/50 m geçişi FC5 ile ortaktır.
+- Dört tekerlekle GLB geometrisi 34.106 / 5.390 üçgen. Oyun kabini ve modifiye parçaları bu sayılara eklenir. Testler `tests/unit/p106model.test.mjs`, `node tests/shots/render.mjs p106` ve `node tests/sw.test.mjs`.
+
 ### 2.2c v4.61 Civic FC5 Blender gövdesi (isimle ara)
 - `models/fc5.py` + `fc5_out.py`: gövdeyi çizen betik. `blender -b --factory-startup -P models/fc5.py` → `fc5.glb` ve `fc5.blend` (Blender 4.5 LTS, yaklaşık 1,5 dk). Gövde tek yüzeydir; far, ızgara, cam ve stop bölgeleri bu yüzeyden kesilir. Köşe gölgesi Cycles ile pişirilir, panel aralıklarının normal haritası betikteki çizgilerden hesaplanır.
 - `models/gltf-loader.js`: three r160 GLTFLoader; `THREE` nesnesini dışarıdan alır, import map gerekmez.

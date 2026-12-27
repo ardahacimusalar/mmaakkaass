@@ -1,5 +1,6 @@
 # fc5.py'nin ikinci yarısı: AO pişirme, normal haritası, .glb/.blend çıktısı ve deneme görüntüsü
 import time
+MODEL = globals().get('MODEL', 'fc5')
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.render.threads_mode = 'FIXED'; sc.render.threads = max(2, (os.cpu_count() or 4)//2)
 def mat(name, col=None, rough=.35, metal=0, tint=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; a = m.node_tree.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Color'
@@ -32,6 +33,8 @@ t0 = time.time(); AO = np.ones((TH, TW), np.float32); bi = bpy.data.images.new('
 nt = MT['paint'].node_tree; tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = bi; nt.nodes.active = tn
 sc.cycles.samples = 8 if FAST else 48; bpy.ops.object.select_all(action='DESELECT')
 # aynalı yarı aynı dokuya düşer: yalnız sağ yarıyı pişir
+# 106 bagaj yazısının gölgesi simetrik UV ile ters tarafta tekrarlanmasın.
+if MODEL == 'p106': main['chrome'].hide_render = True
 bk = []
 for k in ('paint', 'apil'):
     o = main[k].copy(); o.data = o.data.copy(); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().x < 0 or max(l[bm.loops.layers.uv.active].uv.x for l in f.loops) < .004], context='FACES'); bm.to_mesh(o.data); bm.free(); bpy.context.collection.objects.link(o); o.select_set(True); main[k].hide_render = True; bk.append(o)
@@ -39,12 +42,13 @@ for k in ('paint', 'apil'):
 bpy.context.view_layer.objects.active = bk[0]; bpy.ops.object.bake(type='AO', margin=8, use_clear=False)
 px = np.empty(TW*TH*4, np.float32); bi.pixels.foreach_get(px); AO = px.reshape(TH, TW, 4)[..., 0]; print('AO', round(time.time()-t0, 1), 'sn', AO.min(), AO.mean())
 for o in bk: bpy.data.objects.remove(o)
+if MODEL == 'p106': main['chrome'].hide_render = False
 for k in ('paint', 'apil'): main[k].hide_render = False
 for _ in range(2): AO = (AO+np.roll(AO, 1, 0)+np.roll(AO, -1, 0)+np.roll(AO, 1, 1)+np.roll(AO, -1, 1))/5
 AO = np.clip(.30+.70*np.clip(AO*1.08, 0, 1), 0, 1); MAP = AO*(1-.80*H); MAP[:6, :6] = .5; NRM[:6, :6] = (.5, .5, 1)
-IM = {'fc5_ao': img('fc5_ao', MAP), 'fc5_normal': img('fc5_normal', NRM)}
+IM = {MODEL+'_ao': img(MODEL+'_ao', MAP), MODEL+'_normal': img(MODEL+'_normal', NRM)}
 nt.nodes.remove(tn)
-b = nt.nodes['Principled BSDF']; ta = nt.nodes.new('ShaderNodeTexImage'); ta.image = IM['fc5_ao']; tb = nt.nodes.new('ShaderNodeTexImage'); tb.image = IM['fc5_normal']; nm = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(tb.outputs[0], nm.inputs['Color']); nt.links.new(nm.outputs[0], b.inputs['Normal'])
+b = nt.nodes['Principled BSDF']; ta = nt.nodes.new('ShaderNodeTexImage'); ta.image = IM[MODEL+'_ao']; tb = nt.nodes.new('ShaderNodeTexImage'); tb.image = IM[MODEL+'_normal']; nm = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(tb.outputs[0], nm.inputs['Color']); nt.links.new(nm.outputs[0], b.inputs['Normal'])
 mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; mx.inputs[6].default_value = (*hexc('#4b4f55'), 1); nt.links.new(ta.outputs[0], mx.inputs[7])
 def cam(name, loc, at, lens=50):
     c = bpy.data.objects.new(name, bpy.data.cameras.new(name)); c.data.lens = lens; c.location = loc; c.rotation_euler = (Vector(at)-Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); bpy.context.collection.objects.link(c); return c
@@ -61,9 +65,9 @@ for o in wheels: o.hide_render = False
 bpy.ops.object.select_all(action='DESELECT')
 for D in (main, far):
     for o in D.values(): o.hide_render = False; o.hide_set(False); o.select_set(True)
-bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, 'fc5.glb'), export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_image_format='JPEG', export_jpeg_quality=88, export_vertex_color='NAME', export_vertex_color_name='Color', export_animations=False, export_skins=False, export_morph=False)
+bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, MODEL+'.glb'), export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_image_format='JPEG', export_jpeg_quality=88, export_vertex_color='NAME', export_vertex_color_name='Color', export_animations=False, export_skins=False, export_morph=False)
 for D in (far,):
     for o in D.values(): o.hide_render = True; o.hide_set(True)
 for i in IM.values(): i.pack()
-bpy.context.preferences.filepaths.save_version = 0; bpy.data.orphans_purge(do_recursive=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'fc5.blend'), compress=True)
-print('GLB', os.path.getsize(os.path.join(HERE, 'fc5.glb'))//1024, 'KB', 'BLEND', os.path.getsize(os.path.join(HERE, 'fc5.blend'))//1024, 'KB')
+bpy.context.preferences.filepaths.save_version = 0; bpy.data.orphans_purge(do_recursive=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, MODEL+'.blend'), compress=True)
+print('GLB', os.path.getsize(os.path.join(HERE, MODEL+'.glb'))//1024, 'KB', 'BLEND', os.path.getsize(os.path.join(HERE, MODEL+'.blend'))//1024, 'KB')

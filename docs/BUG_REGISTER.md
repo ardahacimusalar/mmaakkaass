@@ -1,5 +1,9 @@
 # Bug kaydı
 
+## v4.62 · Peugeot 106 görsel kontrolü
+
+Yeni modelin ilk denemesinde arka döşeme bagajdan görünüyordu. Kabin sınırları daraltıldı. `tests/unit/p106model.test.mjs` yan yüzlerde 21 taşma buldu, düzeltmeden sonra 0. Sürücü gözünden 1.891 ışın kaput ve kapı altını denetler. Bagaj yazısının ters gölgesini önlemek için 106'nın krom parçaları simetrik gölge pişirimine katılmaz. İç kamerada ilk entegrasyon üç sarı göstergeyi kaybetti ve ayna kasasını yansımanın önüne taşıdı. Aynı test eski modeldeki gösterge noktalarıyla ayna kasasının konumunu da karşılaştırır. Gözle kontrol için Test sürüşünde kamerayı arkaya çevirip stopların arasına ve sağdaki 106 yazısına bakılır.
+
 Her bug için önce yeniden üreten test yazılır (`AGENTS.md` madde 4). Bu dosya planın bug kayıt biçimini izler. Planın tam metni bu depoya kopyalanmadı: aşağıda başlığı "plan metninde" yazan maddelerin başlık ve ayrıntıları plan metninden (Arda'nın 19 Aralık 2026 mesajı) bu dosyaya aktarılmalıdır. Numaralar planınkiyle aynıdır.
 
 ## Biçim

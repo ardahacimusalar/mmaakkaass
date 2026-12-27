@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.64</div>
-<script>window.MAKAS_BUILD='202612271850'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.65</div>
+<script>window.MAKAS_BUILD='202612271919'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2604,7 +2604,32 @@ const paintMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:120,spec
 const darkPaintMat=Object.assign(paintMat.clone(),{specular:new THREE.Color(0x4a4c56),reflectivity:0.06});
 // v4.48 araç görünüşü: boya ve camda yansıma bakış açısına göre değişir (Fresnel). Dik bakınca boyanın kendi rengi, yana yatık yüzeylerde gökyüzü ve çevre parlar, gerçek araba cilası gibi.
 function fres(m,k,f,key,tl){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <envmap_fragment>',THREE.ShaderChunk.envmap_fragment.replace('vec4 envColor = textureCube( envMap, vec3( flipEnvMap * reflectVec.x, reflectVec.yz ) );',tl?'vec3 mmRv=reflectVec;mmRv.y-='+tl.toFixed(3)+'*(1.-abs(mmRv.y));mmRv=normalize(mmRv);vec4 envColor=textureCube(envMap,vec3(flipEnvMap*mmRv.x,mmRv.yz));':'$&').replace(/specularStrength \* reflectivity/g,'specularStrength*clamp(reflectivity*'+k.toFixed(3)+'+pow(1.-clamp(dot(normal,normalize(-vViewPosition)),0.,1.),5.)*'+f.toFixed(3)+',0.,0.92)'))};m.customProgramCacheKey=()=>'fr'+key}
-const fioPaint=paintMat.clone();fres(fioPaint,0.55,0.75,'p',0.15);
+// v4.65: Arda: Fiorino'nun kendi rengi üstüne her renkten kalp kaplaması, rastgele dağılmış ve gövdeye sarılmış; "Betül" en üstte; renk değişince yalnız alt boya değişir.
+// Kalpler araç koordinatında çizilir (dokuya bağlı değil): yakın ve uzak gövde, kod modeli, garaj resmi ve çevrimiçi rakipler aynı deseni görür. Yalnız 'hm' işaretli boya köşelerinde (cam, far, plaka, lastik, siyah plastik temiz).
+const HEART_FS=`varying vec3 fhP;varying vec3 fhN;varying float fhM;
+float fhH(vec2 c){return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);}
+float fhSd(vec2 p){p.x=abs(p.x);if(p.y+p.x>1.)return length(p-vec2(.25,.75))-.35355;vec2 a=p-vec2(0.,1.),b=p-.5*max(p.x+p.y,0.);return sqrt(min(dot(a,a),dot(b,b)))*sign(p.x-p.y);}
+const vec3 FHP[10]=vec3[10](vec3(.91,.07,.18),vec3(1.,.37,.69),vec3(.84,.12,.84),vec3(.48,.24,.88),vec3(.12,.44,.95),vec3(.09,.78,.85),vec3(.17,.76,.31),vec3(.65,.89,.18),vec3(1.,.84,.12),vec3(1.,.48,.1));
+vec4 fhLayer(vec2 uv,float sd,float aa){const float S=.21;vec2 g=floor(uv/S);vec4 o=vec4(0.);
+ for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 k=g+vec2(float(i),float(j)),c=k+sd*vec2(17.31,9.13);if(fhH(c)<.16)continue;
+  vec2 ctr=(k+.12+.76*vec2(fhH(c+3.7),fhH(c+8.9)))*S;float s=.065+.085*fhH(c+11.1),r=(fhH(c+5.3)-.5)*1.4,cs=cos(r),sn=sin(r);
+  vec2 q=uv-ctr;q=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y)/s+vec2(0.,.52);float d=fhSd(q)*s;
+  float fa=1.-smoothstep(-aa,aa,d),oa=1.-smoothstep(-aa,aa,d-.0075);if(oa<=0.)continue;
+  vec3 col=pow(FHP[int(fhH(c+21.7)*9.99)],vec3(2.2));o.rgb=mix(o.rgb,mix(vec3(.92),col,fa),oa);o.a=max(o.a,oa)}
+ return o}
+vec4 fhAll(float aa){vec3 n=normalize(fhN),w=pow(abs(n),vec3(8.));w/=w.x+w.y+w.z;vec4 o=vec4(0.);
+ if(w.x>.02)o+=w.x*fhLayer(fhP.zy,n.x>0.?1.:2.,aa);if(w.y>.02)o+=w.y*fhLayer(fhP.xz,n.y>0.?3.:4.,aa);if(w.z>.02)o+=w.z*fhLayer(fhP.xy,n.z>0.?5.:6.,aa);
+ return o}
+`;
+function heartWrap(m){const ob=m.onBeforeCompile,ck=m.customProgramCacheKey.call(m);m.onBeforeCompile=(sh,r)=>{ob&&ob(sh,r);
+ sh.vertexShader='attribute float hm;\nvarying vec3 fhP;varying vec3 fhN;varying float fhM;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfhP=position;fhN=objectNormal;fhM=hm;');
+ sh.fragmentShader=HEART_FS+sh.fragmentShader.replace('#include <color_fragment>','float fhAA=max(length(fwidth(fhP))*.7,1e-4);vec3 fhC=vColor.rgb;if(fhM>.01){vec4 h=fhAll(fhAA);fhC=mix(fhC,h.rgb/max(h.a,1e-3),clamp(h.a,0.,1.)*clamp(fhM,0.,1.));}\ndiffuseColor.rgb*=fhC;')};
+ m.customProgramCacheKey=()=>ck+'H';return m}
+// boyalı köşeler: araç renginde olanlar kalp alır (Blender gövdesinde hepsi, kod modelinde koyu tampon ve şeritler hariç)
+function heartMask(geo,col){if(!geo||geo.attributes.hm)return;const c=new THREE.Color(col),a=geo.userData.baseColor||geo.attributes.color,n=geo.attributes.position.count,H=new Float32Array(n);
+ for(let i=0;i<n;i++)H[i]=a&&Math.abs(a.getX(i)-c.r)+Math.abs(a.getY(i)-c.g)+Math.abs(a.getZ(i)-c.b)<0.06?1:0;geo.setAttribute('hm',new THREE.BufferAttribute(H,1))}
+const fioPaint=paintMat.clone();fres(fioPaint,0.55,0.75,'p',0.15);heartWrap(fioPaint);
+const fioCode=paintMat.clone();fres(fioCode,0.55,0.75,'p',0.15);heartWrap(fioCode);
 const p106Paint=paintMat.clone();fres(p106Paint,0.55,0.75,'p',0.15);
 const civPaint=paintMat.clone();fres(civPaint,0.55,0.75,'p',0.15);/* v4.61: FC5'in gölge ve panel aralığı dokuları buna bağlanır (fc5Load) */fres(paintMat,0.55,0.75,'p',0.15);fres(darkPaintMat,0.8,0.4,'d',0.15);
 const chromeMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:160,specular:0xffffff,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.5});
@@ -3989,7 +4014,7 @@ async function loadShell(model,style,url,paint){try{const[m,b]=await Promise.all
  for(const k of[...ICO.cache.keys()])if(PDEF[k]&&PDEF[k].style===style)ICO.cache.delete(k);if(state==='menu')buildCars()}catch(e){model.n=null;console.info(style+' modeli yüklenemedi, kod modeli kullanılıyor',e&&e.message)}}
 function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;
  if(def.bike)g=def.kit==='mt07'?bikeModelMT(def):bikeModel(def);
- else if(def.player){g=playerModel(def);if(def.style==='civic'&&FC5.n)fc5Apply(g,def);if(def.style==='p106'&&P106.n)p106Apply(g,def);if(def.style==='fiorino'&&FIO.n)fioApply(g,def);g.len=def.L;g.wid=def.W;g.player=true;g.lp={hy:def.ly??0.72,hx:def.hx,ty:g.tg?g.tg.y:def.ty??0.82,tx:g.tg?g.tg.x:def.tx,hF:g.lf&&g.lf.h,tF:g.lf&&g.lf.t}}
+ else if(def.player){g=playerModel(def);if(def.style==='civic'&&FC5.n)fc5Apply(g,def);if(def.style==='p106'&&P106.n)p106Apply(g,def);if(def.style==='fiorino'&&FIO.n)fioApply(g,def);if(def.style==='fiorino'){heartMask(g.paint,def.col);heartMask(g.apil,def.col);if(g.far){heartMask(g.far.paint,def.col);heartMask(g.far.apil,def.col)}}g.len=def.L;g.wid=def.W;g.player=true;g.lp={hy:def.ly??0.72,hx:def.hx,ty:g.tg?g.tg.y:def.ty??0.82,tx:g.tg?g.tg.x:def.tx,hF:g.lf&&g.lf.h,tF:g.lf&&g.lf.t}}
  else if(def.axles){const body=merge(boxVeh(def));const lo={L:def.L,W:def.W,ly:def.ly??1.0,hx:def.hx,hw:def.hw,hh:def.hh,ty:def.ty,tx:def.tx,tw:def.tw,th:def.th};g={body,head:lightParts(lo,'head'),tail:lightParts(lo,'tail'),L:lightParts(lo,'L'),R:lightParts(lo,'R'),len:def.L,wid:def.W}}
  else{const m=carModel(def);const lo={L:def.L,W:def.W,ly:def.ly??0.72,hx:def.hx,hw:def.hw,hh:def.hh,ty:def.ty,tx:def.tx,tw:def.tw,th:def.th,tz:def.tz,ry:def.ry};
   let wheel=null;const wg=[cyl(m.wr,0.24,18,0,0,0,'#141414'),cyl(m.wr*0.66,0.25,14,0,0,0,def.rim??'#9aa1aa'),cyl(m.wr*0.2,0.26,8,0,0,0,'#5d636b')];for(let i=0;i<5;i++){const a=i/5*TAU;let sp=new THREE.BoxGeometry(0.255,0.05,m.wr*1.1);sp.rotateX(a);wg.push(prim(sp,0,0,0,'#c3c8ce'))}
@@ -4039,9 +4064,10 @@ function carFinish(u,on,env){
   carFinish.set={paint,glass:mat({roughness:0.096,metalness:0.12,ior:1.52,clearcoat:0.55,clearcoatRoughness:0.11,transparent:true,opacity:0.83,depthWrite:false,envMapIntensity:1.42}),rim:mat({roughness:0.28,metalness:0.72,envMapIntensity:1.32})}}
  const set=on?carFinish.set:null;
  if(set&&u.p106&&!set.p106){const p=set.p106=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;p.map=P106.map;p.normalMap=P106.nrm}
- if(set&&u.fio&&!set.fio){const p=set.fio=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;p.map=FIO.map;p.normalMap=FIO.nrm}
+ if(set&&u.fio&&!set.fio){const p=set.fio=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;p.map=FIO.map;p.normalMap=FIO.nrm;heartWrap(p)}
+ if(set&&u.fioC&&!set.fioC){const p=set.fioC=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;heartWrap(p)}
  if(set&&u.fc5&&!set.civ){const p=set.civ=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;p.map=FC5.map;p.normalMap=FC5.nrm}
- for(const p of [u.body,u.bodyC,u.apil])if(p)p.material=set&&!u.dark?(u.fc5?set.civ:u.p106?set.p106:u.fio?set.fio:set.paint):u.paint;
+ for(const p of [u.body,u.bodyC,u.apil])if(p)p.material=set&&!u.dark?(u.fc5?set.civ:u.p106?set.p106:u.fio?set.fio:u.fioC?set.fioC:set.paint):u.paint;
  u.glass.material=set?set.glass:u.stockGlass;for(const r of u.rims)r.material=set?set.rim:u.stockRim}
 function makePlayerMesh(g){for(const k of['paint','apil'])if(g[k])g[k]=smoothV(g[k],38);const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
@@ -4066,6 +4092,7 @@ function makePlayerMesh(g){for(const k of['paint','apil'])if(g[k])g[k]=smoothV(g
  grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,ext,glass,paint:pm,dark:pm===darkPaintMat,rims:wheels.map(w=>w.children[1]),stockGlass:glassMat,stockRim:rimMat,spin:0,player:true};
  if(g.p106){grp.userData.p106=true;grp.userData.paint=p106Paint;for(const m of[body,bodyC,apil])if(m)m.material=p106Paint}
  if(g.fio){grp.userData.fio=true;grp.userData.paint=fioPaint;for(const m of[body,bodyC,apil])if(m)m.material=fioPaint}
+ else if(g.style==='fiorino'){grp.userData.fioC=true;grp.userData.paint=fioCode;for(const m of[body,bodyC,apil])if(m)m.material=fioCode}
  if(g.fc5){grp.userData.fc5=true;grp.userData.paint=civPaint;for(const m of[body,bodyC,apil])if(m)m.material=civPaint}
  if(g.far){const f=g.far,A=[[body,f.paint],[apil,f.apil],[chr,f.chrome],[mtt,f.matte],[glass,f.glass],[head,f.head],[tail,f.tail],[L,f.L],[R,f.R]];for(const w of wheels)A.push([w.children[0],f.tyre],[w.children[1],w.position.x>0?f.rimR:f.rimL]);grp.userData.lod=A.map(([m,q])=>[m,m.geometry,q])}scene.add(grp);return grp}
 function makeVehMesh(g){if(g.bike)return makeBikeMesh(g);if(g.player)return makePlayerMesh(g);if(g.matte&&g.body)g.body=smoothV(g.body,38);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?npcShinyMat:npcBodyMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);
@@ -4205,7 +4232,7 @@ function envUpd(dt){const size=isTouch?(cfg.pix===3&&!ult.fx&&NIGHT<0.5?128:64):
  if(envRT.width!==size){envRT.setSize(size,size);envT=0;envKey=''}
  envT-=dt;if(envT>0)return;const k=MAP.id+'|'+(WX.id||'')+'|'+Math.round(NIGHT*10)+'|'+Math.round(DUSK*6)+'|'+(state==='menu');if(k===envKey&&envLive)return;envKey=k;envT=0.5;M_HEAD.emissive.setRGB(lerp(0.26,1,NIGHT),lerp(0.24,0.94,NIGHT),lerp(0.2,0.82,NIGHT));M_HEAD.reflectivity=lerp(0.45,0.05,NIGHT);/* v4.48: far camı gündüz krom yansıtıcılı cam, gece tam yanar */
  envCam.position.set(camera.position.x,1.3,camera.position.z);envRoad.position.set(camera.position.x,0.02,camera.position.z);/* at a car's height, not at the camera: in the menu the camera can be high up and the picture would show only fog below */const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const rt=renderer.getRenderTarget();envCam.update(renderer,scene);renderer.setRenderTarget(rt);renderer.shadowMap.autoUpdate=au;
- if(!envLive){envLive=envRT.texture;for(const m of[paintMat,civPaint,darkPaintMat,chromeMat,glassMat,rimMat,shinyMat,npcShinyMat])if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}})}}
+ if(!envLive){envLive=envRT.texture;for(const m of[paintMat,fioCode,civPaint,darkPaintMat,chromeMat,glassMat,rimMat,shinyMat,npcShinyMat])if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}})}}
 // ---- road chunks ----
 const roadMat=new THREE.MeshPhongMaterial({map:roadTex,specular:0x262626,shininess:22});
 macroize(roadMat,1/5,1/25,null,0.32);/* BF-57: 1/5 and 1/25 divide the 50 texture squares of a 1200 m stretch, so no seam */
@@ -4518,7 +4545,7 @@ function applyLight(){
  lampMat.color.setRGB(lerp(0.85,1,n),lerp(0.85,0.82,n),lerp(0.85,0.55,n));
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
- paintMat.reflectivity=lerp(0.26,0.05,n);darkPaintMat.reflectivity=lerp(0.06,0.02,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
+ paintMat.reflectivity=fioCode.reflectivity=lerp(0.26,0.05,n);darkPaintMat.reflectivity=lerp(0.06,0.02,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
  // Gündüz cilası yalnız araçlarda. Gece ve düşük bütçede eski malzemelere dön.
  const gloss=cfg.pix===3&&!ult.fx?(1-n)*(1-dk):0;
  paintMat.reflectivity+=0.135*gloss;glassMat.reflectivity+=0.13*gloss;rimMat.reflectivity+=0.17*gloss;npcShinyMat.reflectivity=0.08+0.085*gloss;

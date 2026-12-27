@@ -4,6 +4,13 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.65
+
+- Fiorino kalp kaplamalı: her renkten kalp gövdenin boyalı her yerine rastgele dağılır, kaportanın kıvrımlarına sarılır. "Betül" yazısı kalplerin üstünde kalır.
+- Renk değişince yalnız alt boya değişir, kalplerin yeri ve renkleri aynı kalır. Cam, far, stop, plaka, lastik ve siyah plastikler temiz.
+- Aynı desen yakın ve uzak gövdede, Yüksek ve Ultra cilasında, eski kod modelinde, garaj resminde ve çevrimiçi rakiplerde görünür. Öteki arabalar değişmedi.
+- Yapı 202612271919.
+
 ## mm v4.64
 
 - Fiat Fiorino için Blender'da çizilmiş panelvan gövde: sağda sürgülü kapı ve rayı, çift arka kapı, dik stoplar, üçüncü stop, delikli sac jantlar. "Betül" yazısı, 54 GB 997 plakası, kabin, göstergeler ve aynalar aynı kaldı.

@@ -15,6 +15,7 @@ ok(['glass','chrome','matte','head','tail','tyre'].every(k=>!g[k].attributes.hm)
 const others=PDEF.filter(q=>q.player&&q.style!=='fiorino').map((q,j)=>vehGeo('k-o'+j,q));ok(others.every(q=>!q.paint.attributes.hm),'öteki arabalarda kalp yok');
 // desen arabanın kendi koordinatında, renkten bağımsız: gölgelendirici rengi yalnız alt boya olarak kullanır
 ok(/fhC=vColor\.rgb/.test(all)&&!/fhLayer\([^)]*vColor/.test(HEART_FS),'kalp yerleri ve renkleri araç rengine bağlı değil');
+ok(!/[^;{}\s]\s*\}/.test(HEART_FS.replace(/vec3\[10\]\([^;]*;/,'')),'kalp gölgelendiricisinde her satır ; ile bitiyor (eksik ; WebGL\'de boyayı görünmez yapar)');
 ok((HEART_FS.match(/vec3\(\.?\d/g)||[]).length>=10,'en az 10 farklı kalp rengi');
 const k=m=>m.customProgramCacheKey();ok(k(fioPaint).endsWith('H')&&k(fioCode).endsWith('H')&&!k(paintMat).endsWith('H')&&!k(p106Paint).endsWith('H')&&!k(civPaint).endsWith('H'),'kalp gölgelendiricisi yalnız Fiorino boyalarında');
 {const sh={vertexShader:THREE.ShaderLib.phong.vertexShader,fragmentShader:THREE.ShaderLib.phong.fragmentShader,uniforms:{}};fioPaint.onBeforeCompile(sh);ok(sh.fragmentShader.includes('fhAll(')&&!sh.fragmentShader.includes('#include <color_fragment>')&&sh.vertexShader.includes('fhM=hm'),'boya gölgelendiricisine kalp katmanı ekleniyor');

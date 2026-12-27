@@ -2615,11 +2615,11 @@ vec4 fhLayer(vec2 uv,float sd,float aa){const float S=.21;vec2 g=floor(uv/S);vec
   vec2 ctr=(k+.12+.76*vec2(fhH(c+3.7),fhH(c+8.9)))*S;float s=.065+.085*fhH(c+11.1),r=(fhH(c+5.3)-.5)*1.4,cs=cos(r),sn=sin(r);
   vec2 q=uv-ctr;q=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y)/s+vec2(0.,.52);float d=fhSd(q)*s;
   float fa=1.-smoothstep(-aa,aa,d),oa=1.-smoothstep(-aa,aa,d-.0075);if(oa<=0.)continue;
-  vec3 col=pow(FHP[int(fhH(c+21.7)*9.99)],vec3(2.2));o.rgb=mix(o.rgb,mix(vec3(.92),col,fa),oa);o.a=max(o.a,oa)}
- return o}
+  vec3 col=pow(FHP[int(fhH(c+21.7)*9.99)],vec3(2.2));o.rgb=mix(o.rgb,mix(vec3(.92),col,fa),oa);o.a=max(o.a,oa);}
+ return o;}
 vec4 fhAll(float aa){vec3 n=normalize(fhN),w=pow(abs(n),vec3(8.));w/=w.x+w.y+w.z;vec4 o=vec4(0.);
  if(w.x>.02)o+=w.x*fhLayer(fhP.zy,n.x>0.?1.:2.,aa);if(w.y>.02)o+=w.y*fhLayer(fhP.xz,n.y>0.?3.:4.,aa);if(w.z>.02)o+=w.z*fhLayer(fhP.xy,n.z>0.?5.:6.,aa);
- return o}
+ return o;}
 `;
 function heartWrap(m){const ob=m.onBeforeCompile,ck=m.customProgramCacheKey.call(m);m.onBeforeCompile=(sh,r)=>{ob&&ob(sh,r);
  sh.vertexShader='attribute float hm;\nvarying vec3 fhP;varying vec3 fhN;varying float fhM;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfhP=position;fhN=objectNormal;fhM=hm;');

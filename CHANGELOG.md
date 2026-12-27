@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.66
+- Trafik arabaları 60 ve 170 metreden sonra daha sade kopyayla çizilir. Renk, boy ve biçim aynı kalır, uzaktan fark görünmez.
+- Uzak ağaçlar ve korkuluklar sade kopyaya yumuşak geçer. Yeni çıkan araba birden belirmez, yavaşça görünür (Yüksek ve Ultra).
+- Düzeltme: tarayıcı yeni açıldığında bilgisayarda yol bazen simsiyah çıkıyordu.
+- Görüş mesafesi, trafik, sürüş, ses, puan ve hesap kodu aynı. Piksel modu değişmedi.
+
 ## mm v4.65
 - Bilgisayarda Yüksek ve Ultra'da hacimli bulutlar: güneşe bakan kenar parlak, altı gölgeli, yavaşça akıyor. Akşam turuncu kenarlı, yağmurda alçak ve koyu, çölde seyrek. Arabada da yansıyor, yıldızlar bulutun arkasında kalıyor.
 - Yer sisi: yere yakın yoğun, yukarıda seyrek. Sabah erken ve Karadeniz vadisinde belirgin. 70 metreden önce başlamaz, öndeki trafiği gizlemez.

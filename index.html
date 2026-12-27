@@ -3872,6 +3872,16 @@ function smoothV(geo,ang){if(!geo||geo.userData.sm)return geo;if(geo.index){cons
   for(let v=0;v<3;v++){const k=q(P[o+v*3])+','+q(P[o+v*3+1])+','+q(P[o+v*3+2]);let a=M.get(k);if(!a)M.set(k,a=[]);a.push(f,l)}}
  const N=new Float32Array(P.length);for(let f=0;f<n;f++){const o=f*9,fx=FN[f*3],fy=FN[f*3+1],fz=FN[f*3+2];for(let v=0;v<3;v++){const a=M.get(q(P[o+v*3])+','+q(P[o+v*3+1])+','+q(P[o+v*3+2]))||[f,1];let x=0,y=0,z=0;for(let i=0;i<a.length;i+=2){const g=a[i];const gx=FN[g*3],gy=FN[g*3+1],gz=FN[g*3+2];if(gx*fx+gy*fy+gz*fz>=ct){const w=Math.min(a[i+1],1);x+=gx*w;y+=gy*w;z+=gz*w}}const l=Math.hypot(x,y,z)||1;N[o+v*3]=x/l;N[o+v*3+1]=y/l;N[o+v*3+2]=z/l}}
  geo.setAttribute('normal',new THREE.BufferAttribute(N,3));geo.userData.sm=1;return geo}
+// Yüksek için bir kez hesapla. Alt yüzler ve tekerlek yuvaları daha az gökyüzü görür.
+function bakeContact(geo,wheels,on){
+ if(!geo||!geo.attributes.color)return;const a=geo.attributes,u=geo.userData;
+ if(on&&!u.contact){const p=a.position,n=a.normal,c=a.color.clone();u.baseColor=a.color;
+  for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i);
+   let oc=0.24*Math.max(0,1-y/0.62)+0.09*Math.max(0,-n.getY(i));
+   if(y<1)for(const w of wheels){const r=Math.hypot(z+w.F,y-w.y);if(Math.abs(w.x-x)<0.26)oc+=0.19*Math.max(0,1-Math.abs(r-w.y-0.04)/0.15)}
+   const k=1-Math.min(0.4,oc);c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}
+  u.contact=c}
+ if(u.contact)geo.setAttribute('color',on?u.contact:u.baseColor)}
 function makePlayerMesh(g){for(const k of['paint','apil'])if(g[k])g[k]=smoothV(g[k],38);const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
  // BF-56: the low-reflection paint only for a dark Fiesta (the navy it was made for), so a white, red or yellow Fiesta shines like the other cars
@@ -4224,7 +4234,7 @@ function placeVeh(id,key,g,x,y,ang,o){
  const ud=m.userData,night=NIGHT>0.3;ud.tail.material=o.brk?M_BRAKE:night?M_TAILN:M_TAIL;
  const blink=(simT%0.8)<0.42;const sL=o.sig===-1||o.sig===2,sR=o.sig===1||o.sig===2;ud.L.visible=sL&&blink;ud.R.visible=sR&&blink;
  if(ud.wheels.length){ud.spin-=(o.spd||0)*FDT/(g.wheels[0].y||0.33);for(const w of ud.wheels)w.rotation.set(ud.spin,w.userData.front?-(o.steer||0):0,0)}
- if(ud.player){const st=o.steer||0,ck=!!o.cockpit;for(const b of ud.brakes)b.rotation.set(0,b.userData.front?-st:0,0);
+ if(ud.player){if(ud.shadeLevel!==cfg.pix){ud.shadeLevel=cfg.pix;for(const part of [ud.body,ud.bodyC])if(part)bakeContact(part.geometry,g.wheels,cfg.pix===0)}const st=o.steer||0,ck=!!o.cockpit;for(const b of ud.brakes)b.rotation.set(0,b.userData.front?-st:0,0);
   ud.drv.visible=ud.arms.visible=!ck||!!o.ride;const sr=-(o.sw??st*5.5);ud.sw.rotation.set(-0.38,0,sr);ud.arms.rotation.set(-0.38,0,clamp(sr,-1.2,1.2));ud.pas.visible=!!o.pass;ud.mir.visible=ck;if(ud.ext)ud.ext.visible=!ck;for(const m of ud.sms)m.visible=ck;if(ud.apil)ud.apil.visible=!ck;if(ud.bodyC){ud.bodyC.visible=ck;ud.body.visible=!ck}
   if(ud.lever){const gp=GPOS(o.gear,o.man);ud.lever.rotation.set(gp[0],0,gp[1]);ud.hbl.rotation.x=o.hb?-0.42:0}}
  else if(ud.inner){ud.inner.visible=!!o.cockpit;if(o.cockpit)ud.sw.rotation.set(-0.38,0,(o.steer||0)*5.5)}
@@ -4276,7 +4286,6 @@ function applyLight(){
  const gloss=cfg.pix===3&&!ult.fx?(1-n)*(1-dk):0;
  paintMat.reflectivity+=0.135*gloss;glassMat.reflectivity+=0.13*gloss;rimMat.reflectivity+=0.17*gloss;npcShinyMat.reflectivity=0.08+0.085*gloss;
  paintMat.specular.setHex(0x808080).multiplyScalar(1+1.25*gloss);paintMat.shininess=120+60*gloss;
- shadowQ.m.material.map=gloss>0?contactTex:blobTex;
  if(cfg.pix===3){scene.fog.near*=1.25;scene.fog.far*=1.4}/* Ultra: hava daha berrak, uzak dağlar ve yol daha uzaktan görünür (sisli havada sis aynı) */
  const wf=WX.fog;{const q=wf?wf[3]*(1-n*0.55):0;for(const[u,b]of HZ)u.value=b+(1-b)*Math.min(1,q*1.15)}if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6;if(WX.id==='rain'){skyU.sunA.value*=0.08;skyU.top.value.lerp(tmpC2.setHex(0x7a828b).multiplyScalar(1-n*0.85),0.8);sun.intensity*=0.55;hemi.intensity*=1.08;cloudMat.color.lerp(tmpC2.setHex(0x5f666e),0.75*(1-n*0.6));cloudMat.opacity=Math.min(0.97,lerp(0.95,0.5,n))}}/* v4.38: rain is overcast: no sun disc, weak shadows, grey heavy clouds */
  else if(MAP.id==='col'){tmpC.lerp(tmpC2.setHex(0xe8d2a8),0.25*(1-n));scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC)}
@@ -4322,9 +4331,9 @@ float iz(vec2 uv){float z=texture2D(tZ,uv).r*2.-1.;return (cn.y+cn.x-z*(cn.y-cn.
 float sao(){if(ao<0.001)return 1.;vec2 p=1./ts,vC=(floor(vU*ts)+0.5)*p;float d0=texture2D(tZ,vC).r;if(d0>0.99999)return 1.;float w0=iz(vC),z0=1./w0;if(z0>90.)return 1.;
  float wl=iz(vC-vec2(p.x,0.)),wr=iz(vC+vec2(p.x,0.)),wd=iz(vC-vec2(0.,p.y)),wu=iz(vC+vec2(0.,p.y));
  float gx=abs(wr-w0)<abs(w0-wl)?wr-w0:w0-wl,gy=abs(wu-w0)<abs(w0-wd)?wu-w0:w0-wd;
- float r=clamp(0.75*ps/z0,3.*p.y,0.07),occ=0.;
- for(int i=0;i<8;i++){float t=(float(i)+0.5)/8.,a=float(i)*2.39996+0.6;vec2 o=vec2(cos(a)/asp,sin(a))*r*sqrt(t),q=(floor((vC+o)*ts)+0.5)*p,d=(q-vC)*ts;float w=iz(q),we=w0+gx*d.x+gy*d.y;
-  float dz=1./max(we,1e-6)-1./w;occ+=smoothstep(0.04,0.3,dz)*(1.-smoothstep(1.2,2.6,dz));}
+ float r=clamp(0.56*ps/z0,3.*p.y,0.07),occ=0.;
+ for(int i=0;i<8;i++){float t=(float(i)+0.5)/8.,a=float(i)*2.39996+0.6;vec2 o=vec2(cos(a)/asp,sin(a))*r*mix(t,sqrt(t),0.32),q=(floor((vC+o)*ts)+0.5)*p,d=(q-vC)*ts;float w=iz(q),we=w0+gx*d.x+gy*d.y;
+  float dz=1./max(we,1e-6)-1./w;occ+=smoothstep(0.032+0.001*z0,0.19,dz)*(1.-smoothstep(0.72,1.8,dz));}
  return 1.-ao*(occ/8.)*(1.-smoothstep(40.,80.,z0));}
 vec3 cr(vec2 uv){vec2 sp=uv*ts,tp=floor(sp-0.5)+0.5,f=sp-tp;
  vec2 w0=f*(-0.5+f*(1.-0.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(0.5+f*(2.-1.5*f)),w3=f*f*(-0.5+0.5*f),w12=w1+w2;
@@ -4365,7 +4374,7 @@ function ultraRender(rad,yaw){
   U.mode.value=1;for(const r of[1,2.2]){U.tD.value=ult.b1.texture;U.px.value.set(r/ult.bw,0);renderer.setRenderTarget(ult.b2);renderer.render(postScene,postCam);
   U.tD.value=ult.b2.texture;U.px.value.set(0,r/ult.bh);renderer.setRenderTarget(ult.b1);renderer.render(postScene,postCam)}}/* iki tur bulanıklaştırma: parlama yuvarlak, kare değil */
  renderer.setRenderTarget(null);postQ.material=upMat;const U=upMat.uniforms;U.tD.value=ult.rt.texture;U.tB.value=ult.b1?ult.b1.texture:null;U.ts.value.set(iw,ih);U.bs.value=bs;
- U.sh.value=Math.max(0.12,0.25+0.5*(1-ult.s));U.nl.value=NIGHT*0.75;U.tZ.value=ult.dz?ult.rt.depthTexture:null;U.ao.value=ult.dz?0.45:0;U.cn.value.set(camera.near,camera.far);U.ps.value=camera.projectionMatrix.elements[5]*0.5;U.asp.value=iw/ih;U.rad.value=rad;U.yaw.value=yaw;renderer.render(postScene,postCam);postQ.material=postMat;renderer.shadowMap.autoUpdate=au}
+ U.sh.value=Math.max(0.12,0.25+0.5*(1-ult.s));U.nl.value=NIGHT*0.75;U.tZ.value=ult.dz?ult.rt.depthTexture:null;U.ao.value=ult.dz?0.59:0;U.cn.value.set(camera.near,camera.far);U.ps.value=camera.projectionMatrix.elements[5]*0.5;U.asp.value=iw/ih;U.rad.value=rad;U.yaw.value=yaw;renderer.render(postScene,postCam);postQ.material=postMat;renderer.shadowMap.autoUpdate=au}
 // Telefonda önce efektler azalır. Yük geçince önce çözünürlük toparlanır.
 function ultStep(fps,s){const P=ult.P;s=Math.min(Math.max(s,0),0.25);P.t=(P.t||0)+s;if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return}
  /* BF-68: ekran 60 Hz değilse (50, 48 Hz ya da kısılmış telefon) çözünürlüğü düşürmek kareyi artırmaz; bir kez dener, artmadıysa geri alır ve o hızı tavan sayar */
@@ -4627,7 +4636,7 @@ function render(dt){
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
  TM.update(car,state==='run'&&!paused);
- qReset(shadowQ);qReset(beamQ);qReset(flashQ);glowN=0;glowNS=0;glowNT=0;flameN=0;
+ shadowQ.m.material.map=cfg.pix===3||cfg.pix===0?contactTex:blobTex;qReset(shadowQ);qReset(beamQ);qReset(flashQ);glowN=0;glowNS=0;glowNT=0;flameN=0;
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}

@@ -27,7 +27,7 @@ function device(){
 // 4) Ultra yeniden seçilince keskin başlar (48/50 Hz tavanı korunur).
 {const d=device();assert.ok(d.reset,'ultReset tanımlı olmalı');d.u.s=0.6;d.u.fx=1;d.u.bloom=false;d.u.cap=50;d.reset();
  assert.deepEqual([d.u.s,d.u.fx,d.u.bloom,d.u.cap],[1,0,true,50]);
- assert.ok(src.includes("v=>{if(+v===3&&cfg.pix!==3)ultReset();cfg.pix=+v;resize()}"),'kalite menüsü Ultra seçilince ultReset çağırmalı');}
+ assert.ok(/v=>\{if\(\+v===3&&cfg\.pix!==3\)ultReset\(\);(if\([^{}]*\)\{[^{}]*\})?cfg\.pix=\+v;resize\(\)\}/.test(src),'kalite menüsü Ultra seçilince ultReset çağırmalı');}
 // 5) Efektler azalınca çim Yüksek'ten kısa bitmesin.
 assert.ok(src.includes('(cfg.pix===3?(ult.fx?240:400):240)'),'fx açıkken çim 240 m');
 console.log('PASS BF-72 dokunmatik Ultra efektleri gidip gelmiyor, Ultra keskin yeniden başlıyor, çim mesafesi');

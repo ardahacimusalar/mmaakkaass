@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.62</div>
-<script>window.MAKAS_BUILD='202612271710'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.63</div>
+<script>window.MAKAS_BUILD='202612271831'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -476,7 +476,7 @@ const PS=[
  {id:'sahin',name:'Tofaş Doğan',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,gx:0.45,drv:'R',len:4.26,wid:1.66,col:'#1c2b4d',cyl:4,note:'Civic’ten sonra en iyisi: 500 beygir, 1 ton, yola yapışır'},
  {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.61,mu:1.3,cda:0.64,drv:'F',dsl:1,rpmMax:5000,rpmUp:4600,rpmDn:2000,pkR:3900,fd:2.45,tq:1.9,len:4.53,wid:1.79,col:'#101113',cyl:4,note:'1.6 Multijet dizel, 400 beygir, 5000 devir'},
  {id:'civic',name:'Honda Civic FC5',hp:750,hp7:200,m:1100,stA:1.3,L:2.7,fw:0.64,mu:1.62,cda:0.18,gears:[3.35,2.2,1.62,1.27,1.03,0.85,0.6361],hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 750 beygir, 7. viteste +200 beygir daha, 540 km/s (bütün yükseltmelerle 600), en çok yol tutan, en iyi fren'},
- {id:'fiorino',name:'Fiat Fiorino',rank:501,hp:530,m:1150,L:2.51,fw:0.6,mu:1.42,cda:0.6,drv:'F',fd:2.02,rpmMax:5000,rpmUp:4750,rpmDn:2500,pkR:4300,dfk:1.5,gx:0.45,len:3.86,wid:1.72,col:'#f4f5f2',cyl:4,note:'Bursa’da yapılan ticari: 530 beygir, 5000 devirde keser, 358 km/s (bütün yükseltmelerle 400), önden çekiş'},
+ {id:'fiorino',name:'Fiat Fiorino',rank:501,hp:530,m:1150,L:2.51,fw:0.6,mu:1.42,cda:0.6,drv:'F',fd:2.02,rpmMax:5000,rpmUp:4750,rpmDn:2500,pkR:4300,dfk:1.5,gx:0.45,plo:2500,/* v4.63: Arda: pop bang 2.500 devire kadar sürsün */len:3.86,wid:1.72,col:'#f4f5f2',cyl:4,note:'Bursa’da yapılan ticari: 530 beygir, 5000 devirde keser, 358 km/s (bütün yükseltmelerle 400), önden çekiş'},
  {id:'toros',name:'Renault Toros',hp:300,m:1400,L:2.44,fw:0.62,mu:1.3,cda:0.68,drv:'F',len:4.41,wid:1.62,col:'#8b1e1e',cyl:4,
   gears:[3.82,2.24,1.48,1.03,0.86],fd:3.0,rpmMax:6500,rpmUp:6200,rpmDn:2800,pkR:5200,
   tc:[[900,0.68],[2000,0.86],[3000,1.0],[3800,1.06],[4600,1.03],[5200,0.98],[6000,0.88],[6500,0.8]],eng:'1.4 Cléon karbüratörlü 4 silindir',
@@ -2043,7 +2043,7 @@ const AU={
   this.v1=osc('sine',8);this.vf=filt('highpass',600,0.7);this.vf2=filt('peaking',2400,2);this.vf2.gain.value=7;this.vg=gain(0);this.v1.connect(this.vf);this.vf.connect(this.vf2);this.vf2.connect(this.vg);this.vg.connect(m);this.vOn=0;
   // other player's engine: the nearest car on the road gets its own voice, quieter and duller with distance
   this.r1=osc('sine',8);this.r2=osc('sine',8);const rg2=gain(0.4),rmix=gain(0.5);this.r1.connect(rmix);this.r2.connect(rg2);rg2.connect(rmix);const rsh=ac.createWaveShaper();{const n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*1.6)/Math.tanh(1.6)}rsh.curve=cv}this.rf=filt('lowpass',900,0.8);this.rg=gain(0);rmix.connect(rsh);rsh.connect(this.rf);this.rf.connect(this.rg);this.rg.connect(m);this.rsi=-1;this.rpeer=null;this.rcuts=0;
-  this.si=-1;this.cuts=0;this.lt=0;this.lg=1;this.crk=0;this.np=0;this.npc=0;this.nck=0;this.nbg=0;this.ex=null;this.boost=0;this.jt=0;
+  this.si=-1;this.cuts=0;this.lt=0;this.lg=1;this.crk=0;this.crL=0;this.crR=0;this.np=0;this.npc=0;this.nck=0;this.nbg=0;this.ex=null;this.boost=0;this.jt=0;
   for(const g of[this.eg,this.tg,this.wg,this.sqg,this.hg,this.vg,this.rg,this.pg,this.srg])g._c=1;
  },
  // CPU: a silent chain is unplugged from the mix after 0.5 s, so the phone stops computing its oscillators and filters
@@ -2118,16 +2118,16 @@ const AU={
   if(pg){// v4.23: pop & bang üreteci; her patlama kendi alevini yakar (HCF)
    if(live){const ev=pbStep(this.pbs||(this.pbs={}),dt,thr,rpm,s);for(const[dl,v,big]of ev){if(s.dsl)this.dpop(v,dl,ff,big);else this.ppop(v,dl,ff,big);HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v)}}
    if(live&&lift&&tpk>0.35&&p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
-  if(!pg&&live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(fp||(pb?pb+500:pc?3000:s.dsl?3000:4200))&&c.gear>0&&(!s.dsl||s.ecu||pb||fp)){this.crk=t+(pc?1.6+rn*1.6:(0.45+rn*0.9)*(p.pl||1));/* v4.35: pl yalnız 106'da (1.7); diğerleri eskisi gibi */this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
+  if(!pg&&live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(fp||(pb?pb+500:pc?3000:s.dsl?3000:4200))&&c.gear>0&&(!s.dsl||s.ecu||pb||fp)){this.crk=t+(pc?1.6+rn*1.6:(0.45+rn*0.9)*(p.pl||1));/* v4.35: pl yalnız 106'da (1.7); diğerleri eskisi gibi */if(s.plo&&!pc){this.crL=this.crk-t;this.crR=Math.max(rpm,s.plo+300);this.crk=t+600}/* v4.63: plo (yalnız Fiorino): süre sınırı yok, devir plo'nun altına inince ya da gaza basınca biter; güç süre yerine devirle azalır */this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
    this.crk=t+(pb?600:3.5);// v4.21: pb arabada süre yok, devir pb'nin altına inince ya da gaza basınca biter
    this.bang(1.3,0.005,0.14,ff);this.bang(1.2,0.13+rn*0.04,0.32,ff*0.97);this.npc=t+0.4;this.nck=t+0.03;this.nbg=t+0.85+Math.random()*0.45}if(p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
-  if(thr>0.2||rpm<(fp?Math.round(fp*2600/4200):pb||(pc?1000:2600))||!live)this.crk=0;// fp: Fiorino'nun 4200 kurma / 2600 bitiş oranı
+  if(thr>0.2||rpm<(fp?Math.round(fp*2600/4200):pb||(pc?1000:s.plo||2600))||!live)this.crk=0;// fp: Fiorino'nun 4200 kurma / 2600 bitiş oranı
   if(this.crk>t&&pc){// v4.02: 3.5 s in all, louder; each pop takes the engine's note at that moment, gets quieter and further apart as the revs fall
    const L=t+0.06,left=pb?clamp((rpm-pb)/(s.rpmMax-pb)*1.4+0.25,0.25,1):clamp((this.crk-t)/3.5,0,1),sp=clamp(Math.pow(5000/rpm,1.25),0.7,3.2);if(this.npc<t-0.2)this.npc=t;if(this.nck<t-0.2)this.nck=t;if(this.nbg<t-0.2)this.nbg=t;
    while(this.npc<L){this.pcn(0.55+1.0*left,Math.max(0,this.npc-t),ff);this.npc+=(0.068+(Math.random()-0.5)*0.008)*sp}
    while(this.nck<L){this.ckl((0.09+0.22*Math.random())*(0.35+0.65*left),Math.max(0,this.nck-t),ff);this.nck+=(0.009+Math.random()*0.024)*sp}
    while(this.nbg<L){if(Math.random()<0.75)this.bang(0.8+0.5*left,Math.max(0,this.nbg-t),0.13+Math.random()*0.17,ff);this.nbg+=(0.32+Math.random()*0.5)*sp}}
-  if(this.crk>t&&t>=this.np&&!pc){const left=(this.crk-t);if(s.ecu===1||fp){const v=(0.3+0.85*Math.min(1,left))*(0.65+0.35*Math.random());HCF=Math.max(HCF,0.45+0.75*v);this.pop(v,0,this.hb,ptn)}else this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}
+  if(this.crk>t&&t>=this.np&&!pc){const left=s.plo?this.crL*clamp((rpm-s.plo)/(this.crR-s.plo),0,1):(this.crk-t);if(s.ecu===1||fp){const v=(0.3+0.85*Math.min(1,left))*(0.65+0.35*Math.random());HCF=Math.max(HCF,0.45+0.75*v);this.pop(v,0,this.hb,ptn)}else this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}
   // gear changes
   if(live&&c.gear!==this.lg){this.burst(0.05,220,1.5,0.18);if(c.gear>this.lg&&this.lt>0.5&&c.gear>1&&(!s.dsl||s.ecu||s.pb||fp)){if(s.ecu===2)this.bang(0.85,0,0.14,ff);else this.pop(0.35,0,undefined,ptn)}}
   this.lg=c.gear;this.lt=thr;

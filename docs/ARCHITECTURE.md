@@ -106,6 +106,11 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `drawCluster` (`civic`, `fe1`): iç kamerada direksiyondan görünen alan bir kubbe; göbek tuvalin y 93 altını, sinyal kolu sağ altı kapatır. Önemli yazı oraya konmaz (`tests/unit/cluster.test.mjs`).
 - Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
 
+### 2.2i v4.67 ışık eğrisi ve pozlama (isimle ara)
+- `film(c)` (`gradeGLSL` içinde): ACES, 0,3'ün altında hiç dokunmaz, 1'e doğru artar, rengin oranını %70 korur. AgX de denendi: araba renklerinde ortalama fark 12,5 (ACES 7), sarı ve turuncu soluyordu. Sıra: pozlama, `film`, renk ayarı, `colorspace_fragment` (tek sRGB dönüşümü).
+- `autoExp(hedef)`: resmin 48 noktasından ortalama ışık, 1x1 dokuda iki kopya arasında biriktirilir (0,8 ile 1,3 arası). İşlemciye okunmaz. `aeRef` o saat, hava ve haritanın ölçülen olağan ışığıdır; sahne ışığı değişirse bu sayılar yeniden ölçülmeli.
+- `HF` yoksa (telefon) ikisi de kapalı, eski eğri kalır. Test: `tests/unit/tone.test.mjs`.
+
 ### 2.2h v4.66 uzaklık kademeleri (isimle ara)
 - `simplify(geo,cell)` noktaları hücrelerde birleştirir; trafik için `npcLod` 60 m sonrası 7,5 cm, 170 m sonrası 18 cm hücre kullanır (50 / 150 m'de geri döner). `lodOf` karede en çok bir parça hazırlar, sonuç geometride saklanır. Dosyasında uzak kopyası olmayan çevrimiçi oyuncu arabaları için `autoLod`.
 - Yol parçası: `g.lo` uzak kopyayı verir (işlev: sade biçim, null: çizilmez). Uzak kopya tek ağ olarak `userData.lod=[yakın,uzak]` içinde durur, Ultra'da 300, diğerlerinde 240 m'den sonra kullanılır. Düz resim (billboard) yerine sade biçim seçildi: tek çizimde kalır, yandan bakınca incelmez, ışığı doğru alır.

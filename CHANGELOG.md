@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.65
+- Bilgisayarda Yüksek ve Ultra'da hacimli bulutlar: güneşe bakan kenar parlak, altı gölgeli, yavaşça akıyor. Akşam turuncu kenarlı, yağmurda alçak ve koyu, çölde seyrek. Arabada da yansıyor, yıldızlar bulutun arkasında kalıyor.
+- Yer sisi: yere yakın yoğun, yukarıda seyrek. Sabah erken ve Karadeniz vadisinde belirgin. 70 metreden önce başlamaz, öndeki trafiği gizlemez.
+- Telefon, Orta ve piksel modu değişmedi. Sürüş, ses, puan ve hesap kodu aynı.
+
 ## mm v4.64
 - Yüksek ve Ultra'da gerçek gökyüzü: gündüz, akşam, gece ve yağmur için dört resim (Poly Haven, CC0; `docs/SKY.md`). Geçişler yumuşak, güneş ve ay oyundaki yerinde.
 - Arabalar aynı gökyüzünü yansıtır, sis ve uzak dağlar ufkun rengine uyar. Yağmurlu gecede yıldız görünmez.

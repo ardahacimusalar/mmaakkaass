@@ -106,6 +106,13 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `drawCluster` (`civic`, `fe1`): iç kamerada direksiyondan görünen alan bir kubbe; göbek tuvalin y 93 altını, sinyal kolu sağ altı kapatır. Önemli yazı oraya konmaz (`tests/unit/cluster.test.mjs`).
 - Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
 
+### 2.2g v4.65 hacimli bulut ve yer sisi (isimle ara)
+- `CL`, `cloudUpd(dt)`, `clNoiseMat`, `clMat`: 64³ gürültü ekran kartında bir kez üretilir. Işın yürütme gökyüzünü saran bir resme yapılır (Ultra 2048x512, Yüksek 1024x256), her karede 1/64'ü; kare hızı düşükse (`ult.fx`) 1/128'i. Biten resme `skyU.cm` ile yumuşak geçilir.
+- Ekran çözünürlüğünde çizip derinlikle kesmek yerine bu yol seçildi: kamera dönünce iz ve titreme olmaz, gökyüzü küresi zaten dağların arkasında çizilir, araba yansıması aynı küreden gelir.
+- Resimde renk yoktur (R güneş, G gök ışığı, A örtme); renkler `skyU.cS` ve `skyU.cA` ile verilir. Eski bulut resimleri `CL.a` kadar söner. Bağlantı kopup gelirse `clReset` baştan çizer.
+- `HFOG`: yer sisi [yoğunluk, yükseklik, başlangıç, tavan]. three.js'in `fog_*` parçalarına eklenir, Float32Array kopyalanmadığı için tek yazış bütün malzemelere gider. Telefonda `CL.off` ve sis kodu hiç eklenmez.
+- Test: `tests/unit/clouds.test.mjs`.
+
 ### 2.2f v4.64 gökyüzü resimleri (isimle ara)
 - `SKYP`, `skyWant(n,g)` (gündüz/akşam/gece/kapalı payları, toplamı 1), `skyLoad(i)`, `skyPic(dt)`: `applyLight()`'tan hemen sonra çalışır; `skyU.pt/pw/pm/pg/pf`, sis ve ufuk rengini ayarlar. Pay 0 ise eski gökyüzü çizilir.
 - `envUpd` anahtarı payları da içerir: gökyüzü değişince araba yansıması yenilenir.

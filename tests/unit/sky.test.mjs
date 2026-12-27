@@ -6,7 +6,7 @@ for(const k of K)for(const[e,w,h]of[['',2048,512],['-1k',1024,256]]){const b=fs.
 const EX=Function(sw.match(/const EXTRA=.*?;\n/s)[0]+'return EXTRA')();for(const k of K)assert.ok(EX.includes('./sky/'+k+'.jpg')&&EX.includes('./sky/'+k+'-1k.jpg'),'sw.js: '+k);
 assert.ok(src.includes('new THREE.Vector4('+K.map(k=>J[k].M).join(',')+')'),'pm sky.json ile aynı');assert.ok(src.includes('hc:['+K.map(k=>'['+J[k].ufuk.join(',')+']').join(',')+']'),'hc sky.json ile aynı');
 // oyundaki kodu sahte three ile çalıştır
-const a=src.indexOf('const SKYP={'),z=src.indexOf('\nconst clouds=new THREE.Group()',a);assert.ok(a>0&&z>a);
+const a=src.indexOf('const SKYP={'),z=src.indexOf('\n// v4.65 hacimli bulut',a);assert.ok(a>0&&z>a);
 class Color{constructor(r=0,g=0,b=0){this.r=r;this.g=g;this.b=b}copy(c){Object.assign(this,{r:c.r,g:c.g,b:c.b});return this}setRGB(r,g,b){return this.copy({r,g,b})}setHex(h){return this.setRGB((h>>16)/255,(h>>8&255)/255,(h&255)/255)}lerp(c,k){this.r+=(c.r-this.r)*k;this.g+=(c.g-this.g)*k;this.b+=(c.b-this.b)*k;return this}}
 let fail=false;const req=[];class TextureLoader{load(u,ok,_,no){req.push(u);fail?no():ok({})}}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};

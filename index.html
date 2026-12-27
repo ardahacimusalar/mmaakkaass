@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.61</div>
-<script>window.MAKAS_BUILD='202612271504'</script>
+<script>window.MAKAS_BUILD='202612271511'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4397,7 +4397,7 @@ function placeVeh(id,key,g,x,y,ang,o){
  const rxx=-fz,rzz=fx;const tb=o.brk?lerp(0.75,1,NIGHT):NIGHT*0.42;if(tb>0.05){if(BL)glowT(BL.t.x,BL.t.y,BL.t.z,tb,0.06*tb,0.05*tb);else for(const s of[-1,1])glowT(X-fx*GL.td+rxx*s*GL.tx,GL.ty,Z-fz*GL.td+rzz*s*GL.tx,tb,0.06*tb,0.05*tb)}
  if((sL||sR)&&blink)for(const s of[-1,1]){if(s<0&&!sL||s>0&&!sR)continue;if(BL){for(const p of BL[s<0?'L':'R'])glow(p.x,p.y,p.z,1,0.55,0.05)}else for(const e of[1,-1])glow(X+fx*e*(L/2+0.1)+rxx*s*(Wd/2-0.05),0.7,Z+fz*e*(L/2+0.1)+rzz*s*(Wd/2-0.05),1,0.55,0.05)}
  // Civic FC5 çakarı: ızgarada, ön camın ve arka camın üstünde kırmızı/mavi çift çakma
- if(o.pol){const ph=Math.floor(simT/0.075)%8,lo=ph===0||ph===2,ro=ph===4||ph===6;if(lo||ro){const sd=lo?-1:1,cr=lo?1:0.08,cg=lo?0.05:0.25,cb=lo?0.08:1;for(const[e,yy,ww]of[[L/2+0.08,0.62,0.28],[L*0.06,1.3,0.32],[-L*0.3,1.28,0.32]])for(let i=0;i<3;i++)glow(X+fx*e+rxx*sd*ww,yy,Z+fz*e+rzz*sd*ww,cr,cg,cb)}}
+ if(o.pol){const ph=Math.floor(simT/0.075)%8,lo=ph===0||ph===2,ro=ph===4||ph===6;if(lo||ro){const sd=lo?-1:1,cr=lo?1:0.08,cg=lo?0.05:0.25,cb=lo?0.08:1;for(const[e,yy,ww]of[[L/2+0.08,0.62,0.28],[L*0.06,1.3,0.32],[-L*0.3,FC5.n?1.17:1.28,0.32]])for(let i=0;i<3;i++)glow(X+fx*e+rxx*sd*ww,yy,Z+fz*e+rzz*sd*ww,cr,cg,cb)}}
  glowSm=false;
  return m;
 }

@@ -80,8 +80,9 @@ Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PAS
 - P2 · Araç görünümü · FIXED · v4.59 · Bulan: Arda (FC5, iç kamera, yolda), 27.12.2026
 - Belirti: iç kamerada ön camın dibinde, kaputun arka kenarının hemen altında ince bir şeritten yol görünüyordu. Araç dururken de vardı.
 - Sebep: torpidonun üstü ön camın dibinde, kaputun arka kenarından birkaç santim aşağıda bitiyor. Aradaki boşluktan bakan göz kaput yüzeyinin altına, altı açık motor bölmesine giriyor ve yolu görüyordu. Kabin gövdesini kesen deckless/cutCabin değil, kaput altının boş olması sebepti. İlk sürümden (357d722) beri 13 arabanın 12'sinde vardı.
-- Düzeltme: kabin kabuğuna, ön cam dibinden 0,5 m öne, kaput yüzeyinin 1,8 cm altında koyu bir panel. Kaput yüzeyi ortada kabarık olduğu için panel 10 şerit hâlinde, her şerit üstündeki kaputla yükseliyor.
+- Düzeltme: kabin kabuğuna, ön cam dibinden 0,5 m öne, kaput yüzeyinin 0,9 cm altında koyu bir panel. Kaput yüzeyi ortada kabarık olduğu için panel 10 şerit hâlinde, her şerit üstündeki kaputla yükseliyor; şeritler 6 mm üst üste biniyor (Ultra'da aralarında ince çizgi kalmasın diye).
 - PASS — Claude, Node 22, 27.12.2026, tests/unit/cockpithood.test.mjs (25f1be4'te 12 arabada FAIL). Chrome'da delik ölçümü (kaputun altına inen ve hiçbir parçaya çarpmayan ışın): v4.58'de FC5 369, Supra 629, Egea 421; düzeltmeyle 9 arabada 0.
+- Chrome (c9f070d): masaüstü 1280×720 ve telefon boyu 896×414, Yüksek ve Ultra, gündüz, gece, yağmur; FC5 ve öteki arabalar düz yolda, hızlanırken, frende, şerit değiştirirken kaputun altından yol görünmüyor. Sert sağ-sol yaparken ölçülen sol taraftaki boşluklar yan camdan görünen yol (gövde yatıyor), açıklık değil. Kaput ve takip kamerası değişmedi; FC5'in arkası aynı.
 
 ### BF-76 — Ultra'da FC5'in koyu gri boyası açık mavi-gri görünüyor
 - P2 · Araç görünümü · FIXED · v4.58 geliştirilirken bulundu, yayına çıkmadı · Bulan: v4.58'i yapan oturum, ölçen Claude (Chrome, masaüstü Ultra, gündüz, 27.12.2026)

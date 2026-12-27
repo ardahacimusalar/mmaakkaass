@@ -99,6 +99,11 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `drawCluster` (`civic`, `fe1`): iç kamerada direksiyondan görünen alan bir kubbe; göbek tuvalin y 93 altını, sinyal kolu sağ altı kapatır. Önemli yazı oraya konmaz (`tests/unit/cluster.test.mjs`).
 - Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
 
+### 2.2f v4.64 gökyüzü resimleri (isimle ara)
+- `SKYP`, `skyWant(n,g)` (gündüz/akşam/gece/kapalı payları, toplamı 1), `skyLoad(i)`, `skyPic(dt)`: `applyLight()`'tan hemen sonra çalışır; `skyU.pt/pw/pm/pg/pf`, sis ve ufuk rengini ayarlar. Pay 0 ise eski gökyüzü çizilir.
+- `envUpd` anahtarı payları da içerir: gökyüzü değişince araba yansıması yenilenir.
+- Resimler ve betik `sky/`, kaynaklar `docs/SKY.md`, test `tests/unit/sky.test.mjs`.
+
 ### 2.3 Son (satır 3409–3415)
 
 Service worker kaydı ve yeni sürüm denetimi: `ver.json?<zaman>` okunur, `v` farklıysa ve oyun güvenli durumdaysa (`window.__mkSafe`) sayfa bir kez yenilenir, değilse "Yeni sürüm hazır" notu gösterilir.

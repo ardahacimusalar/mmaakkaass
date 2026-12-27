@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.64
+- Yüksek ve Ultra'da gerçek gökyüzü: gündüz, akşam, gece ve yağmur için dört resim (Poly Haven, CC0; `docs/SKY.md`). Geçişler yumuşak, güneş ve ay oyundaki yerinde.
+- Arabalar aynı gökyüzünü yansıtır, sis ve uzak dağlar ufkun rengine uyar. Yağmurlu gecede yıldız görünmez.
+- Yalnız gereken resim açılıştan sonra iner (en büyüğü 110 KB civarı, telefonda 35 KB). İnmezse eski gökyüzü kalır. Orta ve piksel modu değişmedi.
+
 ## mm v4.61
 - Civic FC5'in dış gövdesi Blender'da yeniden çizildi: burun, farlar, camlar, omuz çizgisi, C biçimli stop, jant ve lastik. Hazır model ya da doku yok; betiği ve .blend dosyası `models/` klasöründe.
 - Panel aralıkları normal haritasında, köşe gölgeleri dokuda pişmiş. Yakın model 34 bin üçgen, dosya 1,6 MB.

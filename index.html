@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.61</div>
-<script>window.MAKAS_BUILD='202612271650'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.64</div>
+<script>window.MAKAS_BUILD='202612271742'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4091,10 +4091,10 @@ hillSets.kar=ridgeSet([
  {R0:830,R1:1010,h0:120,h1:460,f:5,fr:1.6,sd:53,ridged:1,p:1.15,c:['#21402a','#34563a','#6a7770'],rock:'#6f7672',snowH:300,haze:0.26}],false);
 const stars=(()=>{const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*TAU,e=Math.random()*1.2+0.08,r=900;p[i*3]=Math.cos(a)*Math.cos(e)*r;p[i*3+1]=Math.sin(e)*r;p[i*3+2]=Math.sin(a)*Math.cos(e)*r}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));m.scale.setScalar(ringK);scene.add(m);return m})();
 
-const skyU={top:{value:new THREE.Color(0x3d7fd1)},hor:{value:new THREE.Color(0xbfe0f5)},sunDir:{value:new THREE.Vector3(-0.45,0.3,-0.84).normalize()},sunCol:{value:new THREE.Color(0xfff0d0)},sunA:{value:1},sunS:{value:700}};
+const skyU={top:{value:new THREE.Color(0x3d7fd1)},hor:{value:new THREE.Color(0xbfe0f5)},sunDir:{value:new THREE.Vector3(-0.45,0.3,-0.84).normalize()},sunCol:{value:new THREE.Color(0xfff0d0)},sunA:{value:1},sunS:{value:700},pt:{value:[null,null,null,null]},pw:{value:new THREE.Vector4()},pm:{value:new THREE.Vector4(1,0.9,0.07,1.4)},pg:{value:1},pf:{value:0}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(990,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
  vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 sunCol;uniform vec3 sunDir;uniform float sunA;uniform float sunS;varying vec3 vD;void main(){vec3 d=normalize(vD);float h=d.y;vec3 c=mix(hor,top,pow(clamp(h,0.,1.),0.5));c=mix(c,hor*0.8,clamp(-h*5.,0.,1.));float s=max(dot(d,normalize(sunDir)),0.);c+=sunCol*(pow(s,sunS)*2.2+pow(s,14.)*0.28+pow(s,3.)*0.08)*sunA;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.;/* v4.37: dither, so the night sky shows no colour steps */}'}));
+ fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 sunCol;uniform vec3 sunDir;uniform float sunA;uniform float sunS;uniform sampler2D pt[4];uniform vec4 pw,pm;uniform float pg,pf;varying vec3 vD;void main(){vec3 d=normalize(vD);float h=d.y;vec3 c=mix(hor,top,pow(clamp(h,0.,1.),0.5));float pa=pw.x+pw.y+pw.z+pw.w;if(pa>0.001){vec2 q=vec2(atan(d.x,-d.z)*0.1591549+0.5,clamp(asin(clamp(h,0.,1.))*0.6366198,0.002,0.998));vec3 k,a=vec3(0.);if(pw.x>0.){k=texture2D(pt[0],q).rgb;a+=k*k*pm.x*pw.x;}if(pw.y>0.){k=texture2D(pt[1],q).rgb;a+=k*k*pm.y*pw.y;}if(pw.z>0.){k=texture2D(pt[2],q).rgb;a+=k*k*pm.z*pw.z;}if(pw.w>0.){k=texture2D(pt[3],q).rgb;a+=k*k*pm.w*pw.w*pg;}a=mix(a,hor*pa,max(pf,0.85*exp(-max(h,0.)*16.)));c=c*(1.-pa)+a;}c=mix(c,hor*0.8,clamp(-h*5.,0.,1.));float s=max(dot(d,normalize(sunDir)),0.);c+=sunCol*(pow(s,sunS)*2.2+(pow(s,14.)*0.28+pow(s,3.)*0.08)*(1.-0.8*pa))*sunA;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.;/* v4.37: dither, so the night sky shows no colour steps */}'}));
 sky.renderOrder=-2;sky.frustumCulled=false;sky.scale.setScalar(Math.min(1,camera.far*0.94/990));scene.add(sky);
 const cloudTex=tex(cvs(512,256,(x,w,h)=>{const base=h*0.74;// v4.32: puffy cumulus: many small soft puffs on a flat base, bright on top and grey underneath
  const P=[];for(let i=0;i<70;i++){const cx=w*0.12+Math.random()*w*0.76,mid=1-Math.abs(cx/w-0.5)*2,r=(14+Math.random()*30)*(0.6+mid*0.7),cy=base-r*0.55-Math.random()*mid*h*0.32;P.push([cx,cy,r])}
@@ -4103,6 +4103,18 @@ const cloudTex=tex(cvs(512,256,(x,w,h)=>{const base=h*0.74;// v4.32: puffy cumul
  x.globalCompositeOperation='destination-out';const cut=x.createLinearGradient(0,base-6,0,base+10);cut.addColorStop(0,'rgba(0,0,0,0)');cut.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=cut;x.fillRect(0,base-6,w,h-base+6);x.globalCompositeOperation='source-over';
  // v4.60: yuvarlak topların kenarını fBm ile kemir: pamuk topu değil, dağınık bulut kenarı
  const im=x.getImageData(0,0,w,h),d=im.data,N=256,F=fbm(N,5,5,43);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const o=(y*w+i)*4+3;if(!d[o])continue;const a=d[o]/255,e=clamp((a*1.25-F[(y%N)*N+i%N]*(1.15-a*0.75))/0.55,0,1);d[o]=Math.round(255*a*e*e*(3-2*e))}x.putImageData(im,0,0)}));
+// v4.64: gökyüzü resimleri (sky/, Poly Haven CC0, docs/SKY.md): gündüz, akşam, gece, kapalı. Yüksek ve Ultra'da, yalnız gereken resim açılıştan sonra yüklenir;
+// inene kadar ya da inmezse payı 0 kalır, kodla çizilen gökyüzü görünür. Araba yansıması (envRT) aynı küreyi çektiği için aynı gökyüzünü gösterir.
+const SKYP={on:false,n:['gunduz','aksam','gece','kapali'],t:[0,0,0,0],a:[0,0,0,0],hc:[[0.3463,0.5173,0.7814],[0.2171,0.1555,0.1747],[0.0051,0.009,0.0203],[0.3368,0.34,0.349]].map(c=>new THREE.Color(c[0],c[1],c[2]))};
+function skyWant(n,g){const e=smooth(clamp((n-0.45)/0.55,0,1)),d=1-smooth(clamp(n/0.45,0,1));return[d*(1-g),(1-d-e)*(1-g),e*(1-g),g]}
+function skyLoad(i){if(SKYP.t[i])return;SKYP.t[i]=1;new THREE.TextureLoader().load('./sky/'+SKYP.n[i]+(isTouch?'-1k':'')+'.jpg',t=>{t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;skyU.pt.value[i]=t;SKYP.t[i]=2},undefined,()=>{SKYP.t[i]=3})}
+function skyPic(dt){const ok=SKYP.on&&(cfg.pix===0||cfg.pix===3),n=NIGHT,wf=WX.fog,rain=WX.id==='rain',q=wf?wf[3]*(1-n*0.55):0,W=skyWant(n,rain?1:0),w=skyU.pw.value,h=tmpC2.setRGB(0,0,0);let sum=0;
+ if(ok){const L=skyWant(dayParams(clockT+40).n,rain?1:0);for(let i=0;i<4;i++)if(W[i]>0||L[i]>0)skyLoad(i)}
+ for(let i=0;i<4;i++){const k=ok&&SKYP.t[i]===2?W[i]:0,a=SKYP.a[i]+=clamp(k-SKYP.a[i],-dt/1.5,dt/1.5);w.setComponent(i,a);sum+=a;const g=i===3?1-n*0.93:1,c=SKYP.hc[i];h.r+=c.r*a*g;h.g+=c.g*a*g;h.b+=c.b*a*g}
+ SKYP.sum=sum;skyU.pg.value=1-n*0.93;skyU.pf.value=rain?0:q;if(sum<0.001)return;
+ // sis ve ufuk resmin ufuk rengine uyar; sisli havada ve kum fırtınasında havanın kendi rengi kalır
+ if(MAP.id==='col'&&!wf)h.lerp(tmpC.setHex(0xe8d2a8),0.25*(1-n)*sum);const f=scene.fog.color,k=rain?0.5:1-q;f.r+=(h.r-f.r*sum)*k;f.g+=(h.g-f.g*sum)*k;f.b+=(h.b-f.b*sum)*k;tmpC.copy(f);skyU.hor.value.copy(f);
+ cloudMat.opacity*=1-0.85*SKYP.a[1]-0.8*SKYP.a[3];stars.material.opacity*=1-SKYP.a[3]}
 const clouds=new THREE.Group();const cloudMat=new THREE.SpriteMaterial({map:cloudTex,transparent:true,depthWrite:false,fog:false,opacity:0.9});
 for(let i=0;i<22;i++){const a=i/22*TAU+h2(i,1)*0.2,r=545+h2(i,2)*115;const sp=new THREE.Sprite(cloudMat);sp.position.set(Math.cos(a)*r,205+h2(i,3)*185,Math.sin(a)*r);/* v4.37: all clouds in front of the first mountain ring (680+) and higher: a cloud sprite that reached into a mountain was cut off in a straight line */const sc=180+h2(i,4)*220;sp.scale.set(sc*(h2(i,8)<0.5?-1:1),sc*0.42,1);sp.renderOrder=-1;clouds.add(sp)}clouds.scale.setScalar(ringK);scene.add(clouds);
 // v4.32 görsel: arabaların parlaklığı elle boyanmış bir renk geçişini değil, etraftaki gerçek gökyüzünü, dağları ve zemini yansıtır.
@@ -4115,7 +4127,7 @@ const envRoad=new THREE.Mesh(new THREE.CircleGeometry(140,48),new THREE.MeshBasi
 let envLive=null,envKey='',envT=0;
 function envUpd(dt){const size=isTouch?(cfg.pix===3&&!ult.fx&&NIGHT<0.5?128:64):cfg.pix===3?256:128;
  if(envRT.width!==size){envRT.setSize(size,size);envT=0;envKey=''}
- envT-=dt;if(envT>0)return;const k=MAP.id+'|'+(WX.id||'')+'|'+Math.round(NIGHT*10)+'|'+Math.round(DUSK*6)+'|'+(state==='menu');if(k===envKey&&envLive)return;envKey=k;envT=0.5;M_HEAD.emissive.setRGB(lerp(0.26,1,NIGHT),lerp(0.24,0.94,NIGHT),lerp(0.2,0.82,NIGHT));M_HEAD.reflectivity=lerp(0.45,0.05,NIGHT);/* v4.48: far camı gündüz krom yansıtıcılı cam, gece tam yanar */
+ envT-=dt;if(envT>0)return;const k=MAP.id+'|'+(WX.id||'')+'|'+Math.round(NIGHT*10)+'|'+Math.round(DUSK*6)+'|'+(state==='menu')+'|'+SKYP.a.map(v=>Math.round(v*5)).join('');if(k===envKey&&envLive)return;envKey=k;envT=0.5;M_HEAD.emissive.setRGB(lerp(0.26,1,NIGHT),lerp(0.24,0.94,NIGHT),lerp(0.2,0.82,NIGHT));M_HEAD.reflectivity=lerp(0.45,0.05,NIGHT);/* v4.48: far camı gündüz krom yansıtıcılı cam, gece tam yanar */
  envCam.position.set(camera.position.x,1.3,camera.position.z);envRoad.position.set(camera.position.x,0.02,camera.position.z);/* at a car's height, not at the camera: in the menu the camera can be high up and the picture would show only fog below */const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const rt=renderer.getRenderTarget();envCam.update(renderer,scene);renderer.setRenderTarget(rt);renderer.shadowMap.autoUpdate=au;
  if(!envLive){envLive=envRT.texture;for(const m of[paintMat,civPaint,darkPaintMat,chromeMat,glassMat,rimMat,shinyMat,npcShinyMat])if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}})}}
 // ---- road chunks ----
@@ -4799,7 +4811,7 @@ function drawMinimap(k){
 function render(dt){
  FDT=dt;
  originY=car.y;
- applyLight();if(cfg.pix===0||cfg.pix===3)gradeSun(dt,NIGHT,DUSK,WX.id,MAP.id);cloudMat.color.lerp(scene.fog.color,0.22);/* a little of the air's haze, so a cloud in front of a hazy mountain doesn't look pasted on */rainUpd(dt);envUpd(dt);
+ applyLight();skyPic(dt);if(cfg.pix===0||cfg.pix===3)gradeSun(dt,NIGHT,DUSK,WX.id,MAP.id);cloudMat.color.lerp(scene.fog.color,0.22);/* a little of the air's haze, so a cloud in front of a hazy mountain doesn't look pasted on */rainUpd(dt);envUpd(dt);
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
  TM.update(car,state==='run'&&!paused);FX.update(paused?0:dt,(state==='run'||state==='crash'||state==='ride')&&!paused);
@@ -5021,7 +5033,7 @@ updChunks(car.y,60);manageTraffic(true);corSrc=[];for(let i=0;i<60;i++){buildAge
 camYaw=car.a;camMode=((cfg.cam|0)%CAMS.length+CAMS.length)%CAMS.length;
 state='menu';bestShow();
 loadBar.style.width='100%';
-setTimeout(()=>{$('load').remove();show('home');fc5Load()},150);
+setTimeout(()=>{$('load').remove();show('home');fc5Load()},150);setTimeout(()=>{SKYP.on=true},160);
 requestAnimationFrame(t=>{last=t;frame(t)});
 
 // invite link: the room code rides in the address after #

@@ -10,14 +10,15 @@ const s0=html.findIndex(l=>l.startsWith('<script type="module">'))+1,s1=html.fin
 if(s0<1||s1<0)throw new Error('index.html betiği bulunamadı');
 const body=html.slice(s0,s1+1).join('\n').replace('THREE=await import(THREE_URL)',"THREE=await import('three')").replace(/new THREE\.WebGLRenderer\(/g,'mk()(');
 fs.mkdirSync(dir+'.build',{recursive:true});fs.mkdirSync(dir+'out',{recursive:true});
-fs.writeFileSync(dir+'.build/game.mjs',fs.readFileSync(dir+'mock.js','utf8')+body+'\nglobalThis.__SHOT={THREE,PDEF,vehGeo,fitPlates,FC5};\n}\n');
+fs.writeFileSync(dir+'.build/game.mjs',fs.readFileSync(dir+'mock.js','utf8')+body+'\nglobalThis.__SHOT={THREE,PDEF,vehGeo,fitPlates,FC5,P106};\n}\n');
 const ce=console.error;console.error=(...a)=>{if(!String(a[0]).includes('firebase'))ce(...a)};
 await import(pathToFileURL(dir+'.build/game.mjs').href);
-const {THREE,PDEF,vehGeo,fitPlates,FC5}=globalThis.__SHOT;
+const {THREE,PDEF,vehGeo,fitPlates,FC5,P106}=globalThis.__SHOT;
 import {glbMeshes} from './glb.mjs';
-const fc5N=glbMeshes(root+'models/fc5.glb',THREE);
+const p106N=glbMeshes(root+'models/p106.glb',THREE);const fc5N=glbMeshes(root+'models/fc5.glb',THREE);
 const want=(process.env.CARS||process.argv[2]||'').split(',').filter(Boolean);
 const cars=PDEF.map((d,i)=>[d,i]).filter(([d])=>d.player&&!d.bike&&(!want.length||want.includes(d.style)));
+{const p=cars.find(([d])=>d.style==='p106');if(p)cars.push([p[0],p[1],1])}
 {const c=cars.find(([d])=>d.style==='civic');if(c)cars.push([c[0],c[1],1])}// v4.61: FC5 hem kod modeliyle (yedek) hem Blender gövdesiyle
 const png=(W,H,rgb)=>{const raw=Buffer.alloc((W*3+1)*H);for(let y=0;y<H;y++){raw[y*(W*3+1)]=0;rgb.copy(raw,y*(W*3+1)+1,y*W*3,(y+1)*W*3)}
  const crc=b=>{let c,t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}c=0xffffffff;for(const x of b)c=t[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0};
@@ -30,7 +31,7 @@ const text=(img,W,x0,y0,str)=>{let x=x0;for(const ch of str.toLowerCase()){const
 const VIEWS=[['on',[0,0.12,-1],150],['arka',[0,0.12,1],150],['sol',[1,0.08,0],125],['sag',[-1,0.08,0],125],['on capraz',[0.75,0.35,-0.85],120],['arka capraz',[0.7,0.35,0.85],120]];
 let fail=0;const res=[];
 for(const [d,i,glb] of cars){
- FC5.n=glb?fc5N:null;const nm=d.style+(glb?'_blender':''),g=vehGeo('shot'+i+(glb?'b':''),d),parts=[];const T=v=>v&&(v.index?v.toNonIndexed():v);
+ P106.n=glb&&d.style==='p106'?p106N:null;FC5.n=glb&&d.style==='civic'?fc5N:null;const nm=d.style+(glb?'_blender':''),g=vehGeo('shot'+i+(glb?'b':''),d),parts=[];const T=v=>v&&(v.index?v.toNonIndexed():v);
  // otomatik ışık yeri kontrolü (z = -F: arka taraf +z, ön taraf -z)
  const bb=geo=>{geo=T(geo);const p=geo.attributes.position.array,out=[];for(let k=0;k<p.length;k+=9){const z=(p[k+2]+p[k+5]+p[k+8])/3,y=(p[k+1]+p[k+4]+p[k+7])/3;out.push([y,z])}return out};
  const roofY=Math.max(...(d.gh||[[0,1.5]]).map(q=>q[1]))+0.15,errs=[];

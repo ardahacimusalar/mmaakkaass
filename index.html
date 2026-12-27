@@ -4037,7 +4037,24 @@ function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;
   if(def.player)wheel=merge(wg);else{for(const w of m.wheels)for(const p of wg){const q=p.clone();q.translate(w.x,w.y,-w.F);m.M.push(q)}for(const p of wg)p.dispose()}
   g={plates:m.plates,body:def.player?merge(m.S):carShape(merge(m.S),def),matte:merge(m.M),inner:m.I.length?merge(m.I):null,wheel,wheels:m.wheels,eye:m.eye,swp:m.sw,head:lightParts(lo,'head'),tail:lightParts(lo,'tail'),L:lightParts(lo,'L'),R:lightParts(lo,'R'),len:def.L,wid:def.W,prof:m.prof,lp:{hy:def.ly??0.72,hx:def.hx,ty:def.ty??0.82,tx:def.tx,hF:m.lf&&m.lf.h,tF:m.lf&&m.lf.t}}}
  geoCache.set(key,g);return g}
-function npcGeo(ti,ci){const t=NT[ti],col=NCOL[ci];return vehGeo('n'+ti+'_'+ci,npcProf(t,col)||npcBox(t,col))}
+/* BF-67 (2. adım, 27 Ara): trafik arabası her tip için bir kez, iki deneme rengiyle kurulur; renkler arasında yalnız boyalı köşelerin rengi
+   değişir. Yeni bir renk gövdeyi baştan kurmaz: konum, normal ve sıra dizileri ortak kalır, yalnız renk dizisi kopyalanıp boyanır.
+   Kalıp iki denemede rengin dışında bir yerde farklı çıkarsa (ileride renge bağlı bir parça eklenirse) o tip eski yoldan kurulur. */
+const NTPL=new Map(),NTA='#123456',NTB='#fedcba';
+function npcDef(t,col){return npcProf(t,col)||npcBox(t,col)}
+function npcBuild(t,col){const k='\u0000npcT';geoCache.delete(k);const g=vehGeo(k,npcDef(t,col));geoCache.delete(k);return g}
+function npcSame(a,b){if(a===b||a===NTA&&b===NTB)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||a.isBufferGeometry||b.isBufferGeometry)return false;if(Array.isArray(a)!==Array.isArray(b))return false;const ka=Object.keys(a),kb=Object.keys(b);if(ka.length!==kb.length)return false;for(const k of ka)if(!Object.hasOwn(b,k)||!npcSame(a[k],b[k]))return false;return true}
+function npcCopy(v,col){if(v===NTA)return col;if(Array.isArray(v))return v.map(x=>npcCopy(x,col));if(v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype){const o={};for(const k in v)o[k]=npcCopy(v[k],col);return o}return v}
+function npcTpl(t){const A=npcBuild(t,NTA),B=npcBuild(t,NTB),M=new Map(),eq=(x,y)=>{if(x===y)return true;if(!x||!y||x.length!==y.length)return false;for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true};
+ const ka=Object.keys(A);if(!npcSame(ka,Object.keys(B)))return null;
+ for(const k of ka){const a=A[k],b=B[k];if(!(a&&a.isBufferGeometry)){if(!npcSame(a,b))return null;continue}if(!(b&&b.isBufferGeometry))return null;const an=Object.keys(a.attributes);if(!npcSame(an,Object.keys(b.attributes))||!an.includes('color'))return null;
+  for(const n of an)if(n!=='color'&&!eq(a.attributes[n].array,b.attributes[n].array))return null;if(!eq(a.index&&a.index.array,b.index&&b.index.array))return null;
+  const ca=a.attributes.color.array,cb=b.attributes.color.array,m=[];if(ca.length!==cb.length)return null;for(let i=0;i<ca.length;i+=3)if(ca[i]!==cb[i]||ca[i+1]!==cb[i+1]||ca[i+2]!==cb[i+2])m.push(i);M.set(k,Uint32Array.from(m))}
+ for(const k in B)if(B[k]&&B[k].isBufferGeometry)B[k].dispose();return{A,M}}
+function npcPaint(T,col){_c.set(col);const r=_c.r,gn=_c.g,b=_c.b,g={};for(const k in T.A){const v=T.A[k],m=T.M.get(k);if(!m){g[k]=npcCopy(v,col);continue}
+ const G=new THREE.BufferGeometry();for(const n in v.attributes)G.setAttribute(n,n==='color'?v.attributes[n].clone():v.attributes[n]);if(v.index)G.setIndex(v.index);const C=G.attributes.color.array;for(const i of m){C[i]=r;C[i+1]=gn;C[i+2]=b}
+ G.userData={...v.userData};if(v.boundingSphere)G.boundingSphere=v.boundingSphere.clone();if(v.boundingBox)G.boundingBox=v.boundingBox.clone();g[k]=G}delete g._pf;return g}
+function npcGeo(ti,ci){const key='n'+ti+'_'+ci;if(geoCache.has(key))return geoCache.get(key);const t=NT[ti],col=NCOL[ci];if(!NTPL.has(ti))NTPL.set(ti,npcTpl(t));const T=NTPL.get(ti);if(!T)return vehGeo(key,npcDef(t,col));const g=npcPaint(T,col);geoCache.set(key,g);return g}
 // a car with modVis looks different with each set of upgrades: only my own car shows mine (others see the stock car)
 // v3.94: kendi arabamın rengi de anahtara girer (#rrggbb)
 const modKey=i=>{const d=PDEF[i];if(!d||!PS[i])return '';const m=d.modVis?myMods(PS[i].id):[],c=carCol(i);return (m.length?':'+m.slice().sort().join(','):'')+(c?'#'+c.slice(1):'')};

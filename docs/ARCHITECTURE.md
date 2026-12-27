@@ -90,6 +90,14 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `concMat` beton, `kirMat` direk, ağaç ve bariyer. Köprü ve pit yapısı `buildChunk()` içinde ayrı `K` listesinde birleşir.
 - `FX`: tek parçacık havuzu (600, telefonda 150), tek çizim. `FX.update` render'da, `FX.rail` ve `FX.hit` update'te çağrılır. Fizik değerlerini yalnız okur, `Math.random` kullanmaz.
 
+### 2.2c v4.61 Civic FC5 Blender gövdesi (isimle ara)
+- `models/fc5.py` + `fc5_out.py`: gövdeyi çizen betik. `blender -b --factory-startup -P models/fc5.py` → `fc5.glb` ve `fc5.blend` (Blender 4.5 LTS, yaklaşık 1,5 dk). Gövde tek yüzeydir; far, ızgara, cam ve stop bölgeleri bu yüzeyden kesilir. Köşe gölgesi Cycles ile pişirilir, panel aralıklarının normal haritası betikteki çizgilerden hesaplanır.
+- `models/gltf-loader.js`: three r160 GLTFLoader; `THREE` nesnesini dışarıdan alır, import map gerekmez.
+- `FC5`, `fc5Load()`: açılıştan sonra modeli yükler, önbellekteki FC5'leri yeni gövdeyle kurdurur. Hata olursa `FC5.n` boş kalır, kod modeli görünür.
+- `fc5Apply(g,def)`: `playerModel` çıktısında dış parçaları değiştirir; kabin, göz, ayna, gösterge ve teker noktaları koddan gelir. Kabin noktaları yeni kabuğun içine sıkıştırılır.
+- `civPaint` ve `carFinish.set.civ`: dokulu boya. `ud.lod`/`ud.isFar`: 60 m'den uzakta sade kopya.
+- Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
+
 ### 2.3 Son (satır 3409–3415)
 
 Service worker kaydı ve yeni sürüm denetimi: `ver.json?<zaman>` okunur, `v` farklıysa ve oyun güvenli durumdaysa (`window.__mkSafe`) sayfa bir kez yenilenir, değilse "Yeni sürüm hazır" notu gösterilir.

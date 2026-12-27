@@ -4,6 +4,13 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.61
+- Civic FC5'in dış gövdesi Blender'da yeniden çizildi: burun, farlar, camlar, omuz çizgisi, C biçimli stop, jant ve lastik. Hazır model ya da doku yok; betiği ve .blend dosyası `models/` klasöründe.
+- Panel aralıkları normal haritasında, köşe gölgeleri dokuda pişmiş. Yakın model 34 bin üçgen, dosya 1,6 MB.
+- 60 m'den uzaktaki FC5'ler 7 bin üçgenlik sade kopyayla çiziliyor.
+- Kabin, göstergeler, aynalar, plaka, CIVIC yazısı, renk seçimi ve ışıklar aynı yerde çalışıyor. Fizik, hız, ses ve puan değişmedi.
+- Model açılıştan sonra yüklenir. Yüklenemezse eski FC5 görünür, oyun durmaz. Çevrimdışı da çalışır.
+
 ## mm v4.60
 - Yüksek ve Ultra'da parçacıklar var: patinaj, kayma ve sert frende lastik dumanı, bankette toz, yağmurda tekerlek arkasından kalkan su, bariyere sürtünce ve çarpışmada kıvılcım. Yağmurda yakındaki trafik de su kaldırıyor. En fazla 600 parçacık, telefonda 150. Fizik, puan ve egzoz alevi aynı.
 - Çim, tarla, çakıl, kum ve beton köprü ayakları düz boya gibi durmuyor: tekrar etmeyen leke, hafif kir ve kabartma var. Dağlarda renk farkı arttı, bulut kenarları dağıldı. Asfalt ve araba boyası aynı.

@@ -10,12 +10,15 @@ const s0=html.findIndex(l=>l.startsWith('<script type="module">'))+1,s1=html.fin
 if(s0<1||s1<0)throw new Error('index.html betiği bulunamadı');
 const body=html.slice(s0,s1+1).join('\n').replace('THREE=await import(THREE_URL)',"THREE=await import('three')").replace(/new THREE\.WebGLRenderer\(/g,'mk()(');
 fs.mkdirSync(dir+'.build',{recursive:true});fs.mkdirSync(dir+'out',{recursive:true});
-fs.writeFileSync(dir+'.build/game.mjs',fs.readFileSync(dir+'mock.js','utf8')+body+'\nglobalThis.__SHOT={THREE,PDEF,vehGeo,fitPlates};\n}\n');
+fs.writeFileSync(dir+'.build/game.mjs',fs.readFileSync(dir+'mock.js','utf8')+body+'\nglobalThis.__SHOT={THREE,PDEF,vehGeo,fitPlates,FC5};\n}\n');
 const ce=console.error;console.error=(...a)=>{if(!String(a[0]).includes('firebase'))ce(...a)};
 await import(pathToFileURL(dir+'.build/game.mjs').href);
-const {THREE,PDEF,vehGeo,fitPlates}=globalThis.__SHOT;
+const {THREE,PDEF,vehGeo,fitPlates,FC5}=globalThis.__SHOT;
+import {glbMeshes} from './glb.mjs';
+const fc5N=glbMeshes(root+'models/fc5.glb',THREE);
 const want=(process.env.CARS||process.argv[2]||'').split(',').filter(Boolean);
 const cars=PDEF.map((d,i)=>[d,i]).filter(([d])=>d.player&&!d.bike&&(!want.length||want.includes(d.style)));
+{const c=cars.find(([d])=>d.style==='civic');if(c)cars.push([c[0],c[1],1])}// v4.61: FC5 hem kod modeliyle (yedek) hem Blender gövdesiyle
 const png=(W,H,rgb)=>{const raw=Buffer.alloc((W*3+1)*H);for(let y=0;y<H;y++){raw[y*(W*3+1)]=0;rgb.copy(raw,y*(W*3+1)+1,y*W*3,(y+1)*W*3)}
  const crc=b=>{let c,t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}c=0xffffffff;for(const x of b)c=t[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0};
  const ch=(ty,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(ty),d]),c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c])};
@@ -26,8 +29,8 @@ const FONT={a:'0e11111f111111',b:'1e11111e11111e',c:'0e11101010110e',d:'1e111111
 const text=(img,W,x0,y0,str)=>{let x=x0;for(const ch of str.toLowerCase()){const f=FONT[ch]||FONT[' '];for(let r=0;r<7;r++){const v=parseInt(f.slice(r*2,r*2+2)||'0',16);for(let c=0;c<5;c++)if(v>>(4-c)&1)for(let a=0;a<2;a++)for(let b=0;b<2;b++){const o=((y0+r*2+a)*W+x+c*2+b)*3;img[o]=img[o+1]=img[o+2]=20}}x+=12}};
 const VIEWS=[['on',[0,0.12,-1],150],['arka',[0,0.12,1],150],['sol',[1,0.08,0],125],['sag',[-1,0.08,0],125],['on capraz',[0.75,0.35,-0.85],120],['arka capraz',[0.7,0.35,0.85],120]];
 let fail=0;const res=[];
-for(const [d,i] of cars){
- const g=vehGeo('shot'+i,d),parts=[];const T=v=>v&&(v.index?v.toNonIndexed():v);
+for(const [d,i,glb] of cars){
+ FC5.n=glb?fc5N:null;const nm=d.style+(glb?'_blender':''),g=vehGeo('shot'+i+(glb?'b':''),d),parts=[];const T=v=>v&&(v.index?v.toNonIndexed():v);
  // otomatik ışık yeri kontrolü (z = -F: arka taraf +z, ön taraf -z)
  const bb=geo=>{geo=T(geo);const p=geo.attributes.position.array,out=[];for(let k=0;k<p.length;k+=9){const z=(p[k+2]+p[k+5]+p[k+8])/3,y=(p[k+1]+p[k+4]+p[k+7])/3;out.push([y,z])}return out};
  const roofY=Math.max(...(d.gh||[[0,1.5]]).map(q=>q[1]))+0.15,errs=[];
@@ -36,7 +39,7 @@ for(const [d,i] of cars){
  // fren parlaması (oyunda lambanın üstünde yanan ışık) kırmızı lambanın yüksekliğinde mi: lp.ty, o taraftaki stop camının y aralığında olmalı
  if(g.lp){const tx=g.lp.tx??d.W/2-0.3,ys=[];const tp=T(g.tail).attributes.position.array;for(let k=0;k<tp.length;k+=3)if(tp[k]>0&&Math.abs(tp[k]-tx)<0.22)ys.push(tp[k+1]);
   if(!ys.length)errs.push('fren parlamasının yanında stop camı yok');else{const y0=Math.min(...ys),y1=Math.max(...ys);if(Math.abs(g.lp.ty-(y0+y1)/2)>Math.max(0.03,(y1-y0)*0.3))errs.push(`fren parlaması stop camının ortasında değil (y ${g.lp.ty.toFixed(2)}, cam ${y0.toFixed(2)}-${y1.toFixed(2)})`)}}
- const uniq=[...new Set(errs)];if(uniq.length){fail++;console.log('FAIL',d.style,uniq.slice(0,4).join('; '))}else console.log('PASS',d.style,'ışıklar doğru yerde (stop/arka lambalar arkada, farlar önde)');
+ const uniq=[...new Set(errs)];if(uniq.length){fail++;console.log('FAIL',nm,uniq.slice(0,4).join('; '))}else console.log('PASS',nm,'ışıklar doğru yerde (stop/arka lambalar arkada, farlar önde)');
  for(const brk of[0,1]){
   const add=(geo,base)=>{if(geo)parts.push({geo:T(geo),base})};
   add(g.paint,new THREE.Color(d.col));add(g.apil,new THREE.Color(d.col));add(g.chrome);add(g.ext);add(g.matte);add(g.glass,new THREE.Color('#2a3440'));
@@ -59,9 +62,9 @@ for(const [d,i] of cars){
      const x0=Math.max(0,Math.floor(Math.min(...sx))),x1=Math.min(W-1,Math.ceil(Math.max(...sx))),y0=Math.max(0,Math.floor(Math.min(...sy))),y1=Math.min(H-1,Math.ceil(Math.max(...sy)));
      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const a=((sy[1]-sy[2])*(x-sx[2])+(sx[2]-sx[1])*(y-sy[2]))/den,bb2=((sy[2]-sy[0])*(x-sx[2])+(sx[0]-sx[2])*(y-sy[2]))/den,c=1-a-bb2;if(a<0||bb2<0||c<0)continue;
       const z=a*sz[0]+bb2*sz[1]+c*sz[2],o=y*W+x;if(z<zb[o]){zb[o]=z;img[o*3]=C[0];img[o*3+1]=C[1];img[o*3+2]=C[2]}}}}
-   text(img,W,8,8,d.style+' '+vn+(brk?' fren':''));
+   text(img,W,8,8,nm.replace('_',' ')+' '+vn+(brk?' fren':''));
    const ox=(vi%2)*W,oy=Math.floor(vi/2)*H;for(let y=0;y<H;y++)img.copy(sheet,((oy+y)*SW+ox)*3,y*W*3,(y+1)*W*3)});
-  const f=dir+'out/'+d.style+(brk?'_fren':'')+'.png';fs.writeFileSync(f,png(SW,SH,sheet));res.push(f)}
+  const f=dir+'out/'+nm+(brk?'_fren':'')+'.png';fs.writeFileSync(f,png(SW,SH,sheet));res.push(f)}
 }
 console.log('görüntüler:',res.map(f=>f.replace(root,'')).join(' '));
 console.log(cars.length-fail+'/'+cars.length+' PASS');process.exit(fail?1:0);

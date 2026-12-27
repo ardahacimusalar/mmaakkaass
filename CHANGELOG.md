@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.71
+- Gece, siste ve yağmurda farların ışığı havada görünür (Yüksek ve Ultra). Kendi farın daha zayıf, sana bakan ışık söner, göz almaz.
+- Bilgisayarda sokak lambalarının altında ışık konisi. Ultra'da akşam ve sabah güneş ağaç, dağ ve köprü arasından süzülür.
+- Düzeltme: ilk duman ya da kıvılcım çıktığında oyun bir an takılıyordu.
+- Orta ve piksel modu değişmedi. Sürüş, ses, puan ve hesap kodu aynı.
+
 ## mm v4.70
 - Bilgisayarda parlak yerler (bulut, beyaz araba, far çevresi) düz beyaza kesilmez. ACES eğrisi yalnız parlak yerlerde çalışır, asfalt ve araba renkleri aynı kalır.
 - Göz alışması: köprü altında ve koyu yerde görüntü yumuşakça biraz açılır, çok ışıkta kısılır.

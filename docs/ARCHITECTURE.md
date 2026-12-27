@@ -112,6 +112,11 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `drawCluster` (`civic`, `fe1`): iç kamerada direksiyondan görünen alan bir kubbe; göbek tuvalin y 93 altını, sinyal kolu sağ altı kapatır. Önemli yazı oraya konmaz (`tests/unit/cluster.test.mjs`).
 - Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
 
+### 2.2j v4.71 ışık huzmeleri (isimle ara)
+- `HZM`: far ve sokak lambası huzmeleri, kameraya dönen şeritler, tek örnekli çizim (masaüstü 160, telefon 24). `start` her karede havanın yoğunluğunu (`k`) hesaplar, `placeVeh` ve lamba döngüsü `add` ile ekler, `done` yükler. Gölgelendiricideki sınırlar (`min`, `clamp`) şart: kenar yumuşatma örnekleri şerit dışına taşar, yoksa siyah çizgi çıkar. Alfaya 0 yazar (ıslak yol yansıması alfayı kullanır).
+- `godRays()`: masaüstü Ultra, çeyrek boy `ult.g1`, güneşe doğru 28 adım; gücü `upMat.gs`. Gece, yağmurda ve güneş arkadayken çalışmaz.
+- Test: `tests/unit/beam.test.mjs`.
+
 ### 2.2i v4.70 ışık eğrisi ve pozlama (isimle ara)
 - `film(c)` (`gradeGLSL` içinde): ACES, 0,3'ün altında hiç dokunmaz, 1'e doğru artar, rengin oranını %70 korur. AgX de denendi: araba renklerinde ortalama fark 12,5 (ACES 7), sarı ve turuncu soluyordu. Sıra: pozlama, `film`, renk ayarı, `colorspace_fragment` (tek sRGB dönüşümü).
 - `autoExp(hedef)`: resmin 48 noktasından ortalama ışık, 1x1 dokuda iki kopya arasında biriktirilir (0,8 ile 1,3 arası). İşlemciye okunmaz. `aeRef` o saat, hava ve haritanın ölçülen olağan ışığıdır; sahne ışığı değişirse bu sayılar yeniden ölçülmeli.

@@ -27,6 +27,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
+| BF-72 | Dokunmatik Ultra efektleri yük altında ~8 sn'de bir açılıp kapanıyor | P1 | FIXED | v4.57 | PASS — ultrafx.test.mjs |
 | BF-71 | Dokunmatik Ultra düşük çözünürlükte başlıyor | P1 | FIXED | v4.56 | PASS — ultramobile.test.mjs |
 | BUG-22 | B3 yasaklılar tüm liderlik tablolarından çıkar | P1 | FIXED | v3.84 | PASS — node (lbRank/lbOwnRank); sorgu NOT TESTED |
 | BUG-23 | plan metninde | — | OPEN | — | — |
@@ -69,6 +70,14 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
+
+### BF-72 — Dokunmatik Ultra efektleri yük altında ~8 sn'de bir açılıp kapanıyor
+- P1 · Çizim · FIXED · v4.56 → v4.57 · Bulan: PR #1 incelemesi (Claude), 27.12.2026
+- Belirti: efektleri azaltmak kareyi kurtaran ama açmak düşüren bir telefonda (iPhone 11 gibi) parlaklık, yansıma, gölge haritası (2048↔1024), çim mesafesi ve ortam küpü ~8 sn'de bir değişir; her geçişte resize() takılması.
+- Sebep: ultStep() efektleri (ult.fx) 1 sn düşük karede açıyor, 5 sn iyi karede kapatıyordu; kapatınca yük geri gelip 1 sn sonra yine açıyordu. Bekleme katlanması yoktu. Simülasyonda 22 ve 18,5 ms yükte 60 sn'de 15 resize.
+- Düzeltme: efektleri kapatmak için 20 sn akıcı kare (P.fw). Kapatıldıktan sonraki 30 sn içinde yine düşerse bekleme ikiye katlanır (en fazla 160 sn); 2 dk sorunsuz geçince 20 sn'ye döner. Çözünürlük artışı 1 sn yerine 3 sn. 48/50 Hz denemesi değişmedi.
+- Aynı değişiklikte: Ultra yeniden seçilince ultReset() (ult.s ve ult.fx eski azaltılmış değerde kalıyordu); efektler azalınca çim 120 m yerine 240 m.
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/ultrafx.test.mjs (f33c9dc'de FAIL: 2 dk'da 31 geçiş). ultramobile.test.mjs geri dönüş süresi yeni beklemeye göre 12 sn'den 30 sn'ye çıkarıldı. NOT TESTED (gerçek iPhone). Canlıya çıkmadı. Makas'a taşınmadı.
 
 ### BF-71 — Dokunmatik Ultra düşük çözünürlükte başlıyor
 - P1 · Çizim · FIXED · v4.55 → v4.56

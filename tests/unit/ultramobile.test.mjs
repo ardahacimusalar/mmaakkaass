@@ -14,7 +14,7 @@ for(const dpr of [1,2,3]){
  assert.equal(sun.shadow.mapSize.x,2048);
  run(36,3.25);assert.equal(u.s,1);assert.ok(u.fx>0);assert.equal(sun.shadow.mapSize.x,1024);
  run(36,2);assert.ok(u.s<1);assert.ok(u.fx>0);
- run(60,12);assert.equal(u.s,1);assert.equal(u.fx,0);assert.equal(sun.shadow.mapSize.x,2048);
+ run(60,30);assert.equal(u.s,1);assert.equal(u.fx,0);assert.equal(sun.shadow.mapSize.x,2048);
 }
 for(const hz of [48,50]){
  const {run,u}=device(true);run(hz,30);assert.equal(u.cap,hz);assert.equal(u.s,1);assert.equal(u.fx,0);

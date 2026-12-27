@@ -4,6 +4,11 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.57
+- Telefonda Ultra zorlanınca efektler azalıyor ve hemen geri açılıp kapanmıyor. Geri dönmek için 20 sn akıcı kare bekleniyor; kare yine düşerse bekleme 40, 80, 160 sn'ye çıkıyor, 2 dk sorunsuz geçince 20 sn'ye dönüyor. Çözünürlük 1 yerine 3 sn akıcı karede bir kademe artıyor (BF-72).
+- Ultra yeniden seçilince azaltılmış hâlde değil, tam çözünürlük ve efektlerle başlıyor. 48/50 Hz tavanı korunuyor.
+- Telefonda efektler azalınca çim 120 m yerine Yüksek'teki gibi 240 m'ye kadar görünüyor.
+
 ## mm v4.56
 - FC5’in farları ve C biçimli stopları kaportanın eğrisini izliyor. Tavan çizgisi, rozetler ve çift kollu jantlar güncellendi.
 - Mobil Ultra gerçek piksel oranında başlıyor (en fazla 2). Zorlanınca önce gölge, çim, parlama ve ekran yansıması azalıyor. Yük hafifleyince önce çözünürlük geri geliyor (BF-71).

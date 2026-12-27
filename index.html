@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.56</div>
-<script>window.MAKAS_BUILD='202612270115'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.57</div>
+<script>window.MAKAS_BUILD='202612271200'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4143,7 +4143,7 @@ function updChunks(fy,maxBuild){
  for(const[k,g]of chunks)if(k<k0-1||k>k1+1){scene.remove(g);for(const d of g.userData.disp)d.dispose();chunks.delete(k)}
  let b=0;for(let k=k0;k<=k1&&b<maxBuild;k++)if(!chunks.has(k)){buildChunk(k);b++}
  /* v4.41 hız: ot öbekleri yalnız arabanın 240 m çevresinde çizilir; daha uzakta bir pikselden küçükler (üçgenlerin ~%8'i ve 10 çizim) */
- for(const[,g]of chunks){const t=g.userData.tuft;if(t)t.visible=Math.abs(g.userData.y0+CH/2-fy)<(cfg.pix===3?(ult.fx?120:400):240)}
+ for(const[,g]of chunks){const t=g.userData.tuft;if(t)t.visible=Math.abs(g.userData.y0+CH/2-fy)<(cfg.pix===3?(ult.fx?240:400):240)}
 }
 
 // ---- vehicle visuals sync ----
@@ -4282,7 +4282,8 @@ const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1
 // Kazanılan güç görüntüye harcanır: gece ışık parlaması (bloom), 300 m daha uzak manzara, daha berrak hava, telefonda da büyük gölge haritası.
 // İç çözünürlük kare hızına göre kendini ayarlar (x0.5 ile x1); en düşükte de yetmezse önce parlama kapanır, sonra Yüksek ayara inilir.
 const ULTMAX=isTouch?1:1.5;/* v4.53: masaüstünde Ultra x1,5'e kadar büyük çizer (Yüksek'ten keskin), kare 90'ın altına inerse geri iner */
-const ult={s:isTouch?1:1.25,fx:0,rt:null,w:0,h:0,b1:null,b2:null,bw:0,bh:0,bloom:true,P:{lo:0,hi:0,cd:2,bad:0}};
+const ult={s:isTouch?1:1.25,fx:0,rt:null,w:0,h:0,b1:null,b2:null,bw:0,bh:0,bloom:true,P:{lo:0,hi:0,cd:2,bad:0,fw:20,off:null}};
+function ultReset(){/* Ultra yeniden seçilince azaltılmış hâlde değil, keskin başlasın; 48/50 Hz tavanı (ult.cap) cihaza ait, korunur */ult.s=isTouch?1:1.25;ult.fx=0;ult.bloom=true;Object.assign(ult.P,{lo:0,hi:0,cd:2,bad:0,pr:false,fw:20,off:null})}
 const blMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},px:{value:new THREE.Vector2()},th:{value:0.7},mode:{value:0}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D tD;uniform vec2 px;uniform float th,mode;varying vec2 vU;
@@ -4341,14 +4342,14 @@ function ultraRender(rad,yaw){
  renderer.setRenderTarget(null);postQ.material=upMat;const U=upMat.uniforms;U.tD.value=ult.rt.texture;U.tB.value=ult.b1?ult.b1.texture:null;U.ts.value.set(iw,ih);U.bs.value=bs;
  U.sh.value=Math.max(0.12,0.25+0.5*(1-ult.s));U.nl.value=NIGHT*0.75;U.tZ.value=ult.dz?ult.rt.depthTexture:null;U.ao.value=ult.dz?0.45:0;U.cn.value.set(camera.near,camera.far);U.ps.value=camera.projectionMatrix.elements[5]*0.5;U.asp.value=iw/ih;U.rad.value=rad;U.yaw.value=yaw;renderer.render(postScene,postCam);postQ.material=postMat;renderer.shadowMap.autoUpdate=au}
 // Telefonda önce efektler azalır. Yük geçince önce çözünürlük toparlanır.
-function ultStep(fps,s){const P=ult.P;s=Math.min(Math.max(s,0),0.25);if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return}
+function ultStep(fps,s){const P=ult.P;s=Math.min(Math.max(s,0),0.25);P.t=(P.t||0)+s;if(P.cd>0){P.cd-=s;P.lo=P.hi=0;return}
  /* BF-68: ekran 60 Hz değilse (50, 48 Hz ya da kısılmış telefon) çözünürlüğü düşürmek kareyi artırmaz; bir kez dener, artmadıysa geri alır ve o hızı tavan sayar */
  if(P.pr){P.pa+=fps*s;P.pt+=s;if(P.pt<1)return;const av=P.pa/P.pt;P.pr=false;if(av<P.pf*1.05){ult.cap=Math.max(ult.cap||0,P.pf,av);ult.s=P.ps;if(ult.fx){ult.fx=0;resize()}P.cd=1.5;return}}
  const R=Math.min(isTouch?60:90,ult.cap||90),LO=R*0.917,HI=R*0.975,BAD=Math.min(R,60)*0.833;
  if(fps<LO){P.lo+=s;P.hi=0}else if(fps>=HI){P.hi+=s;P.lo=0;P.bad=0}else{P.lo=Math.max(0,P.lo-s);P.hi=0}
  if(ult.s<=0.5+1e-6){if(fps<BAD)P.bad+=s;else P.bad=Math.max(0,P.bad-s);if(P.bad>=(ult.bloom?4:8)){P.bad=0;P.cd=3;if(ult.bloom){ult.bloom=false}else{cfg.pix=0;saveCfg();resize();for(const f of syncs)f();notify('Ultra bu cihazda akıcı gitmedi, Yüksek ayara geçtim','#ffc24a')}}}
- if(P.lo>=1&&ult.s>0.5+1e-6){if(isTouch&&!ult.fx){ult.fx=1;resize();P.lo=0;P.cd=0.75;return}if(!ult.cap){P.pr=true;P.pf=fps;P.ps=ult.s;P.pa=P.pt=0}ult.s=Math.max(0.5,Math.round(ult.s*20-(ult.s>1+1e-6?3:2))/20);P.lo=0;P.cd=1.5;return}
- if(isTouch&&ult.fx&&P.hi>=(ult.s<1?1:5)){if(ult.s<1)ult.s=Math.min(1,Math.round(ult.s*10+1)/10);else{ult.fx=0;ult.bloom=true;resize()}P.hi=0;P.cd=0.75;return}
+ if(P.lo>=1&&ult.s>0.5+1e-6){if(isTouch&&!ult.fx){/* BF-72: efektler kısa süre önce geri geldiyse ve kare yine düştüyse bir dahaki dönüş için iki kat bekle (20→40→80→160 sn); 2 dk sorunsuz geçtiyse 20 sn'ye dön */if(P.off!=null){const g=P.t-P.off;P.fw=g<30?Math.min(160,(P.fw||20)*2):g>=120?20:(P.fw||20)}ult.fx=1;resize();P.lo=0;P.cd=0.75;return}if(!ult.cap){P.pr=true;P.pf=fps;P.ps=ult.s;P.pa=P.pt=0}ult.s=Math.max(0.5,Math.round(ult.s*20-(ult.s>1+1e-6?3:2))/20);P.lo=0;P.cd=1.5;return}
+ if(isTouch&&ult.fx&&P.hi>=(ult.s<1?3:(P.fw||20))){if(ult.s<1)ult.s=Math.min(1,Math.round(ult.s*10+1)/10);else{ult.fx=0;ult.bloom=true;P.off=P.t;resize()}P.hi=0;P.cd=0.75;return}
  if(P.hi>=5&&(ult.s<ULTMAX-1e-6||!ult.bloom)){if(!ult.bloom&&ult.s>=0.7-1e-6)ult.bloom=true;else ult.s=Math.min(ULTMAX,Math.round(ult.s*20+(ult.s>=1-1e-6?2:1))/20);P.hi=0;P.cd=1.5}}/* yük geçince parlama geri gelir; Yüksek'e düşmek için 8 sn kesintisiz takılma gerekir */
 // v4.52 Yüksek (masaüstü): sahne ekrandan büyük çizilip küçültülür (x1,5 / x1,25 / x1). Kare 1,5 sn hedefin altına düşerse bir kademe iner;
 // 20 sn boyunca tam hızda kalırsa bir kademe çıkar, çıkınca hemen yine inerse çıkış beklemesi katlanır (en çok 160 sn)
@@ -4661,7 +4662,7 @@ function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlo
 addEventListener('resize',()=>placeCust());if(window.ResizeObserver&&$('cars'))new ResizeObserver(()=>requestAnimationFrame(placeCust)).observe($('cars'));
 $('custT').addEventListener('click',()=>{CUST.open=!CUST.open;CUST.arm=null;CUST.colOpen=false;syncAll()});
 syncs.push(renderMods,segWire('rmode',()=>RMODE[cfg.rmode]?cfg.rmode:'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode]||RMODE.classic;$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
-syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('sSteer',()=>cfg.steer,v=>{if(isTouch!==(v==='touch'||v==='tilt'))return;cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
+syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('sSteer',()=>cfg.steer,v=>{if(isTouch!==(v==='touch'||v==='tilt'))return;cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{if(+v===3&&cfg.pix!==3)ultReset();cfg.pix=+v;resize()}));
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});
 // hard reset: drop the offline copy (service worker + caches) and reload from the network; saved settings and records stay
 $('hardReset').addEventListener('click',async()=>{const b=$('hardReset');b.disabled=true;b.textContent='Yenileniyor…';

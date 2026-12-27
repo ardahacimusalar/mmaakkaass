@@ -8,7 +8,8 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 - Gece frene basınca stopun kırmızısı arabanın hemen arkasında yola soluk bir oval olarak vurur (bilgisayarda Ultra ve Yüksek).
 - Güneşe bakınca hafif mercek parlaması: güneşten ekranın ortasına soluk halkalar (bilgisayarda Ultra ve Yüksek, açık havada, iç kamerada yok).
 - Kamera hissi: sert frende burun öne eğilir, vites geçişinde küçük sarsıntı, yüksek hızda yumuşak titreşim. Ayarlar'da "Kamera sarsıntısı" ile kapanır; kapatınca iç kameradaki eski hız titremesi de kapanır.
-- Telefonda ışık efektleri yok, kamera hissi daha hafif. Fizik, kontrol, ses, trafik, puan ve hesap kodu aynı. Orta ve piksel modunda ışık efektleri yok.
+- Telefonda ışık efektleri yok, kamera hissi daha hafif. Orta ve piksel modunda ışık efektleri yok. Fizik, kontrol, ses, puan ve hesap kodu aynı.
+- BF-67: trafik arabası her tip için bir kez kurulur, yeni renk yalnız boyanır; yeni renkli araba ilk göründüğünde kare kaçmaz, trafik arabaları daha az bellek tutar. Görünüş aynı.
 
 ## mm v4.72
 - Yağmurda iç kamerada ön cama damla düşer, silecekler çalışır ve geçtikleri yeri temizler (Yüksek ve Ultra, telefon dahil).

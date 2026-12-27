@@ -296,12 +296,12 @@ def build_bits():
     rbox('chrome',(.96,.796,1.131),(.142,.009,.123),'#96abba')
     rbox('matte',(.843,.866,1.082),(.222,.102,.051),black,.013)
     # Yük bölmesi sacı ve iki arka cama görüş sağlayan çerçeveli açıklık
-    rbox('matte',(0,-.477,.898),(1.444,.038,.537),'#37393d',.008,mirror=False)
-    rbox('matte',(0,-.477,1.561),(1.444,.038,.067),'#37393d',.008,mirror=False)
-    rbox('matte',(.568,-.477,1.347),(.308,.038,.378),'#37393d',.008)
+    rbox('matte',(0,-.477,.898),(1.444,.038,.537),'#37393d',0,mirror=False)
+    rbox('matte',(0,-.477,1.561),(1.444,.038,.067),'#37393d',0,mirror=False)
+    rbox('matte',(.568,-.477,1.347),(.308,.038,.378),'#37393d',0)
     for z in (1.165,1.532):
-        rbox('matte',(0,-.477,z),(.864,.046,.022),black,.007,mirror=False)
-    rbox('matte',(.415,-.477,1.349),(.022,.046,.376),black,.007)
+        rbox('matte',(0,-.477,z),(.864,.046,.022),black,0,mirror=False)
+    rbox('matte',(.415,-.477,1.349),(.022,.046,.376),black,0)
     rbox('matte',(0,.39,1.672),(.051,.073,.035),black,.011,mirror=False)
     rbox('matte',(0,.34,1.748),(.01,.011,.178),black,0,mirror=False,rx=.59)
     rbox('matte',(0,0,.192),(1.495,1.744,.035),black,0,mirror=False)

@@ -2629,7 +2629,7 @@ function heartWrap(m){const ob=m.onBeforeCompile,ck=m.customProgramCacheKey.call
 function heartMask(geo,col){if(!geo||geo.attributes.hm)return;const c=new THREE.Color(col),a=geo.userData.baseColor||geo.attributes.color,n=geo.attributes.position.count,H=new Float32Array(n);
  for(let i=0;i<n;i++)H[i]=a&&Math.abs(a.getX(i)-c.r)+Math.abs(a.getY(i)-c.g)+Math.abs(a.getZ(i)-c.b)<0.06?1:0;geo.setAttribute('hm',new THREE.BufferAttribute(H,1))}
 const fioPaint=paintMat.clone();fres(fioPaint,0.55,0.75,'p',0.15);heartWrap(fioPaint);
-const fioCode=paintMat.clone();fres(fioCode,0.55,0.75,'p',0.15);heartWrap(fioCode);
+const fioCode=paintMat.clone();fres(fioCode,0.55,0.75,'p',0.15);heartWrap(fioCode);Object.defineProperty(fioCode,'reflectivity',{get:()=>paintMat.reflectivity,set(){}});/* gece ve gündüz cilası kod modelindeki öteki arabalarla aynı kalsın */
 const p106Paint=paintMat.clone();fres(p106Paint,0.55,0.75,'p',0.15);
 const civPaint=paintMat.clone();fres(civPaint,0.55,0.75,'p',0.15);/* v4.61: FC5'in gölge ve panel aralığı dokuları buna bağlanır (fc5Load) */fres(paintMat,0.55,0.75,'p',0.15);fres(darkPaintMat,0.8,0.4,'d',0.15);
 const chromeMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:160,specular:0xffffff,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.5});
@@ -4545,7 +4545,7 @@ function applyLight(){
  lampMat.color.setRGB(lerp(0.85,1,n),lerp(0.85,0.82,n),lerp(0.85,0.55,n));
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
- paintMat.reflectivity=fioCode.reflectivity=lerp(0.26,0.05,n);darkPaintMat.reflectivity=lerp(0.06,0.02,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
+ paintMat.reflectivity=lerp(0.26,0.05,n);darkPaintMat.reflectivity=lerp(0.06,0.02,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
  // Gündüz cilası yalnız araçlarda. Gece ve düşük bütçede eski malzemelere dön.
  const gloss=cfg.pix===3&&!ult.fx?(1-n)*(1-dk):0;
  paintMat.reflectivity+=0.135*gloss;glassMat.reflectivity+=0.13*gloss;rimMat.reflectivity+=0.17*gloss;npcShinyMat.reflectivity=0.08+0.085*gloss;

@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.58</div>
-<script>window.MAKAS_BUILD='202612271300'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.59</div>
+<script>window.MAKAS_BUILD='202612271318'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4264,6 +4264,69 @@ const TM=(()=>{const N=isTouch?800:1600,V=N*4,pos=new Float32Array(V*3),born=new
    const d=Math.hypot(p.x-q.x,p.y-q.y);if(d>4+spd*0.05){trail[i]=p;continue}if(d<Math.max(0.35,spd*0.028))continue;
    quad(q,p,bkM?0.15:0.21,q.a,p.a,t);trail[i]=p;last=t}
   if(hi>=lo){upd(pa,3);upd(ba,1);upd(aa,1)}}}})();
+// ================= parçacıklar =================
+// v4.59: duman, toz, su ve kıvılcım tek sabit havuzda, tek çizimle. Fizikten yalnız okur (kayma, fren, çarpma), hiçbir şeyi değiştirmez.
+// Yüksek ve Ultra'da çalışır. Kendi rastgele sayısını kullanır, trafiğin Math.random sırasına dokunmaz
+const FX=(()=>{const N=isTouch?150:600,K=isTouch?0.6:1,X=new Float64Array(N),Y=new Float64Array(N),H=new Float32Array(N),VX=new Float32Array(N),VY=new Float32Array(N),VH=new Float32Array(N),T=new Float32Array(N),D=new Float32Array(N),S0=new Float32Array(N),S1=new Float32Array(N),A=new Float32Array(N),R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),SP=new Uint8Array(N),SD=new Float32Array(N);
+ const pos=new Float32Array(N*3),col=new Float32Array(N*4),par=new Float32Array(N*3),vel=new Float32Array(N*3),geo=new THREE.BufferGeometry(),at=[];
+ for(const[n,a,z]of[['position',pos,3],['pc',col,4],['ps',par,3],['pv',vel,3]]){const b=new THREE.BufferAttribute(a,z);b.setUsage(THREE.DynamicDrawUsage);geo.setAttribute(n,b);at.push(b)}
+ const mat=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{tx:{value:surfTex},vh:{value:540},asp:{value:1.78},mx:{value:isTouch?260:900}}),fog:true,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendEquation:THREE.AddEquation,
+  vertexShader:`attribute vec4 pc;attribute vec3 ps,pv;uniform float vh,asp,mx;varying vec4 vC;varying vec3 vP;varying vec2 vS;
+#include <fog_pars_vertex>
+void main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);float z=max(-mvPosition.z,.05);vC=pc;vP=vec3(ps.y,ps.z,0.);vS=vec2(1.,0.);vec4 c=projectionMatrix*mvPosition;float px=ps.x*projectionMatrix[1][1]*vh/z;
+if(ps.y>.5){vec4 q=projectionMatrix*modelViewMatrix*vec4(position-pv*.03,1.);vec2 d=(c.xy/c.w-q.xy/max(q.w,.05))*vec2(asp,1.)*vh;float l=min(length(d),90.);vS=l>.5?normalize(d):vec2(1.,0.);float w=max(px,1.6);px=l+w*2.;vP.z=w/px;}
+else{vC.a*=smoothstep(1.6,5.2,z);vec4 n=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+min(ps.x*.4,z*.4),1.);c.z=n.z/n.w*c.w;}
+gl_PointSize=min(px,mx);if(vC.a<.004)c=vec4(2.,2.,2.,1.);gl_Position=c;
+#include <fog_vertex>
+}`,
+  fragmentShader:`uniform sampler2D tx;varying vec4 vC;varying vec3 vP;varying vec2 vS;
+#include <fog_pars_fragment>
+void main(){vec2 p=vec2(gl_PointCoord.x,1.-gl_PointCoord.y)*2.-1.;float a;
+if(vP.x>.5){float u=abs(dot(p,vS)),v=abs(dot(p,vec2(-vS.y,vS.x)));a=smoothstep(1.,.2,u)*smoothstep(vP.z*2.,0.,v);}
+else{float r=length(p),n=texture2D(tx,gl_PointCoord*.3+vP.yy*vec2(1.,3.7)).b;a=smoothstep(1.,.1,r+(n-.5)*.7)*smoothstep(1.,.8,r);}
+a*=vC.a;if(a<.003)discard;gl_FragColor=vec4(vC.rgb,1.);
+#include <fog_fragment>
+#include <colorspace_fragment>
+gl_FragColor=vec4(gl_FragColor.rgb*a,vP.x>.5?0.:a);}`});
+ const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=3;pts.visible=false;scene.add(pts);
+ // nokta boyu çizilen hedefin yüksekliğine göre (ayna ve düşük çözünürlük dahil)
+ pts.onBeforeRender=(r,s,c)=>{const t=r.getRenderTarget();if(t)tmpV2.set(t.width,t.height);else r.getDrawingBufferSize(tmpV2);mat.uniforms.vh.value=tmpV2.y/2;mat.uniforms.asp.value=tmpV2.x/tmpV2.y;mat.uniformsNeedUpdate=true};
+ let head=0,seed=1,live=0,hitT=0,on=false,L=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rnd();
+ function add(x,y,h,vx,vy,vh,life,s0,s1,a,r,g,b,sp){const i=head;head=(head+1)%N;X[i]=x;Y[i]=y;H[i]=h;VX[i]=vx;VY[i]=vy;VH[i]=vh;T[i]=0;D[i]=life;S0[i]=s0;S1[i]=s1;A[i]=a;R[i]=r;G[i]=g;B[i]=b;SP[i]=sp;SD[i]=rnd()}
+ // birikimli üretim: kare hızından bağımsız aynı yoğunluk
+ function due(o,k,rate,dt){const v=(o[k]||0)+rate*dt,n=Math.floor(v);o[k]=v-n;return Math.min(n,40)}
+ function sparks(x,y,h,nx,ny,vx,vy,n){if(!on)return;n=Math.ceil(n*K);for(let i=0;i<n;i++){const q=rr(0.45,0.95),o=rr(0.5,4.5);add(x+rr(-0.1,0.1),y+rr(-0.3,0.3),h+rr(-0.12,0.12),vx*q+nx*o+rr(-1,1),vy*q+ny*o+rr(-1.5,1.5),rr(0.3,4.2),rr(0.22,0.65),0.03,0.016,1,2.6,rr(1.3,2),rr(0.3,0.8),1)}}
+ // bir araç: tekerlek dumanı (kuru), su (ıslak), banket tozu. d.spin/hb/abs yalnız kendi aracında dolu
+ function veh(o,d,dt){const spd=Math.hypot(d.vx,d.vy),sn=Math.sin(d.a),cs=Math.cos(d.a),wet=WET.value,hw=d.bike?0:d.wid/2-0.2,ax=-d.len*0.31;
+  // iki kare arasında gidilen yola yayılır: kare takılsa da duman öbek öbek kalmaz
+  const far=o.fx==null||Math.hypot(d.x-o.fx,d.y-o.fy)>20,mx=far?0:d.x-o.fx,my=far?0:d.y-o.fy;o.fx=d.x;o.fy=d.y;
+  const lat=Math.abs(d.vx*cs-d.vy*sn),sl=spd>4?clamp((lat/spd-0.16)*3,0,1):0;
+  let k=0,fr=false;if(!wet){k=sl;if(d.spin>0.12)k=Math.max(k,clamp(d.spin*1.6,0.35,1));if(d.hb&&spd>4)k=Math.max(k,0.6);if(d.abs&&spd>9){k=Math.max(k,0.4);fr=true}}
+  let n=due(o,'fs',k*130*K,dt);
+  while(n--){const sd=rnd()<0.5?-1:1,f=d.fwd&&!sl&&!d.hb||fr&&rnd()<0.6?-ax:ax,b=rnd();add(d.x+sn*f+cs*sd*hw-mx*b,d.y+cs*f-sn*sd*hw-my*b,0.16,d.vx*0.12+rr(-0.8,0.8),d.vy*0.12+rr(-0.8,0.8),rr(0.5,1.3),rr(0.8,1.7),0.45,rr(1.9,3.1),0.1+0.17*k,0.78,0.79,0.81,0)}
+  if(wet&&spd>9){n=due(o,'fw',clamp((spd-9)/22,0,1)*(d.me?140:d.heavy?36:18)*K,dt);const w=d.heavy?1.6:1;
+   while(n--){const sd=rnd()<0.5?-1:1,b=rnd();add(d.x+sn*ax*1.25+cs*sd*hw-mx*b,d.y+cs*ax*1.25-sn*sd*hw-my*b,0.2,d.vx*0.5+rr(-0.9,0.9),d.vy*0.5+rr(-0.6,0.6),rr(0.7,1.9),rr(0.4,0.85),0.45*w,rr(1.3,2.3)*w,d.me?0.1:0.11,0.72,0.76,0.8,0)}}
+  if(!wet&&spd>7&&pitNear(d.y)===null){const c=d.x-rx(d.y),sd=c+hw>ROADW+0.5?1:c-hw<-0.35?-1:0;if(sd){const q=MAP.id==='col';n=due(o,'fd',clamp((spd-7)/20,0,1)*(q?60:34)*K,dt);
+   while(n--){const b=rnd();add(d.x+sn*ax+cs*sd*hw-mx*b,d.y+cs*ax-sn*sd*hw-my*b,0.14,d.vx*0.25+rr(-0.6,0.6),d.vy*0.25+rr(-0.6,0.6),rr(0.4,1.2),rr(0.6,1.3),0.4,rr(1.5,2.6),q?0.2:0.13,q?0.78:0.6,q?0.63:0.55,q?0.42:0.46,0)}}}}
+ const me={},M={me:true},Q={};
+ return{n:()=>live,max:N,mesh:pts,sparks,
+  // bariyere sürtme: temas eden yanda, hızla artan kıvılcım
+  rail(c,dt){const v=Math.hypot(c.vx,c.vy);if(!on||v<6)return;const d=c.x-rx(c.y),sd=d<ROADW/2?-1:1,s=c.spec,y=c.y+rr(-0.45,0.45)*s.len;let n=due(me,'fr',clamp((v-6)/20,0.1,1)*260,dt);if(n)sparks(rx(y)+(sd<0?LBAR:rLim(y))-sd*0.03,y,rr(0.45,0.72),-sd,0,c.vx,c.vy,n)},
+  // çarpma: r hitBody sonucu (normal çarpılan şeyden arabaya bakar)
+  hit(c,r){if(!on||r.sev<1.5||hitT>0)return;hitT=0.12;const s=c.spec,sn=Math.sin(c.a),cs=Math.cos(c.a),e=Math.abs(r.nx*sn+r.ny*cs)*s.len/2+Math.abs(r.nx*cs-r.ny*sn)*s.wid/2,x=c.x-r.nx*e,y=c.y-r.ny*e;sparks(x,y,0.55,r.nx,r.ny,c.vx,c.vy,Math.min(60,10+r.sev*4));
+   if(r.sev>6)for(let i=0;i<14*K;i++)add(x+rr(-0.5,0.5),y+rr(-0.5,0.5),rr(0.4,0.9),c.vx*0.3+rr(-1.5,1.5),c.vy*0.3+rr(-1.5,1.5),rr(0.5,1.6),rr(0.9,1.9),0.5,rr(1.8,3),0.22,0.42,0.42,0.43,0)},
+  update(dt,run){on=cfg.pix===0||cfg.pix===3;if(!on||state==='menu'||state==='load'){if(live){T.fill(9);D.fill(0);live=0}pts.visible=false;return}
+   dt=Math.min(dt,0.1);hitT-=dt;L=lerp(1,0.17,NIGHT)*lerp(1,0.85,DUSK);
+   if(run){const s=car.spec;Object.assign(M,{x:car.x,y:car.y,a:car.a,vx:car.vx,vy:car.vy,len:s.len,wid:s.wid,bike:!!s.bike,fwd:s.drv==='F',spin:state==='run'?car.spin||0:0,hb:state==='run'&&car.hb,abs:state==='run'&&car.absT>0&&car.in.brk>0.6});veh(me,M,isTouch&&PF.eco?dt*0.5:dt);
+    if(online.on)for(const r of online.rp.values())if(r.inGame&&!r.stale&&Math.abs(r.y-car.y)<90){const p=PS[r.c];Object.assign(Q,{x:r.x,y:r.y,a:r.a,vx:r.vx||0,vy:r.vy||0,len:p.len,wid:p.wid,bike:!!p.bike,hb:r.hb,heavy:0});veh(r,Q,dt*0.7)}
+    // yağmurda yakındaki trafiğin arkasında ince su; havuzun son çeyreği oyuncuya kalır
+    if(WET.value&&live<N*0.75)for(const n of npcs){const q=n.s-car.y;if(q<-15||q>(isTouch?45:85))continue;Object.assign(Q,{x:rx(n.s)+n.d+n.bd,y:n.s,a:Math.atan(rdx(n.s)),vx:rdx(n.s)*n.v,vy:n.v,len:n.L,wid:n.W,bike:false,hb:false,heavy:NT[n.ti].heavy});veh(n,Q,dt)}}
+   let j=0;const dr=Math.exp(-dt*1.8);
+   for(let i=0;i<N;i++){if(T[i]>=D[i])continue;T[i]+=dt;if(T[i]>=D[i])continue;const t=T[i]/D[i],sp=SP[i];
+    X[i]+=VX[i]*dt;Y[i]+=VY[i]*dt;H[i]+=VH[i]*dt;if(sp){VH[i]-=9.8*dt;if(H[i]<0.02){H[i]=0.02;VH[i]*=-0.35;VX[i]*=0.8;VY[i]*=0.8}}else{VX[i]*=dr;VY[i]*=dr;VH[i]*=dr}
+    const o=j*3,q=j*4,z=S0[i]+(S1[i]-S0[i])*(sp?t:Math.sqrt(t)),k=sp?1:L;pos[o]=X[i];pos[o+1]=sp?H[i]:Math.max(H[i],z*0.32);pos[o+2]=-(Y[i]-originY);
+    col[q]=R[i]*k;col[q+1]=G[i]*k*(sp?1-t*0.5:1);col[q+2]=B[i]*k*(sp?1-t:1);col[q+3]=A[i]*(sp?1-t*t:Math.min(1,t*9)*(1-t)*(1-t*0.3));par[o]=z;par[o+1]=sp;par[o+2]=SD[i];vel[o]=VX[i]-car.vx;vel[o+1]=VH[i];vel[o+2]=-(VY[i]-car.vy);j++}
+   live=j;pts.visible=j>0;geo.setDrawRange(0,j);if(j)for(const a of at)a.needsUpdate=true}}})();
 // v3.85: motosikletin ışık noktaları (motorun kendi koordinatlarında), yatış ve şahlanmadan sonra dünyaya çevrilir
 const BLV=[];for(let i=0;i<7;i++)BLV.push(new THREE.Vector3());
 function bikeLights(m,g){const ud=m.userData,q=g.wb/1.38,pc=ud.pitchC;m.updateMatrixWorld(true);let k=0;const P=(x,y,z)=>BLV[k++].set(x,y,z).applyMatrix4(pc.matrixWorld);
@@ -4518,11 +4581,12 @@ function update(dt){
  if(state==='run'||state==='crash'){
   const n=4,h=dt/n;let worstB=0;
   for(let i=0;i<n;i++){stepCar(car,h);worstB=Math.max(worstB,barrier(car))}
+  if(worstB>0)FX.rail(car,dt);
   if(worstB>0&&state==='run')crashHit(worstB*0.85,'bariyer');
   // vehicle collisions
   if(state==='run'){
-   for(const nn of npcs){if(Math.abs(nn.s-car.y)>20)continue;const d=nn.d+nn.bd,x=rx(nn.s)+d,vx=rdx(nn.s)*nn.v+nn.vd+nn.bvd,vy=nn.v,ang=nn.v>1?Math.atan2(vx,vy):Math.atan(rdx(nn.s));const r=hitBody(car,obb(x,nn.s,ang,nn.L,nn.W),vx,vy,nn.M);if(r){const t=Math.hypot(rdx(nn.s),1),dvx=r.jx/nn.M,dvy=r.jy/nn.M,dl=(dvx*rdx(nn.s)+dvy)/t,dlat=(dvx-dvy*rdx(nn.s))/t;if(simTraffic){nn.v=Math.max(0,nn.v+dl);nn.bvd+=dlat;nn.bd+=-r.nx*r.push;if(r.sev>3){nn.hz=8;if(nn.st)abortLC(nn)}}else if(r.sev>2){online.hitSeq++;online.hit=[nn.id,r2(dl),r2(dlat),online.hitSeq]}nn.tch=1;crashHit(r.sev,'arac')}}
-   if(net)for(const r of online.rp.values()){if(!r.inGame||r.stale||r.crash||Math.abs(r.y-car.y)>20)continue;const s=PS[r.c];const res=hitBody(car,obb(r.x,r.y,r.a,s.len,s.wid),r.vx,r.vy,Math.min(s.m,car.spec.m),0.35);if(res)crashHit(Math.min(res.sev*0.8,11),'oyuncu')}
+   for(const nn of npcs){if(Math.abs(nn.s-car.y)>20)continue;const d=nn.d+nn.bd,x=rx(nn.s)+d,vx=rdx(nn.s)*nn.v+nn.vd+nn.bvd,vy=nn.v,ang=nn.v>1?Math.atan2(vx,vy):Math.atan(rdx(nn.s));const r=hitBody(car,obb(x,nn.s,ang,nn.L,nn.W),vx,vy,nn.M);if(r){const t=Math.hypot(rdx(nn.s),1),dvx=r.jx/nn.M,dvy=r.jy/nn.M,dl=(dvx*rdx(nn.s)+dvy)/t,dlat=(dvx-dvy*rdx(nn.s))/t;if(simTraffic){nn.v=Math.max(0,nn.v+dl);nn.bvd+=dlat;nn.bd+=-r.nx*r.push;if(r.sev>3){nn.hz=8;if(nn.st)abortLC(nn)}}else if(r.sev>2){online.hitSeq++;online.hit=[nn.id,r2(dl),r2(dlat),online.hitSeq]}nn.tch=1;FX.hit(car,r);crashHit(r.sev,'arac')}}
+   if(net)for(const r of online.rp.values()){if(!r.inGame||r.stale||r.crash||Math.abs(r.y-car.y)>20)continue;const s=PS[r.c];const res=hitBody(car,obb(r.x,r.y,r.a,s.len,s.wid),r.vx,r.vy,Math.min(s.m,car.spec.m),0.35);if(res){FX.hit(car,res);crashHit(Math.min(res.sev*0.8,11),'oyuncu')}}
   }
   // signals auto-cancel
   if(sig){sigT+=dt;if(sigT>8)sig=0}
@@ -4695,7 +4759,7 @@ function render(dt){
  applyLight();if(cfg.pix===0||cfg.pix===3)gradeSun(dt,NIGHT,DUSK,WX.id,MAP.id);cloudMat.color.lerp(scene.fog.color,0.22);/* a little of the air's haze, so a cloud in front of a hazy mountain doesn't look pasted on */rainUpd(dt);envUpd(dt);
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
- TM.update(car,state==='run'&&!paused);
+ TM.update(car,state==='run'&&!paused);FX.update(paused?0:dt,(state==='run'||state==='crash'||state==='ride')&&!paused);
  shadowQ.m.material.map=cfg.pix===3||cfg.pix===0?contactTex:blobTex;qReset(shadowQ);qReset(beamQ);qReset(flashQ);glowN=0;glowNS=0;glowNT=0;flameN=0;
  for(const m of vm.values())m.userData.alive=false;
  // player

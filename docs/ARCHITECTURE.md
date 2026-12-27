@@ -83,6 +83,13 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `carFinish()`: masaüstü Ultra oyuncu arabasının MeshPhysical malzemeleri.
 - `gradeSun()`, `gradeGLSL`: postMat ve upMat'in ortak renk ayarı.
 
+### 2.2b v4.59 yüzey ve parçacıklar (isimle ara)
+
+- `fbm()`, `surfTex`: sabit tohumlu, kendini saran gürültü. R,G eğim (normal map), B yükseklik, A geniş leke.
+- `surfize(m,o)`: bir malzemeye renk farkı ve kabartma ekler, var olan `onBeforeCompile` korunur. `o.uv` düz zemin, `o.m` UV'siz parça. `SURF` yalnız Yüksek ve Ultra'da 1.
+- `concMat` beton, `kirMat` direk, ağaç ve bariyer. Köprü ve pit yapısı `buildChunk()` içinde ayrı `K` listesinde birleşir.
+- `FX`: tek parçacık havuzu (600, telefonda 150), tek çizim. `FX.update` render'da, `FX.rail` ve `FX.hit` update'te çağrılır. Fizik değerlerini yalnız okur, `Math.random` kullanmaz.
+
 ### 2.3 Son (satır 3409–3415)
 
 Service worker kaydı ve yeni sürüm denetimi: `ver.json?<zaman>` okunur, `v` farklıysa ve oyun güvenli durumdaysa (`window.__mkSafe`) sayfa bir kez yenilenir, değilse "Yeni sürüm hazır" notu gösterilir.

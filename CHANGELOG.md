@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.59
+- Yüksek ve Ultra'da parçacıklar var: patinaj, kayma ve sert frende lastik dumanı, bankette toz, yağmurda tekerlek arkasından kalkan su, bariyere sürtünce ve çarpışmada kıvılcım. Yağmurda yakındaki trafik de su kaldırıyor. En fazla 600 parçacık, telefonda 150. Fizik, puan ve egzoz alevi aynı.
+- Çim, tarla, çakıl, kum ve beton köprü ayakları düz boya gibi durmuyor: tekrar etmeyen leke, hafif kir ve kabartma var. Dağlarda renk farkı arttı, bulut kenarları dağıldı. Asfalt ve araba boyası aynı.
+- Lastik yanağında ince halkalar ve oluklar, koltuk ve torpidoda hafif pütür var.
+- Orta ve piksel modu aynı kaldı (bulut kenarı dışında).
+
 ## mm v4.58
 - Masaüstü Ultra'da oyuncu arabasının boyası vernikli ve hafif metalik, camı ve jantı daha gerçekçi. Mat parçalar, koyu renk Fiesta ve trafik araçları eski malzemesinde.
 - Renkler saate, havaya ve haritaya göre değişiyor, birkaç saniyede yumuşak geçiyor: akşam sıcak, gece mavi, yağmurda soluk ve soğuk, siste yumuşak. Yüksek ve Ultra'da çalışıyor. HUD ve menü renkleri aynı.

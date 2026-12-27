@@ -4,7 +4,7 @@ const src=fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8');
 const block=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 function device(isTouch,pix=3,devicePixelRatio=2){
  const cfg={pix},DET={},sun={shadow:{mapSize:{x:0,set(x){this.x=x}}}},renderer={shadowMap:{enabled:pix===0||pix===3},setPixelRatio(v){this.pr=v}};
- const code=block('const ULTMAX=','const blMat=')+block('function ultStep(','const ssY=')+'const innerWidth=896,innerHeight=414,PF={};'+block('function highDpi(','function resize(){DET')+block('function resize(){DET','renderer.setSize(')+'}';
+ const code=block('const ULTMAX=','const blMat=')+block('function ultStep(','const ssY=')+'const innerWidth=896,innerHeight=414,PF={},SURF={};'+block('function highDpi(','function resize(){DET')+block('function resize(){DET','renderer.setSize(')+'}';
  const api=Function('isTouch','cfg','devicePixelRatio','DET','sun','renderer','dynS',code+';resize();return {ult,ultStep}')(isTouch,cfg,devicePixelRatio,DET,sun,renderer,1);
  return {u:api.ult,renderer,sun,run(fps,seconds){for(let i=0;i<seconds*8;i++)api.ultStep(fps,0.125)}};
 }

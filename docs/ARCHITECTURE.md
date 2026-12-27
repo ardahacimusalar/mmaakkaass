@@ -112,7 +112,8 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `drawCluster` (`civic`, `fe1`): iç kamerada direksiyondan görünen alan bir kubbe; göbek tuvalin y 93 altını, sinyal kolu sağ altı kapatır. Önemli yazı oraya konmaz (`tests/unit/cluster.test.mjs`).
 - Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
 
-### 2.2h v4.66 uzaklık kademeleri (isimle ara)
+### 2.2h v4.69 uzaklık kademeleri (isimle ara)
+- Evlerde uzak pencere ve kapı birer düz yüzeydir. Çerçeve ve temel yalnız yakında çizilir. Filtre kapalıysa tek kademe çizilir. Parça silinince geçiş malzemeleri havuza döner.
 - `simplify(geo,cell)` noktaları hücrelerde birleştirir; trafik için `npcLod` 60 m sonrası 7,5 cm, 170 m sonrası 18 cm hücre kullanır (50 / 150 m'de geri döner). `lodOf` karede en çok bir parça hazırlar, sonuç geometride saklanır. Dosyasında uzak kopyası olmayan çevrimiçi oyuncu arabaları için `autoLod`.
 - Yol parçası: `g.lo` uzak kopyayı verir (işlev: sade biçim, null: çizilmez). Uzak kopya tek ağ olarak `userData.lod=[yakın,uzak]` içinde durur, Ultra'da 300, diğerlerinde 240 m'den sonra kullanılır. Düz resim (billboard) yerine sade biçim seçildi: tek çizimde kalır, yandan bakınca incelmez, ışığı doğru alır.
 - `fadeTo(ağ,f,ters)`: saydamlık yerine piksel seyreltme. `fadeWarm` gölgelendiricileri arka planda derler; hazır olana kadar geçişler serttir. Orta ve piksel modunda kullanılmaz.

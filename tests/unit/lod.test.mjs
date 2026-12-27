@@ -4,7 +4,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url)),shots=root+'tests/sh
 const all=fs.readFileSync(root+'index.html','utf8').replace(/\r\n/g,'\n'),html=all.split('\n'),s0=html.findIndex(l=>l.startsWith('<script type="module">'))+1,s1=html.findIndex(l=>l.startsWith('const playerGeo='));
 const body=html.slice(s0,s1+1).join('\n').replace('THREE=await import(THREE_URL)',"THREE=await import('three')").replace(/new THREE\.WebGLRenderer\(/g,'mk()(');
 const cut=(a,b)=>{const i=all.indexOf(a),j=all.indexOf(b,i);if(i<0||j<0)throw Error('bulunamadı: '+a);return all.slice(i,j)};
-fs.mkdirSync(shots+'.build',{recursive:true});fs.writeFileSync(shots+'.build/lod.mjs',fs.readFileSync(shots+'mock.js','utf8')+body+'\nlet lodN=0;\n'+cut('function smoothV(','\n// Yüksek için bir kez')+cut('function simplify(','// karede en çok bir')+'\nglobalThis.__L={THREE,NT,NCOL,npcGeo,simplify,blob,pine};\n}\n');
+fs.mkdirSync(shots+'.build',{recursive:true});fs.writeFileSync(shots+'.build/lod.mjs',fs.readFileSync(shots+'mock.js','utf8')+body+'\nlet lodN=0;\n'+cut('function smoothV(','\n// Yüksek için bir kez')+cut('function simplify(','// karede en çok bir')+'\nglobalThis.__L={THREE,NT,NCOL,npcGeo,simplify,blob,pine,house};\n}\n');
 const ce=console.error;console.error=(...a)=>{if(!String(a[0]).includes('firebase'))ce(...a)};await import(pathToFileURL(shots+'.build/lod.mjs').href);
 const {THREE,NT,npcGeo,simplify,blob,pine}=globalThis.__L,tri=g=>(g.index?g.index.count:g.attributes.position.count)/3;
 const box=g=>new THREE.Box3().setFromBufferAttribute(g.attributes.position),diff=(a,b)=>Math.max(...['x','y','z'].flatMap(k=>[Math.abs(a.min[k]-b.min[k]),Math.abs(a.max[k]-b.max[k])]));
@@ -16,4 +16,10 @@ ok(n1<n0*0.75&&n2<n0*0.45,`trafik ${n0} üçgen, 60 m sonrası ${n1}, 170 m sonr
 {const a=blob(3,10,5,-20,'#3f7a33'),b=a.lo();ok(tri(b)*4===tri(a)&&diff(box(a),box(b))<0.8,`uzak yaprak topu ${tri(a)} yerine ${tri(b)} üçgen, aynı yerde`);const P=[];pine(0,0,12,2,'#2f5a32',P);const c=P.filter(g=>g.lo);ok(c.length===3&&c.every(g=>tri(g.lo())<tri(g)&&Math.abs(box(g).max.y-box(g.lo()).max.y)<1e-3),'uzak çam aynı boyda')}
 ok(/want=cfg\.pix===2\?0/.test(all)&&/w=cfg\.pix===2\?0/.test(all),'piksel modunda kademeler kapalı');ok(/if\(lodN>0\)return null;lodN\+\+/.test(all)&&all.includes('lodN=0;for(const m of vm.values())'),'karede en çok bir parça sadeleştirilir');
 ok(/fadeOK<2/.test(all),'yumuşak belirme gölgelendiricisi hazır olmadan kullanılmaz');
+for(const flat of [true,false])for(const w of [8,14]){
+ const P=[];__L.house(0,0,w,10,'#eddccd','#766554',P,flat);
+ const F=P.filter(g=>g.lo!==null).map(g=>g.lo?g.lo():g),sum=a=>a.reduce((s,g)=>s+tri(g),0);
+ const bounds=a=>a.reduce((b,g)=>b.union(box(g)),new THREE.Box3());
+ ok(sum(F)<sum(P)*0.5&&diff(bounds(F),bounds(P))<0.1,'uzak ev silueti ve üçgen bütçesi '+sum(P)+' → '+sum(F))}
+ok(all.includes('if(u.lf<0||fadeOK<2||cfg.pix===1||cfg.pix===2)'),'geçiş kapalıyken iki kopya üst üste çizilmez');
 console.log(bad?bad+' FAIL':'TAMAM');process.exit(bad?1:0);

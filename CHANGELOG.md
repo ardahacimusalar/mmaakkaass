@@ -4,6 +4,10 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.69
+
+- Uzak trafik, ağaçlar, evler ve bariyerler sadeleşir. Yüksek ve Ultra ayarlarında kademeli belirme eklendi. Soğuk açılışta siyah yol sorunu için büyük tuval kopyalanır.
+
 ## mm v4.68
 
 - Fiorino yük bölmesine çerçeveli görüş açıklığı eklendi. İç aynada arka camlardan yol görünüyor.

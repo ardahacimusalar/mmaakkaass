@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.68</div>
-<script>window.MAKAS_BUILD='202612272205'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.69</div>
+<script>window.MAKAS_BUILD='202612272210'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2447,9 +2447,12 @@ function blob(r,x,y,z,col,sq){sq=sq||0.86;const v=hash(Math.round(x*7)*31+Math.r
 function coneTpl(v,lo){const key='c'+v+(lo?'u':'');let t=TPL.get(key);if(t)return t;const g=new THREE.ConeGeometry(1,1,lo?5:9,1,false).toNonIndexed();g.rotateY(v*TAU/36);{/* v4.41 hız: koninin tepesindeki alanı sıfır üçgenler atılır (27 yerine 18 üçgen) */const A=g.attributes.position.array,B=g.attributes.normal.array,P=[],N=[];for(let i=0;i<A.length;i+=9){const ux=A[i+3]-A[i],uy=A[i+4]-A[i+1],uz=A[i+5]-A[i+2],vx=A[i+6]-A[i],vy=A[i+7]-A[i+1],vz=A[i+8]-A[i+2];if(Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)<1e-6)continue;for(let j=0;j<9;j++){P.push(A[i+j]);N.push(B[i+j])}}t={P:new Float32Array(P),N:new Float32Array(N)}}g.dispose();TPL.set(key,t);return t}
 function pine(x,z,h,R,col,P){P.push(shadeY(bx(R*0.2,h*0.22,R*0.2,x,h*0.11,z,'#4a3626'),0,h*0.22,0.7,1));const n=3;for(let i=0;i<n;i++){const rr=R*(1.08-i*0.3),hh=h*(0.42-i*0.04),by=h*0.12+i*h*0.25;const v=hash(x*3.1+z+i)*4|0,mk=lo=>tplGeo(coneTpl(v,lo),rr,hh,rr,x,by+hh/2,z,col,by,by+hh,0.55,1.12,0.18,1),g=mk(0);g.lo=()=>mk(1);P.push(g)}}
 function house(x,z,w,l,wall,roofC,P,flat,roofH){const H=flat?3.2:3;P.push(shadeY(bx(w,H,l,x,H/2,z,wall),0,H,0.8,1.03,0.04));P.push(bx(w+0.08,0.45,l+0.08,x,0.22,z,'#8d877c'));
+ // Uzakta pencere ve kapı tek yüzey, ince çerçeve ve temel gizli.
+ P[P.length-1].lo=null;
+ const panel=(sd,x,y,z,w,h,c)=>{P[P.length-1].lo=()=>prim(new THREE.PlaneGeometry(w,h).rotateY(ls?sd*Math.PI/2:sd>0?0:Math.PI),x,y,z,c)};
  const win='#3b4a5c',fr='#f2efe8';const ls=l>w;const L=ls?l:w,S=ls?w:l,nW=Math.max(2,Math.floor(L/2.6));
- for(const sd of[-1,1])for(let i=0;i<nW;i++){const u=(i+0.5)/nW*L-L/2;if(sd>0&&i===(nW>>1))continue;const px=ls?x+sd*(S/2+0.02):x+u,pz=ls?z+u:z+sd*(S/2+0.02);P.push(ls?bx(0.06,1.05,0.9,px,1.75,pz,fr):bx(0.9,1.05,0.06,px,1.75,pz,fr));P.push(ls?bx(0.08,0.85,0.7,px,1.75,pz,win):bx(0.7,0.85,0.08,px,1.75,pz,win))}
- {const u=0,px=ls?x+(S/2+0.03):x+u,pz=ls?z+u:z+(S/2+0.03);P.push(ls?bx(0.08,2.1,1.0,px,1.05,pz,'#6b4a33'):bx(1.0,2.1,0.08,px,1.05,pz,'#6b4a33'))}
+ for(const sd of[-1,1])for(let i=0;i<nW;i++){const u=(i+0.5)/nW*L-L/2;if(sd>0&&i===(nW>>1))continue;const px=ls?x+sd*(S/2+0.02):x+u,pz=ls?z+u:z+sd*(S/2+0.02);P.push(ls?bx(0.06,1.05,0.9,px,1.75,pz,fr):bx(0.9,1.05,0.06,px,1.75,pz,fr));P[P.length-1].lo=null;P.push(ls?bx(0.08,0.85,0.7,px,1.75,pz,win):bx(0.7,0.85,0.08,px,1.75,pz,win));panel(sd,px,1.75,pz,0.8,0.95,win)}
+ {const u=0,px=ls?x+(S/2+0.03):x+u,pz=ls?z+u:z+(S/2+0.03);P.push(ls?bx(0.08,2.1,1.0,px,1.05,pz,'#6b4a33'):bx(1.0,2.1,0.08,px,1.05,pz,'#6b4a33'));panel(1,px,1.05,pz,1,2.1,'#6b4a33')}
  if(flat){P.push(bx(w+0.3,0.25,l+0.3,x,H+0.1,z,roofC));return}
  const rh=roofH||2.4,roof=new THREE.ConeGeometry(Math.max(w,l)*0.78,rh,4);roof.rotateY(Math.PI/4);roof.scale((w+0.6)/Math.max(w,l),1,(l+0.6)/Math.max(w,l));P.push(shadeY(prim(roof,x,H+rh/2,z,roofC),H,H+rh,0.72,1.08,0.05));
  P.push(shadeY(bx(0.5,1.4,0.5,x+w*0.22,H+rh*0.55,z-l*0.18,'#7a5a48'),H,H+rh+0.7,0.8,1))}
@@ -4478,7 +4481,7 @@ function buildChunk(k){
    else if(kind<0.8){const rr=2+r*2;P.push(shadeY(bx(0.45,2.2,0.45,x,1.1,z,'#5b4330'),0,2.2,0.7,1));const c=kind<0.6?'#3f7a33':'#56873a';P.push(blob(rr,x,2.2+rr*0.8,z,c));P.push(blob(rr*0.62,x+rr*0.55,2.2+rr*0.55,z+rr*0.2,c));P.push(blob(rr*0.55,x-rr*0.45,2.2+rr*1.05,z-rr*0.3,c))}
    else{pine(x,z,6+r*5+1.2,1.8+r,'#2f5a32',P)}}}
  }
- if(P.length){for(const g of P)if(g.lo!==null)FP.push(g.lo?g.lo():g);const fg=merge(FP),pm=add(merge(P),kirMat),fm=add(fg,kirMat);pm.castShadow=true;fm.visible=false;grp.userData.lod=[pm,fm];grp.userData.lf=-1}
+ if(P.length){for(const g of P)if(g.lo!==null)FP.push(g.lo?g.lo():g);const fg=merge(FP),pm=add(merge(P),kirMat),fm=add(fg,kirMat);pm.castShadow=true;fm.visible=false;grp.userData.lod=[pm,fm];disp.push({dispose(){fadeTo(pm,1);fadeTo(fm,1)}});grp.userData.lf=-1}
  if(K.length){const pm=add(merge(K),concMat);pm.castShadow=true}
  {const cp=[];for(let y=Math.ceil((y0-8)/24)*24+8;y<y1;y+=24)for(const d of[-0.25,...DIVS,ROADW+0.12])cp.push(rx(y)+d,0.14,-(y-y0));if(cp.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));grp.add(new THREE.Points(g,catMat));disp.push(g)}}
  if(L.length){const m=new THREE.InstancedMesh(lightUnit,lampMat,L.length);L.forEach((mx,i)=>m.setMatrixAt(i,mx));chunkInstances(grp,disp,m)}
@@ -4491,7 +4494,7 @@ function updChunks(fy,maxBuild){if(!fadeOK&&SKYP.on&&(cfg.pix===0||cfg.pix===3))
  let b=0;for(let k=k0;k<=k1&&b<maxBuild;k++)if(!chunks.has(k)){buildChunk(k);b++}
  /* v4.41 hız: ot öbekleri yalnız arabanın 240 m çevresinde çizilir; daha uzakta bir pikselden küçükler (üçgenlerin ~%8'i ve 10 çizim) */
  {const D=cfg.pix===3?300:240;for(const[,g]of chunks){const u=g.userData;if(!u.lod)continue;const d=Math.abs(u.y0+CH/2-fy),w=cfg.pix===2?0:d>D+(u.want?-15:15)?1:0;u.want=w;
-  if(u.lf<0)u.lf=w;else if(u.lf!==w)u.lf=clamp(u.lf+(w?1:-1)*Math.min(FDT,0.1)/0.45,0,1);else if(u.ld===w)continue;
+  if(u.lf<0||fadeOK<2||cfg.pix===1||cfg.pix===2){if(u.ld===w)continue;u.lf=w}else if(u.lf!==w)u.lf=clamp(u.lf+(w?1:-1)*Math.min(FDT,0.1)/0.45,0,1);else if(u.ld===w)continue;
   u.ld=u.lf;const[p,f]=u.lod;p.visible=u.lf<1;f.visible=u.lf>0;fadeTo(p,1-u.lf);fadeTo(f,u.lf,1)}}
  for(const[,g]of chunks){const t=g.userData.tuft;if(t)t.visible=Math.abs(g.userData.y0+CH/2-fy)<(cfg.pix===3?(ult.fx?240:400):240)}
 }
@@ -4614,7 +4617,7 @@ function placeVeh(id,key,g,x,y,ang,o){
  if(ud.wheels.length){ud.spin-=(o.spd||0)*FDT/(g.wheels[0].y||0.33);for(const w of ud.wheels)w.rotation.set(ud.spin,w.userData.front?-(o.steer||0):0,0)}
  glowK=ud.parts?npcLod(ud,(X-camera.position.x)**2+(Z-camera.position.z)**2,y):1;if(glowK<0.5)ud.L.visible=ud.R.visible=false;
  if(!ud.lod&&ud.player&&!o.me&&cfg.pix!==2&&(X-camera.position.x)**2+(Z-camera.position.z)**2>3600)autoLod(ud);
- if(ud.lod){const q=(X-camera.position.x)**2+(Z-camera.position.z)**2,f=ud.isFar?q>2500:q>3600;if(f!==!!ud.isFar){ud.isFar=f;for(const[a,n,s]of ud.lod)a.geometry=f?s:n;ud.inner.visible=!f}}/* v4.61: 60 m'den uzaktaki FC5 sade kopyayla çizilir, 50 m'de geri döner */
+ if(ud.lod){const q=(X-camera.position.x)**2+(Z-camera.position.z)**2,f=(!!ud.g.far||cfg.pix!==2)&&(ud.isFar?q>2500:q>3600);if(f!==!!ud.isFar){ud.isFar=f;for(const[a,n,s]of ud.lod)a.geometry=f?s:n;ud.inner.visible=!f}}/* v4.61: 60 m'den uzaktaki FC5 sade kopyayla çizilir, 50 m'de geri döner */
  if(ud.player){carFinish(ud,!isTouch&&(cfg.pix===3||cfg.pix===0&&state==='menu'&&!$('garage').classList.contains('hide')),envRT.texture);if(ud.shadeLevel!==cfg.pix){ud.shadeLevel=cfg.pix;for(const part of [ud.body,ud.bodyC])if(part)bakeContact(part.geometry,g.wheels,cfg.pix===0)}const st=o.steer||0,ck=!!o.cockpit;for(const b of ud.brakes)b.rotation.set(0,b.userData.front?-st:0,0);
   ud.drv.visible=ud.arms.visible=!ck||!!o.ride;const sr=-(o.sw??st*5.5);ud.sw.rotation.set(-0.38,0,sr);ud.arms.rotation.set(-0.38,0,clamp(sr,-1.2,1.2));ud.pas.visible=!!o.pass;ud.mir.visible=ck;if(ud.ext)ud.ext.visible=!ck;for(const m of ud.sms)m.visible=ck;if(ud.apil)ud.apil.visible=!ck;if(ud.bodyC){ud.bodyC.visible=ck;ud.body.visible=!ck}
   if(ud.lever){const gp=GPOS(o.gear,o.man);ud.lever.rotation.set(gp[0],0,gp[1]);ud.hbl.rotation.x=o.hb?-0.42:0}}

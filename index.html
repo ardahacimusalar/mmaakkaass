@@ -2910,8 +2910,9 @@ function playerModel(o){let sideMir=null,tubR=null;
   // under the hood's rear edge into the open engine bay, and saw the road there. The panel sits just under the hood skin (so it never shows
   // from outside) and runs forward far enough that no sight line can get past it.
   // It is cut in strips across the car too, so the sculpt's crown lifts each strip with the hood above it.
-  {const c0=dF,c1=Math.min(dF+0.5,L/2-0.45),xc=W/2-0.1,nx=10;for(let F=c0;F<c1-1e-6;F+=0.04){const Fz=Math.min(F+0.04,c1),yt=Math.min(topAt(topL,F),topAt(topL,Fz))+BV-0.018;
-   for(let k=0;k<nx;k++)slab(F,Fz,dy-0.14,yt,-xc+2*xc*k/nx,-xc+2*xc*(k+1)/nx)}}}
+  // Neighbouring strips overlap by 6 mm, so no hairline crack shows between them at high resolution.
+  {const c0=dF,c1=Math.min(dF+0.5,L/2-0.45),xc=W/2-0.1,nx=10,o=0.006;for(let F=c0;F<c1-1e-6;F+=0.04){const Fz=Math.min(F+0.04,c1),yt=Math.min(topAt(topL,F),topAt(topL,Fz))+BV-0.018;
+   for(let k=0;k<nx;k++)slab(F>c0?F-o:F,Fz,dy-0.14,yt,-xc+2*xc*k/nx-(k?o:0),-xc+2*xc*(k+1)/nx+(k<nx-1?o:0))}}}
  // dash body
  I.push(extr([[dF+0.02,dy-0.03],[dF-0.24,dy+0.01],[dF-0.31,dy-0.05],[dF-0.3,dy-0.4],[dF+0.1,dy-0.42]],W-0.2,dash,0.03,0,10));
  I.push(bxS(W-0.3,0.02,0.05,0,dy-0.14,dF-0.305,acc,10));

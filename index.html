@@ -3909,12 +3909,17 @@ function p106Apply(g,d){
   if(has('eng2')||has('eng3')){M.push(bxS(1.574,.035,.27,0,1.53,-1.568,dark));for(const x of[-1,1])M.push(bxS(.034,.208,.062,x*.495,1.425,-1.477,dark),bxS(.014,.129,.28,x*.785,1.516,-1.57,dark))}
   if(mods.some(k=>k.startsWith('eng')))for(const x of[-.28,.28])for(let i=0;i<4;i++){const f=1.16+.053*i;M.push(bxS(.164,.019,.042,x,.954-(f-1.16)*.145,f,dark))}
   a.matte=merge(M);a.chrome=merge(C);return a};
- const far=parts('_lod'),near=parts('');Object.assign(g,near,{far,p106:true,ext:null,tg:{x:.64,y:.873},lf:{h:1.76,t:-1.747}});
+ // Eski dış kromu değiştirirken kabindeki üç gösterge, takla kafesi ve kapı kolları kalsın.
+ const src=g.chrome,p=src.attributes.position,ids=[];
+ for(let i=0;i<p.count;i+=3)if([i,i+1,i+2].every(j=>Math.abs(p.getX(j))<.765&&p.getY(j)>.17&&p.getY(j)<1.28&&p.getZ(j)>-.76&&p.getZ(j)<1.56))ids.push(i,i+1,i+2);
+ const cabin=src.clone();cabin.setIndex(ids);
+ const far=parts('_lod'),near=parts('');near.chrome=merge([near.chrome,cabin.toNonIndexed()]);Object.assign(g,near,{far,p106:true,ext:null,tg:{x:.64,y:.873},lf:{h:1.76,t:-1.747}});
  if(!wheel){g.brR.translate(-.037,0,0);g.brL.translate(.037,0,0)}
  g.plates[0].F=1.75;g.plates[0].y=.478;g.plates[1].F=-1.73;
  if(g.tubR)g.tubR={...g.tubR,xw:0};
  for(const m of[g.inner,g.drv,g.pas]){const p=m.attributes.position;for(let i=0;i<p.count;i++){
   let x=p.getX(i),y=p.getY(i),F=Math.max(-1.64,-p.getZ(i));
+  if(Math.abs(x)<.16&&Math.abs(y-g.mirror.y)<.065&&Math.abs(F-g.mirror.F)<.085)continue;// dikiz aynasının kasası yerinde kalır
   if(y>.93){const t=Math.min(1,(y-.93)/.39),a=Math.abs(x)/(.74-.114*t),b=Math.abs(F+.435)/(1.22-(F>-.435?.55:.28)*t),e=Math.max(1,Math.pow(a**6+b**6,1/6)*1.063);x/=e;F=(F+.435)/e-.435}
   else x=Math.sign(x)*Math.min(Math.abs(x),.767);
   y=Math.min(y,1.345-.09*x*x-.04*(F+.52)**2);if(F>.785)y=Math.min(y,.958-.125*(F-.785)-.03*x*x);p.setXYZ(i,x,y,-F)}}

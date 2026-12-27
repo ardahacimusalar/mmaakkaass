@@ -4026,13 +4026,19 @@ for(const k in vergeMats)macroize(vergeMats[k],1/6,1/30);// v4.32: the 170 m wid
 const tuftTex=(()=>{const t=tex(cvs(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.lineCap='round';for(let i=0;i<34;i++){const bx0=w*0.5+(h2(i,71)-0.5)*w*0.55,lean=(h2(i,72)-0.5)*w*0.7,top=h*(0.06+h2(i,73)*0.42),l=150+h2(i,74)*105|0;x.strokeStyle=`rgb(${l*0.86|0},${l|0},${l*0.7|0})`;x.lineWidth=2.2+h2(i,75)*2.6;x.beginPath();x.moveTo(bx0,h);x.quadraticCurveTo(bx0+lean*0.2,h*0.55,bx0+lean,top);x.stroke()}}));t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t})();
 const tuftMat=new THREE.MeshLambertMaterial({map:tuftTex,vertexColors:true,alphaTest:0.42,side:THREE.DoubleSide,alphaToCoverage:true});tuftMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;',''))};tuftMat.customProgramCacheKey=()=>'mmTuft';/* both sides lit like the ground under them (the normal points up), so the back of a tuft is not black */
 const TUFT={oto:['#86b24f',1],kar:['#78a849',1],col:['#c9ac70',0.35]};
-function tufts(y0,y1){const T=TUFT[MAP.id]||TUFT.oto,base=new THREE.Color(T[0]),N=Math.round((isTouch?90:200)*T[1]),pp=[],cc=[],uu=[];
+// Aynı iki çapraz yaprak ve ışık kutusu bütün yol parçalarında paylaşılır.
+const tuftUnit=(()=>{const g=new THREE.BufferGeometry(),p=[],c=[],uv=[],n=[];
+ for(let q=0;q<2;q++)for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){const x=u*2-1,k=v?1.08:0.78;p.push(q?0:x,v,q?x:0);uv.push(u,v);c.push(k,k,k);n.push(0,1,0)}
+ for(const [key,data] of Object.entries({position:p,normal:n,color:c,uv}))g.setAttribute(key,new THREE.Float32BufferAttribute(data,key==='uv'?2:3));return g})();
+const lightUnit=new THREE.BoxGeometry(1,1,1);
+function chunkInstances(grp,disp,m){m.receiveShadow=true;m.computeBoundingSphere();grp.add(m);disp.push(m);return m}
+function tufts(y0,y1){const T=TUFT[MAP.id]||TUFT.oto,base=new THREE.Color(T[0]),N=Math.round((isTouch?90:200)*T[1]),m=new THREE.InstancedMesh(tuftUnit,tuftMat,2*N),mx=new THREE.Matrix4(),color=new THREE.Color();let j=0;
  for(const side of[1,-1])for(let i=0;i<N;i++){const s=(side>0?17:29)+i*3,y=y0+h2(s+y0*0.37,1)*(y1-y0),u=h2(s+y0*0.37,2);const d=2.2+u*u*24,x=rx(y)+(side>0?Math.max(RR,rLim(y)+0.15)+2.4+d-1.4:-3.4-d+0.6),z=-(y-y0);
   const sz=0.5+h2(s,3)*0.55,hh=sz*(0.55+h2(s,4)*0.35),w=sz*0.7,a0=h2(s+y,5)*Math.PI,k=0.82+h2(s,6)*0.36;
-  for(let q=0;q<2;q++){const a=a0+q*Math.PI/2,cx=Math.cos(a)*w,cz=Math.sin(a)*w;pp.push(x-cx,0,z-cz,x+cx,0,z+cz,x+cx,hh,z+cz,x-cx,0,z-cz,x+cx,hh,z+cz,x-cx,hh,z-cz);uu.push(0,0,1,0,1,1,0,0,1,1,0,1);
-   for(const v of[0.78,0.78,1.08,0.78,1.08,1.08])cc.push(base.r*k*v,base.g*k*v,base.b*k*v)}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));g.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));
- const n=new Float32Array(pp.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));return g}
+  const c=Math.cos(a0)*w,sz0=Math.sin(a0)*w;
+  mx.set(c,0,-sz0,x,0,hh,0,0,sz0,0,c,z,0,0,0,1);m.setMatrixAt(j,mx);m.setColorAt(j++,color.copy(base).multiplyScalar(k))}
+ return m}
+
 const lampMat=new THREE.MeshBasicMaterial({color:0xd8d8d8});
 const catMat=new THREE.PointsMaterial({size:0.26,map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffe3a8,opacity:0,sizeAttenuation:true});
 const winMat=new THREE.MeshBasicMaterial({color:0x2a3340});
@@ -4079,24 +4085,24 @@ function buildChunk(k){
  add(ribbon(y0,y1,3,y=>Math.max(RR,rLim(y)+0.15),y=>Math.max(RR,rLim(y)+0.15)+2.4,0.005,0,0,1,6,vb),gravelMat);
  add(ribbon(y0,y1,3,RL,-3.4,0.005,0.005,0,1,6,vb),gravelMat);
  if(pit!==null&&y1>pit-170&&y0<pit+170)add(ribbon(y0,y1,2,RR-0.02,y=>Math.max(RR,rLim(y)+0.15),0.006,0.006,0,1,8,vb),padMat);
- const P=[],L=[];
+ const P=[],L=[],light=(w,h,d,x,y,z)=>L.push(new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
  // guardrails
  const railSkip=y=>pit!==null&&Math.abs(y-pit)<168;
  P.push(...railSweep(y0,y1,3,RAIL,WBEAM,'#b8bec6',y=>!railSkip(y)));
  P.push(...railSweep(y0,y1,3,-1.15,WBEAM.map(([x,h])=>[-x,h]),'#b8bec6'));
  for(let y=Math.ceil(y0/4)*4;y<y1;y+=4){if(!railSkip(y))P.push(bx(0.12,0.75,0.12,rx(y)+RAIL+0.1,0.37,-(y-y0),'#6c727a'));P.push(bx(0.12,0.75,0.12,rx(y)-1.27,0.37,-(y-y0),'#6c727a'))}
  // reflectors on the rails
- for(let y=Math.ceil(y0/24)*24;y<y1;y+=24){if(!railSkip(y))L.push(bx(0.04,0.1,0.14,rx(y)+RAIL-0.02,0.66,-(y-y0),'#fff'));L.push(bx(0.04,0.1,0.14,rx(y)-1.08,0.66,-(y-y0),'#fff'))}
+ for(let y=Math.ceil(y0/24)*24;y<y1;y+=24){if(!railSkip(y))light(0.04,0.1,0.14,rx(y)+RAIL-0.02,0.66,-(y-y0));light(0.04,0.1,0.14,rx(y)-1.08,0.66,-(y-y0))}
  // lamp poles every 45m
  const lampPos=[];
- for(let y=Math.ceil(y0/40)*40;y<y1;y+=40){const right=(Math.round(y/40)&1)===1;if(right&&railSkip(y))continue;const sd=right?-1:1,x=rx(y)+(right?RAIL+0.9:-2.3),z=-(y-y0);P.push(bx(0.2,10,0.2,x,5,z,'#5a5f66'));P.push(bx(0.3,0.6,0.3,x,0.3,z,'#7a7f86'));P.push(bx(4.2,0.12,0.12,x+sd*2.1,9.9,z,'#5a5f66'));P.push(bx(1.2,0.08,0.08,x+sd*0.6,9.5,z,'#5a5f66'));P.push(bx(1.0,0.2,0.42,x+sd*4.1,9.82,z,'#40444a'));L.push(bx(0.86,0.05,0.34,x+sd*4.1,9.7,z,'#fff'));lampPos.push([x+sd*4.1,z])}
+ for(let y=Math.ceil(y0/40)*40;y<y1;y+=40){const right=(Math.round(y/40)&1)===1;if(right&&railSkip(y))continue;const sd=right?-1:1,x=rx(y)+(right?RAIL+0.9:-2.3),z=-(y-y0);P.push(bx(0.2,10,0.2,x,5,z,'#5a5f66'));P.push(bx(0.3,0.6,0.3,x,0.3,z,'#7a7f86'));P.push(bx(4.2,0.12,0.12,x+sd*2.1,9.9,z,'#5a5f66'));P.push(bx(1.2,0.08,0.08,x+sd*0.6,9.5,z,'#5a5f66'));P.push(bx(1.0,0.2,0.42,x+sd*4.1,9.82,z,'#40444a'));light(0.86,0.05,0.34,x+sd*4.1,9.7,z);lampPos.push([x+sd*4.1,z])}
  // signs
  const signs=[];
  for(let y=Math.ceil(y0/500)*500;y<y1;y+=500){const np=Math.ceil((y+1)/PIT_SP)*PIT_SP,dist=np-y;let key=null;if(dist===1000)key='PİT|1 km';else if(dist===500)key='PİT|500 m';else if(y%2000===1000)key='120';else if(y%2000===0&&dist>600)key=MAP.sign(y);if(key&&pitNear(y)===null)signs.push([y,key])}
  for(const[y,key]of signs){const x=rx(y)+RAIL+1.6,z=-(y-y0);const is120=key==='120';const w=is120?1.4:4.2,hh=is120?1.4:2.4;P.push(bx(0.15,is120?2.4:3.2,0.15,x+(is120?0:-1.2),is120?1.2:1.6,z,'#7d8288'));if(!is120)P.push(bx(0.15,3.2,0.15,x+1.2,1.6,z,'#7d8288'));const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),signMat(key));pl.position.set(x,is120?2.6:3.6,z+0.1);grp.add(pl);disp.push(pl.geometry)}
  // EDS: emniyet şeridi kameraları (EDS_G aralıklarıyla), önünde yere yazılı EDS ve tabela
  for(let E=edsNext(y0-300);E<y1+300;E=edsNext(E)){
-  if(E>=y0&&E<y1){const xr=rx(E),z=-(E-y0),xp=xr+RAIL+1.0,xc=xr+ROADW+1.7;P.push(bx(0.24,7.2,0.24,xp,3.6,z,'#7d8288'),bx(0.5,0.4,0.5,xp,0.2,z,'#8a8f96'),bx(xp-xc+0.3,0.16,0.16,(xp+xc)/2,6.9,z,'#7d8288'),bx(0.12,0.5,0.12,xc,6.6,z,'#7d8288'),bx(0.55,0.5,1.0,xc,6.15,z,'#e8e9ea'),bx(0.7,0.08,1.15,xc,6.44,z,'#c9ccd0'),bx(0.36,0.3,0.06,xc,6.12,z+0.52,'#15181d'));L.push(bx(0.16,0.1,0.05,xc+0.12,6.32,z+0.53,'#fff'));
+  if(E>=y0&&E<y1){const xr=rx(E),z=-(E-y0),xp=xr+RAIL+1.0,xc=xr+ROADW+1.7;P.push(bx(0.24,7.2,0.24,xp,3.6,z,'#7d8288'),bx(0.5,0.4,0.5,xp,0.2,z,'#8a8f96'),bx(xp-xc+0.3,0.16,0.16,(xp+xc)/2,6.9,z,'#7d8288'),bx(0.12,0.5,0.12,xc,6.6,z,'#7d8288'),bx(0.55,0.5,1.0,xc,6.15,z,'#e8e9ea'),bx(0.7,0.08,1.15,xc,6.44,z,'#c9ccd0'),bx(0.36,0.3,0.06,xc,6.12,z+0.52,'#15181d'));light(0.16,0.1,0.05,xc+0.12,6.32,z+0.53);
    const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.5),signMat('eds'));pl.position.set(xp,4.6,z+0.14);grp.add(pl);disp.push(pl.geometry)}
   let ys=E-100;if(ys%500===0)ys-=12;if(ys>=y0&&ys<y1){const x=rx(ys)+RAIL+1.6,z=-(ys-y0);P.push(bx(0.15,3.2,0.15,x-1.2,1.6,z,'#7d8288'),bx(0.15,3.2,0.15,x+1.2,1.6,z,'#7d8288'));const pl=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.4),signMat('eds'));pl.position.set(x,3.6,z+0.1);grp.add(pl);disp.push(pl.geometry)}
   for(const dy of[-24,-60,-140,-210]){const yy=E+dy;if(yy<y0||yy>=y1)continue;const m=new THREE.Mesh(edsRoadGeo,edsRoadMat);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,-Math.atan(rdx(yy)),0);m.position.set(rx(yy)+ROADW+1.75,0.03,-(yy-y0));m.renderOrder=1;grp.add(m)}
@@ -4109,17 +4115,17 @@ function buildChunk(k){
   for(const d of[19,25.5])for(const y of[-24,-12])P.push(bx(0.8,1.6,0.9,X(d,y),0.9,Zp(y),'#e8e8e4'),bx(0.82,0.4,0.92,X(d,y),1.4,Zp(y),'#0d8f80'));
   for(const d of[17.5,27.5])for(const y of[-30,-6])P.push(bx(0.4,5,0.4,X(d,y),2.5,Zp(y),'#cfd3d6'));
   P.push(bx(13,0.6,30,X(22.5,-18),5.3,Zp(-18),'#e9ecee'));P.push(bx(13.2,0.25,30.2,X(22.5,-18),5.7,Zp(-18),'#19e3c8'));
-  L.push(bx(11,0.05,26,X(22.5,-18),4.98,Zp(-18),'#fff'));
+  light(11,0.05,26,X(22.5,-18),4.98,Zp(-18));
   const cl=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.6),signMat('canopy'));cl.position.set(X(22.5,-3),5.4,Zp(-3)+0.02);grp.add(cl);disp.push(cl.geometry);
   P.push(bx(12,4.2,40,X(39,-15),2.1,Zp(-15),'#e3ddcf'));P.push(bx(12.4,0.4,40.4,X(39,-15),4.3,Zp(-15),'#9aa0a4'));P.push(bx(1.8,0.6,1.2,X(37,-20),4.8,Zp(-20),'#80868a'));
-  const wins=bx(0.05,1.4,24,X(32.95,-15),1.6,Zp(-15),'#fff');L.push(wins);
+  light(0.05,1.4,24,X(32.95,-15),1.6,Zp(-15));
   const ms=new THREE.Mesh(new THREE.PlaneGeometry(10,2.5),signMat('market'));ms.position.set(X(32.9,-15),3.3,Zp(-15));ms.rotation.y=-Math.PI/2;grp.add(ms);disp.push(ms.geometry);
   P.push(bx(0.3,9,0.3,X(15.5,40),4.5,Zp(40),'#7d8288'));const tot=new THREE.Mesh(new THREE.PlaneGeometry(3,3),signMat('canopy'));tot.position.set(X(15.5,40),8.2,Zp(40)+0.2);grp.add(tot);disp.push(tot.geometry);
   lampPos.push([X(20,-18),Zp(-18)],[X(25,-18),Zp(-18)],[X(22,-30),Zp(-30)],[X(22,-6),Zp(-6)],[X(28,15),Zp(15)],[X(28,45),Zp(45)]);
  }
  // yol kenarı yolla aynı hizada, yolu takip eden düz zemin (otoban yeşil, Konya kum, Karadeniz orman); baş döndüren desen yok
  {const vm=vergeMats[MAP.id]||vergeMats.oto;add(ribbon(y0,y1,6,y=>Math.max(RR,rLim(y)+0.15)+2.4,y=>Math.max(RR,rLim(y)+0.15)+170,0.004,0.004,0,6,40,vb),vm);add(ribbon(y0,y1,6,-170,-3.4,0.004,0.004,0,6,40,vb),vm)}
- grp.userData.tuft=add(tufts(y0,y1),tuftMat);
+ grp.userData.tuft=chunkInstances(grp,disp,tufts(y0,y1));
  // fields, houses, trees
  const B0=Math.floor(y0/240);
  for(const side of[1,-1]){const fb=h2(B0,side>0?99:77),inField=MAP.id==='oto'&&fb<0.36,base=side>0?RAIL+7:-7.5;
@@ -4134,7 +4140,7 @@ function buildChunk(k){
  }
  if(P.length){const pm=add(merge(P),vcMat);pm.castShadow=true}
  {const cp=[];for(let y=Math.ceil((y0-8)/24)*24+8;y<y1;y+=24)for(const d of[-0.25,...DIVS,ROADW+0.12])cp.push(rx(y)+d,0.14,-(y-y0));if(cp.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));grp.add(new THREE.Points(g,catMat));disp.push(g)}}
- if(L.length)add(merge(L),lampMat);
+ if(L.length){const m=new THREE.InstancedMesh(lightUnit,lampMat,L.length);L.forEach((mx,i)=>m.setMatrixAt(i,mx));chunkInstances(grp,disp,m)}
  if(lampPos.length){const g=new THREE.BufferGeometry(),pp=[],uu=[],ii=[];lampPos.forEach(([x,z],i)=>{const r=11,b=i*4;pp.push(x-r,0.03,z-r,x+r,0.03,z-r,x+r,0.03,z+r,x-r,0.03,z+r);uu.push(0,0,1,0,1,1,0,1);ii.push(b,b+2,b+1,b,b+3,b+2)});g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));g.setIndex(ii);const pm=add(g,poolMat);pm.renderOrder=1}
  grp.userData.lamps=lampPos;grp.userData.disp=disp;scene.add(grp);chunks.set(k,grp);
 }

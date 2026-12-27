@@ -2327,7 +2327,7 @@ function aimSun(light,sd,x,z,origin,ultra){
  light.position.set(x+dx,dy,z+dz);light.target.position.set(x,0,z)}
 // Yüksek: küçük ekranlarda 2x, tablette eski oranın üzerine en çok 1,6 MP bütçeyle çık.
 function highDpi(w,h,dpr){return Math.min(dpr,2,Math.max(1.5,Math.sqrt(1600000/Math.max(1,w*h))))}
-function resize(){DET.value=cfg.pix===0||cfg.pix===3?0.75:cfg.pix===1&&!isTouch?0.4:0;const pr=([isTouch?highDpi(innerWidth,innerHeight,devicePixelRatio):Math.min(devicePixelRatio,2),Math.min(devicePixelRatio,1),0.42,Math.min(devicePixelRatio,2)][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0||cfg.pix===3;{const ms=sh&&!isTouch?4096:cfg.pix===3&&ult.fx||isTouch&&cfg.pix===0&&PF.eco?1024:2048;/* BF-69: telefonda en fazla 2048 */if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
+function resize(){DET.value=cfg.pix===0||cfg.pix===3?0.75:cfg.pix===1&&!isTouch?0.4:0;SURF.value=cfg.pix===0||cfg.pix===3?1:0;const pr=([isTouch?highDpi(innerWidth,innerHeight,devicePixelRatio):Math.min(devicePixelRatio,2),Math.min(devicePixelRatio,1),0.42,Math.min(devicePixelRatio,2)][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0||cfg.pix===3;{const ms=sh&&!isTouch?4096:cfg.pix===3&&ult.fx||isTouch&&cfg.pix===0&&PF.eco?1024:2048;/* BF-69: telefonda en fazla 2048 */if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
 camera.aspect=innerWidth/innerHeight;camera.far=cfg.pix===3?(isTouch?900:1400):isTouch?640:1100;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
 const hud=$('hud'),hx=hud.getContext('2d');
 addEventListener('resize',resize);
@@ -2360,6 +2360,28 @@ const roadDetTex=(()=>{const N=256,a=new Float32Array(N*N);
  let m=0;for(const v of a)m+=v;m/=N*N;const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){const v=Math.max(0,Math.min(255,Math.round((0.5+(a[i]-m))*255)));d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}
  const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(isTouch?4:16,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t})();
 const DET={value:0};
+// v4.59: sabit tohumlu, kendini saran çok katmanlı gürültü (fBm), 0-1 arası. Aynı tohum her açılışta aynı deseni verir
+function fbm(N,f0,oct,sd){const a=new Float32Array(N*N);for(let o=0;o<oct;o++){const f=f0<<o,amp=1/(1<<o),g=new Float32Array(f*f);for(let i=0;i<f*f;i++)g[i]=hash(i*7.13+o*311.7+sd);
+  for(let y=0;y<N;y++){const fy=y/N*f,iy=Math.floor(fy),ty=fy-iy,sy=ty*ty*(3-2*ty),r0=iy*f,r1=((iy+1)%f)*f;for(let x=0;x<N;x++){const fx=x/N*f,ix=Math.floor(fx),tx=fx-ix,sx=tx*tx*(3-2*tx),i1=(ix+1)%f,p=g[r0+ix]+(g[r0+i1]-g[r0+ix])*sx,q=g[r1+ix]+(g[r1+i1]-g[r1+ix])*sx;a[y*N+x]+=amp*(p+(q-p)*sy)}}}
+ let lo=1e9,hi=-1e9;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v}for(let i=0;i<a.length;i++)a[i]=(a[i]-lo)/(hi-lo);return a}
+// Yüzey dokusu: R,G eğim (normal map), B aynı yüksekliğin kendisi (kir ve renk farkı), A geniş lekeler. Uzakta mip eğimi sıfıra götürür, pırıldamaz
+const surfTex=(()=>{const N=isTouch?128:256,H=fbm(N,8,isTouch?4:5,71),W=fbm(N,3,4,19),d=new Uint8Array(N*N*4),q=v=>Math.max(0,Math.min(255,Math.round(v*255)));
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,k=N/64;d[i*4]=q(0.5+(H[y*N+(x+1)%N]-H[y*N+(x+N-1)%N])*k);d[i*4+1]=q(0.5+(H[((y+1)%N)*N+x]-H[((y+N-1)%N)*N+x])*k);d[i*4+2]=q(H[i]);d[i*4+3]=q(W[i])}
+ const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(isTouch?4:8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t})();
+const SURF={value:0};// Yüksek ve Ultra'da 1; Orta ve piksel modunda 0 (görüntü ve yük eskisi gibi)
+// o.uv: [yakın u, yakın v, geniş u, geniş v] UV'li düz zemin; o.m: UV'siz parçada desenin metre cinsinden boyu (yüzün baktığı eksene göre serilir)
+// o.c renk farkı, o.n kabartma (0: yalnız renk), o.far kabartmanın bittiği uzaklık, o.tyre lastik yanağı ve sırt olukları
+function surfize(m,o){const ob=m.onBeforeCompile,key=m.customProgramCacheKey?m.customProgramCacheKey():'',f=v=>v.toFixed(4);
+ m.onBeforeCompile=(sh,r)=>{if(ob)ob.call(m,sh,r);sh.uniforms.sfT={value:surfTex};sh.uniforms.sfOn=SURF;
+  if(!o.uv)sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 sfP,sfN;').replace('#include <begin_vertex>','#include <begin_vertex>\nsfP=position;sfN=normal;');
+  const col=o.uv?`vec4 sa=texture2D(sfT,vMapUv*vec2(${f(o.uv[0])},${f(o.uv[1])})),sb=texture2D(sfT,vMapUv*vec2(${f(o.uv[2])},${f(o.uv[3])})+.37);float sv=(sa.b-.5)*.7+(sb.a-.5)*.9;`
+   :`vec3 an=abs(sfN);vec2 sq=an.y>an.x&&an.y>an.z?sfP.xz:an.x>an.z?sfP.zy:sfP.xy;vec4 sa=texture2D(sfT,sq*${f(1/o.m)}),sb=texture2D(sfT,sq*${f(0.23/o.m)}+.37);float sv=(sa.b-.5)*.8+(sb.a-.5)*.8;`;
+  const nrm=o.uv?'vec3 sd=(viewMatrix*vec4(sfS.x,0.,-sfS.y,0.)).xyz;':'vec3 an=abs(sfN);vec3 sd=normalMatrix*(an.y>an.x&&an.y>an.z?vec3(sfS.x,0.,sfS.y):an.x>an.z?vec3(0.,sfS.y,sfS.x):vec3(sfS.x,sfS.y,0.));';
+  const ty=o.tyre?'if(an.x>.7){float rr=length(sfP.yz),fw=1.-smoothstep(.15,.6,fwidth(rr*110.));float wv=sin(rr*691.);diffuseColor.rgb*=1.+wv*.22*fw;sfS+=normalize(sfP.zy+1e-5)*wv*.16*fw;}else{float gx=abs(abs(sfP.x)-.052);diffuseColor.rgb*=mix(.35,1.,smoothstep(.003,.007+fwidth(sfP.x),gx));}':'';
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D sfT;uniform float sfOn;vec2 sfS=vec2(0.);'+(o.uv?'':'varying vec3 sfP,sfN;'+(o.n?'uniform mat3 normalMatrix;':'')))
+   .replace('#include <color_fragment>',`#include <color_fragment>\nif(sfOn>0.){${col}float sd0=length(vViewPosition);diffuseColor.rgb*=1.+sv*${f(o.c)};sfS=(sa.xy-.5)*${f((o.n||0)*2)}*(1.-smoothstep(${f((o.far||60)*.25)},${f(o.far||60)},sd0));${ty}}`);
+  if(o.n)sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nif(sfOn>0.){${nrm}normal=normalize(normal-sd);}`)};
+ m.customProgramCacheKey=()=>key+'|sf'+JSON.stringify(o);m.userData.surf=o;return m}
 function noiseFill(x,w,h,base,cols,n){x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){x.fillStyle=cols[Math.random()*cols.length|0];x.fillRect(Math.random()*w|0,Math.random()*h|0,1+(Math.random()*2|0),1+(Math.random()*2|0))}}
 const ROAD_PX=34,RL=-1.0,RR=RAIL;
 const ROADT=isTouch?1024:4096;/* v4.52: masaüstünde asfalt 4096 px (yakında yol iki kat keskin) */
@@ -3975,6 +3997,7 @@ const grassMat=new THREE.MeshLambertMaterial({map:grassTex});grassTex.repeat.set
 function macroize(m,s1,s2,off,amt){const U={mTex:{value:macroTex},mOff:off||{value:new THREE.Vector4()},mAmt:{value:amt??1},mS:{value:new THREE.Vector2(s1,s2)}};m.userData.macro=U;
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D mTex;uniform vec4 mOff;uniform float mAmt;uniform vec2 mS;').replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\n{float q=texture2D(mTex,vMapUv*mS.x+mOff.xy).r*0.6+texture2D(mTex,vMapUv*mS.y+mOff.zw).r*0.4;float v=(q-0.5)*mAmt;diffuseColor.rgb*=1.+v*1.05;diffuseColor.r*=1.+v*0.3;}\n#endif')};m.customProgramCacheKey=()=>'mmMacro'}
 macroize(grassMat,0.125,0.03125,groundU.mOff);
+surfize(grassMat,{uv:[4,4,1,1],c:0.3,n:0.45,far:70});// zemin düzlemi 16 m'lik adımlarla kayar; tam sayı tekrar sayısı deseni dünyaya sabitler
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(GSZ,GSZ),grassMat);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.y=-0.04;scene.add(ground);
 const sandTex=tex(cvs(isTouch?256:512,isTouch?256:512,(x,w,h)=>{grainFill(x,w,h,'#c9ad78',['#bfa06a','#d4b988','#b8996a','#ceb27e','#a98c5f','#dcc293'],{n:11000})}),true);sandTex.repeat.set(GSZ/16,GSZ/16);
 const forestTex=tex(cvs(isTouch?256:512,isTouch?256:512,(x,w,h)=>{grainFill(x,w,h,'#335e2a',['#2c5426','#3b6a2f','#284c22','#41733a','#2f5a2b','#4a7a3c'],{blade:1,n:12000})}),true);forestTex.repeat.set(GSZ/16,GSZ/16);
@@ -4008,8 +4031,8 @@ function ridge(o){const NA=o.NA||(isTouch?220:360),NR=o.NR||14,P=[],C=[],I=[],Y=
  g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
  const u={value:o.haze},ht={value:o.h1},m=new THREE.MeshLambertMaterial({vertexColors:true,fog:true,dithering:true});HZ.push([u,o.haze]);
  // aerial haze: the foot of the range melts into the fog colour (no bright band where the far ground ends), the peaks keep their colour
- m.onBeforeCompile=sh=>{sh.uniforms.hz=u;sh.uniforms.hTop=ht;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvY=position.y;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float hz,hTop;varying float vY;').replace('#include <fog_fragment>','#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,mix(max(hz,0.92),hz,smoothstep(-4.,hTop*0.42,vY)));\n#endif')};m.customProgramCacheKey=()=>'mmRidge2';
+ m.onBeforeCompile=sh=>{sh.uniforms.hz=u;sh.uniforms.hTop=ht;sh.uniforms.sfT={value:surfTex};sh.uniforms.sfOn=SURF;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vY;varying vec3 vR;').replace('#include <begin_vertex>','#include <begin_vertex>\nvY=position.y;vR=position;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float hz,hTop;varying float vY;uniform sampler2D sfT;uniform float sfOn;varying vec3 vR;').replace('#include <color_fragment>','#include <color_fragment>\nif(sfOn>0.){vec2 q=vR.xz+vR.yy*vec2(.8,.6);vec4 a=texture2D(sfT,q/210.),b=texture2D(sfT,q/67.+.37);diffuseColor.rgb*=1.+(a.a-.5)*.42+(b.b-.5)*.34;}')/* v4.59: fBm, sırtlar düz boyalı durmasın */.replace('#include <fog_fragment>','#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,mix(max(hz,0.92),hz,smoothstep(-4.,hTop*0.42,vY)));\n#endif')};m.customProgramCacheKey=()=>'mmRidge3';
  const me=new THREE.Mesh(g,m);me.frustumCulled=false;return me}
 const ringK=Math.min(1,camera.far*0.9/960);// phones draw only to 640 m, so the whole range is drawn smaller and closer (it looks the same size)
 function ridgeSet(layers,vis){const gp=new THREE.Group();for(const o of layers)gp.add(ridge(o));gp.scale.setScalar(ringK);gp.visible=vis;scene.add(gp);return gp}
@@ -4034,7 +4057,9 @@ const cloudTex=tex(cvs(512,256,(x,w,h)=>{const base=h*0.74;// v4.32: puffy cumul
  const P=[];for(let i=0;i<70;i++){const cx=w*0.12+Math.random()*w*0.76,mid=1-Math.abs(cx/w-0.5)*2,r=(14+Math.random()*30)*(0.6+mid*0.7),cy=base-r*0.55-Math.random()*mid*h*0.32;P.push([cx,cy,r])}
  P.sort((a,b)=>b[1]-a[1]);for(const[cx,cy,r]of P){const g=x.createRadialGradient(cx-r*0.2,cy-r*0.3,r*0.1,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(0.55,'rgba(246,249,252,.8)');g.addColorStop(1,'rgba(235,240,247,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()}
  x.globalCompositeOperation='source-atop';const sg=x.createLinearGradient(0,h*0.25,0,base);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.6,'rgba(170,184,204,.25)');sg.addColorStop(1,'rgba(128,144,170,.6)');x.fillStyle=sg;x.fillRect(0,0,w,h);
- x.globalCompositeOperation='destination-out';const cut=x.createLinearGradient(0,base-6,0,base+10);cut.addColorStop(0,'rgba(0,0,0,0)');cut.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=cut;x.fillRect(0,base-6,w,h-base+6);x.globalCompositeOperation='source-over'}));
+ x.globalCompositeOperation='destination-out';const cut=x.createLinearGradient(0,base-6,0,base+10);cut.addColorStop(0,'rgba(0,0,0,0)');cut.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=cut;x.fillRect(0,base-6,w,h-base+6);x.globalCompositeOperation='source-over';
+ // v4.59: yuvarlak topların kenarını fBm ile kemir: pamuk topu değil, dağınık bulut kenarı
+ const im=x.getImageData(0,0,w,h),d=im.data,N=256,F=fbm(N,5,5,43);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const o=(y*w+i)*4+3;if(!d[o])continue;const a=d[o]/255,e=clamp((a*1.25-F[(y%N)*N+i%N]*(1.15-a*0.75))/0.55,0,1);d[o]=Math.round(255*a*e*e*(3-2*e))}x.putImageData(im,0,0)}));
 const clouds=new THREE.Group();const cloudMat=new THREE.SpriteMaterial({map:cloudTex,transparent:true,depthWrite:false,fog:false,opacity:0.9});
 for(let i=0;i<22;i++){const a=i/22*TAU+h2(i,1)*0.2,r=545+h2(i,2)*115;const sp=new THREE.Sprite(cloudMat);sp.position.set(Math.cos(a)*r,205+h2(i,3)*185,Math.sin(a)*r);/* v4.37: all clouds in front of the first mountain ring (680+) and higher: a cloud sprite that reached into a mountain was cut off in a straight line */const sc=180+h2(i,4)*220;sp.scale.set(sc*(h2(i,8)<0.5?-1:1),sc*0.42,1);sp.renderOrder=-1;clouds.add(sp)}clouds.scale.setScalar(ringK);scene.add(clouds);
 // v4.32 görsel: arabaların parlaklığı elle boyanmış bir renk geçişini değil, etraftaki gerçek gökyüzünü, dağları ve zemini yansıtır.
@@ -4058,11 +4083,15 @@ const WET={value:0},REFL={value:0};/* v4.48 Ultra: yol yansıtma oranını ara g
  .replace('#include <map_fragment>\n#ifdef USE_MAP\n{','#include <map_fragment>\n#ifdef USE_MAP\n{float pq=texture2D(mTex,vMapUv*vec2(0.9,0.5)+vec2(0.31,0.17)).r;mmPud=mix(0.5,1.,smoothstep(0.56,0.66,pq));diffuseColor.rgb*=1.-wet*(0.4+0.2*mmPud);')
  .replace('#include <fog_fragment>','#ifdef USE_FOG\n{float fr=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),4.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*0.94,wet*clamp(mmPud*(0.04+0.7*fr*fr),0.,0.5));/* v4.47: parlaklık yalnız uzak, yatık açıda; önceki ayar yolu buz gibi beyaz gösteriyordu */mmR=refl*mix(0.1*fr,0.3+0.5*mmPud*(0.4+0.6*fr),wet);}\n#endif\n#include <fog_fragment>\n#ifdef USE_FOG\ngl_FragColor.a=1.-mmR*(1.-fogFactor);\n#endif')};roadMat.customProgramCacheKey=()=>'mmRoad'}// v4.37: big faint light and dark patches on the asphalt, so the 24 m texture does not look stamped
 const padMat=new THREE.MeshLambertMaterial({map:padTex});padMat.onBeforeCompile=sh=>{sh.uniforms.wet=WET;sh.uniforms.refl=REFL;sh.fragmentShader='uniform float wet,refl;\n'+sh.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_FOG\nfloat mmR=0.;{float fr=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),4.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*0.94,wet*clamp(0.04+0.7*fr*fr,0.,0.5));mmR=refl*mix(0.1*fr,0.5+0.3*fr,wet);}\n#endif\n#include <fog_fragment>\n#ifdef USE_FOG\ngl_FragColor.a=1.-mmR*(1.-fogFactor);\n#endif')};padMat.customProgramCacheKey=()=>'mmPad';/* v4.48: pit zemini de yolla aynı ıslak parlaklıkta */
-const gravelMat=new THREE.MeshLambertMaterial({map:gravelTex});
-const fieldMats=fieldTex.map(t=>new THREE.MeshLambertMaterial({map:t}));
+const gravelMat=surfize(new THREE.MeshLambertMaterial({map:gravelTex}),{uv:[1,2,0.3,0.4],c:0.5,n:0.7,far:55});
+const fieldMats=fieldTex.map(t=>surfize(new THREE.MeshLambertMaterial({map:t}),{uv:[4,4,0.6,0.4],c:0.4,n:0.55,far:80}));
 const softTex=(base,cols)=>tex(cvs(256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<70;i++){const cx=h2(i,31)*w,cy=h2(i,32)*h,r=24+h2(i,33)*60,cl=cols[i%4];for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,r);g.addColorStop(0,cl+'66');g.addColorStop(1,cl+'00');x.fillStyle=g;x.fillRect(cx+ox-r,cy+oy-r,r*2,r*2)}}}),true);
 const vergeMats={oto:new THREE.MeshLambertMaterial({map:softTex('#4f8036',['#5a8b3c','#47762f','#548539','#4a7a32'])}),col:new THREE.MeshLambertMaterial({map:softTex('#cfb27e',['#d9bf8c','#c4a572','#d3b783','#c8ab78'])}),kar:new THREE.MeshLambertMaterial({map:softTex('#36602c',['#3f6c33','#2f5626','#3a6630','#335b29'])})};
 for(const k in vergeMats)macroize(vergeMats[k],1/6,1/30);// v4.32: the 170 m wide verge beside the road is most of the field you see, so it gets the same patches (1200 m sections hold a whole number of noise tiles, no seam)
+for(const k in vergeMats)surfize(vergeMats[k],{uv:[7,10,1.7,2.3],c:k==='col'?0.32:0.5,n:k==='col'?0.4:0.6,far:80});// 1200 m = 30 doku boyu: 10 ve 2,3 tam sayı tekrar verir, dikiş olmaz
+// Köprü, pit duvarı ve ayaklar: beton. Direk, ağaç ve bariyerde yalnız hafif kir (parlak metal pürüzlenmez)
+const concMat=surfize(new THREE.MeshLambertMaterial({vertexColors:true}),{m:3,c:0.42,n:0.5,far:90});
+const kirMat=surfize(new THREE.MeshLambertMaterial({vertexColors:true}),{m:2,c:0.2,n:0});
 // v4.38 görsel: yol kenarında ot öbekleri. Yeşil düz zemin yerine yolun iki yanında, yaklaşık 30 m'ye kadar seyrelen otlar; sürerken yanından akıp gider. Çölde kuru, sarımsı.
 const tuftTex=(()=>{const t=tex(cvs(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.lineCap='round';for(let i=0;i<34;i++){const bx0=w*0.5+(h2(i,71)-0.5)*w*0.55,lean=(h2(i,72)-0.5)*w*0.7,top=h*(0.06+h2(i,73)*0.42),l=150+h2(i,74)*105|0;x.strokeStyle=`rgb(${l*0.86|0},${l|0},${l*0.7|0})`;x.lineWidth=2.2+h2(i,75)*2.6;x.beginPath();x.moveTo(bx0,h);x.quadraticCurveTo(bx0+lean*0.2,h*0.55,bx0+lean,top);x.stroke()}}));t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t})();
 const tuftMat=new THREE.MeshLambertMaterial({map:tuftTex,vertexColors:true,alphaTest:0.42,side:THREE.DoubleSide,alphaToCoverage:true});tuftMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;',''))};tuftMat.customProgramCacheKey=()=>'mmTuft';/* both sides lit like the ground under them (the normal points up), so the back of a tuft is not black */
@@ -4126,7 +4155,7 @@ function buildChunk(k){
  add(ribbon(y0,y1,3,y=>Math.max(RR,rLim(y)+0.15),y=>Math.max(RR,rLim(y)+0.15)+2.4,0.005,0,0,1,6,vb),gravelMat);
  add(ribbon(y0,y1,3,RL,-3.4,0.005,0.005,0,1,6,vb),gravelMat);
  if(pit!==null&&y1>pit-170&&y0<pit+170)add(ribbon(y0,y1,2,RR-0.02,y=>Math.max(RR,rLim(y)+0.15),0.006,0.006,0,1,8,vb),padMat);
- const P=[],L=[],light=(w,h,d,x,y,z)=>L.push(new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
+ const P=[],K=[],L=[],light=(w,h,d,x,y,z)=>L.push(new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
  // guardrails
  const railSkip=y=>pit!==null&&Math.abs(y-pit)<168;
  P.push(...railSweep(y0,y1,3,RAIL,WBEAM,'#b8bec6',y=>!railSkip(y)));
@@ -4149,7 +4178,7 @@ function buildChunk(k){
   for(const dy of[-24,-60,-140,-210]){const yy=E+dy;if(yy<y0||yy>=y1)continue;const m=new THREE.Mesh(edsRoadGeo,edsRoadMat);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,-Math.atan(rdx(yy)),0);m.position.set(rx(yy)+ROADW+1.75,0.03,-(yy-y0));m.renderOrder=1;grp.add(m)}
  }
  // overpass
- for(let kk=Math.floor(y0/1500)-1;kk<=Math.floor(y1/1500)+1;kk++){const yo=overY(kk);if(yo<y0||yo>=y1||!isOver(kk))continue;const xc=rx(yo),z=-(yo-y0);P.push(bx(320,1.1,13,xc,7.1,z,'#9c9ea3'));P.push(bx(320,0.6,0.3,xc,7.95,z-6.4,'#7f8287'));P.push(bx(320,0.6,0.3,xc,7.95,z+6.4,'#7f8287'));P.push(bx(320,0.02,0.15,xc,7.66,z,'#e6e6e0'));for(const dx of[-4.6,RAIL+3,-30,-60,60,-110,110,-155,155])P.push(bx(1.2,6.6,8,xc+dx,3.3,z,'#8d8f94'))}
+ for(let kk=Math.floor(y0/1500)-1;kk<=Math.floor(y1/1500)+1;kk++){const yo=overY(kk);if(yo<y0||yo>=y1||!isOver(kk))continue;const xc=rx(yo),z=-(yo-y0);K.push(bx(320,1.1,13,xc,7.1,z,'#9c9ea3'));K.push(bx(320,0.6,0.3,xc,7.95,z-6.4,'#7f8287'));K.push(bx(320,0.6,0.3,xc,7.95,z+6.4,'#7f8287'));P.push(bx(320,0.02,0.15,xc,7.66,z,'#e6e6e0'));for(const dx of[-4.6,RAIL+3,-30,-60,60,-110,110,-155,155])K.push(bx(1.2,6.6,8,xc+dx,3.3,z,'#8d8f94'))}
  // pit station
  if(pit!==null&&pit>=y0&&pit<y1){const z0=-(pit-y0),X=(d,y)=>rx(pit+y)+d+PO,Zp=y=>z0-y;
   for(const d of[19,25.5])P.push(bx(1.4,0.25,16,X(d,-18),0.12,Zp(-18),'#bfbfb8'));
@@ -4158,7 +4187,7 @@ function buildChunk(k){
   P.push(bx(13,0.6,30,X(22.5,-18),5.3,Zp(-18),'#e9ecee'));P.push(bx(13.2,0.25,30.2,X(22.5,-18),5.7,Zp(-18),'#19e3c8'));
   light(11,0.05,26,X(22.5,-18),4.98,Zp(-18));
   const cl=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.6),signMat('canopy'));cl.position.set(X(22.5,-3),5.4,Zp(-3)+0.02);grp.add(cl);disp.push(cl.geometry);
-  P.push(bx(12,4.2,40,X(39,-15),2.1,Zp(-15),'#e3ddcf'));P.push(bx(12.4,0.4,40.4,X(39,-15),4.3,Zp(-15),'#9aa0a4'));P.push(bx(1.8,0.6,1.2,X(37,-20),4.8,Zp(-20),'#80868a'));
+  K.push(bx(12,4.2,40,X(39,-15),2.1,Zp(-15),'#e3ddcf'));K.push(bx(12.4,0.4,40.4,X(39,-15),4.3,Zp(-15),'#9aa0a4'));P.push(bx(1.8,0.6,1.2,X(37,-20),4.8,Zp(-20),'#80868a'));
   light(0.05,1.4,24,X(32.95,-15),1.6,Zp(-15));
   const ms=new THREE.Mesh(new THREE.PlaneGeometry(10,2.5),signMat('market'));ms.position.set(X(32.9,-15),3.3,Zp(-15));ms.rotation.y=-Math.PI/2;grp.add(ms);disp.push(ms.geometry);
   P.push(bx(0.3,9,0.3,X(15.5,40),4.5,Zp(40),'#7d8288'));const tot=new THREE.Mesh(new THREE.PlaneGeometry(3,3),signMat('canopy'));tot.position.set(X(15.5,40),8.2,Zp(40)+0.2);grp.add(tot);disp.push(tot.geometry);
@@ -4179,7 +4208,8 @@ function buildChunk(k){
    else if(kind<0.8){const rr=2+r*2;P.push(shadeY(bx(0.45,2.2,0.45,x,1.1,z,'#5b4330'),0,2.2,0.7,1));const c=kind<0.6?'#3f7a33':'#56873a';P.push(blob(rr,x,2.2+rr*0.8,z,c));P.push(blob(rr*0.62,x+rr*0.55,2.2+rr*0.55,z+rr*0.2,c));P.push(blob(rr*0.55,x-rr*0.45,2.2+rr*1.05,z-rr*0.3,c))}
    else{pine(x,z,6+r*5+1.2,1.8+r,'#2f5a32',P)}}}
  }
- if(P.length){const pm=add(merge(P),vcMat);pm.castShadow=true}
+ if(P.length){const pm=add(merge(P),kirMat);pm.castShadow=true}
+ if(K.length){const pm=add(merge(K),concMat);pm.castShadow=true}
  {const cp=[];for(let y=Math.ceil((y0-8)/24)*24+8;y<y1;y+=24)for(const d of[-0.25,...DIVS,ROADW+0.12])cp.push(rx(y)+d,0.14,-(y-y0));if(cp.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));grp.add(new THREE.Points(g,catMat));disp.push(g)}}
  if(L.length){const m=new THREE.InstancedMesh(lightUnit,lampMat,L.length);L.forEach((mx,i)=>m.setMatrixAt(i,mx));chunkInstances(grp,disp,m)}
  if(lampPos.length){const g=new THREE.BufferGeometry(),pp=[],uu=[],ii=[];lampPos.forEach(([x,z],i)=>{const r=11,b=i*4;pp.push(x-r,0.03,z-r,x+r,0.03,z-r,x+r,0.03,z+r,x-r,0.03,z+r);uu.push(0,0,1,0,1,1,0,1);ii.push(b,b+2,b+1,b,b+3,b+2)});g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));g.setIndex(ii);const pm=add(g,poolMat);pm.renderOrder=1}

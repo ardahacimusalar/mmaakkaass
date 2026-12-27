@@ -2377,7 +2377,7 @@ function surfize(m,o){const ob=m.onBeforeCompile,key=m.customProgramCacheKey?m.c
   const col=o.uv?`vec4 sa=texture2D(sfT,vMapUv*vec2(${f(o.uv[0])},${f(o.uv[1])})),sb=texture2D(sfT,vMapUv*vec2(${f(o.uv[2])},${f(o.uv[3])})+.37);float sv=(sa.b-.5)*.7+(sb.a-.5)*.9;`
    :`vec3 an=abs(sfN);vec2 sq=an.y>an.x&&an.y>an.z?sfP.xz:an.x>an.z?sfP.zy:sfP.xy;vec4 sa=texture2D(sfT,sq*${f(1/o.m)}),sb=texture2D(sfT,sq*${f(0.23/o.m)}+.37);float sv=(sa.b-.5)*.8+(sb.a-.5)*.8;`;
   const nrm=o.uv?'vec3 sd=(viewMatrix*vec4(sfS.x,0.,-sfS.y,0.)).xyz;':'vec3 an=abs(sfN);vec3 sd=normalMatrix*(an.y>an.x&&an.y>an.z?vec3(sfS.x,0.,sfS.y):an.x>an.z?vec3(0.,sfS.y,sfS.x):vec3(sfS.x,sfS.y,0.));';
-  const ty=o.tyre?'if(an.x>.7){float rr=length(sfP.yz),fw=1.-smoothstep(.15,.6,fwidth(rr*110.));float wv=sin(rr*691.);diffuseColor.rgb*=1.+wv*.22*fw;sfS+=normalize(sfP.zy+1e-5)*wv*.16*fw;}else{float gx=abs(abs(sfP.x)-.052);diffuseColor.rgb*=mix(.35,1.,smoothstep(.003,.007+fwidth(sfP.x),gx));}':'';
+  const ty=o.tyre?'if(an.x>.7){float rr=length(sfP.yz),fw=1.-smoothstep(.15,.6,fwidth(rr*110.));float wv=sin(rr*691.);diffuseColor.rgb+=.014+.012*wv*fw+.02*(sa.b-.5);sfS+=normalize(sfP.zy+1e-5)*wv*.16*fw;}else{float gx=abs(abs(sfP.x)-.052);diffuseColor.rgb*=mix(.35,1.,smoothstep(.003,.007+fwidth(sfP.x),gx));}':'';
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D sfT;uniform float sfOn;vec2 sfS=vec2(0.);'+(o.uv?'':'varying vec3 sfP,sfN;'+(o.n?'uniform mat3 normalMatrix;':'')))
    .replace('#include <color_fragment>',`#include <color_fragment>\nif(sfOn>0.){${col}float sd0=length(vViewPosition);diffuseColor.rgb*=1.+sv*${f(o.c)};sfS=(sa.xy-.5)*${f((o.n||0)*2)}*(1.-smoothstep(${f((o.far||60)*.25)},${f(o.far||60)},sd0));${ty}}`);
   if(o.n)sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nif(sfOn>0.){${nrm}normal=normalize(normal-sd);}`)};
@@ -2458,6 +2458,7 @@ const npcBodyMat=vehLit(new THREE.MeshLambertMaterial({vertexColors:true}),'l');
 // Kabin içinde o ışık yalnız parlaklık olarak alınır, rengi gri kalır (yerin rengi camdan tavana vurmaz)
 intMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_pars_begin>','#include <lights_pars_begin>\nvec3 intHemi(const in HemisphereLight h,const in vec3 n){float w=0.5*dot(n,h.direction)+0.5;vec3 g=vec3(dot(h.groundColor,vec3(0.299,0.587,0.114)));return mix(g,h.skyColor,w);}')
  .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/getHemisphereLightIrradiance\(\s*hemisphereLights\[\s*i\s*\]/g,'intHemi( hemisphereLights[ i ]'));intMat.userData.hemiOk=/intHemi\( hemisphereLights/.test(sh.fragmentShader)};
+surfize(intMat,{m:0.32,c:0.12,n:0.22,far:5});// v4.59: koltuk ve torpido ince pütürlü
 // shape coordinates: F = forward (front of the car at +L/2), y = height; extruded across the width
 function extr(pts,w,col,bev,x0,steps){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const p=pts[i];if(p.arc)sh.absarc(p.arc[0],p.arc[1],p.arc[2],0,Math.PI,false);else sh.lineTo(p[0],p[1])}sh.closePath();const b=bev??0.05;let g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(0.02,w-2*b),bevelEnabled:b>0,bevelThickness:b,bevelSize:b*0.8,bevelSegments:3,curveSegments:16,steps:steps||1});g.rotateY(Math.PI/2);g.translate(-(w-2*b)/2+(x0||0),0,0);return prim(g,0,0,0,col)}
 function beam(F1,y1,F2,y2,x,tx,ty,col){const dz=-(F2-F1),dy=y2-y1,len=Math.hypot(dz,dy);let g=new THREE.BoxGeometry(tx,ty,len);g.rotateX(Math.atan2(-dy,dz));g.translate(x,(y1+y2)/2,-(F1+F2)/2);return prim(g,0,0,0,col)}
@@ -2606,7 +2607,7 @@ function fres(m,k,f,key,tl){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragment
 fres(paintMat,0.55,0.75,'p',0.15);fres(darkPaintMat,0.8,0.4,'d',0.15);
 const chromeMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:160,specular:0xffffff,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.5});
 const glassMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:170,specular:0xcccccc,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.22,transparent:true,opacity:0.86,depthWrite:false});fres(glassMat,0.7,0.8,'g');// mm v4.08: tinted like real car glass, the cabin shows through only faintly
-const tyreMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+const tyreMat=surfize(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),{m:0.3,c:0.25,n:0.2,far:14,tyre:1});/* v4.59: yanakta halka çizgiler, sırtta oluklar */
 const rimMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:120,specular:0xbbbbbb,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.3});
 const _m4=new THREE.Matrix4(),_v0=new THREE.Vector3(),_vd=new THREE.Vector3(),_vu=new THREE.Vector3(0,1,0),_vx=new THREE.Vector3(1,0,0);
 function bxS(w,h,l,x,y,F,col,sx,sz){return prim(new THREE.BoxGeometry(w,h,l,sx||1,1,sz||1),x,y,-F,col)}

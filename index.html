@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.66</div>
-<script>window.MAKAS_BUILD='202612271941'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.67</div>
+<script>window.MAKAS_BUILD='202612272001'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4257,9 +4257,9 @@ const clMat=isTouch?null:new THREE.ShaderMaterial({uniforms:{N:{value:null},sd:{
  fragmentShader:`precision highp sampler3D;uniform sampler3D N;uniform vec3 sd;uniform vec2 wn;uniform float cv,lo;varying vec2 vU;
 const float R=2.4e5;
 float den(vec3 p,bool fine){float B=mix(1150.,700.,lo),T=mix(1300.,900.,lo),h=(p.y+dot(p.xz,p.xz)/(2.*R)-B)/T;if(h<0.||h>1.)return 0.;
- vec3 q=vec3(p.x+wn.x,p.y,p.z+wn.y);float w=texture(N,vec3(q.xz/15000.,.3)).a,c=clamp((w-(1.-cv))/.34,0.,1.);if(c<=0.)return 0.;
- float g=smoothstep(0.,.08,h)*(1.-smoothstep(.25+.5*c,.45+.6*c,h)),s=texture(N,q/vec3(3900.,3300.,3900.)).r,d=s*g-(1.-c*.62);d=clamp(d/.2,0.,1.);
- if(fine&&d>0.&&d<.95){vec4 e=texture(N,q/1300.),f=texture(N,q/410.);d=clamp((d-(1.-d*.8)*(1.-(e.g*.5+e.b*.25+f.g*.25))*.95)*2.6,0.,1.);}return d;}
+ vec3 q=vec3(p.x+wn.x,p.y,p.z+wn.y);float w=textureLod(N,vec3(q.xz/15000.,.3),0.).a,c=clamp((w-(1.-cv))/.34,0.,1.);if(c<=0.)return 0.;
+ float g=smoothstep(0.,.08,h)*(1.-smoothstep(.25+.5*c,.45+.6*c,h)),s=textureLod(N,q/vec3(3900.,3300.,3900.),0.).r,d=s*g-(1.-c*.62);d=clamp(d/.2,0.,1.);
+ if(fine&&d>0.&&d<.95){vec4 e=textureLod(N,q/1300.,0.),f=textureLod(N,q/410.,0.);d=clamp((d-(1.-d*.8)*(1.-(e.g*.5+e.b*.25+f.g*.25))*.95)*2.6,0.,1.);}return d;}
 void main(){float az=(vU.x-.5)*6.2831853,el=vU.y*vU.y*1.5707963;vec3 rd=vec3(sin(az)*cos(el),sin(el),-cos(az)*cos(el));
  float B=mix(1150.,700.,lo),T=mix(1300.,900.,lo),rh=R*rd.y,t0=2.*R*B/(rh+sqrt(rh*rh+2.*R*B)),b1=B+T,t1=2.*R*b1/(rh+sqrt(rh*rh+2.*R*b1));
  t1=min(t1,t0+9000.);float dt=(t1-t0)/56.,t=t0+dt*.5,mu=dot(rd,sd),ph=.72+.9*pow(max(mu,0.),6.)+2.2*pow(max(mu,0.),48.),Tr=1.;vec2 L=vec2(0.);vec3 ld=normalize(vec3(sd.x,max(sd.y,.16),sd.z));
@@ -4269,6 +4269,8 @@ void main(){float az=(vU.x-.5)*6.2831853,el=vU.y*vU.y*1.5707963;vec3 rd=vec3(sin
    L+=Tr*a*vec2(li,am);Tr*=1.-a;if(Tr<.01)break;}
   t+=dt;}
  gl_FragColor=vec4(L,0.,1.-Tr);}`});
+// Ağır gölgelendirici oyunu dondurmasın: arka planda derlenir, done() hazır olunca çağrılır. Hedef olarak bir doku verilir, çünkü oyun da dokuya çizer (ekran için ayrı program üretilir)
+function bgCompile(mats,geo,target,done){const sc=new THREE.Scene();for(const m of mats)sc.add(new THREE.Mesh(geo,m));const r=renderer.getRenderTarget();renderer.setRenderTarget(mirRT);try{renderer.compileAsync(sc,camera,target).then(done,done)}catch(e){done()}renderer.setRenderTarget(r)}
 function clQuadR(m,rt,l){const o=postQ.material,r=renderer.getRenderTarget();postQ.material=m;renderer.setRenderTarget(rt,l);renderer.render(postScene,postCam);renderer.setRenderTarget(r);postQ.material=o}
 if(!isTouch){const m=stars.material;m.onBeforeCompile=sh=>{sh.uniforms.c1=skyU.c1;sh.uniforms.ca=skyU.ca;sh.vertexShader='uniform sampler2D c1;uniform float ca;varying float vCl;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCl=1.;if(ca>0.){vec3 d=normalize(position);vCl=1.-ca*texture2D(c1,vec2(atan(d.x,-d.z)*0.1591549+0.5,sqrt(asin(clamp(d.y,0.,1.))*0.6366198))).a;}');
  sh.fragmentShader='varying float vCl;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=vCl*vCl;\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'mmStarCl'}/* yıldız bulutun arkasında kalır */
@@ -4278,6 +4280,7 @@ function cloudUpd(dt){if(CL.off)return;const on=SKYP.on&&(cfg.pix===0||cfg.pix==
  // yer sisi: sabah erken belirgin, Karadeniz vadisinde daha yoğun, çölde az
  {const dawn=lastPhase==='dawn'?Math.sin(n*Math.PI):0,k=(0.0007+0.0052*dawn+0.0009*n+(rain?0.0008:0))*(MAP.id==='kar'?1.7:MAP.id==='col'?0.4:1);HFOG[0]=on?k:0;HFOG[1]=MAP.id==='kar'?13:9}
  if(!on){if(CL.rt)clReset();return}
+ if(CL.ok!==2){if(!CL.ok){CL.ok=1;bgCompile([clNoiseMat,clMat],postQ.geometry,null,()=>{CL.ok=2})}return}/* hazır olana kadar eski bulutlar görünür */
  const W=cfg.pix===3?2048:1024,H=W/4;if(CL.rt&&CL.w!==W)clReset();
  if(!CL.rt){CL.w=W;const o={type:HF?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:false,generateMipmaps:false,wrapS:THREE.RepeatWrapping};CL.rt=[0,1,2].map(()=>{const r=new THREE.WebGLRenderTarget(W,H,o);r.scissorTest=true;return r});
   const r=CL.noise=new THREE.WebGL3DRenderTarget(64,64,64,{depthBuffer:false});r.texture.minFilter=r.texture.magFilter=THREE.LinearFilter;r.texture.wrapS=r.texture.wrapT=r.texture.wrapR=THREE.RepeatWrapping}

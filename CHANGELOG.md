@@ -7,6 +7,7 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 ## mm v4.65
 - Bilgisayarda Yüksek ve Ultra'da hacimli bulutlar: güneşe bakan kenar parlak, altı gölgeli, yavaşça akıyor. Akşam turuncu kenarlı, yağmurda alçak ve koyu, çölde seyrek. Arabada da yansıyor, yıldızlar bulutun arkasında kalıyor.
 - Yer sisi: yere yakın yoğun, yukarıda seyrek. Sabah erken ve Karadeniz vadisinde belirgin. 70 metreden önce başlamaz, öndeki trafiği gizlemez.
+- Bulut gölgelendiricileri arka planda derlenir, ilk açılışta oyunu bekletmez; hazır olana kadar eski bulutlar görünür.
 - Telefon, Orta ve piksel modu değişmedi. Sürüş, ses, puan ve hesap kodu aynı.
 
 ## mm v4.64

@@ -30,5 +30,5 @@ ok(deckless(g.paint,g.tubR).attributes.position.count===g.paint.index.count,'iç
   for(let t=0.3;t<2.8;t+=0.05){const p=eye.clone().addScaledVector(v,t);if(Math.abs(p.x)>0.84||p.z<-2.1)break;down.set(new THREE.Vector3(p.x,3,p.z),new THREE.Vector3(0,-1,0));const h=down.intersectObject(skin,false)[0];if(h&&h.point.y<1.05&&p.y<h.point.y-0.03){holes++;first||=`yan ${yaw}°, aşağı ${pit}°, x ${p.x.toFixed(2)} F ${(-p.z).toFixed(2)}`;break}}}
  ok(holes===0,`iç kamerada arabanın içinden yol görünmüyor (${n} ışın, ${holes} delik ${first})`)}
 {const b=fs.readFileSync(root+'models/gltf-loader.js','utf8');ok(/r160/.test(b)&&!/^import /m.test(b),'yükleyici three r160, dış import yok');const L=(await import(pathToFileURL(root+'models/gltf-loader.js').href)).default(THREE);ok(typeof L.prototype.parseAsync==='function','yükleyici oyunun THREE nesnesiyle kuruluyor')}
-ok(/catch\(e\)\{FC5\.n=null/.test(all)&&/setTimeout\(\(\)=>\{\$\('load'\)\.remove\(\);show\('home'\);fc5Load\(\)\}/.test(all),'model açılıştan sonra yüklenir, hata oyunu durdurmaz');
+ok(/catch\(e\)\{model\.n=null/.test(all)&&/setTimeout\(\(\)=>\{\$\('load'\)\.remove\(\);show\('home'\);fc5Load\(\)\}/.test(all),'model açılıştan sonra yüklenir, hata oyunu durdurmaz');
 console.log(bad?bad+' FAIL':'TAMAM');process.exit(bad?1:0);

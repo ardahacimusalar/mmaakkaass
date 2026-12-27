@@ -4,6 +4,16 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.64
+
+- Fiat Fiorino için Blender'da çizilmiş panelvan gövde: sağda sürgülü kapı ve rayı, çift arka kapı, dik stoplar, üçüncü stop, delikli sac jantlar. "Betül" yazısı, 54 GB 997 plakası, kabin, göstergeler ve aynalar aynı kaldı.
+- 60 metreden sonra sade gövdeye, 50 metreden yakında ayrıntılı gövdeye geçilir. Dosya açılamazsa eski model kullanılır. Sürüş, ses, puan ve hesap kodu aynı kaldı.
+- Yapı 202612271850.
+
+## mm v4.63
+
+- Fiorino'nun pop bang'i 2.500 devire kadar sürer; diğer arabalar aynı. Yapı 202612271831.
+
 ## mm v4.62
 
 - Peugeot 106 için Blender'da çizilmiş üç kapılı gövde, beş kollu jantlar, çift projektörler, sis farları ve üçüncü stop eklendi. Panel aralıkları ve köşe gölgeleri model dokularında.

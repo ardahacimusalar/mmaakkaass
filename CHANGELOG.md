@@ -4,6 +4,9 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.59
+- İç kamerada torpidonun ötesinde, kaputun arka kenarının altından yol görünmüyor. Kaputun altına koyu bir panel geldi; dışarıdan görünmüyor. FC5'te fark edildi, bütün arabalarda düzeldi (BF-77).
+
 ## mm v4.58
 - Masaüstü Ultra'da oyuncu arabasının boyası vernikli ve hafif metalik, camı ve jantı daha gerçekçi. Mat parçalar, koyu renk Fiesta ve trafik araçları eski malzemesinde.
 - Renkler saate, havaya ve haritaya göre değişiyor, birkaç saniyede yumuşak geçiyor: akşam sıcak, gece mavi, yağmurda soluk ve soğuk, siste yumuşak. Yüksek ve Ultra'da çalışıyor. HUD ve menü renkleri aynı.

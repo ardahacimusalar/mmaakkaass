@@ -27,6 +27,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
+| BF-77 | İç kamerada kaputun arka kenarının altından yol görünüyor | P2 | FIXED | v4.59 | PASS — cockpithood.test.mjs |
 | BF-76 | Ultra'da FC5'in koyu gri boyası açık mavi-gri görünüyor (yayına çıkmadan bulundu) | P2 | FIXED | v4.58 | PASS — paintcolor.test.mjs |
 | BF-75 | FC5 ön koyu çıta yeni farların içinden taşıyor | P3 | FIXED | v4.58 | PASS — bf74_75.test.mjs |
 | BF-74 | FC5 ön H rozeti "II" gibi görünüyor | P3 | FIXED | v4.58 | PASS — bf74_75.test.mjs |
@@ -74,6 +75,13 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
+
+### BF-77 — İç kamerada kaputun arka kenarının altından yol görünüyor
+- P2 · Araç görünümü · FIXED · v4.59 · Bulan: Arda (FC5, iç kamera, yolda), 27.12.2026
+- Belirti: iç kamerada ön camın dibinde, kaputun arka kenarının hemen altında ince bir şeritten yol görünüyordu. Araç dururken de vardı.
+- Sebep: torpidonun üstü ön camın dibinde, kaputun arka kenarından birkaç santim aşağıda bitiyor. Aradaki boşluktan bakan göz kaput yüzeyinin altına, altı açık motor bölmesine giriyor ve yolu görüyordu. Kabin gövdesini kesen deckless/cutCabin değil, kaput altının boş olması sebepti. İlk sürümden (357d722) beri 13 arabanın 12'sinde vardı.
+- Düzeltme: kabin kabuğuna, ön cam dibinden 0,5 m öne, kaput yüzeyinin 1,8 cm altında koyu bir panel. Kaput yüzeyi ortada kabarık olduğu için panel 10 şerit hâlinde, her şerit üstündeki kaputla yükseliyor.
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/cockpithood.test.mjs (25f1be4'te 12 arabada FAIL). Chrome'da delik ölçümü (kaputun altına inen ve hiçbir parçaya çarpmayan ışın): v4.58'de FC5 369, Supra 629, Egea 421; düzeltmeyle 9 arabada 0.
 
 ### BF-76 — Ultra'da FC5'in koyu gri boyası açık mavi-gri görünüyor
 - P2 · Araç görünümü · FIXED · v4.58 geliştirilirken bulundu, yayına çıkmadı · Bulan: v4.58'i yapan oturum, ölçen Claude (Chrome, masaüstü Ultra, gündüz, 27.12.2026)

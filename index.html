@@ -2904,7 +2904,11 @@ function playerModel(o){let sideMir=null,tubR=null;
   for(const sx of[-1,1]){const x0=sx*xo,x1=sx*(xo+0.025);
    slab(F0,F1,fy,top,x0,x1);slab(Fb,Ff1,top-0.012,top,x0,sx*(W/2+0.005));slab(Fb,F0,aTop,top,x0,x1);slab(Fb,R0,fy,top,x0,x1);slab(F1,Ff1,aTop,top,x0,x1);
    slab(Fb,F0,fy,aTop,sx*xi,sx*(xi+0.02));slab(Fb,F0,aTop-0.02,aTop,sx*xi,x0);slab(F1,Ff1,fy,aTop,sx*xi,sx*(xi+0.02));slab(F1,Ff1,aTop-0.02,aTop,sx*xi,x0);
-   for(const F of[Ff,Fr]){const g=new THREE.CylinderGeometry(ra+0.01,ra+0.01,0.012,24,1,false,Math.PI/2,Math.PI);g.rotateZ(Math.PI/2);I.push(prim(g,sx*(W/2-0.31),wr,-F,tub))}}}
+   for(const F of[Ff,Fr]){const g=new THREE.CylinderGeometry(ra+0.01,ra+0.01,0.012,24,1,false,Math.PI/2,Math.PI);g.rotateZ(Math.PI/2);I.push(prim(g,sx*(W/2-0.31),wr,-F,tub))}}
+  // v4.59 BF-77: a dark cowl panel under the hood's rear edge. From the driver's seat you look over the dash top, through the glass base and
+  // under the hood's rear edge into the open engine bay, and saw the road there. The panel sits just under the hood skin (so it never shows
+  // from outside) and runs forward far enough that no sight line can get past it.
+  {const c0=dF,c1=Math.min(dF+0.32,Ff-0.05),xc=W/2-0.1;for(let F=c0;F<c1-1e-6;F+=0.04){const Fz=Math.min(F+0.04,c1),yt=Math.min(topAt(top,F),topAt(top,Fz))+BV-0.018;slab(F,Fz,dy-0.14,yt,-xc,xc)}}}
  // dash body
  I.push(extr([[dF+0.02,dy-0.03],[dF-0.24,dy+0.01],[dF-0.31,dy-0.05],[dF-0.3,dy-0.4],[dF+0.1,dy-0.42]],W-0.2,dash,0.03,0,10));
  I.push(bxS(W-0.3,0.02,0.05,0,dy-0.14,dF-0.305,acc,10));

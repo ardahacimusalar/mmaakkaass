@@ -35,6 +35,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
+| BF-67 | Yeni bir trafik arabası rengi ilk göründüğünde gövde baştan kuruluyor (kare kaçabilir) | P3 | FIXED | v4.49 + 2. adım (dal bugfix/bf67-trafik-geo) | PASS — bf67.test.mjs, npc.mjs 18 görüntü aynı |
 | BF-77 | İç kamerada kaputun arka kenarının altından yol görünüyor | P2 | FIXED | v4.59 | PASS — cockpithood.test.mjs |
 | BF-76 | Ultra'da FC5'in koyu gri boyası açık mavi-gri görünüyor (yayına çıkmadan bulundu) | P2 | FIXED | v4.58 | PASS — paintcolor.test.mjs |
 | BF-75 | FC5 ön koyu çıta yeni farların içinden taşıyor | P3 | FIXED | v4.58 | PASS — bf74_75.test.mjs |
@@ -83,6 +84,14 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
+
+### BF-67 — Yeni bir trafik arabası rengi ilk göründüğünde gövde baştan kuruluyor
+- P3 · Performans · FIXED · v4.49 (1. adım) ve dal bugfix/bf67-trafik-geo (2. adım) · Bulan: Bug Finder, mm v4.48 kod ölçümü, 26.12.2026
+- Belirti: trafik arabaları tip × renk (9 × 12 = 108) ayrı ayrı kuruluyor. Yeni bir tip/renk ilk kez görününce kurulum sürüş sırasında, çizimde yapılıyor; masaüstünde ~2,5 ms, telefonda birkaç katı, bir kare kaçabilir.
+- 1. adım (v4.49, ef6fa56): yuvarlatılmış gövde şekli (carShape) tip başına önbelleğe alındı. Kayıtta açık kalmıştı.
+- 2. adım (27.12.2026): her tip bir kez iki deneme rengiyle kurulur (NTPL); iki kurulumda farklı çıkan köşeler boyalı köşelerdir. Yeni renk konum, normal ve sıra dizilerini kalıpla paylaşır, yalnız renk dizisini kopyalayıp boyar. İki kurulum rengin dışında bir yerde farklıysa o tip eski yoldan kurulur.
+- Ölçüm (Node 22, sunucu, 108 arabanın hepsi, soğuk): v4.48 öncesi gibi (önbelleksiz) ~370 ms, v4.72 ~270 ms, 2. adım ~65 ms (kalıplar dahil). Kalıp kurulduktan sonra yeni renk 0,07 ms, tam kurulum 2,25 ms. Bellek (108 araba) 33,9 MB → 13,2 MB. Tipin ilk rengi iki kurulum yapar (~5 ms), menüdeki trafik bunları çoğunlukla önceden kurar.
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/bf67.test.mjs: 108 arabanın her parçası (konum, normal, renk, diğer alanlar) eski yoldan kurulanla birebir aynı; renkler konum dizisini paylaşıyor; yeni renk tam kurulumun %30'undan ucuz. tests/shots/npc.mjs 9/9 PASS, 18 görüntü 930d666 ile bayt bayt aynı.
 
 ### BF-77 — İç kamerada kaputun arka kenarının altından yol görünüyor
 - P2 · Araç görünümü · FIXED · v4.59 · Bulan: Arda (FC5, iç kamera, yolda), 27.12.2026

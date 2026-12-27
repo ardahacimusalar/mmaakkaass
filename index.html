@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.72</div>
-<script>window.MAKAS_BUILD='202612272231'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.73</div>
+<script>window.MAKAS_BUILD='202612272325'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -357,6 +357,7 @@ details.help .keys{margin-top:0}
    <label class="chk"><input type="checkbox" id="tcs">Çekiş kontrolü (TCS): hızlanırken patinajı keser, el freniyle drifte girince kendiliğinden çekilir</label>
    <label class="chk"><input type="checkbox" id="esp">Denge kontrolü (ESP): sadece araba belirgin savrulunca hafifçe toparlar, tuttuğun drifte karışmaz. Kapatırsan her şey sende, yanlış gazda spin atarsın</label>
    <label class="chk"><input type="checkbox" id="mb">Hareket bulanıklığı: hızlandıkça ekranın kenarları akar, kapatırsan görüntü daha keskin olur</label>
+   <label class="chk"><input type="checkbox" id="shk">Kamera sarsıntısı: yüksek hızda hafif titreme, sert frende öne eğilme, vites geçişinde küçük sarsıntı. Kapatırsan kamera sabit durur</label>
    <div class="fld">Grafik<div class="seg" id="sPix"><button data-v="3">Ultra</button><button data-v="0">Yüksek</button><button data-v="1">Orta</button><button data-v="2">Retro piksel</button></div></div>
    <label>Ses <input type="range" id="vol" min="0" max="1" step="0.05"></label>
    <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button id="hardReset">Hard reset</button><span style="opacity:.7;font-size:.9em">Oyunu en son sürümle yeniden yükler (Ctrl+F5 gibi). Ayarların ve rekorların silinmez.</span></div>
@@ -428,9 +429,9 @@ const angWrap=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 function hash(n){n=(n|0)^0x9e3779b9;n=Math.imul(n^(n>>>16),0x85ebca6b);n=Math.imul(n^(n>>>13),0xc2b2ae35);n^=n>>>16;return(n>>>0)/4294967296}
 const h2=(a,b)=>hash(Math.imul(a|0,73856093)^Math.imul(b|0,19349663));
 const store={get(k,d){try{const v=localStorage.getItem('mm.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mm.'+k,JSON.stringify(v))}catch(e){}}};
-const cfg=Object.assign({map:'oto',wx:'rnd',name:'',car:0,dens:1,steer:'kb',sens:1,ksens:1,assist:true,tcs:true,vol:0.7,gbx:'auto',pix:0,cam:0,mb:true,esp:true,v:2},store.get('cfg',{}));
+const cfg=Object.assign({map:'oto',wx:'rnd',name:'',car:0,dens:1,steer:'kb',sens:1,ksens:1,assist:true,tcs:true,vol:0.7,gbx:'auto',pix:0,cam:0,mb:true,shk:true,esp:true,v:2},store.get('cfg',{}));
 const touchPref=store.get('touchPref','auto'),isTouch=touchPref==='on'||(touchPref!=='off'&&(matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches)));if(isTouch){document.body.classList.add('touch');if(!store.get('cfg',null))cfg.pix=1;if(cfg.steer!=='touch'&&cfg.steer!=='tilt'){cfg.dSteer=cfg.steer;cfg.steer='touch'}}else if(cfg.steer==='touch'||cfg.steer==='tilt')cfg.steer=cfg.dSteer||'kb';
-if(typeof cfg.mb!=='boolean')cfg.mb=true;if(typeof cfg.esp!=='boolean')cfg.esp=true;
+if(typeof cfg.mb!=='boolean')cfg.mb=true;if(typeof cfg.shk!=='boolean')cfg.shk=true;if(typeof cfg.esp!=='boolean')cfg.esp=true;
 if((cfg.v|0)<2){cfg.v=2;cfg.pix=0;cfg.tcs=true;cfg.cam=0}
 // BF-23: puansız test sürüşü sayfa yenilenince kalmasın (seçili test arabası hafızada tutulmuyor)
 if(cfg.rmode==='test')cfg.rmode='classic';
@@ -4160,6 +4161,9 @@ const contactTex=tex(cvs(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,
 const shadowQ=quadBuf(220,new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,fog:false}));
 const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xfff0c8,opacity:0,fog:false});
 const beamQ=quadBuf(200,beamMat);beamQ.m.renderOrder=2;
+// v4.73 gece frende stopun yola vuran kırmızısı: arabanın arkasında yolda yumuşak kırmızı bir leke. Bilgisayarda Ultra'da tam, Yüksek'te yarıya yakın; telefonda, Orta'da ve Retro'da yok.
+const brkMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xff2a16,opacity:0,fog:false});const brkQ=quadBuf(90,brkMat);brkQ.m.renderOrder=2;
+const LFXQ=()=>isTouch||PF.eco?0:cfg.pix===3?1:cfg.pix===0?0.6:0;
 // v4.69 iç kamerada ön camda damla ve çalışan silecek. Ön cam, arabanın kendi cam geometrisinden bulunur (gözün önündeki, öne ve yukarı bakan üçgenler), her modelde çalışır.
 // Damlanın ne zaman silindiği hesapla bulunur (silecek açısı bir sinüs), kare kare kayıt tutulmaz. Seyrek ve yarı saydam: yol görünür kalır
 const WSH=(()=>{const mat=new THREE.ShaderMaterial({uniforms:{t:{value:0},hw:{value:0.6},R:{value:0.5},sp:{value:0},sky:{value:new THREE.Color()}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
@@ -4674,6 +4678,7 @@ function placeVeh(id,key,g,x,y,ang,o){
   if(BL)A(BL.h[0].x,BL.h[0].y,BL.h[0].z,1,1.2);else if(q<4900){for(const e of[-1,1])A(X+fx*GL.hd-fz*e*GL.hx,GL.hy,Z+fz*GL.hd+fx*e*GL.hx,1,1)}else A(X+fx*GL.hd,GL.hy,Z+fz*GL.hd,1.6,1.4);
   const e=HZM.day-NIGHT;if(e>0&&!BL&&!ud.bike)for(const i of[-1,1])glow(X+fx*GL.hd-fz*i*GL.hx,GL.hy,Z+fz*GL.hd+fx*i*GL.hx,0.9*e,0.86*e,0.74*e)}}
  if(o.fl){qAdd(flashQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?80:60,o.me?17:15,0.06,0);const rx2=-fz,rz2=fx;if(BL){for(const p of BL.h)for(let i=0;i<(o.fp?1:3);i++)glow(p.x,p.y,p.z,1,0.97,0.85)}else for(const s of[-1,1])for(let i=0;i<(o.fp?1:3);i++)glow(X+fx*(GL.hd+0.02)+rx2*s*GL.hx,GL.hy,Z+fz*(GL.hd+0.02)+rz2*s*GL.hx,1,0.97,0.85)}
+ if(o.brk&&brkMat.opacity>0.01&&glowK>0.5&&!o.hood)qAdd(brkQ,X-fx*(L/2+0.05),Z-fz*(L/2+0.05),-fx,-fz,ud.bike?4:6.5,ud.bike?1.7:Wd+1.5,0.045,0);
  const rxx=-fz,rzz=fx;const tb=o.brk?lerp(0.75,1,NIGHT):NIGHT*0.42;if(tb>0.05){if(BL)glowT(BL.t.x,BL.t.y,BL.t.z,tb,0.06*tb,0.05*tb);else for(const s of[-1,1])glowT(X-fx*GL.td+rxx*s*GL.tx,GL.ty,Z-fz*GL.td+rzz*s*GL.tx,tb,0.06*tb,0.05*tb)}
  if((sL||sR)&&blink)for(const s of[-1,1]){if(s<0&&!sL||s>0&&!sR)continue;if(BL){for(const p of BL[s<0?'L':'R'])glow(p.x,p.y,p.z,1,0.55,0.05)}else for(const e of[1,-1])glow(X+fx*e*(L/2+0.1)+rxx*s*(Wd/2-0.05),0.7,Z+fz*e*(L/2+0.1)+rzz*s*(Wd/2-0.05),1,0.55,0.05)}
  // Civic FC5 çakarı: ızgarada, ön camın ve arka camın üstünde kırmızı/mavi çift çakma
@@ -4717,7 +4722,7 @@ function applyLight(){
 }
 
 // ---- camera ----
-let camYaw=0,camFov=64;const tmpV3=new THREE.Vector3(),tmpV2=new THREE.Vector2();
+let camYaw=0,camFov=64,cDip=0,cGj=0,cGear=0;const tmpV3=new THREE.Vector3(),tmpV2=new THREE.Vector2();
 const post={rt:null,w:0,h:0};
 // v4.37: on a computer 8x edge smoothing where the graphics card has it (4x on very large screens), so poles, mountain lines and spoilers don't look jagged
 const MSAA=v=>cfg.pix===3?Math.min(ult.s>1.1?4:8,renderer.capabilities.maxSamples||4):4;/* v4.53: Ultra ekrandan büyük çizerken 4 örnek yeter *//* v4.41 hız: Yüksek ayarda 4 örnek (8'in yarı belleği, kenarlarda fark çok az); 8 örnek Ultra'da */
@@ -4890,7 +4895,7 @@ function updCamera(dt){
  if(camMode===0){const d=bk?4.4+spd*0.022:6.4+spd*0.028;px=X-fx*d;py=bk?1.85+spd*0.008:2.5+spd*0.011;pz=Z-fz*d;lx=X+fx*7;ly=bk?0.9:1.1;lz=Z+fz*7;fov=62+spd*0.16+kick}
  else if(camMode===1){const d=bk?8+spd*0.04:11+spd*0.05;px=X-fx*d;py=bk?3.4+spd*0.016:4.6+spd*0.02;pz=Z-fz*d;lx=X+fx*10;ly=1;lz=Z+fz*10;fov=58+spd*0.12+kick}
  else if(camMode===2){const g=playerGeo(car.si,1),e=g.eye;near=0.04;meMesh&&meMesh.updateMatrixWorld();
-  const look=clamp(LK.cur,-2.6,2.6),sh=spd>30?(Math.random()-0.5)*0.004*(spd-30)/30:0;
+  const look=clamp(LK.cur,-2.6,2.6),sh=cfg.shk&&spd>30?(Math.random()-0.5)*0.004*(spd-30)/30:0;
   lean+=(clamp(-(c.u||0)*(c.w||0)*0.003,-0.03,0.03)-lean)*(1-Math.exp(-dt*5));hfwd+=(clamp(-(c.ax||0)*0.005,-0.045,0.045)-hfwd)*(1-Math.exp(-dt*6));
   let ex=(state==='ride'?-e.x:e.x)+sh+lean,ey=e.y+sh*0.6-Math.abs(hfwd)*0.35;if(bk){const l=c.lean||0;[ex,ey]=[ex*Math.cos(l)+ey*Math.sin(l),-ex*Math.sin(l)+ey*Math.cos(l)]}
   const ca=Math.cos(c.a),sa=Math.sin(c.a);let ez=-e.F-hfwd,pt=0;
@@ -4905,6 +4910,10 @@ function updCamera(dt){
  else{const hh=34+spd*0.45;px=X;py=hh;pz=Z+hh*0.32;lx=X+c.vx*0.25;ly=0;lz=Z-c.vy*0.25-6;fov=50}
  if(window.MMDEV&&MMDEV.peek){const f=MMDEV.peek;MMDEV.peek=null;try{f({renderer,scene,camera,sun,roadMat,roadTex,cfg,THREE})}catch(e){console.warn(e)}}/* geliştirici kancası: canlı sayfada görüntü hatası ayıklamak için */
  if(window.MMDEV&&MMDEV.orb){const o=MMDEV.orb;px=X+Math.sin(c.a+o.yaw)*o.d;pz=Z-Math.cos(c.a+o.yaw)*o.d;py=o.h;lx=X;ly=o.ly??0.7;lz=Z;fov=o.fov||35}
+ // v4.73 kamera hissi (Ayarlar > Kamera sarsıntısı): sert frende burun öne eğilir, vites geçişinde küçük sarsıntı, yüksek hızda yumuşak titreşim. Yalnız görüntü, kontrol ve fizik aynı. Telefonda daha hafif.
+ if(cfg.shk&&state==='run'&&camMode!==4&&!(window.MMDEV&&MMDEV.orb)){cDip+=(clamp(-(c.ax||0)*0.0035,-0.02,0.035)-cDip)*(1-Math.exp(-dt*5));if(c.gear!==cGear){if(cGear>0&&c.gear>0)cGj=1;cGear=c.gear}cGj=Math.max(0,cGj-dt*4.5);
+  const tk=isTouch?0.6:1,hs=clamp((spd-33)/28,0,1)*tk*(camMode===2?0.5:1),t=simT,n1=Math.sin(t*41.3)+0.6*Math.sin(t*27.1+1.7),n2=Math.sin(t*37.7+0.4)+0.6*Math.sin(t*19.3+2.9),j=Math.sin(cGj*Math.PI)*cGj*tk;
+  if(camMode!==2){ly-=cDip*(camMode===3?8:10)*tk;py-=cDip*1.5*tk}py+=n1*0.006*hs-j*0.022;ly+=j*0.05;px+=-fz*n2*0.004*hs;pz+=fx*n2*0.004*hs}else{cDip=0;cGj=0;cGear=c.gear}
  if(state==='crash'&&crashT<0.6){const sh=(0.6-crashT)*0.6;px+=(Math.random()-0.5)*sh;py+=(Math.random()-0.5)*sh}
  const k=camMode<=3?1:1-Math.exp(-dt*10);
  camPos.lerp(new THREE.Vector3(px,py,pz),k);camLook.set(lx,ly,lz);
@@ -5005,6 +5014,13 @@ function scoring(dt){
 }
 
 // ================= HUD =================
+// v4.73 mercek parlaması: güneşe bakınca güneşten ekranın ortasına doğru sıralanan birkaç soluk halka. Bilgisayarda Ultra'da tam, Yüksek'te yarım; telefonda, Orta'da, Retro'da,
+// iç kamerada (tavan ve direk güneşi örtebilir), gece ve yağmur, sis, tozda yok. Güneş dağların arkasına inerken (alçak güneş) söner.
+const LFR=[[0,0.13,'255,238,205',0.16],[0.42,0.03,'255,214,150',0.1],[0.7,0.055,'170,208,255',0.06],[1.12,0.02,'255,196,150',0.11],[1.42,0.085,'150,196,255',0.045],[1.8,0.04,'255,228,176',0.07]];
+function lensFlare(W,H){const q=LFXQ(),cm=CM();if(!q||cm===2||cm===4||paused||NIGHT>0.4)return;const w=WX.id;if(w==='rain'||w==='fog'||w==='dust')return;
+ const s=skyU.sunDir.value,el=clamp((s.y-0.1)/0.12,0,1);if(el<=0)return;const d=camera.getWorldDirection(tmpV3).dot(s);if(d<0.55)return;
+ tmpV3.copy(s).multiplyScalar(500).add(camera.position).project(camera);const x=(tmpV3.x*0.5+0.5)*W,y=(0.5-tmpV3.y*0.5)*H,o=Math.max(-x/W,x/W-1,-y/H,y/H-1,0),k=q*el*(1-NIGHT*2.5)*clamp((d-0.55)/0.3,0,1)*clamp(1-o/0.12,0,1);if(k<0.01)return;
+ const cx=W/2,cy=H/2,R=Math.min(W,H);hx.save();hx.globalCompositeOperation='lighter';for(const[t,r,c,a]of LFR){const px=x+(cx-x)*t,py=y+(cy-y)*t,rr=r*R,g=hx.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,`rgba(${c},${a*k})`);g.addColorStop(0.6,`rgba(${c},${a*k*0.45})`);g.addColorStop(1,`rgba(${c},0)`);hx.fillStyle=g;hx.beginPath();hx.arc(px,py,rr,0,TAU);hx.fill()}hx.restore()}
 function rr(x,y,w,h,r){hx.beginPath();hx.roundRect(x,y,w,h,r)}
 function txt(t,x,y,size,col,align,font){hx.font=font==='px'?`700 ${size}px Silkscreen,monospace`:`${font||700} ${Math.round(size*1.12)}px "Space Grotesk",system-ui,sans-serif`;hx.fillStyle=col;hx.textAlign=align||'left';hx.fillText(t,x,y)}
 function stx(t,x,y,size,col,align,w){hx.font=`${w||500} ${size}px "Space Grotesk",sans-serif`;hx.fillStyle=col;hx.textAlign=align||'left';hx.fillText(t,x,y)}
@@ -5013,6 +5029,7 @@ function drawHUD(){
  hx.clearRect(0,0,W,H);
  if(state==='ride'){drawRideHUD(W,H,k);return}
  if(state!=='run'&&state!=='crash')return;
+ lensFlare(W,H);
  if(edsT>0){const a=((edsT*9|0)%2===0?0.38:0.12)*Math.min(1,edsT);hx.fillStyle=`rgba(255,20,40,${a})`;hx.fillRect(0,0,W,H)}
  hx.textBaseline='alphabetic';
  const c=car,spd=Math.hypot(c.vx,c.vy),kmh=Math.round(spd*3.6);
@@ -5111,7 +5128,7 @@ function render(dt){
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
  TM.update(car,state==='run'&&!paused);FX.update(paused?0:dt,(state==='run'||state==='crash'||state==='ride')&&!paused);
- shadowQ.m.material.map=cfg.pix===3||cfg.pix===0?contactTex:blobTex;qReset(shadowQ);qReset(beamQ);qReset(flashQ);HZM.start();glowN=0;glowNS=0;glowNT=0;flameN=0;
+ shadowQ.m.material.map=cfg.pix===3||cfg.pix===0?contactTex:blobTex;qReset(shadowQ);qReset(beamQ);qReset(flashQ);qReset(brkQ);brkMat.opacity=LFXQ()*NIGHT*0.5;HZM.start();glowN=0;glowNS=0;glowNT=0;flameN=0;
  lodN=0;for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
@@ -5134,7 +5151,7 @@ function render(dt){
  if(NIGHT>0.05)for(const[,g]of chunks){const zo=g.position.z;for(const[x,z]of g.userData.lamps)glow(x,9.6,z+zo,NIGHT*1.0,NIGHT*0.75,NIGHT*0.45)}
  if(!isTouch&&HZM.k>0.01&&NIGHT>0.05)for(const[,g]of chunks){const zo=g.position.z;for(const[x,z]of g.userData.lamps)if(Math.abs(z+zo-camera.position.z)<200)HZM.add(x,9.6,z+zo,0,-1,0,9.4,0.3,3.6,HZM.k*NIGHT*0.2,1,0.76,0.45)}
  HZM.done();
- qDone(shadowQ);qDone(beamQ);qDone(flashQ);flameG.attributes.position.needsUpdate=true;flameG.attributes.color.needsUpdate=true;flameG.setDrawRange(0,flameN);glowG.attributes.position.needsUpdate=true;glowG.attributes.color.needsUpdate=true;glowG.setDrawRange(0,glowN);glowGS.attributes.position.needsUpdate=true;glowGS.attributes.color.needsUpdate=true;glowGS.setDrawRange(0,glowNS);glowGT.attributes.position.needsUpdate=true;glowGT.attributes.color.needsUpdate=true;glowGT.setDrawRange(0,glowNT);
+ qDone(shadowQ);qDone(beamQ);qDone(flashQ);qDone(brkQ);flameG.attributes.position.needsUpdate=true;flameG.attributes.color.needsUpdate=true;flameG.setDrawRange(0,flameN);glowG.attributes.position.needsUpdate=true;glowG.attributes.color.needsUpdate=true;glowG.setDrawRange(0,glowN);glowGS.attributes.position.needsUpdate=true;glowGS.attributes.color.needsUpdate=true;glowGS.setDrawRange(0,glowNS);glowGT.attributes.position.needsUpdate=true;glowGT.attributes.color.needsUpdate=true;glowGT.setDrawRange(0,glowNT);
  updCamera(dt);
  if(ckOn&&pm.userData.bike&&pm.userData.bms&&pm.userData.bms.length&&(cfg.pix<2||cfg.pix===3)&&!(isTouch&&(++mirSk&1))){const ud=pm.userData,k=(++mirF)&1,m=ud.bms[k],q=m.userData.q;pm.updateMatrixWorld(true);
   // the camera sits at the glass and looks back past the rider's shoulder; up follows the bike so the picture leans with it
@@ -5170,7 +5187,7 @@ function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlo
  for(const[sel,kind]of[['mapSel','map'],['wxSel','wx']])for(const b of $(sel).querySelectorAll('button')){const id=unlId(kind,b.dataset.v),lk=!unlocked(id);b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===id)}
  const am=typeof ACC.buyArm==='string'&&MAPS[ACC.buyArm]?ACC.buyArm:null,aw=typeof ACC.buyArm==='string'&&ACC.buyArm.startsWith('w_')?ACC.buyArm:null;
  $('mapHint').textContent=am?(MAPS[am].hint+' '+lockTxt(am)):m.hint+(unlocked('col')?'':' Konya çölü '+fmt(UNL.col.price)+' puanla, Karadeniz de çölden sonra '+fmt(UNL.kar.price)+' puanla açılır.');
- $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis '+fmt(UNL.w_clr.price)+' puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar. Puan: gece ve yağmurda x1,5, siste x2.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);{const on=i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: '+fmt(carPrice(PS[i].id))+' puana al':'🔒 '+fmt(carPrice(PS[i].id))+' puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
+ $('wxHint').textContent=aw?lockTxt(aw):'Rastgele bedava. Açık, yağmur ve sis '+fmt(UNL.w_clr.price)+' puanla açılır. Yağmur ve sis yolu kaydırır, görüşü kısar. Puan: gece ve yağmurda x1,5, siste x2.'}$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('shk').checked=cfg.shk;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;if(carLocked(cfg.car)){cfg.car=0;saveCfg()}for(const b of document.querySelectorAll('.carc')){const i=+b.dataset.i,lk=carLocked(i);{const on=i===(cfg.rmode==='test'&&RUN.tc!=null?RUN.tc:cfg.car);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}b.classList.toggle('lock',lk);b.classList.toggle('arm',lk&&ACC.buyArm===i);const t=b.querySelector('.lk'),nd=CAR_NEED[PS[i].id];if(t)t.textContent=!lk?'':cfg.rmode==='test'?(RUN.tc===i?'Test sürüşü için seçildi':'Test sürüşü için seçebilirsin'):nd&&!hasCar(nd)?'🔒 Önce '+PS.find(q=>q.id===nd).name:ACC.buyArm===i?'Tekrar bas: '+fmt(carPrice(PS[i].id))+' puana al':'🔒 '+fmt(carPrice(PS[i].id))+' puan'+(ACC.p?' · sende '+fmt(ACC.p.points):' · giriş yap')}}
 addEventListener('resize',()=>placeCust());if(window.ResizeObserver&&$('cars'))new ResizeObserver(()=>requestAnimationFrame(placeCust)).observe($('cars'));
 $('custT').addEventListener('click',()=>{CUST.open=!CUST.open;CUST.arm=null;CUST.colOpen=false;syncAll()});
 syncs.push(renderMods,segWire('rmode',()=>RMODE[cfg.rmode]?cfg.rmode:'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode]||RMODE.classic;$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
@@ -5188,7 +5205,7 @@ $('tinv').addEventListener('change',e=>{cfg.tinv=e.target.checked;saveCfg()});
 syncs.push(segWire('sTouch',()=>touchPref,v=>{if(v===touchPref)return;store.set('touchPref',v);if(state==='menu'||state==='load'){notify('Kontroller değişiyor, oyun yeniden açılıyor…','#19e3c8');setTimeout(()=>location.reload(),700)}else notify('Ana menüye dönünce oyunu yeniden aç, kontroller o zaman değişir','#ffb02e')}));
 $('tCal').addEventListener('click',()=>{if(T.tiltRaw==null){notify('Eğim sensöründen henüz veri gelmedi','#ffb36b');return}cfg.tilt0=T.tiltRaw;saveCfg();notify('Eğim ortalandı','#19e3c8')});
 $('tcs').addEventListener('change',e=>{cfg.tcs=e.target.checked;saveCfg()});
-$('mb').addEventListener('change',e=>{cfg.mb=e.target.checked;saveCfg()});
+$('mb').addEventListener('change',e=>{cfg.mb=e.target.checked;saveCfg()});$('shk').addEventListener('change',e=>{cfg.shk=e.target.checked;saveCfg()});
 $('esp').addEventListener('change',e=>{cfg.esp=e.target.checked;saveCfg();notify(cfg.esp?'ESP açık':'ESP kapalı')});
 $('vol').addEventListener('input',e=>{cfg.vol=+e.target.value;saveCfg();AU.vol()});
 $('openLb').addEventListener('click',lbOpen);$('openAch').addEventListener('click',achOpen);$('achBack').addEventListener('click',()=>show('home'));$('achWait').addEventListener('click',achWaitOpen);$('achAll').addEventListener('click',achAllTap);$('achWBack').addEventListener('click',achOpen);for(const id of['achRw','achList'])$(id).addEventListener('click',e=>{const r=e.target.closest('.rw');if(r)achTap(r)});$('lbBack').addEventListener('click',()=>show('home'));$('lbRe').addEventListener('click',lbOpen);

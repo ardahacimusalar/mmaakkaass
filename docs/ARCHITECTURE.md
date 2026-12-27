@@ -112,6 +112,13 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `drawCluster` (`civic`, `fe1`): iç kamerada direksiyondan görünen alan bir kubbe; göbek tuvalin y 93 altını, sinyal kolu sağ altı kapatır. Önemli yazı oraya konmaz (`tests/unit/cluster.test.mjs`).
 - Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
 
+### 2.2l v4.73 gece ışığı ve kamera hissi (isimle ara)
+- `LFXQ()`: ışık efektlerinin gücü. Masaüstü Ultra 1, Yüksek 0.6; telefon, Orta, Retro ve tasarruf 0.
+- `brkMat`/`brkQ`: gece frende stopun yola vuran kırmızısı. `placeVeh` içinde `o.brk` ile arkaya `beamTex` şeridi; saydamlık her karede `LFXQ()*NIGHT*0.5`.
+- `lensFlare(W,H)` (`drawHUD` başında): HUD tuvalinde güneşten ekran ortasına `LFR` halkaları. İç kamera, gece, yağmur/sis/toz ve alçak güneşte (`sunDir.y<0.1`) yok. Derinlik bakılmaz: yakın ağaç güneşi örterse parlama yine görünebilir.
+- `updCamera` içinde `cDip`, `cGj`, `cGear`: frende eğilme, vites sarsıntısı, hızda titreşim (`simT` sinüsleri). `cfg.shk` (Ayarlar, `#shk`) kapatır. Yalnız kamera konumu ve bakış noktası değişir.
+- Test: `tests/unit/nightcam.test.mjs`.
+
 ### 2.2k v4.72 yağmur ayrıntıları (isimle ara)
 - `WSH`: ön camda damla ve silecek. `geo(g)` ön camı arabanın `g.glass` geometrisinden seçer (gözün önünde, öne ve yukarı bakan üçgenler), sonucu `g.ws` içinde saklar; uv metre cinsindendir. Damlanın silinme zamanı sileceğin sinüs hareketinden hesaplanır, kayıt tutulmaz. `upd` her karede `ckOn` ile çağrılır.
 - `RIP` ve `rRing` (yol gölgelendiricisi): yağmur halkaları, masaüstü, 34 m'ye kadar.

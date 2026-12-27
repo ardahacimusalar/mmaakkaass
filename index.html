@@ -4679,7 +4679,7 @@ function placeVeh(id,key,g,x,y,ang,o){
   if(BL)A(BL.h[0].x,BL.h[0].y,BL.h[0].z,1,1.2);else if(q<4900){for(const e of[-1,1])A(X+fx*GL.hd-fz*e*GL.hx,GL.hy,Z+fz*GL.hd+fx*e*GL.hx,1,1)}else A(X+fx*GL.hd,GL.hy,Z+fz*GL.hd,1.6,1.4);
   const e=HZM.day-NIGHT;if(e>0&&!BL&&!ud.bike)for(const i of[-1,1])glow(X+fx*GL.hd-fz*i*GL.hx,GL.hy,Z+fz*GL.hd+fx*i*GL.hx,0.9*e,0.86*e,0.74*e)}}
  if(o.fl){qAdd(flashQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?80:60,o.me?17:15,0.06,0);const rx2=-fz,rz2=fx;if(BL){for(const p of BL.h)for(let i=0;i<(o.fp?1:3);i++)glow(p.x,p.y,p.z,1,0.97,0.85)}else for(const s of[-1,1])for(let i=0;i<(o.fp?1:3);i++)glow(X+fx*(GL.hd+0.02)+rx2*s*GL.hx,GL.hy,Z+fz*(GL.hd+0.02)+rz2*s*GL.hx,1,0.97,0.85)}
- if(o.brk&&brkMat.opacity>0.01&&glowK>0.5&&!o.hood)qAdd(brkQ,X-fx*(L/2+(ud.bike?0.9:1.5)),Z-fz*(L/2+(ud.bike?0.9:1.5)),-fx,-fz,ud.bike?2.6:4.4,ud.bike?1.6:Wd+1.7,0.045);
+ if(o.brk&&brkMat.opacity>0.01&&glowK>0.5&&!o.hood)qAdd(brkQ,X-fx*(L/2+(ud.bike?0.6:1.0)),Z-fz*(L/2+(ud.bike?0.6:1.0)),-fx,-fz,ud.bike?1.8:3,ud.bike?1.2:Wd+0.8,0.045);
  const rxx=-fz,rzz=fx;const tb=o.brk?lerp(0.75,1,NIGHT):NIGHT*0.42;if(tb>0.05){if(BL)glowT(BL.t.x,BL.t.y,BL.t.z,tb,0.06*tb,0.05*tb);else for(const s of[-1,1])glowT(X-fx*GL.td+rxx*s*GL.tx,GL.ty,Z-fz*GL.td+rzz*s*GL.tx,tb,0.06*tb,0.05*tb)}
  if((sL||sR)&&blink)for(const s of[-1,1]){if(s<0&&!sL||s>0&&!sR)continue;if(BL){for(const p of BL[s<0?'L':'R'])glow(p.x,p.y,p.z,1,0.55,0.05)}else for(const e of[1,-1])glow(X+fx*e*(L/2+0.1)+rxx*s*(Wd/2-0.05),0.7,Z+fz*e*(L/2+0.1)+rzz*s*(Wd/2-0.05),1,0.55,0.05)}
  // Civic FC5 çakarı: ızgarada, ön camın ve arka camın üstünde kırmızı/mavi çift çakma
@@ -5129,7 +5129,7 @@ function render(dt){
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
  TM.update(car,state==='run'&&!paused);FX.update(paused?0:dt,(state==='run'||state==='crash'||state==='ride')&&!paused);
- shadowQ.m.material.map=cfg.pix===3||cfg.pix===0?contactTex:blobTex;qReset(shadowQ);qReset(beamQ);qReset(flashQ);qReset(brkQ);brkMat.opacity=LFXQ()*NIGHT*0.5;HZM.start();glowN=0;glowNS=0;glowNT=0;flameN=0;
+ shadowQ.m.material.map=cfg.pix===3||cfg.pix===0?contactTex:blobTex;qReset(shadowQ);qReset(beamQ);qReset(flashQ);qReset(brkQ);brkMat.opacity=LFXQ()*NIGHT*0.3;HZM.start();glowN=0;glowNS=0;glowNT=0;flameN=0;
  lodN=0;for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}

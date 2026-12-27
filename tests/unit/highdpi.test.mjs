@@ -1,0 +1,15 @@
+﻿import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+const req=createRequire(new URL('../shots/package.json',import.meta.url));
+const THREE=await import(pathToFileURL(req.resolve('three')).href);
+const src=fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8');
+const body=src.match(/function highDpi\([^\n]+/);assert.ok(body,'mobil Yüksek oranı');
+const dpi=Function(body[0]+';return highDpi')();
+assert.equal(dpi(896,414,2),2);assert.equal(dpi(414,896,3),2);assert.equal(dpi(896,414,1),1);
+assert.equal(dpi(1920,1080,3),1.5);
+assert.ok(dpi(1100,600,3)**2*1100*600<=1600001);
+assert.ok(src.includes('isTouch?highDpi(innerWidth,innerHeight,devicePixelRatio):Math.min(devicePixelRatio,2)'));
+assert.ok(src.includes('Math.min(devicePixelRatio,1),0.42'));
+console.log('PASS Yüksek mobil DPR ve büyük ekran sınırı');

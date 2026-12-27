@@ -5,7 +5,7 @@ const src=fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8');
 const block=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 function device(){
  const cfg={pix:3},DET={},sun={shadow:{mapSize:{x:0,set(x){this.x=x}}}},renderer={shadowMap:{enabled:true},setPixelRatio(v){this.pr=v}};
- const code=block('const ULTMAX=','const blMat=')+block('function ultStep(','const ssY=')+block('function resize(){DET','renderer.setSize(')+'}';
+ const code=block('const ULTMAX=','const blMat=')+block('function ultStep(','const ssY=')+'const innerWidth=896,innerHeight=414,PF={};'+block('function highDpi(','function resize(){DET')+block('function resize(){DET','renderer.setSize(')+'}';
  const api=Function('isTouch','cfg','devicePixelRatio','DET','sun','renderer','dynS',
   code+';return {ult,ultStep,reset:typeof ultReset==="function"?ultReset:null}')(true,cfg,2,DET,sun,renderer,1);
  let flips=0,t=0;

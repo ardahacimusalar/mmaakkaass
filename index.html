@@ -2308,7 +2308,14 @@ function qualStep(P,fps,s,v){s=Math.min(Math.max(s,0),0.25);P.su+=s;P.sd+=s;if(P
 // The old time-based cap at 60 on a 90 Hz screen drew 11 ms and 22 ms frames in turn (stutter). Now: 60 Hz 60, 90 Hz 90, 120 Hz 60, 144 Hz 72;
 // menus 30 on 60/90/120 Hz, with a little hysteresis so k does not flip on a borderline screen. A long pause always lets the next frame through.
 function frameGate(G,t,iv){const dt=t-(G.lt??t);G.lt=t;if(dt>3&&dt<50)G.ri=G.ri?G.ri+(dt-G.ri)*0.05:dt;const x=iv/(G.ri||16.7)+0.25;if(G.iv!==iv||x<G.k-0.1||x>G.k+1.1){G.iv=iv;G.k=Math.max(1,Math.floor(x))}G.c=(G.c||0)+1;if(G.c<G.k&&t-G.d<iv*2)return false;G.c=0;G.d=t;return true}
-function resize(){DET.value=cfg.pix===0||cfg.pix===3?0.75:cfg.pix===1&&!isTouch?0.4:0;const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42,Math.min(devicePixelRatio,2)][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0||cfg.pix===3;{const ms=sh&&!isTouch?4096:cfg.pix===3&&ult.fx?1024:2048;/* BF-69: telefonda en fazla 2048 */if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
+// BF-73: telefonda Yüksek zorlanınca önce gölge haritası küçülür, çözünürlük sonra iner. Geri dönüş 20 sn akıcı kare ister; kare yine düşerse bekleme 40, 80, 160 sn'ye çıkar, 2 dk sorunsuz geçince 20 sn'ye döner
+function ecoStep(P,fps,s,v){P.et=(P.et||0)+Math.min(Math.max(s,0),0.25);const n=qualStep(P,fps,s,v);
+ if(n<v&&!P.eco){if(P.eo!=null){const g=P.et-P.eo;P.ew=g<30?Math.min(160,(P.ew||20)*2):g>=120?20:(P.ew||20)}P.eco=true;return v}
+ if(n===v&&P.eco&&v===1&&P.hi>=(P.ew||20)){P.eco=false;P.eo=P.et;P.hi=0;P.cd=3}
+ return n}
+// Yüksek: küçük ekranlarda 2x, tablette eski oranın üzerine en çok 1,6 MP bütçeyle çık.
+function highDpi(w,h,dpr){return Math.min(dpr,2,Math.max(1.5,Math.sqrt(1600000/Math.max(1,w*h))))}
+function resize(){DET.value=cfg.pix===0||cfg.pix===3?0.75:cfg.pix===1&&!isTouch?0.4:0;const pr=([isTouch?highDpi(innerWidth,innerHeight,devicePixelRatio):Math.min(devicePixelRatio,2),Math.min(devicePixelRatio,1),0.42,Math.min(devicePixelRatio,2)][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0||cfg.pix===3;{const ms=sh&&!isTouch?4096:cfg.pix===3&&ult.fx||isTouch&&cfg.pix===0&&PF.eco?1024:2048;/* BF-69: telefonda en fazla 2048 */if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
 camera.aspect=innerWidth/innerHeight;camera.far=cfg.pix===3?(isTouch?900:1400):isTouch?640:1100;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
 const hud=$('hud'),hx=hud.getContext('2d');
 addEventListener('resize',resize);
@@ -4668,7 +4675,7 @@ function syncAll(){prefFix();if(carLocked(cfg.car)){cfg.car=0;saveCfg()}if(!unlo
 addEventListener('resize',()=>placeCust());if(window.ResizeObserver&&$('cars'))new ResizeObserver(()=>requestAnimationFrame(placeCust)).observe($('cars'));
 $('custT').addEventListener('click',()=>{CUST.open=!CUST.open;CUST.arm=null;CUST.colOpen=false;syncAll()});
 syncs.push(renderMods,segWire('rmode',()=>RMODE[cfg.rmode]?cfg.rmode:'classic',v=>{cfg.rmode=v;if(v!=='test')RUN.tc=null}),()=>{const m=RMODE[cfg.rmode]||RMODE.classic;$('rmodeHint').textContent=m.h;$('modeBox').classList.toggle('hide',online.on);achColl()});
-syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('sSteer',()=>cfg.steer,v=>{if(isTouch!==(v==='touch'||v==='tilt'))return;cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{if(+v===3&&cfg.pix!==3)ultReset();cfg.pix=+v;resize()}));
+syncs.push(segWire('mapSel',()=>cfg.map||'oto',v=>{const id=unlId('map',v);if(unlocked(id)){cfg.map=v;delete cfg.mapPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('wxSel',()=>cfg.wx||'rnd',v=>{const id=unlId('wx',v);if(unlocked(id)){cfg.wx=v;delete cfg.wxPref;ACC.buyArm=null;setTimeout(pushRm,0)}else unlBuy(id)}),segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('sSteer',()=>cfg.steer,v=>{if(isTouch!==(v==='touch'||v==='tilt'))return;cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{if(+v===3&&cfg.pix!==3)ultReset();if(+v===0&&cfg.pix!==0){PF.eco=false;PF.eo=null;PF.ew=20}cfg.pix=+v;resize()}));
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});
 // hard reset: drop the offline copy (service worker + caches) and reload from the network; saved settings and records stay
 $('hardReset').addEventListener('click',async()=>{const b=$('hardReset');b.disabled=true;b.textContent='Yenileniyor…';
@@ -4815,7 +4822,7 @@ function frame(t){
  // phones: lower the render resolution a step when the real frame rate sags, raise it again once it holds 57+ fps (qualStep)
  if(cfg.pix===3&&(state==='run'||state==='ride')&&!paused&&!uiOpen)ultStep(FM.fps,realS);
  if(cfg.pix===0&&!isTouch&&(state==='run'||state==='ride')&&!paused&&!uiOpen)ssStep(FM.fps,realS);
- if(isTouch&&cfg.pix<2&&(state==='run'||state==='ride')&&!paused&&!uiOpen){const v=qualStep(PF,FM.fps,realS,dynS);if(v!==dynS){dynS=v;resize()}}else{PF.lo=PF.hi=0}
+ if(isTouch&&cfg.pix<2&&(state==='run'||state==='ride')&&!paused&&!uiOpen){const e=PF.eco,v=(cfg.pix===0?ecoStep:qualStep)(PF,FM.fps,realS,dynS);if(v!==dynS||e!==PF.eco){dynS=v;resize()}}else{PF.lo=PF.hi=0}
  render(dt);
 }
 // boot

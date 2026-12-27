@@ -5,7 +5,7 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
 ## mm v4.73
-- Gece frene basınca stopun kırmızısı arabanın arkasında yola vurur (bilgisayarda Ultra ve Yüksek).
+- Gece frene basınca stopun kırmızısı arabanın hemen arkasında yola soluk bir oval olarak vurur (bilgisayarda Ultra ve Yüksek).
 - Güneşe bakınca hafif mercek parlaması: güneşten ekranın ortasına soluk halkalar (bilgisayarda Ultra ve Yüksek, açık havada, iç kamerada yok).
 - Kamera hissi: sert frende burun öne eğilir, vites geçişinde küçük sarsıntı, yüksek hızda yumuşak titreşim. Ayarlar'da "Kamera sarsıntısı" ile kapanır; kapatınca iç kameradaki eski hız titremesi de kapanır.
 - Telefonda ışık efektleri yok, kamera hissi daha hafif. Fizik, kontrol, ses, trafik, puan ve hesap kodu aynı. Orta ve piksel modunda ışık efektleri yok.

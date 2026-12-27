@@ -114,7 +114,7 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 
 ### 2.2l v4.73 gece ışığı ve kamera hissi (isimle ara)
 - `LFXQ()`: ışık efektlerinin gücü. Masaüstü Ultra 1, Yüksek 0.6; telefon, Orta, Retro ve tasarruf 0.
-- `brkMat`/`brkQ`: gece frende stopun yola vuran kırmızısı. `placeVeh` içinde `o.brk` ile arkaya `beamTex` şeridi; saydamlık her karede `LFXQ()*NIGHT*0.5`.
+- `brkMat`/`brkQ`: gece frende stopun yola vuran kırmızısı. `placeVeh` içinde `o.brk` ile tamponun 1 m arkasına `brkTex` yumuşak ovali (3 m boy, araç eni+0,8 m; çekirdeksiz, yolda nokta gibi görünmesin diye); saydamlık her karede `LFXQ()*NIGHT*0.3`.
 - `lensFlare(W,H)` (`drawHUD` başında): HUD tuvalinde güneşten ekran ortasına `LFR` halkaları. İç kamera, gece, yağmur/sis/toz ve alçak güneşte (`sunDir.y<0.1`) yok. Derinlik bakılmaz: yakın ağaç güneşi örterse parlama yine görünebilir.
 - `updCamera` içinde `cDip`, `cGj`, `cGear`: frende eğilme, vites sarsıntısı, hızda titreşim (`simT` sinüsleri). `cfg.shk` (Ayarlar, `#shk`) kapatır. Yalnız kamera konumu ve bakış noktası değişir.
 - Test: `tests/unit/nightcam.test.mjs`.

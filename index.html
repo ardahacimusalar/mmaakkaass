@@ -3887,9 +3887,9 @@ function carFinish(u,on,env){
  if(!u.player||u.coated===on)return;u.coated=on;
  if(on&&!carFinish.set){
   const mat=props=>new THREE.MeshPhysicalMaterial({vertexColors:true,envMap:env,...props});
-  const paint=mat({roughness:0.31,metalness:0.28,clearcoat:0.86,clearcoatRoughness:0.16,envMapIntensity:1.12});
+  const paint=mat({roughness:0.31,metalness:0.28,clearcoat:0.86,clearcoatRoughness:0.16,envMapIntensity:0.85});
   paint.onBeforeCompile=s=>{s.vertexShader='varying vec3 paintPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npaintPos=position;');
-   s.fragmentShader='varying vec3 paintPos;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat flake=fract(dot(fract(floor(paintPos*300.)*vec3(.1031,.1137,.0973)),vec3(17.,31.,47.)));roughnessFactor+=.052*(flake-.5)*(1.-smoothstep(.002,.008,length(fwidth(paintPos))));')};
+   s.fragmentShader='varying vec3 paintPos;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat flake=fract(dot(fract(floor(paintPos*300.)*vec3(.1031,.1137,.0973)),vec3(17.,31.,47.)));roughnessFactor+=.052*(flake-.5)*(1.-smoothstep(.002,.008,length(fwidth(paintPos))));').replace('#include <opaque_fragment>','{float Lo=dot(outgoingLight,vec3(.2126,.7152,.0722)),Lb=max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),1e-4);outgoingLight=mix(outgoingLight,diffuseColor.rgb*(Lo/Lb),.8*(1.-smoothstep(.45,.9,Lo)));}\n#include <opaque_fragment>')/* BF-76: gökyüzü yansıması boyayı maviye çekmesin; koyu ve orta tonlar boyanın kendi rengini korur, parlak vernik ışığı beyaz kalır */};
   carFinish.set={paint,glass:mat({roughness:0.096,metalness:0.12,ior:1.52,clearcoat:0.55,clearcoatRoughness:0.11,transparent:true,opacity:0.83,depthWrite:false,envMapIntensity:1.42}),rim:mat({roughness:0.28,metalness:0.72,envMapIntensity:1.32})}}
  const set=on?carFinish.set:null;
  for(const p of [u.body,u.bodyC,u.apil])if(p)p.material=set&&!u.dark?set.paint:u.paint;

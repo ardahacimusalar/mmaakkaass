@@ -27,6 +27,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
+| BF-76 | Ultra'da FC5'in koyu gri boyası açık mavi-gri görünüyor (yayına çıkmadan bulundu) | P2 | FIXED | v4.58 | PASS — paintcolor.test.mjs |
 | BF-75 | FC5 ön koyu çıta yeni farların içinden taşıyor | P3 | FIXED | v4.58 | PASS — bf74_75.test.mjs |
 | BF-74 | FC5 ön H rozeti "II" gibi görünüyor | P3 | FIXED | v4.58 | PASS — bf74_75.test.mjs |
 | BF-73 | Telefonda Yüksek, yük altında gölgeyi ~16 sn'de bir küçültüp büyütüyor (yayına çıkmadan bulundu) | P2 | FIXED | v4.58 | PASS — highfx.test.mjs |
@@ -73,6 +74,13 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 BUG-45 numarası planın listesinin devamı olarak verildi; plan 44'ten fazla madde içeriyorsa yeniden numaralandırın.
 
 Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PASS) v3.83'ü geliştiren oturumun çalıştırmasıdır. Bu dosyanın yazıldığı dalda emülatör testleri yeniden çalıştırılmadı; bundan sonra her push'ta CI (`.github/workflows/ci.yml`, G3/G4) çalıştıracak.
+
+### BF-76 — Ultra'da FC5'in koyu gri boyası açık mavi-gri görünüyor
+- P2 · Araç görünümü · FIXED · v4.58 geliştirilirken bulundu, yayına çıkmadı · Bulan: v4.58'i yapan oturum, ölçen Claude (Chrome, masaüstü Ultra, gündüz, 27.12.2026)
+- Belirti: arka panelin ortalama rengi v4.57 Ultra'da 31,29,35, v4.58 Yüksek'te 31,29,36; v4.58 Ultra'da 38,40,53. Araç başka bir renk gibi duruyordu.
+- Sebep: yeni fiziksel boya gökyüzünün mavi yansımasını boyanın rengine karıştırıyordu; pürüzlülük, metaliklik ve vernik ayarı tonu değiştirmedi.
+- Düzeltme: carFinish boyasında ışıklandırmadan sonra koyu ve orta tonlar boyanın kendi tonuna çekilir (%80, parlak vernik ışığı beyaz kalır); ortam yansıması 1,12'den 0,85'e. Sonuç: 40,37,43, Yüksek'le aynı ton, vernik parlaklığıyla biraz açık.
+- PASS — Claude, Node 22, 27.12.2026, tests/unit/paintcolor.test.mjs (b2f1eed'de FAIL). Chrome'da canlı sayfanın kopyasında ölçüldü. NOT TESTED: gece ve yağmurda ayrıca ölçülmedi.
 
 ### BF-75 — FC5 ön koyu çıta yeni farların içinden taşıyor
 - P3 · Araç görünümü · FIXED · v4.58 (dal bugfix/bf74-fc5-on, PR #2) · Bulan: Bug Finder (Claude), 27.12.2026, Chrome'da yakın açı

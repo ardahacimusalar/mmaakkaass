@@ -10,6 +10,7 @@ Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. 
 - Güneş gölgesi araç giderken titremiyor, gölge alanının sınırında yumuşakça sönüyor. Araç altı ve tekerlek yuvası gölgesi belirginleşti.
 - Telefonda Yüksek, küçük ekranlarda x1,5 yerine en fazla x2 çözünürlükte çiziyor, uzaktaki arabalar daha net. Telefon zorlanınca önce gölge haritası küçülüyor, çözünürlük sonra iniyor. Eski hâle dönüş 20 sn akıcı kare istiyor, tekrar düşerse bekleme uzuyor (BF-73).
 - Çim ve reflektörler tek ortak geometriyle çiziliyor, yol parçaları daha az bellek kullanıyor.
+- Ultra boyası gökyüzü yansımasıyla maviye kaymıyor, araç kendi rengini koruyor (BF-76).
 - FC5 önde H rozetinin yatay çizgisi görünüyor (BF-74), farlar arasındaki koyu çıta farın içinden taşmıyor (BF-75).
 
 ## mm v4.57

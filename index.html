@@ -195,7 +195,7 @@ details.help .keys{margin-top:0}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.75</div>
-<script>window.MAKAS_BUILD='202612281953'</script>
+<script>window.MAKAS_BUILD='202612282140'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4485,7 +4485,7 @@ function edsTick(dt){if(edsT<=0){edsFl.visible=false;return}edsT-=dt;const on=(e
 // Piksel modu (Retro) eski çizimi aynen kullanır. AQ: 0 Retro, 1 Orta, 2 telefonda Yüksek/Ultra, 3 PC Yüksek, 4 PC Ultra.
 // Burada yalnız görüntü var: hiçbir parça çarpışmaya, trafiğe ya da görüş çizgisine girmez (en yakın ağaç korkuluktan 5 m dışarıda).
 const AQ=()=>cfg.pix===2?0:cfg.pix===1?1:isTouch?2:cfg.pix===3?4:3;
-const AMQ=[null,{R:40,n:0.4,c:0},{R:54,n:0.6,c:0},{R:88,n:1,c:1},{R:130,n:1.5,c:2}];// R: dallı ağacın düz resme döndüğü uzaklık, n: yoğunluk, c: yaprak sıklığı
+const AMQ=[null,{R:40,n:0.4,c:0},{R:54,n:0.6,c:0},{R:66,n:0.85,c:1},{R:130,n:1.5,c:2}];// R: dallı ağacın düz resme döndüğü uzaklık, n: yoğunluk, c: yaprak sıklığı
 function vn2(x,y,s){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy),G=(i,j)=>h2(i+s*1013,j+s*77);return lerp(lerp(G(ix,iy),G(ix+1,iy),ux),lerp(G(ix,iy+1),G(ix+1,iy+1),ux),uy)}
 const amX=(s,e,y)=>rx(y)+(s>0?RAIL+e:-1.15-e);// e: korkuluktan dışarı doğru uzaklık
 // ---- bölgeler: yolun her yanı 170-290 m'lik farklı uzunlukta bölgelere ayrılır; tür listesi her turda yeniden karılır, aynı tür arka arkaya gelmez

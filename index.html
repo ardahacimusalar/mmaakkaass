@@ -4436,9 +4436,9 @@ const tuftUnit=(()=>{const g=new THREE.BufferGeometry(),p=[],c=[],uv=[],n=[];
  for(const [key,data] of Object.entries({position:p,normal:n,color:c,uv}))g.setAttribute(key,new THREE.Float32BufferAttribute(data,key==='uv'?2:3));return g})();
 const lightUnit=new THREE.BoxGeometry(1,1,1);
 function chunkInstances(grp,disp,m){m.receiveShadow=true;m.computeBoundingSphere();grp.add(m);disp.push(m);return m}
-function tufts(y0,y1){const T=TUFT[MAP.id]||TUFT.oto,base=new THREE.Color(T[0]),N=Math.round((isTouch?90:200)*T[1]),m=new THREE.InstancedMesh(tuftUnit,tuftMat,2*N),mx=new THREE.Matrix4(),color=new THREE.Color();let j=0;
+function tufts(y0,y1,skip){const T=TUFT[MAP.id]||TUFT.oto,base=new THREE.Color(T[0]),N=Math.round((isTouch?90:200)*T[1]),m=new THREE.InstancedMesh(tuftUnit,tuftMat,2*N),mx=new THREE.Matrix4(),color=new THREE.Color();let j=0;
  for(const side of[1,-1])for(let i=0;i<N;i++){const s=(side>0?17:29)+i*3,y=y0+h2(s+y0*0.37,1)*(y1-y0),u=h2(s+y0*0.37,2);const d=2.2+u*u*24,x=rx(y)+(side>0?Math.max(RR,rLim(y)+0.15)+2.4+d-1.4:-3.4-d+0.6),z=-(y-y0);
-  const sz=0.5+h2(s,3)*0.55,hh=sz*(0.55+h2(s,4)*0.35),w=sz*0.7,a0=h2(s+y,5)*Math.PI,k=0.82+h2(s,6)*0.36;
+  const sz=skip&&skip(side,y,d)?0:0.5+h2(s,3)*0.55,hh=sz*(0.55+h2(s,4)*0.35),w=sz*0.7,a0=h2(s+y,5)*Math.PI,k=0.82+h2(s,6)*0.36;
   const c=Math.cos(a0)*w,sz0=Math.sin(a0)*w;
   mx.set(c,0,-sz0,x,0,hh,0,0,sz0,0,c,z,0,0,0,1);m.setMatrixAt(j,mx);m.setColorAt(j++,color.copy(base).multiplyScalar(k))}
  return m}
@@ -4493,9 +4493,10 @@ const AMZ={oto:['orman','bugday','at','koy','cayir','balya','surulu','bahce','va
 const amB=(s,i)=>i*230+(h2(i,s>0?901:907)-0.5)*120;
 const amPerm=new Map();
 function amType(s,i){const L=AMZ[MAP.id]||AMZ.oto,n=L.length,b=Math.floor(i/n),mk=q=>{const key=MAP.id+s+'|'+q;let p=amPerm.get(key);if(p)return p;p=L.slice();for(let j=n-1;j>0;j--){const r=h2(q*31+j,s>0?911:919)*(j+1)|0;[p[j],p[r]]=[p[r],p[j]]}if(amPerm.size>60)amPerm.clear();amPerm.set(key,p);return p},p=mk(b),k=i-b*n;
- if(k===0){const o=mk(b-1);if(o[n-1]===p[0]||(o[n-1]===p[1]&&0)){let j=1;while(p[j]===p[0])j++;return p[j]}}
+ if(k===0){const o=mk(b-1);if(o[n-1]===p[0]){let j=1;while(p[j]===p[0])j++;return p[j]}}
  if(k>0&&mk(b-1)[n-1]===p[0]){let j=1;while(p[j]===p[0])j++;if(k===j)return p[0]}return p[k]}
 function amZone(s,y){let i=Math.floor(y/230);if(y<amB(s,i))i--;else if(y>=amB(s,i+1))i++;return{i,a:amB(s,i),b:amB(s,i+1),t:amType(s,i)}}
+const amEkili=(s,y,d)=>{if(d<6.5||MAP.id==='col')return false;const z=amZone(s,y);return y>z.a+6&&y<z.b-6&&/bugday|balya|surulu|aycicek|cay$/.test(z.t)};// ekili tarlada ot öbeği çıkmaz
 // ---- arazi: yakın tepeler. e<72 m düz kalır (tarla, köy, pit), sonra yükselir; geniş gürültü yer yer sıfıra iner, o aralıklardan arkadaki dağlar görünür (vadi)
 const AMH={oto:[72,105,8,20,10,24,0],kar:[34,85,16,34,24,52,0.4],col:[58,120,1,7,2,8,0.25]};
 function amFlat(s,y){let w=0;const z=amZone(s,y);for(const q of[z,y-z.a<60?{t:amType(s,z.i-1),a:-1e9,b:z.a}:null,z.b-y<60?{t:amType(s,z.i+1),a:z.b,b:1e9}:null]){if(!q)continue;const k=q.t==='vadi'?0.94:q.t==='koy'?0.6:0;if(k)w=Math.max(w,k*smooth((Math.min(y-q.a,q.b-y)+45)/90))}return w}
@@ -4512,7 +4513,7 @@ function amTerMat(){const id=vergeMats[MAP.id]?MAP.id:'oto';if(amMats[id])return
 function amTerrain(y0,y1,q,vb){const P=[],N=[],U=[],C=[],I=[],E=AMC[q>2?1:0],nr=q>2?4:3,ne=E.length,G={};
  const v=(x,h,z,nx,ny,nz,e,y,r,g,b)=>{P.push(x,h,z);N.push(nx,ny,nz);U.push(e/27.9,(y-vb)/40);C.push(r,g,b)};
  for(const s of[1,-1]){let b0=P.length/3;const n=Math.ceil((y1-y0)/6);
-  for(let i=0;i<=n;i++){const y=Math.min(y1,y0+i*6),xi=s>0?rx(y)+Math.max(RR,rLim(y)+0.15)+2.4:rx(y)-3.4,xo=amX(s,60,y);for(const x of[xi,xo])v(x,0.004,-(y-y0),0,1,0,Math.abs(x-rx(y)),y,1,1,1);if(i){const a=b0+i*2-2;s>0?I.push(a,a+1,a+3,a,a+3,a+2):I.push(a,a+3,a+1,a,a+2,a+3)}}
+  for(let i=0;i<=n;i++){const y=Math.min(y1,y0+i*6),xi=s>0?rx(y)+Math.max(RR,rLim(y)+0.15)+2.4:rx(y)-3.4,xo=amX(s,60,y);for(let c=0;c<4;c++){const x=lerp(xi,xo,c/3),w=vn2(y/26,x/19,s+91),t=(q>1?w-0.45:0)*(MAP.id==='oto'?1:0.5);v(x,0.004,-(y-y0),0,1,0,Math.abs(x-rx(y)),y,1+t*0.62,1+t*0.14,1+t*0.2)}if(i)for(let c=0;c<3;c++){const a=b0+i*4-4+c;s>0?I.push(a,a+1,a+5,a,a+5,a+4):I.push(a,a+5,a+1,a,a+4,a+5)}}
   b0=P.length/3;const g=G[s]=new Float32Array((nr+1)*ne);
   for(let j=0;j<=nr;j++){const y=y0+(y1-y0)*j/nr,f0=amFlat(s,y),f1=amFlat(s,y+5),f2=amFlat(s,y-5);for(let c=0;c<ne;c++){const e=E[c],h=amH(s,e,y,f0),he=(amH(s,e+5,y,f0)-amH(s,e-5,y,f0))/10,hy=(amH(s,e,y+5,f1)-amH(s,e,y-5,f2))/10,L=1/Math.hypot(he,1,hy);g[j*ne+c]=h;
     // renk: otlak, kuru ot, orman altı ve taş; alçak yamaçta parsel parsel tarla
@@ -4548,8 +4549,8 @@ function amTree(o,cq){const P=[],N=[],U=[],C=[];let sd=o.s*977;const R=(a,b)=>a+
   for(let i=0;i<m;i++){const A=ring(a,r0,i),B=ring(a,r0,i+1),D=ring(b,r1,i),E=ring(b,r1,i+1),u0=0.53+0.44*i/m,u1=0.53+0.44*(i+1)/m,v0=0.97,v1=0.97-Math.min(0.42,L*0.13),c0=bark.clone().multiplyScalar(k0),c1=bark.clone().multiplyScalar(k1);
    put(A[0],A[1],u0,v0,c0);put(B[0],B[1],u1,v0,c0);put(E[0],E[1],u1,v1,c1);put(A[0],A[1],u0,v0,c0);put(E[0],E[1],u1,v1,c1);put(D[0],D[1],u0,v1,c1)}};
  const ctr=V(0,o.cy,0),card=(c,ax,ay,cell,k)=>{const u0=cell===1?0.505:0.005,v0=cell===2?0.505:0.005,n=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([i,j])=>{const p=c.clone().addScaledVector(ax,i).addScaledVector(ay,j),q=p.clone().sub(ctr);q.x/=o.rx;q.z/=o.rx;q.y/=o.ry;const rr=clamp(q.length(),0,1.2);q.y+=0.35;q.normalize();return[p,q,u0+(i>0?0.49:0),v0+(j>0?0:0.49),rr]});
-  const hh=clamp((c.y-(o.cy-o.ry))/(2*o.ry),0,1);tc.copy(leaf).lerp(lf2,clamp(hh*0.7+R(-0.25,0.35),0,1)).multiplyScalar(k*(0.6+0.42*hh)*R(0.86,1.12));
-  for(const i of[0,1,2,0,2,3]){const q=n[i];put(q[0],q[1],q[2],q[3],tc.clone().multiplyScalar(0.62+0.42*q[4]))}};
+  const hh=clamp((c.y-(o.cy-o.ry))/(2*o.ry),0,1);tc.copy(leaf).lerp(lf2,clamp(hh*0.7+R(-0.25,0.35),0,1)).multiplyScalar(k*(0.74+0.34*hh)*R(0.88,1.12));
+  for(const i of[0,1,2,0,2,3]){const q=n[i];put(q[0],q[1],q[2],q[3],tc.clone().multiplyScalar(0.72+0.36*q[4]))}};
  const clus=(c,r,m,dens)=>{for(let i=0;i<m;i++){const a=R(0,TAU),t=R(-0.55,0.55)+(i%3-1)*0.75,z=V(Math.cos(a)*Math.cos(t),Math.sin(t),Math.sin(a)*Math.cos(t)),x=V(-Math.sin(a),0,Math.cos(a)),y=z.clone().cross(x),w=R(-0.6,0.6),k=r*R(0.85,1.15);card(c.clone().add(V(R(-1,1),R(-0.7,0.7),R(-1,1)).multiplyScalar(r*0.38)),x.clone().multiplyScalar(Math.cos(w)*k).addScaledVector(y,Math.sin(w)*k),y.clone().multiplyScalar(Math.cos(w)*k).addScaledVector(x,-Math.sin(w)*k),R(0,1)<dens?0:1,1)}};
  const kc=[0.62,1,1.5][cq],nt=cq?7:5;
  if(o.k==='cam'){// iğne yapraklı: gövde tepeye kadar, kat kat dal
@@ -4667,7 +4668,7 @@ function amDecor(k,y0,y1,pit,q,P,add,W){const vb=Math.floor(y0/1200)*1200,ter=am
  const fence=(s,a,b,e0,e1)=>{const post='#7a6248',rail='#927859',ya=Math.max(a,y0),yb=Math.min(b,y1);for(const e of[e0,e1]){for(let y=Math.ceil((ya-a)/4)*4+a;y<yb;y+=4){if(busy(s,e,y,1))continue;const x=amX(s,e,y),yn=Math.min(y+4,b),xn=amX(s,e,yn);near(bx(0.12,1.3,0.12,x,0.62,Z(y),post));for(const h of[0.6,1.05])near(seg(x,Z(y),xn,Z(yn),h,0.05,0.1,rail))}}
   for(const y of[a,b])if(y>=y0&&y<y1&&!busy(s,e0,y,1))for(let e=e0;e<e1-0.5;e+=4){const x=amX(s,e,y),xn=amX(s,Math.min(e+4,e1),y);near(bx(0.12,1.3,0.12,x,0.62,Z(y),post));for(const h of[0.6,1.05])near(seg(x,Z(y),xn,Z(y),h,0.05,0.1,rail))}};
  const bale=(s,e,y,sd)=>{if(y<y0||y>=y1||busy(s,e,y,2))return;const a=h2(sd,71)*Math.PI,x=amX(s,e,y),mk=n=>{const g=new THREE.CylinderGeometry(0.78,0.78,1.3,n);g.rotateZ(Math.PI/2);g.rotateY(a);return shadeY(prim(g,x,0.74,Z(y),h2(sd,72)<0.5?'#d3b566':'#c4a24f'),0,1.5,0.66,1.1,0.12)},g=mk(q>1?12:8);g.lo=()=>mk(6);P.push(g)};
- const hse=(s,e,y,w,l,wall,roof,flat,rh,sd)=>{if(y<y0||y>=y1||busy(s,e,y,8))return;const x=amX(s,e,y),z=Z(y);house(x,z,w,l,wall,roof,P,flat,rh);const n=Math.max(2,Math.floor(l/2.6));for(const sg of[1,-1])for(let i=0;i<n;i++)if(!(sg>0&&i===(n>>1))&&h2(sd*9+i,sg+61)<0.55)W.push(new THREE.Matrix4().makeScale(0.12,0.85,0.7).setPosition(x+sg*(w/2+0.02),1.75,z+(i+0.5)/n*l-l/2))};
+ const hse=(s,e,y,w,l,wall,roof,flat,rh,sd)=>{if(y<y0||y>=y1||busy(s,e,y,8))return;const x=amX(s,e,y),z=Z(y);house(x,z,w,l,wall,roof,P,flat,rh);const n=Math.max(2,Math.floor(l/2.6));for(const sg of[1,-1])for(let i=0;i<n;i++)if(!(sg>0&&i===(n>>1))&&h2(sd*9+i,sg+61)<0.72)W.push(new THREE.Matrix4().makeScale(0.12,0.85,0.7).setPosition(x+sg*(w/2+0.02),1.75,z+(i+0.5)/n*l-l/2))};
  // uzaktaki yamaç evi: iki parça, geceleri tek ışık
  const hut=(s,e,y,sd)=>{if(y<y0||y>=y1)return;const x=amX(s,e,y),h=ter.h(s,e,y)-0.5,z=Z(y),w=6+h2(sd,1)*3,l=7+h2(sd,2)*4,r=new THREE.ConeGeometry(Math.max(w,l)*0.76,2.3,4);r.rotateY(Math.PI/4);r.scale((w+0.6)/Math.max(w,l),1,(l+0.6)/Math.max(w,l));P.push(bx(w,3.6,l,x,h+1.8,z,h2(sd,3)<0.5?'#ebe2d0':'#dccfb4'));P.push(prim(r,x,h+4.7,z,id==='col'?'#b89d70':h2(sd,4)<0.7?'#a8492f':'#8a4a38'));if(h2(sd,5)<0.7)W.push(new THREE.Matrix4().makeScale(0.14,1,1.6).setPosition(x-s*(w/2),h+2,z))};
  const rock=(s,e,y,r,sd)=>{if(y<y0||y>=y1||busy(s,e,y,2))return;const g=prim(new THREE.DodecahedronGeometry(r,0),amX(s,e,y),ter.h(s,e,y)+r*0.4,Z(y),id==='col'?(h2(sd,6)<0.6?'#b59a6e':'#9c8560'):'#8d8f86');P.push(g)};
@@ -4755,7 +4756,7 @@ function buildChunk(k){const q=AQ();if(q)amSetup(q);
  }
  // yol kenarı yolla aynı hizada, yolu takip eden düz zemin (otoban yeşil, Konya kum, Karadeniz orman); baş döndüren desen yok
  if(!q){const vm=vergeMats[MAP.id]||vergeMats.oto;add(ribbon(y0,y1,6,y=>Math.max(RR,rLim(y)+0.15)+2.4,y=>Math.max(RR,rLim(y)+0.15)+170,0.004,0.004,0,6,40,vb),vm);add(ribbon(y0,y1,6,-170,-3.4,0.004,0.004,0,6,40,vb),vm)}
- grp.userData.tuft=chunkInstances(grp,disp,tufts(y0,y1));
+ grp.userData.tuft=chunkInstances(grp,disp,tufts(y0,y1,q?amEkili:null));
  if(q){const W=[],D=amDecor(k,y0,y1,pit,q,P,add,W);grp.userData.tr=D.tr;grp.userData.mv=D.mv;if(W.length){const m=new THREE.InstancedMesh(lightUnit,winMat,W.length);W.forEach((mx,i)=>m.setMatrixAt(i,mx));chunkInstances(grp,disp,m)}}
  // fields, houses, trees (piksel modu: eski çizim)
  const B0=Math.floor(y0/240);

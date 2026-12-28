@@ -4,6 +4,12 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.74
+- Hyundai i20 (ikinci nesil, beş kapı) Blender'da baştan modellendi: köşeyi saran stoplar, siyah arka direk, spoylerde üçüncü stop, ince farlar, altıgen ızgara, sinyalli aynalar ve çift kollu jantlar.
+- Panel araları normal haritasında, temas gölgeleri dokuda. Uzakta hafif kopya çizilir.
+- Plaka, "Furkan Çavuşlu" yazısı, renk değiştirme, modifiye, iç kamera ve aynalar aynı yerde. Model dosyası inmezse eski gövde kalır, çevrimdışı açılış çalışır.
+- Fizik, ses, trafik, puan ve hesap kodu aynı.
+
 ## mm v4.73
 - Gece frene basınca stopun kırmızısı arabanın hemen arkasında yola soluk bir oval olarak vurur (bilgisayarda Ultra ve Yüksek).
 - Güneşe bakınca hafif mercek parlaması: güneşten ekranın ortasına soluk halkalar (bilgisayarda Ultra ve Yüksek, açık havada, iç kamerada yok).

@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.73</div>
-<script>window.MAKAS_BUILD='202612272351'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.74</div>
+<script>window.MAKAS_BUILD='202612281930'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2647,6 +2647,7 @@ function heartMask(geo,col){if(!geo||geo.attributes.hm)return;const c=new THREE.
 const fioPaint=paintMat.clone();fres(fioPaint,0.55,0.75,'p',0.15);heartWrap(fioPaint);
 const fioCode=paintMat.clone();fres(fioCode,0.55,0.75,'p',0.15);heartWrap(fioCode);Object.defineProperty(fioCode,'reflectivity',{get:()=>paintMat.reflectivity,set(){}});/* gece ve gündüz cilası kod modelindeki öteki arabalarla aynı kalsın */
 const p106Paint=paintMat.clone();fres(p106Paint,0.55,0.75,'p',0.15);
+const i20Paint=paintMat.clone();fres(i20Paint,0.55,0.75,'p',0.15);
 const civPaint=paintMat.clone();fres(civPaint,0.55,0.75,'p',0.15);/* v4.61: FC5'in gölge ve panel aralığı dokuları buna bağlanır (fc5Load) */fres(paintMat,0.55,0.75,'p',0.15);fres(darkPaintMat,0.8,0.4,'d',0.15);
 const chromeMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:160,specular:0xffffff,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.5});
 const glassMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:170,specular:0xcccccc,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.22,transparent:true,opacity:0.86,depthWrite:false});fres(glassMat,0.7,0.8,'g');// mm v4.08: tinted like real car glass, the cabin shows through only faintly
@@ -4018,7 +4019,33 @@ function fioTrim(N){const D=.022,q=v=>Math.round(v*2e3),key=(x,y,z)=>q(x)+','+q(
  for(const {n,a,b} of edges.values())if(n===1){const oa=off(a),ob=off(b);for(const p of[a,b,ob,a,ob,oa])B.push(p.x,p.y,p.z)}
  const mk=(arr,col)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));g.computeVertexNormals();return colorize(g,col)};
  return[mk(A,'#a7a9a6'),mk(B,'#55575b')]}
-function fc5Load(){loadShell(FC5,'civic','./models/fc5.glb',civPaint);loadShell(P106,'p106','./models/p106.glb',p106Paint);loadShell(FIO,'fiorino','./models/fiorino.glb',fioPaint)}
+// v4.74: Hyundai i20 (GB) Blender gövdesi (models/i20.glb; betiği models/i20.py). Kabin, göstergeler, direksiyon, aynalar ve teker yerleri kod modelinden gelir.
+const I20={n:null,map:null,nrm:null};
+function i20Apply(g,d){
+ const N=I20.n,parts=s=>{const a={};for(const k of['paint','apil','glass','matte','chrome','tyre','head','tail','L','R'])a[k]=fc5Tint(N[k+s],k==='paint'||k==='apil'?d.col:null);
+  a.rimR=fc5Tint(N['rim'+s]);a.rimL=fc5Mirror(N['rim'+s]);return a};
+ const near=parts(''),src=g.chrome,p=src.attributes.position,ids=[];// dış krom gider, kabindeki krom kalır
+ for(let i=0;i<p.count;i+=3)if([i,i+1,i+2].every(j=>Math.abs(p.getX(j))<.76&&p.getY(j)>.2&&p.getY(j)<1.3&&p.getZ(j)>-.8&&p.getZ(j)<1.5))ids.push(i,i+1,i+2);
+ if(ids.length){const c=src.clone();c.setIndex(ids);near.chrome=merge([near.chrome.toNonIndexed(),c.toNonIndexed()])}
+ Object.assign(g,near,{far:parts('_lod'),i20:true,ext:null,tg:{x:.72,y:.881},lf:{h:1.94,t:-1.9}});
+ g.brR.translate(-.052,0,0);g.brL.translate(.052,0,0);
+ g.plates[0].F=1.99;g.plates[1].F=-1.93;
+ if(g.tubR)g.tubR={...g.tubR,xw:0};
+ // döşeme, tavan astarı ve torpido yeni kabuğun içinde kalsın; dikiz aynasının kasası yerinde
+ for(const m of[g.inner,g.drv,g.pas]){const p=m.attributes.position;for(let i=0;i<p.count;i++){
+  let x=p.getX(i),y=p.getY(i),F=-p.getZ(i);
+  if(Math.abs(x)<.17&&Math.abs(y-g.mirror.y)<.08&&Math.abs(F-g.mirror.F)<.09)continue;
+  F=Math.max(-1.80,F);
+  if(y>.965){const t=clamp((y-1)/.36,0,1),a=Math.abs(x)/(.733-.150*t),q=F>-.42?(F+.42)/(1.395-.735*t):(-.42-F)/(1.40-.25*t),e=Math.max(1,Math.pow(a**6+q**6,1/6));x/=e;F=-.42+(F+.42)/e}
+  else{const k=y>.85?.748:.765;x=clamp(x,-k,k)}
+  y=Math.min(y,1.398-.085*x*x-.036*(F+.42)**2);if(F>.9)y=Math.min(y,.955-.12*(F-.9)-.05*Math.max(0,F-1.4)-.02*x*x);p.setXYZ(i,x,y,-F)}}
+ // kaputun ve omuz kenarının iç yüzü: gövde tek yüzlü, iç kameradan altından yol görünmesin
+ const P=N.paint.attributes.position,I=N.paint.index.array,A=[];
+ for(let i=0;i<I.length;i+=3){const v=[I[i],I[i+2],I[i+1]];if(v.every(k=>P.getY(k)>.74&&(P.getZ(k)<-.75||Math.abs(P.getX(k))>.7)))for(const k of v){const y=P.getY(k)-.012,q=P.getX(k)*.988,m=y>.84&&P.getZ(k)>-.6?.79:1;A.push(clamp(q,-m,m),y,P.getZ(k))}}/* kapı kolunun astarı dışarı taşmasın */
+ const lining=new THREE.BufferGeometry();lining.setAttribute('position',new THREE.Float32BufferAttribute(A,3));lining.computeVertexNormals();
+ g.inner=merge([g.inner,colorize(lining,'#17181b'),bxS(1.46,.22,.07,0,.855,.965,'#17181b')]);
+}
+function fc5Load(){loadShell(FC5,'civic','./models/fc5.glb',civPaint);loadShell(P106,'p106','./models/p106.glb',p106Paint);loadShell(FIO,'fiorino','./models/fiorino.glb',fioPaint);loadShell(I20,'i20','./models/i20.glb',i20Paint)}
 async function loadShell(model,style,url,paint){try{const[m,b]=await Promise.all([import('./models/gltf-loader.js'),fetch(url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})]);
  const G=await new(m.default(THREE))().parseAsync(b,''),N={};G.scene.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,c=g.attributes.color;if(c){const C=new Float32Array(c.count*3);for(let i=0;i<c.count;i++){C[i*3]=c.getX(i);C[i*3+1]=c.getY(i);C[i*3+2]=c.getZ(i)}g.setAttribute('color',new THREE.BufferAttribute(C,3))}N[o.name]=g;if(o.name==='paint'){model.map=o.material.map;model.nrm=o.material.normalMap}});
  for(const k of['paint','apil','chrome','matte','glass','head','tail','L','R','tyre','rim'])if(!N[k]||!N[k+'_lod'])throw Error('eksik parça '+k);if(!model.map||!model.nrm)throw Error('eksik doku');
@@ -4030,7 +4057,7 @@ async function loadShell(model,style,url,paint){try{const[m,b]=await Promise.all
  for(const k of[...ICO.cache.keys()])if(PDEF[k]&&PDEF[k].style===style)ICO.cache.delete(k);if(state==='menu')buildCars()}catch(e){model.n=null;console.info(style+' modeli yüklenemedi, kod modeli kullanılıyor',e&&e.message)}}
 function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;
  if(def.bike)g=def.kit==='mt07'?bikeModelMT(def):bikeModel(def);
- else if(def.player){g=playerModel(def);if(def.style==='civic'&&FC5.n)fc5Apply(g,def);if(def.style==='p106'&&P106.n)p106Apply(g,def);if(def.style==='fiorino'&&FIO.n)fioApply(g,def);if(def.style==='fiorino'){heartMask(g.paint,def.col);heartMask(g.apil,def.col);if(g.far){heartMask(g.far.paint,def.col);heartMask(g.far.apil,def.col)}}g.len=def.L;g.wid=def.W;g.player=true;g.lp={hy:def.ly??0.72,hx:def.hx,ty:g.tg?g.tg.y:def.ty??0.82,tx:g.tg?g.tg.x:def.tx,hF:g.lf&&g.lf.h,tF:g.lf&&g.lf.t}}
+ else if(def.player){g=playerModel(def);if(def.style==='civic'&&FC5.n)fc5Apply(g,def);if(def.style==='p106'&&P106.n)p106Apply(g,def);if(def.style==='fiorino'&&FIO.n)fioApply(g,def);if(def.style==='i20'&&I20.n)i20Apply(g,def);if(def.style==='fiorino'){heartMask(g.paint,def.col);heartMask(g.apil,def.col);if(g.far){heartMask(g.far.paint,def.col);heartMask(g.far.apil,def.col)}}g.len=def.L;g.wid=def.W;g.player=true;g.lp={hy:def.ly??0.72,hx:def.hx,ty:g.tg?g.tg.y:def.ty??0.82,tx:g.tg?g.tg.x:def.tx,hF:g.lf&&g.lf.h,tF:g.lf&&g.lf.t}}
  else if(def.axles){const body=merge(boxVeh(def));const lo={L:def.L,W:def.W,ly:def.ly??1.0,hx:def.hx,hw:def.hw,hh:def.hh,ty:def.ty,tx:def.tx,tw:def.tw,th:def.th};g={body,head:lightParts(lo,'head'),tail:lightParts(lo,'tail'),L:lightParts(lo,'L'),R:lightParts(lo,'R'),len:def.L,wid:def.W}}
  else{const m=carModel(def);const lo={L:def.L,W:def.W,ly:def.ly??0.72,hx:def.hx,hw:def.hw,hh:def.hh,ty:def.ty,tx:def.tx,tw:def.tw,th:def.th,tz:def.tz,ry:def.ry};
   let wheel=null;const wg=[cyl(m.wr,0.24,18,0,0,0,'#141414'),cyl(m.wr*0.66,0.25,14,0,0,0,def.rim??'#9aa1aa'),cyl(m.wr*0.2,0.26,8,0,0,0,'#5d636b')];for(let i=0;i<5;i++){const a=i/5*TAU;let sp=new THREE.BoxGeometry(0.255,0.05,m.wr*1.1);sp.rotateX(a);wg.push(prim(sp,0,0,0,'#c3c8ce'))}
@@ -4097,10 +4124,11 @@ function carFinish(u,on,env){
   carFinish.set={paint,glass:mat({roughness:0.096,metalness:0.12,ior:1.52,clearcoat:0.55,clearcoatRoughness:0.11,transparent:true,opacity:0.83,depthWrite:false,envMapIntensity:1.42}),rim:mat({roughness:0.28,metalness:0.72,envMapIntensity:1.32})}}
  const set=on?carFinish.set:null;
  if(set&&u.p106&&!set.p106){const p=set.p106=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;p.map=P106.map;p.normalMap=P106.nrm}
+ if(set&&u.i20&&!set.i20){const p=set.i20=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;p.map=I20.map;p.normalMap=I20.nrm}
  if(set&&u.fio&&!set.fio){const p=set.fio=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;p.map=FIO.map;p.normalMap=FIO.nrm;heartWrap(p)}
  if(set&&u.fioC&&!set.fioC){const p=set.fioC=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;heartWrap(p)}
  if(set&&u.fc5&&!set.civ){const p=set.civ=set.paint.clone();p.onBeforeCompile=set.paint.onBeforeCompile;p.map=FC5.map;p.normalMap=FC5.nrm}
- for(const p of [u.body,u.bodyC,u.apil])if(p)p.material=set&&!u.dark?(u.fc5?set.civ:u.p106?set.p106:u.fio?set.fio:u.fioC?set.fioC:set.paint):u.paint;
+ for(const p of [u.body,u.bodyC,u.apil])if(p)p.material=set&&!u.dark?(u.fc5?set.civ:u.p106?set.p106:u.i20?set.i20:u.fio?set.fio:u.fioC?set.fioC:set.paint):u.paint;
  u.glass.material=set?set.glass:u.stockGlass;for(const r of u.rims)r.material=set?set.rim:u.stockRim}
 function makePlayerMesh(g){for(const k of['paint','apil'])if(g[k])g[k]=smoothV(g[k],38);const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
@@ -4124,6 +4152,7 @@ function makePlayerMesh(g){for(const k of['paint','apil'])if(g[k])g[k]=smoothV(g
  if(g.heart){const m=new THREE.Mesh(heartGeo,heartMat());m.position.set(g.heart.x,g.heart.y,g.heart.z);grp.add(m)}
  grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,ext,glass,paint:pm,dark:pm===darkPaintMat,rims:wheels.map(w=>w.children[1]),stockGlass:glassMat,stockRim:rimMat,spin:0,player:true};
  if(g.p106){grp.userData.p106=true;grp.userData.paint=p106Paint;for(const m of[body,bodyC,apil])if(m)m.material=p106Paint}
+ if(g.i20){grp.userData.i20=true;grp.userData.paint=i20Paint;for(const m of[body,bodyC,apil])if(m)m.material=i20Paint}
  if(g.fio){grp.userData.fio=true;grp.userData.paint=fioPaint;for(const m of[body,bodyC,apil])if(m)m.material=fioPaint}
  else if(g.style==='fiorino'){grp.userData.fioC=true;grp.userData.paint=fioCode;for(const m of[body,bodyC,apil])if(m)m.material=fioCode}
  if(g.fc5){grp.userData.fc5=true;grp.userData.paint=civPaint;for(const m of[body,bodyC,apil])if(m)m.material=civPaint}

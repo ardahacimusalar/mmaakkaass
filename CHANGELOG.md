@@ -4,6 +4,15 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.75
+- Yol kenarı baştan kuruldu. Otoban'da on tür bölge var: orman, buğday, saman balyalı tarla, sürülmüş tarla, ayçiçeği, meyve bahçesi, otlak, at çiftliği, köy ve vadi. Sıraları karışık, uzunlukları farklı, aynı bölge arka arkaya gelmez.
+- Ağaçların gerçek gövdesi, dalları ve farklı sıklıkta yaprak kümeleri var. 18 tür: meşe, çınar, ıhlamur, huş, kavak, karaçam, sarıçam, fıstık çamı, ladin, kayın, kızılağaç ve çöl çalıları. Boyları ve renkleri değişir, yaprakları hafifçe sallanır.
+- Yolun yanında tepeler yükselir, vadilerde açılır. Otoban'ın arkasına iki sıra dağ eklendi; dağlar yol aldıkça çok yavaş döner.
+- Çitlerin ardında otlayan ve yürüyen atlar, tarlada yarı piksel traktörler, köylerde küçük camiler ve gece yanan pencereler var.
+- Karadeniz sık ladin ormanı, çay ve yayla evleriyle, Konya çalı, kaya, kumul ve kerpiç evlerle kendi havasını korur.
+- Uzak ağaçlar tek çizimde resim olarak çizilir, yaklaşınca yumuşakça dallı ağaca döner. Telefonda ve Orta'da daha hafif. Piksel modu aynı.
+- Asfalt, sürüş, trafik, ses, puan ve hesap kodu aynı. Süsler yola ve pite girmez.
+
 ## mm v4.73
 - Gece frene basınca stopun kırmızısı arabanın hemen arkasında yola soluk bir oval olarak vurur (bilgisayarda Ultra ve Yüksek).
 - Güneşe bakınca hafif mercek parlaması: güneşten ekranın ortasına soluk halkalar (bilgisayarda Ultra ve Yüksek, açık havada, iç kamerada yok).

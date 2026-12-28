@@ -112,6 +112,16 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `drawCluster` (`civic`, `fe1`): iç kamerada direksiyondan görünen alan bir kubbe; göbek tuvalin y 93 altını, sinyal kolu sağ altı kapatır. Önemli yazı oraya konmaz (`tests/unit/cluster.test.mjs`).
 - Test: `tests/unit/fc5model.test.mjs`, `tests/shots/render.mjs` (`civic_blender`), `tests/sw.test.mjs`.
 
+### 2.2n v4.75 yol kenarı ambiyansı (isimle ara)
+- `AQ()`: 0 Retro (eski çizim aynen, `buildChunk` içinde `if(!q)` dalları), 1 Orta, 2 telefonda Yüksek/Ultra, 3 PC Yüksek, 4 PC Ultra. `AMQ` yarıçap `R`, yoğunluk `n`, yaprak sıklığı `c`. Kalite değişince parçalar `updChunks` içinde sırayla yeniden kurulur (`userData.q`).
+- Bölgeler: `AMZ` tür listeleri, `amZone(s,y)` yolun yanı `s` (1 sağ, -1 sol) ve konuma göre `{i,a,b,t}`. Tür listesi her turda yeniden karılır.
+- Arazi: `amH(s,e,y)` yükseklik (`e` korkuluktan uzaklık), `AMH` harita ayarı, `amTerrain` tek parça ağ (düz kenar + tepe ızgarası). Otoban'da ilk 72 m düzdür. Üst geçidin iki ucunda toprak yükselir.
+- Ağaç: `AMT` tür tanımı, `AMS` haritanın türleri, `amTree` kurucu, `amLeafTex` kodla çizilen yaprak resmi. `amSetup` türleri kurar ve uzak resimleri (`AMB.rt`) bir kez çeker; WebGL geri gelince yeniden çeker.
+- Çizim: parça yalnız ağaç listesini tutar (`userData.tr`, `AMK`=11 sayı). `amUpd` araba 8 m ilerleyince yakın listeleri (tür başına bir `InstancedMesh`) ve tek uzak listeyi doldurur. Geçiş gölgelendiricide noktalı erimeyle yapılır.
+- Hareketliler: `amMovInit`/`amMovUpd` at ve traktör, iki çizim. Bacak, boyun ve teker `aJ`/`aA` ile gölgelendiricide döner.
+- `hillX`: Otoban'ın ek iki dağ sırası; `hills` ve `hillX` yolla birlikte çok yavaş döner.
+- Yeni tür eklerken: `AMZ` listesine ad, `amDecor` içine dal. Yola yakınlık ve üst sınırları `tests/unit/ambiyans.test.mjs` denetler.
+
 ### 2.2l v4.73 gece ışığı ve kamera hissi (isimle ara)
 - `LFXQ()`: ışık efektlerinin gücü. Masaüstü Ultra 1, Yüksek 0.6; telefon, Orta, Retro ve tasarruf 0.
 - `brkMat`/`brkQ`: gece frende stopun yola vuran kırmızısı. `placeVeh` içinde `o.brk` ile tamponun 1 m arkasına `brkTex` yumuşak ovali (3 m boy, araç eni+0,8 m; çekirdeksiz, yolda nokta gibi görünmesin diye); saydamlık her karede `LFXQ()*NIGHT*0.3`.

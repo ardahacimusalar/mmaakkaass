@@ -4557,7 +4557,7 @@ function amTree(o,cq){const P=[],N=[],U=[],C=[];let sd=o.s*977;const R=(a,b)=>a+
   const lean=V(R(-0.02,0.02)*o.H,o.H,R(-0.02,0.02)*o.H);tube(V(0,-0.4,0),lean.clone().multiplyScalar(0.5),o.tr,o.tr*0.62,nt,0.75,0.9);tube(lean.clone().multiplyScalar(0.5),lean,o.tr*0.62,0.03,nt,0.9,0.7);
   const W=Math.round([7,10,13][cq]*(o.wh||1));for(let w=0;w<W;w++){const t=w/(W-1),h=lerp(o.b0,0.985,t**0.92)*o.H,L=o.rx*((1-t)**(o.pw||0.8)*0.94+0.1)*R(0.86,1.12),m=Math.max(3,Math.round((cq===2?7:cq?6:5)*(1-t*0.45))),a0=R(0,TAU);
    for(let i=0;i<m;i++){const a=a0+i/m*TAU+R(-0.2,0.2),dr=(o.dr??0.25)+R(-0.08,0.12)-t*0.55,d=V(Math.cos(a)*Math.cos(dr),-Math.sin(dr),Math.sin(a)*Math.cos(dr)),sx=V(-Math.sin(a),0,Math.cos(a)),up=sx.clone().cross(d).multiplyScalar(-1),r=(i&1?1:-1)*R(0.35,0.75),l=L*R(0.85,1.08);const c=lean.clone().multiplyScalar(h/o.H).addScaledVector(d,l*0.5);card(c,sx.clone().multiplyScalar(Math.cos(r)*l*0.46).addScaledVector(up,Math.sin(r)*l*0.46),d.clone().multiplyScalar(l*0.52),2,1)}}
-  for(let i=0;i<2;i++){const a=i*Math.PI/2;card(V(lean.x,o.H*0.95,lean.z),V(Math.cos(a),0,Math.sin(a)).multiplyScalar(o.rx*0.2),V(0,o.H*0.07,0),2,1.1)}
+  for(let i=0;i<2;i++){const a=i*Math.PI/2;card(V(lean.x,o.H*0.95,lean.z),V(Math.cos(a),0,Math.sin(a)).multiplyScalar(o.rx*0.13),V(0,o.H*0.06,0),2,1.05)}
  }else if(o.k==='kavak'){// kavak ve servi: dar, uzun taç
   tube(V(0,-0.4,0),V(0.05,o.H*0.45,0),o.tr,o.tr*0.6,nt,0.8,1);tube(V(0.05,o.H*0.45,0),V(0,o.H*0.92,0),o.tr*0.6,0.03,nt,1,0.8);
   const W=Math.round(17*kc);for(let i=0;i<W;i++){const t=(i+0.5)/W,h=lerp(o.b0,0.97,t)*o.H,r=o.rx*Math.sin(Math.PI*clamp(0.12+t*0.86,0,1))**0.7,a=i*2.4;const c=V(Math.cos(a)*r*0.5,h,Math.sin(a)*r*0.5);if(cq&&i%3===0)tube(V(0,h-o.H*0.07,0),c,0.05,0.02,3,0.9,0.9);clus(c,r*R(0.75,1)+0.25,3,o.dn??0.75)}
@@ -4582,8 +4582,8 @@ const AMT={
  saricam:{k:'cam',s:8,H:13,b0:0.42,tr:0.22,cy:9,rx:2.4,ry:4,leaf:'#53804a',leaf2:'#7a9d57',bark:'#a8693f',wh:0.72,dr:0.05,pw:0.5},
  fistik:{s:9,H:9,tH:4.6,tr:0.25,cy:7,rx:3.6,ry:1.5,leaf:'#4a7a3a',leaf2:'#6a9548',bark:'#8a6248',br:7,dn:0.95,cr:0.34},
  cali:{k:'cali',s:10,cy:0.7,rx:1.5,ry:1.15,leaf:'#5a8637',leaf2:'#93a94c',cl:6},
- ladin:{k:'cam',s:11,H:15,b0:0.07,tr:0.26,cy:7,rx:2.7,ry:7.4,leaf:'#2f5f3b',leaf2:'#467a45',bark:'#54432f',dr:0.4,wh:1.25,pw:0.95},
- ladin2:{k:'cam',s:12,H:11,b0:0.05,tr:0.2,cy:5,rx:2.4,ry:5.4,leaf:'#3a6d3f',leaf2:'#578a4a',bark:'#54432f',dr:0.32,pw:0.85},
+ ladin:{k:'cam',s:11,H:15,b0:0.07,tr:0.26,cy:7,rx:2.7,ry:7.4,leaf:'#2f5f3b',leaf2:'#467a45',bark:'#54432f',dr:0.4,wh:1.6,pw:0.95},
+ ladin2:{k:'cam',s:12,H:11,b0:0.05,tr:0.2,cy:5,rx:2.4,ry:5.4,leaf:'#3a6d3f',leaf2:'#578a4a',bark:'#54432f',dr:0.32,wh:1.3,pw:0.85},
  kayin:{s:13,H:11,tH:2.8,tr:0.28,cy:6.8,rx:3.4,ry:3.9,leaf:'#3f7833',leaf2:'#64953e',bark:'#8d8a80',br:7,dn:0.8},
  kizilagac:{s:14,H:8,tH:1.6,tr:0.16,cy:5,rx:2.2,ry:3,leaf:'#4c8439',leaf2:'#7aa646',bark:'#5a4c3e',br:5,dn:0.55},
  calik:{k:'cali',s:15,cy:0.6,rx:1.4,ry:1.1,leaf:'#3e7434',leaf2:'#649544',cl:7,dn:0.9},

@@ -4,6 +4,9 @@ Sürüm başlıkları git geçmişindeki commit başlıklarından (`v3.xx: …`)
 
 Bundan sonra her sürümde bu dosyanın en üstüne yeni başlık eklenir (bkz. `AGENTS.md`, Definition of Done).
 
+## mm v4.76
+- Karadeniz'de yakın tepelerin eteği yerden kopuk duruyordu, altından açık mavi bir şerit görünüyordu. Yamaç artık düz zemine bitişik başlıyor (BF-78). Otoban ve Konya aynı.
+
 ## mm v4.75
 - Yol kenarı baştan kuruldu. Otoban'da on tür bölge var: orman, buğday, saman balyalı tarla, sürülmüş tarla, ayçiçeği, meyve bahçesi, otlak, at çiftliği, köy ve vadi. Sıraları karışık, uzunlukları farklı, aynı bölge arka arkaya gelmez.
 - Ağaçların gerçek gövdesi, dalları ve farklı sıklıkta yaprak kümeleri var. 18 tür: meşe, çınar, ıhlamur, huş, kavak, karaçam, sarıçam, fıstık çamı, ladin, kayın, kızılağaç ve çöl çalıları. Boyları ve renkleri değişir, yaprakları hafifçe sallanır.

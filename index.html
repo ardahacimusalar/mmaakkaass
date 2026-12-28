@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MMAAKKAASS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.75</div>
-<script>window.MAKAS_BUILD='202612282130'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">mm 0.4 · v4.76</div>
+<script>window.MAKAS_BUILD='202612282127'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -4526,8 +4526,8 @@ function amType(s,i){const L=AMZ[MAP.id]||AMZ.oto,n=L.length,b=Math.floor(i/n),m
  if(k>0&&mk(b-1)[n-1]===p[0]){let j=1;while(p[j]===p[0])j++;if(k===j)return p[0]}return p[k]}
 function amZone(s,y){let i=Math.floor(y/230);if(y<amB(s,i))i--;else if(y>=amB(s,i+1))i++;return{i,a:amB(s,i),b:amB(s,i+1),t:amType(s,i)}}
 const amEkili=(s,y,d)=>{if(d<6.5||MAP.id==='col')return false;const z=amZone(s,y);return y>z.a+6&&y<z.b-6&&/bugday|balya|surulu|aycicek|cay$/.test(z.t)};// ekili tarlada ot öbeği çıkmaz
-// ---- arazi: yakın tepeler. e<72 m düz kalır (tarla, köy, pit), sonra yükselir; geniş gürültü yer yer sıfıra iner, o aralıklardan arkadaki dağlar görünür (vadi)
-const AMH={oto:[72,105,8,20,10,24,0],kar:[34,85,16,34,24,52,0.4],col:[58,120,1,7,2,8,0.25]};
+// ---- arazi: yakın tepeler. AMH ilk sayı en az 58 olmalı (tepe ızgarası AMC orada başlar, küçükse yamaç yerden kopar). e<72 m düz kalır (tarla, köy, pit), sonra yükselir; geniş gürültü yer yer sıfıra iner, o aralıklardan arkadaki dağlar görünür (vadi)
+const AMH={oto:[72,105,8,20,10,24,0],kar:[58,66,16,34,24,52,0.4],col:[58,120,1,7,2,8,0.25]};
 function amFlat(s,y){let w=0;const z=amZone(s,y);for(const q of[z,y-z.a<60?{t:amType(s,z.i-1),a:-1e9,b:z.a}:null,z.b-y<60?{t:amType(s,z.i+1),a:z.b,b:1e9}:null]){if(!q)continue;const k=q.t==='vadi'?0.94:q.t==='koy'?0.6:0;if(k)w=Math.max(w,k*smooth((Math.min(y-q.a,q.b-y)+45)/90))}return w}
 function amH(s,e,y,fl){const Q=AMH[MAP.id]||AMH.oto,kum=MAP.id==='col';if(e<=Q[0])return 0;const S=s>0?3:8;
  const A=Math.max(Q[6],smooth((vn2(y/560,S,11)-0.22)/0.4))*(1-(fl??amFlat(s,y))),r1=smooth((e-Q[0])/Q[1]),r2=smooth((e-168)/165);

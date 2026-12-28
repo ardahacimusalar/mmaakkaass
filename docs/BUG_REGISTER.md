@@ -35,6 +35,7 @@ Durumlar: **OPEN** açık; **IN PROGRESS** üzerinde çalışılıyor; **FIXED**
 
 | ID | Başlık | Öncelik | Durum | Sürüm | Test durumu |
 |---|---|---|---|---|---|
+| BF-78 | Karadeniz'de yakın tepenin eteği yerden kopuk, altından gökyüzü görünüyor | P2 | FIXED | v4.76 | PASS — ambiyans.test.mjs |
 | BF-67 | Yeni bir trafik arabası rengi ilk göründüğünde gövde baştan kuruluyor (kare kaçabilir) | P3 | FIXED | v4.49 + 2. adım (dal bugfix/bf67-trafik-geo) | PASS — bf67.test.mjs, npc.mjs 18 görüntü aynı |
 | BF-77 | İç kamerada kaputun arka kenarının altından yol görünüyor | P2 | FIXED | v4.59 | PASS — cockpithood.test.mjs |
 | BF-76 | Ultra'da FC5'in koyu gri boyası açık mavi-gri görünüyor (yayına çıkmadan bulundu) | P2 | FIXED | v4.58 | PASS — paintcolor.test.mjs |
@@ -92,6 +93,13 @@ Test sonuçları hakkında: v3.83'ün emülatör sonuçları (65 test, hepsi PAS
 - 2. adım (27.12.2026): her tip bir kez iki deneme rengiyle kurulur (NTPL); iki kurulumda farklı çıkan köşeler boyalı köşelerdir. Yeni renk konum, normal ve sıra dizilerini kalıpla paylaşır, yalnız renk dizisini kopyalayıp boyar. İki kurulum rengin dışında bir yerde farklıysa o tip eski yoldan kurulur.
 - Ölçüm (Node 22, sunucu, 108 arabanın hepsi, soğuk): v4.48 öncesi gibi (önbelleksiz) ~370 ms, v4.72 ~270 ms, 2. adım ~65 ms (kalıplar dahil). Kalıp kurulduktan sonra yeni renk 0,07 ms, tam kurulum 2,25 ms. Bellek (108 araba) 33,9 MB → 13,2 MB. Tipin ilk rengi iki kurulum yapar (~5 ms), menüdeki trafik bunları çoğunlukla önceden kurar.
 - PASS — Claude, Node 22, 27.12.2026, tests/unit/bf67.test.mjs: 108 arabanın her parçası (konum, normal, renk, diğer alanlar) eski yoldan kurulanla birebir aynı; renkler konum dizisini paylaşıyor; yeni renk tam kurulumun %30'undan ucuz. tests/shots/npc.mjs 9/9 PASS, 18 görüntü 930d666 ile bayt bayt aynı.
+
+### BF-78 — Karadeniz'de yakın tepenin eteği yerden kopuk
+- P2 · Çizim · FIXED · v4.76 · Bulan: Claude (mmaakkaass sitesinde kontrol), 28.12.2026
+- Belirti: yolun yanındaki düzlük ile tepe arasında açık mavi bir şerit. v4.75 ile geldi, Makas'a geçmedi.
+- Sebep: `AMH.kar` yükselmeyi yoldan 34 m'de başlatıyordu, tepe ızgarası (`AMC`) ise 58 m'de başlar. Izgaranın ilk sırası 9,6 m'ye kadar havada kalıyordu.
+- Düzeltme: başlangıç 58 m, geçiş 66 m (eskisi 34 + 85; tam yükseklik neredeyse aynı yerde).
+- PASS — Claude, Node 22, 28.12.2026, tests/unit/ambiyans.test.mjs: düzeltmeden önce Karadeniz'de FAIL (9,59 m), sonra üç haritada en çok 0,03 m.
 
 ### BF-77 — İç kamerada kaputun arka kenarının altından yol görünüyor
 - P2 · Araç görünümü · FIXED · v4.59 · Bulan: Arda (FC5, iç kamera, yolda), 27.12.2026

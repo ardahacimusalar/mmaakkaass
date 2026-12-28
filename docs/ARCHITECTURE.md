@@ -122,6 +122,12 @@ Durum: **v3.83, build 202612200120** (index.html 3415 satır, ~400 KB). Satır n
 - `hillX`: Otoban'ın ek iki dağ sırası; `hills` ve `hillX` yolla birlikte çok yavaş döner.
 - Yeni tür eklerken: `AMZ` listesine ad, `amDecor` içine dal. Yola yakınlık ve üst sınırları `tests/unit/ambiyans.test.mjs` denetler.
 
+### 2.2m v4.74 Hyundai i20 (isimle ara)
+
+- `models/i20.py` gövdeyi çizer (`blender -b --factory-startup -P models/i20.py` ya da `python models/i20.py`, `bpy` paketiyle). Pişirme ve dışa aktarma `models/fc5_out.py` ile ortaktır. `models/i20.blend` kaynak dosyadır, oyuna yalnız `models/i20.glb` iner.
+- `I20`, `i20Apply(g,d)`, `i20Paint`: `fc5Load` dördüncü `loadShell` çağrısıyla yükler. Kamera, göstergeler, aynalar ve dingiller kod modelinden gelir. Kabin noktaları yeni kabuğun içine alınır, kaput ve omuz kenarının altına koyu astar eklenir. Dosya yoksa kod modeli kalır.
+- Dört tekerlekle yakın 38.706, uzak yaklaşık 6.000 üçgen, 1,4 MB. Testler `tests/unit/i20model.test.mjs`, `node tests/shots/render.mjs i20`, `node tests/sw.test.mjs`.
+
 ### 2.2l v4.73 gece ışığı ve kamera hissi (isimle ara)
 - `LFXQ()`: ışık efektlerinin gücü. Masaüstü Ultra 1, Yüksek 0.6; telefon, Orta, Retro ve tasarruf 0.
 - `brkMat`/`brkQ`: gece frende stopun yola vuran kırmızısı. `placeVeh` içinde `o.brk` ile tamponun 1 m arkasına `brkTex` yumuşak ovali (3 m boy, araç eni+0,8 m; çekirdeksiz, yolda nokta gibi görünmesin diye); saydamlık her karede `LFXQ()*NIGHT*0.3`.
